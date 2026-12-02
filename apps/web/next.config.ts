@@ -43,7 +43,6 @@ const nextConfig: NextConfig = {
     const app = ['chat', 'planner', 'academics', 'extracurriculars', 'goals', 'opportunities', 'profile', 'settings', 'insights', 'school', 'study', 'saved'];
     return [
       // the landing page moved from /judges to /, the student app from / to /app
-      { source: '/judges', destination: '/', permanent: true },
       { source: '/dashboard', destination: '/app', permanent: true },
       ...app.map((r) => ({ source: `/${r}/:path*`, destination: `/app/${r}/:path*`, permanent: true })),
       // nav hrefs from @murshid/grade-bands (NAV_CATALOG) never dead-end

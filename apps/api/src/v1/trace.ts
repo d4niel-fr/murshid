@@ -41,6 +41,7 @@ export const GUARDRAILS = [
   'Writes are limited to the student\'s own planner, calendar and saved items, and every write is audit-logged.',
   'Chat tools never send or post anything outside Murshid; publishing (e.g. a LinkedIn post) is blocked in code until the student approves that exact draft.',
   'Crisis language skips the models and returns a fixed safe reply with UAE helplines.',
+  "Requests to do graded work, questions about medicines and requests for another student's data get fixed, safe replies before any model runs.",
 ];
 
 const ROUTER_NAMES: Record<string, string> = {
@@ -65,7 +66,11 @@ export function chatTrace(message: string, r: Pick<OrchestratorResult, 'route' |
   const topics = steps.map((s) => s.topic.toLowerCase());
   const goal = r.safety === 'crisis'
     ? 'Recognised that the student may be in distress: give a safe, supportive reply with helplines.'
-    : `"${short(message)}": understood as ${topics.join(' + ') || 'a general question'}.`;
+    : r.safety === 'guardrail'
+      ? (/integrity/.test(r.route.reason) ? 'Asked to do the work itself: coach the student to do it, never hand in work for them.'
+        : /medicine/.test(r.route.reason) ? 'Asked about medicines: send the student to a doctor, pharmacist or parent, and help with what is safe (sleep habits, the plan).'
+          : "Asked for someone else's information: explain that only the student's own data is visible.")
+      : `"${short(message)}": understood as ${topics.join(' + ') || 'a general question'}.`;
   const plan: string[] = [`Route the request with ${ROUTER_NAMES[r.route.router] ?? r.route.router} (${r.route.reason}).`];
   for (const [i, a] of r.agents.entries()) {
     const spec = SUB_AGENTS[a.agent as SubAgentId];
@@ -83,6 +88,7 @@ export function chatTrace(message: string, r: Pick<OrchestratorResult, 'route' |
   const replayed = withModel.length > 0 && withModel.every((a) => a.cached);
   const mode: WorkTrace['engine']['mode'] = r.generatedBy === 'ai' ? (replayed ? 'cached' : 'model') : 'rules';
   const note = r.safety === 'crisis' ? 'Safety reply: no model consulted.'
+    : r.safety === 'guardrail' ? 'Guardrail reply: no model consulted and no data read.'
     : replayed ? 'Saved model answer for this rehearsed demo question, replayed to protect the free daily model limit. The tools still ran on today\'s data.'
     : opts.budgetSkipped && r.generatedBy !== 'ai' ? `Today's model budget (${opts.dailyLimit ?? 45} requests) is used up, so the rule-based engine answered from the same data.`
     : r.fallback && models.length ? 'Some steps fell back to the rule-based engine.'

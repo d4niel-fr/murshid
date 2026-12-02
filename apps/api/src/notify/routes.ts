@@ -2,6 +2,7 @@
  * Notification routes: my inbox, push on this device, email on or off, and the daily reminder job (cron).
  */
 import { HTTPException } from 'hono/http-exception';
+import { demoRequest } from '../lib/demo';
 import { z } from 'zod';
 import type { Ctx } from '../lib/context';
 import type { Api } from '../lib/router';
@@ -28,7 +29,7 @@ export function registerNotifications(api: Api, hub: NotificationHub, schools: S
   /** whose inbox: students by app id, teachers by teacher id, everyone else by account */
   const who = async (c: Ctx): Promise<{ key: string; email: string | null }> => {
     const { config, whoami } = c.get('deps');
-    if (whoami && !(config.authMode === 'dev' && !c.req.header('authorization'))) {
+    if (whoami && !demoRequest(c)) {
       const me = await whoami(c);
       const key = me.role === 'student' ? me.studentId : me.role === 'teacher' ? me.teacherId : me.accountId ?? me.authUserId;
       if (!key) throw new HTTPException(403, { message: 'finish setting up your account first', cause: { code: 'needs_setup' } });

@@ -14,6 +14,7 @@
  * their own school; school admins only their own school.
  */
 import { HTTPException } from 'hono/http-exception';
+import { demoOnlyFictional, demoRequest, strictDemo } from '../lib/demo';
 import { z } from 'zod';
 import { authMiddleware } from '../lib/auth';
 import type { Ctx } from '../lib/context';
@@ -91,7 +92,7 @@ export function registerSchools(api: Api, schools: SchoolStore, store: DemoStore
   async function staff(c: Ctx): Promise<Staff> {
     const { config } = c.get('deps');
     let role: string | undefined; let userId: string | undefined; let orgId: string | undefined;
-    if (config.authMode === 'dev' && !c.req.header('authorization')) {
+    if (demoRequest(c)) {
       role = c.req.header('x-dev-role'); userId = c.req.header('x-dev-user-id'); orgId = c.req.header('x-dev-school-id');
       if (!role) throw new HTTPException(401, { message: 'teacher or school admin required (dev: x-dev-role: teacher + x-dev-user-id)' });
     } else if (c.get('deps').whoami) {
@@ -107,13 +108,15 @@ export function registerSchools(api: Api, schools: SchoolStore, store: DemoStore
     if (role === 'teacher') {
       const t = schools.teachers.find((x) => x.id === userId && x.portal);
       if (!t) throw new HTTPException(403, { message: 'unknown teacher' });
+      if (strictDemo(c) && schools.org(t.orgId)?.real) demoOnlyFictional();
       return { role: 'teacher', teacher: t, orgId: t.orgId, actor: t.id };
     }
     if (role === 'admin' || role === 'school_admin') {
-      // the demo school is the default only in dev mode; a signed-in school admin always has their own school
-      if (!orgId && config.authMode !== 'dev') throw new HTTPException(403, { message: 'no school on this account' });
+      // the demo school is the default only for demo requests; a signed-in school admin always has their own school
+      if (!orgId && !demoRequest(c)) throw new HTTPException(403, { message: 'no school on this account' });
       const id = orgId ?? DEMO_SCHOOL;
       if (schools.org(id)?.licence?.type !== 'institution') throw new HTTPException(403, { message: 'not a licensed school' });
+      if (strictDemo(c) && schools.org(id)?.real) demoOnlyFictional();
       return { role: 'school_admin', orgId: id, actor: userId ?? 'dev-admin' };
     }
     throw new HTTPException(403, { message: 'teacher or school admin role required' });
@@ -189,18 +192,20 @@ export function registerSchools(api: Api, schools: SchoolStore, store: DemoStore
   api.route({ method: 'get', path: '/auth/microsoft/accounts', tag: 'schools', auth: 'none', query: SchoolSchemas.MsAccounts, summary: 'Accounts on the simulated Microsoft sign-in page (demo only)' },
     (c, { query }) => {
       // the simulated sign-in page lists staff names and emails: demo only
-      if (c.get('deps').config.authMode !== 'dev') throw new HTTPException(404, { message: 'the simulated Microsoft sign-in is only in the demo' });
+      if (!demoRequest(c)) throw new HTTPException(404, { message: 'the simulated Microsoft sign-in is only in the demo' });
       const q = query as z.output<typeof SchoolSchemas.MsAccounts>;
       const org = schools.org(q.org);
+      if (strictDemo(c) && (!org || org.real)) demoOnlyFictional();
       return c.json({ org: org ? { id: org.id, name: org.name, domain: org.microsoft?.domain ?? null } : null, simulated: true,
         items: schools.microsoft.accounts(q.org).filter((a) => !q.role || a.role === q.role).map((a) => ({ id: a.id, name: a.name, email: a.email, role: a.role, code: `sim:${a.id}` })) });
     });
 
   api.route({ method: 'post', path: '/auth/microsoft/callback', tag: 'schools', auth: 'none', body: SchoolSchemas.MsCallback, summary: 'Finish Microsoft sign-in: maps the Entra identity to a Murshid teacher / student / school admin' },
     (c, { body }) => {
-      if (c.get('deps').config.authMode !== 'dev') throw new HTTPException(404, { message: 'the simulated Microsoft sign-in is only in the demo' });
+      if (!demoRequest(c)) throw new HTTPException(404, { message: 'the simulated Microsoft sign-in is only in the demo' });
       const who = schools.microsoft.exchangeCode((body as { code: string }).code);
       if (!who) throw new HTTPException(400, { message: 'Microsoft sign-in failed (unknown code)' });
+      if (strictDemo(c) && schools.org(who.orgId)?.real) demoOnlyFictional();
       const headers: Record<string, string> = who.role === 'teacher' ? { 'x-dev-role': 'teacher', 'x-dev-user-id': who.teacherId! }
         : who.role === 'school_admin' ? { 'x-dev-role': 'admin', 'x-dev-school-id': who.orgId } : { 'x-dev-user': who.appId ?? '' };
       return c.json({ user: who, org: orgCard(who.orgId), session: { role: who.role, headers, note: 'dev session headers (demo); production issues a Murshid session after verifying the Entra ID token' } });

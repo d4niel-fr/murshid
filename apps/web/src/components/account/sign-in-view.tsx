@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { openStudent } from '@/lib/demo';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, Mail } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -136,6 +137,12 @@ export function SignInView() {
               </p>
             </>
           )}
+          {/* judges and visitors: the fictional demo student, no account needed */}
+          <div className="mt-6 border-t border-border pt-5 text-center">
+            <p className="text-sm text-muted-foreground">{tx('Just looking?', 'تتصفّح فقط؟')}</p>
+            <button type="button" onClick={() => openStudent()} data-testid="signin-demo" className="mt-2 inline-flex h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-medium hover:border-foreground">{tx('Try the demo, no sign-up', 'جرّب العرض بلا تسجيل')}</button>
+            <p className="mt-2 text-xs text-muted-foreground"><Link href="/judges" className="underline underline-offset-2">{tx('What to try (for judges)', 'ماذا تجرّب (للحكّام)')}</Link></p>
+          </div>
         </div>
         <p className={cn('mt-6 text-center text-xs leading-relaxed text-muted-foreground')}>
           {tx('By continuing you agree to how Murshid uses data, explained in plain words in our ', 'بالمتابعة توافق على طريقة استخدام مرشد للبيانات، الموضّحة بكلمات بسيطة في ')}<Link href="/privacy" className="underline underline-offset-2">{tx('privacy page', 'صفحة الخصوصية')}</Link>.

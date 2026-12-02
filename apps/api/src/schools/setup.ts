@@ -5,6 +5,7 @@
  * same records automatically.
  */
 import { randomInt } from 'node:crypto';
+import { demoRequest, strictDemo } from '../lib/demo';
 import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
 import type { Ctx } from '../lib/context';
@@ -49,8 +50,8 @@ interface Helpers { staff: (c: Ctx) => Promise<Staff>; classOf: (s: Staff, id: s
 export function registerSetup(api: Api, schools: SchoolStore, store: DemoStore, h: Helpers) {
   const S = SetupSchemas;
   const platformAdmin = async (c: Ctx): Promise<Me | null> => {
-    if (c.get('deps').config.authMode === 'dev' && !c.req.header('authorization')) {
-      if (c.req.header('x-dev-role') !== 'admin') throw new HTTPException(403, { message: 'Murshid admin role required (dev: x-dev-role: admin)' });
+    if (demoRequest(c)) {
+      if (strictDemo(c) || c.req.header('x-dev-role') !== 'admin') throw new HTTPException(403, { message: 'Murshid admin role required (dev: x-dev-role: admin)' });
       return null;
     }
     const me = await signedIn(c, schools, store);

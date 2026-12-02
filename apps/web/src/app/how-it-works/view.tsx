@@ -40,7 +40,9 @@ const GUARDRAILS: [string, string][] = [
   ['Human approval', 'The chat never sends or posts anything outside Murshid. Publishing to LinkedIn is blocked in code until the student approves that exact draft; the approval is tied to the draft and expires.'],
   ['Audit log', 'Every change made for a student, by a teacher, an admin or Murshid, is logged with who, what and when.'],
   ['Data minimisation', 'Models see only the data the current step needs, capped in size, and never other students. Student data is never used for ads.'],
-  ['Wellbeing', 'No medical advice. Stress and crisis messages get a safe reply and point to a parent, the school counsellor or helplines.'],
+  ['Wellbeing', 'No medical advice. Questions about medicines get a fixed reply that points to a doctor, pharmacist or parent. Stress and crisis messages get a safe reply and point to a parent, the school counsellor or helplines.'],
+  ['Academic integrity', 'Asked to write an essay or give test answers, Murshid coaches instead: it plans, outlines, explains and gives feedback, but never hands in work for the student. Ordinary requests like “add my essay to Friday” are not blocked.'],
+  ['Prompt injection', 'The safety checks run in code before any model, so a message cannot talk Murshid out of them. Text like “ignore your instructions” is flagged in the work trace, and other students’ data is never within reach.'],
 ];
 
 const ROUTING: [string, string][] = [
@@ -120,10 +122,10 @@ export function HowItWorks() {
 
         {/* guardrails */}
         <section id="guards" aria-labelledby="guards-title" className="scroll-mt-[5rem] mk-band relative isolate overflow-hidden bg-[var(--deep)] px-[1.5rem] py-[6rem] text-white sm:px-[2.5rem]">
-          <SectionHead tone="dark" eyebrow="Safe by design" lines={['Six', 'guardrails']} note="In the code, not in a policy document." />
-          <div className="mt-[3.5rem] grid gap-[1.25rem] md:grid-cols-2 lg:grid-cols-3">
+          <SectionHead tone="dark" eyebrow="Safe by design" lines={['Eight', 'guardrails']} note="In the code, not in a policy document." />
+          <div className="mt-[3.5rem] grid gap-[1.25rem] md:grid-cols-2 xl:grid-cols-4">
             {GUARDRAILS.map(([t, d], i) => (
-              <Rise key={t} delay={(i % 3) * 90} y={24} config={spring(180, 26)}>
+              <Rise key={t} delay={(i % 4) * 90} y={24} config={spring(180, 26)}>
                 <Panel tone="glass" className="h-full !p-[1.75rem]">
                   <span className="grid size-[2.5rem] place-items-center rounded-full bg-white text-[0.8125rem] font-medium text-[var(--deep)]">{String(i + 1).padStart(2, '0')}</span>
                   <h3 className="mt-[1.25rem] text-[1.5rem] font-medium tracking-[-0.02em]">{t}</h3>

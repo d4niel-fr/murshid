@@ -12,11 +12,11 @@
 
 Every app student has exactly one tenant (`SchoolStore.tenant`), and the licence on it says which kind it is (`licenceOf(studentId)`: type, orgId, plan, boughtBy, connectedVia). Demo tenants:
 
-- **GEMS Education → Our Own High School Al Warqa'a** (`gems-oow`), institution licence modelling the proposed Grade 11 pilot (demo tenant; no partnership is confirmed). Ahamed Mehta (`demo-ideal`) and a synthetic roster of 38 Grade 11 students; English (Ms. Sana Thomas, 30 students) and Mathematics (Mr. Vikram Desai, 30 students) teachers can sign in to the portal.
-- **Demo British School** (`demo-british`), institution trial: Zayed (`demo-g11`). It proves isolation: its teacher cannot open GEMS classes.
+- **Demo Schools Group → Demo Secondary School** (`demo-school`), institution licence modelling a proposed Grade 11 pilot (a fictional demo tenant; no school partnership is claimed). Ahamed Mehta (`demo-ideal`) and a synthetic roster of 38 Grade 11 students; English (Ms. Sana Thomas, 30 students) and Mathematics (Mr. Vikram Desai, 30 students) teachers can sign in to the portal.
+- **Demo British School** (`demo-british`), institution trial: Zayed (`demo-g11`). It proves isolation: its teacher cannot open Demo Secondary School classes.
 - Families: Haddad (parent → `demo-g5`), Siddiqui (parent → `demo-g7`), Priya Menon (self → `demo-g9`).
 
-Onboarding (`POST /onboarding`) has three paths, matching the web chooser at `/welcome`: `parent`, `student`, and `school` (via simulated Microsoft sign-in or a school join code such as `OOW-G11`).
+Onboarding (`POST /onboarding`) has three paths, matching the web chooser at `/welcome`: `parent`, `student`, and `school` (via simulated Microsoft sign-in or a school join code such as `DSS-G11`).
 
 ## Microsoft 365 connector
 

@@ -1,5 +1,5 @@
 /** Admin API client: /admin/* on the Murshid API (sign-in token in production, dev headers in the demo). */
-import { bearer } from './auth';
+import { authEnabled, bearer } from './auth';
 /** The API, on the same domain: the "api" service at /api on Vercel, proxied to localhost:8787 by next.config in local dev. */
 export const API_BASE = (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_MURSHID_API) || '/api';
 const ADMIN_USER = (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_MURSHID_ADMIN_USER) || 'dev-admin';
@@ -12,7 +12,9 @@ export class ApiError extends Error {
 export const newIdempotencyKey = (prefix = 'adm') => `${prefix}-${globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`}`;
 
 /** Staff session from "Sign in with Microsoft" (dev headers in the demo; a real Murshid session in production). */
-export interface StaffSession { role: 'teacher' | 'school_admin' | 'student'; name: string; email: string; orgId: string; orgName: string; headers: Record<string, string> }
+export interface StaffSession { role: 'teacher' | 'school_admin' | 'student'; name: string; email: string; orgId: string; orgName: string; headers: Record<string, string>; demo?: boolean }
+/** The no-sign-up demo next to real sign-in: the API only opens the demo school for requests marked like this. */
+const DEMO_HEADER: Record<string, string> = authEnabled ? { 'x-murshid-demo': '1' } : {};
 const SESSION_KEY = 'murshid:staff-session';
 export function getSession(): StaffSession | null {
   if (typeof window === 'undefined') return null;
@@ -38,7 +40,7 @@ export function setAdminPasscode(code: string | null) {
 /** Check a passcode against the API: 'ok' (accepted, or the API needs none), 'locked' (wrong or missing), 'offline'. */
 export async function adminAccess(code: string): Promise<'ok' | 'locked' | 'offline'> {
   try {
-    const res = await fetch(`${API_BASE}/admin/ai-status`, { headers: { 'x-dev-role': 'admin', 'x-dev-user-id': ADMIN_USER, 'x-admin-passcode': code }, cache: 'no-store', signal: AbortSignal.timeout(10_000) });
+    const res = await fetch(`${API_BASE}/admin/ai-status`, { headers: { 'x-dev-role': 'admin', 'x-dev-user-id': ADMIN_USER, 'x-admin-passcode': code, ...DEMO_HEADER }, cache: 'no-store', signal: AbortSignal.timeout(10_000) });
     if (res.ok) return 'ok';
     return res.status === 401 || res.status === 403 ? 'locked' : 'offline';
   } catch { return 'offline'; }
@@ -50,11 +52,14 @@ export async function checkAdminPasscode(code: string): Promise<boolean> {
 
 export async function api<T = any>(path: string, init: { method?: string; body?: unknown; as?: 'admin' | 'staff' | 'public'; headers?: Record<string, string>; timeoutMs?: number } = {}): Promise<T> {
   let res: Response;
-  // live product: the sign-in token says who is asking; the demo uses the staff session's dev headers
-  const token = init.as === 'public' ? null : await bearer();
-  const auth: Record<string, string> = init.as === 'public' ? {} : token ? token
-    : init.as === 'staff' ? (getSession()?.headers ?? { 'x-dev-role': 'admin', 'x-dev-user-id': ADMIN_USER })
-    : { 'x-dev-role': 'admin', 'x-dev-user-id': ADMIN_USER };
+  // live product: the sign-in token says who is asking; the demo (and the judge demo next to sign-in) uses the staff
+  // session's demo headers
+  const session = getSession();
+  const demo = Boolean(session?.demo) || !authEnabled;
+  const token = init.as === 'public' || demo ? null : await bearer();
+  const auth: Record<string, string> = init.as === 'public' ? DEMO_HEADER : token ? token
+    : init.as === 'staff' ? { ...(session?.headers ?? { 'x-dev-role': 'admin', 'x-dev-user-id': ADMIN_USER }), ...DEMO_HEADER }
+    : { 'x-dev-role': 'admin', 'x-dev-user-id': ADMIN_USER, ...DEMO_HEADER };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), init.timeoutMs ?? 15_000);
   try {
@@ -82,6 +87,13 @@ export async function api<T = any>(path: string, init: { method?: string; body?:
   }
   if (!res.ok) throw new ApiError(body?.error ?? `HTTP ${res.status}`, res.status, body?.details, body?.code);
   return body as T;
+}
+
+/** Headers for a direct fetch (file downloads): the same identity api() would send. */
+export async function authFetchHeaders(): Promise<Record<string, string>> {
+  const session = getSession();
+  const token = session?.demo || !authEnabled ? null : await bearer();
+  return { ...(token ?? { ...(session?.headers ?? {}), ...DEMO_HEADER }), ...(getAdminPasscode() ? { 'x-admin-passcode': getAdminPasscode()! } : {}) };
 }
 
 /** Student-side URL (what the student app reads) for "view as student" links. */

@@ -17,6 +17,8 @@ export interface Config {
   jwtIssuer?: string;
   /** emails that are Murshid platform admins in production (PLATFORM_ADMIN_EMAILS, comma-separated) */
   platformAdmins: string[];
+  /** the no-sign-up demo next to real accounts (x-murshid-demo: 1); PUBLIC_DEMO=off turns it off */
+  publicDemo: boolean;
 }
 
 export type Role = 'student' | 'guardian' | 'counsellor' | 'admin';
@@ -71,6 +73,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     jwksUrl: env.SUPABASE_JWKS_URL?.trim() || (env.SUPABASE_URL?.trim() ? `${env.SUPABASE_URL.trim().replace(/\/+$/, '')}/auth/v1/.well-known/jwks.json` : ''),
     jwtIssuer: env.SUPABASE_JWT_ISSUER?.trim() ?? '',
     platformAdmins: (env.PLATFORM_ADMIN_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
+    publicDemo: (env.PUBLIC_DEMO ?? '').trim().toLowerCase() !== 'off',
   };
 }
 

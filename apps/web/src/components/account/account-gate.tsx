@@ -8,7 +8,7 @@ import { useApp } from '@/components/providers/app-provider';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Select } from '@/components/ui/input';
 import { getAccount, setupAccount } from '@/lib/account-api';
-import { authEnabled, getSession, onAuthChange, signOut } from '@/lib/auth';
+import { authEnabled, getSession, JUDGE_DEMO_KEY, onAuthChange, signOut } from '@/lib/auth';
 import { bandForGrade } from '@/lib/bands';
 import { ApiError } from '@/lib/http';
 import { cn } from '@/lib/utils';
@@ -42,8 +42,11 @@ export function AccountGate({ children }: { children: ReactNode }) {
       setError((e as Error).message); setState('error');
     }
   };
+  // the judge demo: the fictional demo student, no account (the API only opens demo data for it)
+  const judge = authEnabled && Boolean(prefs.persona);
   useEffect(() => {
     if (!authEnabled) return;
+    if (judge) { try { localStorage.setItem(JUDGE_DEMO_KEY, '1'); } catch { /* ignore */ } setState('ready'); return; }
     void load();
     return onAuthChange((s) => { if (!s) { setAccount(null); router.replace('/sign-in'); } });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

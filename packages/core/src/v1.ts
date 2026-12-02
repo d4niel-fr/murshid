@@ -41,7 +41,7 @@ export const ChartSpecSchema = z.object({
   unit: z.string().optional(),
   xKey: z.string().min(1),
   series: z.array(z.object({ key: z.string().min(1), label: z.string(), color: z.string().optional() })).min(1),
-  data: z.array(z.record(z.union([z.string(), z.number()]))),
+  data: z.array(z.record(z.string(), z.union([z.string(), z.number()]))),
   insight: z.string(),
   generatedBy: z.enum(["rules", "ai"]),
 }).superRefine((spec, ctx) => {

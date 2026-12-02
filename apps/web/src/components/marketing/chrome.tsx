@@ -143,7 +143,7 @@ export const SEATS: Seat[] = [
   },
   {
     id: 'admin', n: '03', name: 'School admin', role: 'Demo Secondary School',
-    line: 'School and licence, the audit log of every change, and the anonymous survey results. Needs the admin passcode from the submission notes.',
+    line: 'School and licence, leave requests, wellbeing and attendance, and the audit log of every change. If it asks for a passcode, it is in our submission notes.',
     shot: '/shots/d-school.jpg', cta: 'Open as admin', testid: 'demo-admin', href: ADMIN_DEMO_URL,
     ar: { name: 'مسؤول المدرسة', role: 'مدرسة ثانوية تجريبية', line: 'المدرسة والترخيص، وسجل كل تغيير، ونتائج الاستبيان المجهولة. يحتاج رمز المسؤول من ملاحظات التقديم.', cta: 'افتح كمسؤول' },
   },
@@ -376,7 +376,7 @@ function Loader({ onReady }: { onReady: () => void }) {
 /* ───────────────────────── footer ───────────────────────── */
 
 const FOOT_COLS: { h: [string, string]; links: { label: [string, string]; href?: string; overlay?: Overlay }[] }[] = [
-  { h: ['Try it', 'جرّبه'], links: [{ label: ['Open the demo', 'افتح العرض'], overlay: 'demo' }, { label: ['Watch the video', 'شاهد الفيديو'], overlay: 'video' }, { label: ['Student app', 'تطبيق الطالب'], href: '/#seats' }, { label: ['Teacher portal', 'بوابة المعلم'], href: TEACHER_DEMO_URL }] },
+  { h: ['Try it', 'جرّبه'], links: [{ label: ['For judges', 'للحكّام'], href: '/judges' }, { label: ['Open the demo', 'افتح العرض'], overlay: 'demo' }, { label: ['Watch the video', 'شاهد الفيديو'], overlay: 'video' }, { label: ['Student app', 'تطبيق الطالب'], href: '/#seats' }, { label: ['Teacher portal', 'بوابة المعلم'], href: TEACHER_DEMO_URL }] },
   { h: ['Product', 'المنتج'], links: [{ label: ['How it works', 'كيف يعمل'], href: '/how-it-works' }, { label: ['Study tools', 'أدوات الدراسة'], href: '/features' }, { label: ['Pricing', 'الأسعار'], href: '/pricing' }, { label: ['Get Murshid', 'احصل على مرشد'], href: '/welcome' }] },
   { h: ['Help', 'المساعدة'], links: [{ label: ['FAQ', 'الأسئلة الشائعة'], href: '/faq' }, { label: ['Privacy and cookies', 'الخصوصية وملفات الارتباط'], href: '/privacy' }, { label: ['Security', 'الأمان'], href: '/security' }, { label: ['Guardrails', 'الضوابط'], href: '/how-it-works#guards' }, { label: ['Survey', 'الاستبيان'], href: '/survey' }] },
 ];

@@ -4,6 +4,7 @@
  * from; a stale save gets 409 with the newer document, the app merges the two and saves again.
  */
 import { HTTPException } from 'hono/http-exception';
+import { demoRequest } from '../lib/demo';
 import { z } from 'zod';
 import type { Ctx } from '../lib/context';
 import { MemoryBackend, type StateBackend } from '../lib/durable';
@@ -38,7 +39,7 @@ export function registerSync(api: Api, backend: StateBackend | null) {
   /** whose documents: the signed-in person (or the demo student in dev mode) */
   const owner = async (c: Ctx): Promise<string> => {
     const { config, whoami } = c.get('deps');
-    if (whoami && !(config.authMode === 'dev' && !c.req.header('authorization'))) return (await whoami(c)).authUserId;
+    if (whoami && !demoRequest(c)) return (await whoami(c)).authUserId;
     const dev = c.req.header('x-dev-user') ?? c.req.header('x-dev-user-id');
     if (!dev) throw new HTTPException(401, { message: 'sign in to sync' });
     if (!DEV_ID.test(dev)) throw new HTTPException(400, { message: 'bad demo user id' });

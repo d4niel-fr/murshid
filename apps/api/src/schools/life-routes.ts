@@ -20,6 +20,7 @@
  *             GET/POST /school/events, DELETE /school/events/:id
  */
 import { HTTPException } from 'hono/http-exception';
+import { demoRequest } from '../lib/demo';
 import { z } from 'zod';
 import type { Ctx } from '../lib/context';
 import type { Api } from '../lib/router';
@@ -100,7 +101,7 @@ export function registerLife(api: Api, schools: SchoolStore, h: Helpers) {
   /* ---------- who is asking (students; parents read, and may ask for leave) ---------- */
   async function pupil(c: Ctx, opts: { parentMayWrite?: boolean } = {}): Promise<{ r: RosterStudent; now: Date; by: 'student' | 'parent'; byName: string }> {
     const whoami = c.get('deps').whoami;
-    const dev = c.get('deps').config.authMode === 'dev' && !c.req.header('authorization');
+    const dev = demoRequest(c);
     if (whoami && !dev) {
       const me = await whoami(c);
       if (me.role === 'parent') {

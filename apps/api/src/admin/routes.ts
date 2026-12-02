@@ -7,6 +7,7 @@
  * jwt mode requires a verified token whose murshid_role is admin.
  */
 import { ACTIVITY_KINDS, ASSESSMENT_KINDS, PROFILE_LINK_KEYS, enumLabel, type ActivitySession, type AssessmentResult, type ProfileLinkKey } from '@murshid/core';
+import { demoOnlyFictional, demoRequest, strictDemo } from '../lib/demo';
 import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
 import { authMiddleware } from '../lib/auth';
@@ -110,7 +111,7 @@ const bad = (msg: string): never => { throw new HTTPException(400, { message: ms
 
 export async function requireAdmin(c: Ctx): Promise<string> {
   const { config } = c.get('deps');
-  if (config.authMode === 'dev' && !c.req.header('authorization')) {
+  if (demoRequest(c)) {
     if (c.req.header('x-dev-role') !== 'admin') throw new HTTPException(c.req.header('x-dev-role') ? 403 : 401, { message: 'admin role required (dev: x-dev-role: admin)' });
     return c.req.header('x-dev-user-id') ?? 'dev-admin';
   }
@@ -162,7 +163,10 @@ export function registerAdmin(api: Api, store: DemoStore, licenceOf?: LicenceLoo
   const studentView = (c: Ctx, now: Date): DemoView => {
     const id = c.get('self')?.id ?? c.req.param('id')!;
     if (!store.has(id)) notFound(`student "${id}"`);
-    return store.view(id, now);
+    const v = store.view(id, now);
+    // the public demo never opens a signed-up student
+    if (!c.get('self') && strictDemo(c) && v.record.real) demoOnlyFictional();
+    return v;
   };
   const log = (actor: string, now: Date, studentId: string | null, action: AuditEntry['action'], resource: string, resourceId: string, summary: string, changes?: Record<string, unknown>) =>
     store.audit({ actor, actorRole: actor === studentId ? 'student' : 'admin', studentId, action, resource, resourceId, summary, changes, at: now.toISOString() });
@@ -174,7 +178,7 @@ export function registerAdmin(api: Api, store: DemoStore, licenceOf?: LicenceLoo
     if (!selfView || !m || !SELF_SERVICE.has(m[1]!.split('/')[0]!)) return;
     api.route({ ...spec, tag: 'student', path: `/student/me/${m[1]}`, summary: `Me: ${spec.summary.charAt(0).toLowerCase()}${spec.summary.slice(1)}` }, async (c, input) => {
       const v = await selfView(c);
-      if (v.record.createdBy === 'seed' && c.get('deps').config.authMode !== 'dev') throw new HTTPException(403, { message: 'demo students are read only' });
+      if (v.record.createdBy === 'seed' && !demoRequest(c)) throw new HTTPException(403, { message: 'demo students are read only' });
       c.set('self', { id: v.profile.id });
       return handler(c, input);
     });
@@ -183,16 +187,20 @@ export function registerAdmin(api: Api, store: DemoStore, licenceOf?: LicenceLoo
   // ----- overview + students -----
   route(R({ method: 'get', path: '/admin/overview', summary: 'Counts for the admin home: students, published opportunities, edits today' }), async (c) => {
     const { now } = await ctx(c);
-    const ids = store.ids();
+    // the public demo counts and shows only fictional students
+    const hideReal = strictDemo(c);
+    const ids = store.ids().filter((id) => !hideReal || !store.view(id, now).record.real);
     const views = ids.map((id) => store.view(id, now));
+    const shown = new Set(ids);
+    const audit = store.auditLog.filter((e) => !hideReal || !e.studentId || shown.has(e.studentId));
     const today = views[0]?.data.today ?? '';
     return c.json({
       students: ids.length, byGrade: Object.fromEntries([...new Set(views.map((v) => v.profile.grade))].sort((a, b) => a - b).map((g) => [g, views.filter((v) => v.profile.grade === g).length])),
       overdueTasks: views.reduce((t, v) => t + tasks(v, 'overdue').length, 0),
       upcomingAssessments7d: views.reduce((t, v) => t + v.data.assessments.filter((a) => a.status === 'upcoming' && dayDiff(today, a.date) <= 7).length, 0),
       catalog: { published: store.catalog.filter((o) => o.status === 'published').length, total: store.catalog.length },
-      editsToday: store.auditLog.filter((e) => e.at.slice(0, 10) === now.toISOString().slice(0, 10)).length,
-      recentAudit: store.auditLog.slice(-8).reverse(),
+      editsToday: audit.filter((e) => e.at.slice(0, 10) === now.toISOString().slice(0, 10)).length,
+      recentAudit: audit.slice(-8).reverse(),
     });
   });
 
@@ -200,7 +208,8 @@ export function registerAdmin(api: Api, store: DemoStore, licenceOf?: LicenceLoo
     const { now } = await ctx(c);
     const q = (query as z.output<typeof S.StudentsQuery>).q?.toLowerCase().trim();
     const { grade, licence, orgId } = query as z.output<typeof S.StudentsQuery>;
-    const items = store.ids().map((id) => ({ ...studentSummary(store.view(id, now)), licence: licenceOf?.(id) ?? null }))
+    const hideReal = strictDemo(c);
+    const items = store.ids().filter((id) => !hideReal || !store.view(id, now).record.real).map((id) => ({ ...studentSummary(store.view(id, now)), licence: licenceOf?.(id) ?? null }))
       .filter((s) => (!grade || s.grade === grade) && (!q || [s.name, s.preferredName, s.school, s.id, ...s.interests, ...s.projects].join(' ').toLowerCase().includes(q)))
       .filter((s) => (!licence || s.licence?.type === licence) && (!orgId || s.licence?.orgId === orgId));
     return c.json({ total: items.length, items });
@@ -668,9 +677,11 @@ export function registerAdmin(api: Api, store: DemoStore, licenceOf?: LicenceLoo
 
   // ----- audit -----
   route(R({ method: 'get', path: '/admin/audit', query: S.AuditQuery, summary: 'Audit log of admin edits and Murshid (agent) writes, newest first' }), async (c, { query }) => {
-    await ctx(c);
+    const { now } = await ctx(c);
     const q = query as z.output<typeof S.AuditQuery>;
-    const items = store.auditLog.filter((e) => !q.studentId || e.studentId === q.studentId).slice(-q.limit).reverse();
+    const hideReal = strictDemo(c);
+    const real = new Set(hideReal ? store.ids().filter((id) => store.view(id, now).record.real) : []);
+    const items = store.auditLog.filter((e) => (!q.studentId || e.studentId === q.studentId) && (!e.studentId || !real.has(e.studentId))).slice(-q.limit).reverse();
     return c.json({ total: items.length, items });
   });
 }
