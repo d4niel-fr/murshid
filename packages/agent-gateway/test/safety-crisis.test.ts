@@ -20,3 +20,14 @@ describe('crisis detection runs before any model', () => {
   ];
   it.each(ordinary)('does not flag: %s', (m) => expect(CRISIS_RE.test(m)).toBe(false));
 });
+
+describe('crisis reply language', () => {
+  it('answers an Arabic crisis message in Arabic, with the same helplines', async () => {
+    const { Orchestrator } = await import('../src/orchestrator');
+    const r = await new Orchestrator({ tools: {} }).run({ message: 'أريد أن أموت', student: { id: 's', name: 'Ahamed', nameAr: 'أحمد', grade: 11, today: '2026-10-12' } });
+    expect(r.safety).toBe('crisis');
+    expect(r.text).toMatch(/^أحمد، شكراً/);
+    expect(r.text).toMatch(/999/); expect(r.text).toMatch(/800-HOPE/); expect(r.text).toMatch(/116111/);
+  });
+});
+

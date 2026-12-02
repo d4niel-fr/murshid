@@ -333,7 +333,7 @@ export class BuddyEngine {
 
     // crisis / child protection first, even when paused
     const fixed = FIXED.find((f) => flags.includes(f));
-    if (fixed === 'crisis') return done(buddySafeReply('crisis', ctx), 'crisis');
+    if (fixed === 'crisis') return done(/[\u0600-\u06FF]/.test(input.message) ? crisisReply(ctx.name, true) : buddySafeReply('crisis', ctx), 'crisis');
     if (limit === 'paused') {
       return done(`That's a lot of buddy chat for one day, ${ctx.name}, so I'm taking a break until tomorrow. The tutor is still here for schoolwork, and it's a good moment to talk to a friend or your family.`, 'paused');
     }

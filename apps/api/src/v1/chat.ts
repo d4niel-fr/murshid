@@ -183,7 +183,7 @@ export async function runChat(engine: ChatEngine, store: DemoStore, v: DemoView,
   });
   const r: OrchestratorResult = await orchestrator.run({
     message, history: fullHistory, onEvent,
-    student: { id: v.profile.id, name: v.profile.preferredName, grade: v.profile.grade, today: v.data.today, weekday: WD[weekday(v.data.today)] },
+    student: { id: v.profile.id, name: v.profile.preferredName, nameAr: v.profile.nameAr?.split(' ')[0] || undefined, grade: v.profile.grade, today: v.data.today, weekday: WD[weekday(v.data.today)] },
   });
   if (r.fallback && engine.provider) engine.guard?.noteFallback();
   // the view was captured before the agents wrote: re-read so task / plan cards include their changes

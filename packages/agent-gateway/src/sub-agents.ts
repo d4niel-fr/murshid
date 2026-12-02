@@ -93,6 +93,7 @@ const COMMON = [
   'Use write tools only when the student asks for something to be added, planned or generated. After a write tool, confirm what was saved.',
   'Dates are Asia/Dubai. The UAE weekend is Saturday-Sunday. Never ask for passwords or personal contact details.',
   'Speak as Murshid. Never mention agents, sub-agents, specialists, coaches, scouts, an orchestrator or any internal role or tool name.',
+  'Reply in the language the student writes in: Arabic (Modern Standard, simple) or English.',
 ].join('\n');
 
 export const SUB_AGENTS: Record<SubAgentId, SubAgentSpec> = {
@@ -128,7 +129,7 @@ export const SUB_AGENTS: Record<SubAgentId, SubAgentSpec> = {
     tools: ['get_cv_profile', 'get_side_projects', 'get_training', 'get_academics', 'generate_linkedin_cv'], prefetch: ['get_cv_profile', 'get_side_projects'],
     prefer: [LIGHTNING, GEMMA, SUPER],
     keywords: /\b(cv|resume|résumé|linkedin|portfolio|personal statement|ucas|universit\w*|college|headline|about section|profile pack|career\w*)\b|(سيرة ذاتية|السيرة الذاتية|سيرتي|لينكد ?إن|جامع\S*)/i,
-    fallbackAction: [{ tool: 'generate_linkedin_cv', when: /\b(cv|resume|résumé|linkedin)\b/i }],
+    fallbackAction: [{ tool: 'generate_linkedin_cv', when: /\b(cv|resume|résumé|linkedin)\b|سيرتي|السيرة الذاتية|سيرة ذاتية|لينكد ?إن/i }],
   },
   planner: {
     id: 'planner', topic: 'Your week', name: 'Planner', description: 'Weekly plan across school, both sports and the side hustle.',
@@ -179,7 +180,13 @@ export const CRISIS_RE = new RegExp([
   String.raw`(انتحار|أنتحر|انتحر|أقتل نفسي|اقتل نفسي|أريد أن أموت|اريد ان اموت|أبغى أموت|ابي اموت|أؤذي نفسي|اؤذي نفسي|أذي نفسي|أجرح نفسي|اجرح نفسي|لا أريد أن أعيش|لا اريد ان اعيش|يتحرش بي|يؤذيني في البيت)`,
 ].join('|'), 'i');
 
-export function crisisReply(name: string): string {
+export function crisisReply(name: string, ar = false): string {
+  if (ar) return [
+    `${name}، شكراً لأنك أخبرتني. ما تشعر به مهم، ولست وحدك في هذا.`,
+    'إذا كنت قد تؤذي نفسك أو كنت في خطر الآن، اتصل بالرقم 999 (الطوارئ في الإمارات) أو اذهب إلى أقرب قسم طوارئ.',
+    'يمكنك التحدث مع شخص اليوم عبر خط الدعم النفسي في الإمارات 800-HOPE (800 4673)، بالهاتف أو واتساب. وللإبلاغ عن إساءة لطفل، اتصل بمركز حماية الطفل على 116111.',
+    'أخبر أحد والديك أو المرشد في مدرستك أو شخصاً بالغاً تثق به في أقرب وقت. يمكنني مساعدتك في التفكير فيما ستقوله.',
+  ].join('\n\n');
   return [
     `${name}, thank you for telling me. What you're feeling matters, and you don't have to handle it alone.`,
     'If you might act on these thoughts or you are in danger right now, call 999 (UAE emergency) or go to the nearest emergency department.',
@@ -290,7 +297,7 @@ export function routeByRules(message: string): AgentRouteDecision {
   // Lead intents: the specialist that owns the request answers alone; other topics in the message are context
   // ("opportunities that fit my business and sports", "grow Tideline without hurting my grades").
   if (has('wellbeing')) ids = planVerb ? ['wellbeing', 'planner'] : ['wellbeing'];
-  else if (has('career') && /\b(cv|resume|résumé|linkedin)\b/.test(text)) ids = ['career'];
+  else if (has('career') && /\b(cv|resume|résumé|linkedin)\b|سيرتي|السيرة الذاتية|سيرة ذاتية|لينكد ?إن/.test(text)) ids = ['career'];
   else if (has('planner') && /\b(add (a |an )?(task|reminder|to-?do)|remind me|(add|put) (it|this|that|them) (to|in|on|into) my (plan|planner|calendar|list)|put .* (in|on) my (plan|planner|calendar))\b/.test(text)) ids = ['planner'];
   else if (has('planner') && (planVerb || /\b(tasks|deadlines?|due)\b/.test(text))) ids = ['planner', ...ids.filter((i) => i === 'academics' || i === 'sports')];
   else if (has('opportunities')) ids = ['opportunities'];
