@@ -14,7 +14,7 @@ Murshid is an AI agent that runs a UAE high-school student's week. It reads thei
 |---|---|
 | **Live demo** | **https://murshid-beta.vercel.app/judges**: no sign-up, three seats (student, teacher, school admin) |
 | **Demo video** | *Link to be added* |
-| **Test results** | 37 / 37 agent tasks pass; 967 automated tests pass. Details: [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
+| **Test results** | 37 / 37 agent tasks pass; 974 automated tests pass. Details: [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
 | **Code** | This repository. MIT licence ([`LICENSE`](LICENSE)) |
 
 Every student, teacher and school in the demo is fictional. The demo seats only open made-up data, never a real account.
@@ -55,10 +55,10 @@ flowchart LR
 | | |
 |---|---|
 | Agent tasks | **37 / 37 pass (100%)**; 29 / 37 on the first run. 16 categories, 5 students, English and Arabic |
-| Time per task | Median 10 ms without a model (95th percentile 59 ms) |
+| Time per task | Median 8 ms without a model (95th percentile 35 ms) |
 | Cost per task | US$0 (free models; safety replies and lookups use no model) |
 | A person steps in | 8 of 37 replies send the student to a person, all of them crisis, medicine or wellbeing cases; 0 of 29 ordinary tasks |
-| Automated tests | 967 passing across 14 packages, run in CI on every push |
+| Automated tests | 974 passing across 14 packages, run in CI on every push |
 
 One failure and its fix, and how each number was measured: [`docs/EVIDENCE.md`](docs/EVIDENCE.md). Every case: [`docs/evidence/agent-eval.md`](docs/evidence/agent-eval.md).
 

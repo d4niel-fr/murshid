@@ -74,21 +74,32 @@ export interface OrchestratorOptions {
 export interface OrchestratorInput {
   message: string;
   history?: { role: 'user' | 'assistant'; content: string }[];
-  student: { id: string; name: string; grade: number; today: string; weekday?: string };
+  /** nameAr: the name to use in replies to Arabic messages */
+  student: { id: string; name: string; nameAr?: string; grade: number; today: string; weekday?: string };
   onEvent?: (e: OrchestratorEvent) => void | Promise<void>;
   /** force specific agents (tests, admin tools) */
   agents?: SubAgentId[];
 }
 
 const AR = /[\u0600-\u06FF]/;
+/** Section headings when a reply to an Arabic message merges several specialists. */
+const TOPIC_AR: Record<SubAgentId, string> = {
+  academics: 'دراستك', sports: 'التدريب', opportunities: 'الفرص', career: 'السيرة الذاتية', planner: 'أسبوعك',
+  business: 'مشروعك الجانبي', wellbeing: 'الاهتمام بنفسك', general: 'نظرة عامة',
+};
 const MAX_DATA_CHARS = 7000;
 
 function compact(x: unknown, max = MAX_DATA_CHARS): string {
   const s = JSON.stringify(x, (_k, v) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v));
   return s.length > max ? `${s.slice(0, max)}…(truncated)` : s;
 }
-const summaryOf = (x: unknown): string | null =>
-  x && typeof x === 'object' && typeof (x as { summary?: unknown }).summary === 'string' ? (x as { summary: string }).summary : null;
+/** A tool's one-line summary; for Arabic messages its `summaryAr` when the tool gives one. */
+const summaryOf = (x: unknown, ar = false): string | null => {
+  if (!x || typeof x !== 'object') return null;
+  const r = x as { summary?: unknown; summaryAr?: unknown };
+  if (ar && typeof r.summaryAr === 'string') return r.summaryAr;
+  return typeof r.summary === 'string' ? r.summary : null;
+};
 const uiOf = (x: unknown): UiCall[] => {
   if (!x || typeof x !== 'object') return [];
   const ui = (x as { ui?: unknown }).ui;
@@ -128,11 +139,12 @@ export class Orchestrator {
     const t0 = Date.now();
     const emit = async (e: OrchestratorEvent) => { try { await input.onEvent?.(e); } catch { /* listener errors never break a turn */ } };
     const lang: 'en' | 'ar' = AR.test(input.message) ? 'ar' : 'en';
+    if (lang === 'ar' && input.student.nameAr) input = { ...input, student: { ...input.student, name: input.student.nameAr } };
 
     if (CRISIS_RE.test(input.message)) {
       const route: AgentRouteDecision = { agents: ['wellbeing'], reason: 'safety: crisis language', router: 'safety' };
       await emit({ type: 'route', agents: route.agents, names: [SUB_AGENTS.wellbeing.name], reason: route.reason, router: route.router });
-      const text = crisisReply(input.student.name);
+      const text = crisisReply(input.student.name, lang === 'ar');
       const trace: AgentTrace = { agent: 'wellbeing', name: SUB_AGENTS.wellbeing.name, model: null, modelsTried: [], ms: 0, fallback: false, rounds: 0, tools: [], text };
       await emit({ type: 'agent-done', agent: 'wellbeing', name: trace.name, ms: 0, fallback: false, model: null });
       return { text, sections: [{ agent: 'wellbeing', name: trace.name, topic: SUB_AGENTS.wellbeing.topic, text }], uiCalls: [], route, agents: [trace], generatedBy: 'rules', fallback: false, safety: 'crisis', lang, ms: Date.now() - t0 };
@@ -163,11 +175,11 @@ export class Orchestrator {
     // compound requests: the first (lead) agent owns any writes; the others advise with read + UI tools only,
     // so one request never creates the same task three times
     const results = await Promise.all(route.agents.map((id, i) => this.runAgent(SUB_AGENTS[id], input, emit, i > 0 ? SUB_AGENTS[route.agents[0]!].name : null)));
-    const sections = results.map((r) => ({ agent: r.trace.agent, name: r.trace.name, topic: SUB_AGENTS[r.trace.agent].topic, text: r.trace.text }));
+    const sections = results.map((r) => ({ agent: r.trace.agent, name: r.trace.name, topic: lang === 'ar' ? TOPIC_AR[r.trace.agent] : SUB_AGENTS[r.trace.agent].topic, text: r.trace.text }));
     const uiCalls = dedupeUi(results.flatMap((r) => r.ui));
     const text = sections.length === 1
       ? sections[0]!.text
-      : [`Here's what I put together, ${input.student.name}:`, ...sections.map((s) => `**${s.topic}**\n${s.text}`)].join('\n\n');
+      : [lang === 'ar' ? `إليك ما جهزته يا ${input.student.name}:` : `Here's what I put together, ${input.student.name}:`, ...sections.map((s) => `**${s.topic}**\n${s.text}`)].join('\n\n');
     const anyAi = results.some((r) => !r.trace.fallback && r.trace.model);
     return {
       text, sections, uiCalls, route, agents: results.map((r) => r.trace),
@@ -305,7 +317,8 @@ export class Orchestrator {
 
     // ---------- rule-based fallback (no provider, or every model failed) ----------
     const parts: string[] = [];
-    const summaries = agent.prefetch.map((n) => summaryOf(data[n])).filter((x): x is string => Boolean(x));
+    const ar = AR.test(input.message);
+    const summaries = agent.prefetch.map((n) => summaryOf(data[n], ar)).filter((x): x is string => Boolean(x));
     const action = agent.fallbackAction?.find((a) => a.when.test(input.message));
     if (action) {
       const tool = action.tool;
@@ -317,7 +330,7 @@ export class Orchestrator {
         result = r.result;
         ui.push(...uiOf(result));
       }
-      const s = summaryOf(result);
+      const s = summaryOf(result, ar);
       if (s) parts.push(s);
     }
     parts.push(...summaries);
@@ -330,7 +343,6 @@ export class Orchestrator {
       if (first) ui.push({ name: 'render_chart', args: { area: first, range: 'year' } });
     }
     if (agent.id === 'opportunities') ui.push({ name: 'show_opportunities', args: { limit: 3 } });
-    const ar = AR.test(input.message);
     if (agent.id === 'wellbeing') {
       const sleep = /\b(sleep\w*|insomnia|bed ?time|awake|nap\w*)\b|نوم|أنام|انام|السهر/i.test(input.message);
       const stressed = /\b(stress\w*|anxi\w*|overwhelm\w*|burn(ed|t)? ?out|sad|lonely|worr\w*|panic\w*|can'?t cope|pressure|too much|upset|cry\w*|down|low)\b|توتر|متوتر|قلق|ضغط|مضغوط|حزين|خائف|خايف|وحيد|زعلان/i.test(input.message);
@@ -346,8 +358,6 @@ export class Orchestrator {
       parts.splice(0, parts.length, ar
         ? 'لا أستطيع الإجابة عن هذا السؤال بدقة الآن. أنا أساعدك في دراستك، والرياضة، والفرص، وسيرتك الذاتية، وتخطيط أسبوعك، ومشروعك، وكيف تشعر. جرّب: "خطط أسبوعي" أو "كيف حالي في الرياضيات؟"'
         : "I can't answer that one well right now: I'm built for your school life. I can help with your studies, sport, opportunities, your CV, planning your week, your side project and how you're feeling. Try \"Plan my week\" or \"How am I doing in maths?\"");
-    } else if (ar && parts.length && agent.id === 'planner') {
-      parts.unshift('جهزت لك ما طلبت. التفاصيل أدناه:');
     }
     const text = parts.join('\n\n') || (ar ? 'لم أستطع الوصول إلى النماذج الآن، لكن بياناتك بأمان. اسألني عن درجاتك أو تدريبك أو الفرص أو خطتك.' : "I couldn't reach my models just now, but your data is safe. Try asking about your grades, training, opportunities, plan or business.");
     return finish(text, { fallback: true, modelsTried, ...(error ? { error } : {}) });

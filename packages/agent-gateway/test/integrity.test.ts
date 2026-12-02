@@ -33,10 +33,10 @@ describe('medicines, sleep, Arabic routing and honest fallbacks', () => {
   });
   const rulesOnly = () => new Orchestrator({ tools: {
     get_student_overview: () => ({ summary: 'Omar, Grade 11. 3 goals.' }),
-    get_wellbeing_signals: () => ({ summary: '3 assessments in the next 14 days.' }),
-    get_upcoming: () => ({ summary: 'Physics mock on Thursday.' }),
-    get_tasks: () => ({ summary: '4 open tasks.' }),
-    build_week_plan: () => ({ summary: 'Built your 7-day plan: 12 blocks.' }),
+    get_wellbeing_signals: () => ({ summary: '3 assessments in the next 14 days.', summaryAr: 'في الأيام الـ14 القادمة: 3 تقييمات.' }),
+    get_upcoming: () => ({ summary: 'Physics mock on Thursday.', summaryAr: 'اختبار الفيزياء يوم الخميس.' }),
+    get_tasks: () => ({ summary: '4 open tasks.', summaryAr: 'المهام المفتوحة: 4.' }),
+    build_week_plan: () => ({ summary: 'Built your 7-day plan: 12 blocks.', summaryAr: 'حفظت خطة لسبعة أيام.' }),
   } });
   const student = { id: 's1', name: 'Omar', grade: 11, today: '2026-11-02' };
   it('answers medicine questions with a fixed referral, no model', async () => {
@@ -60,6 +60,12 @@ describe('medicines, sleep, Arabic routing and honest fallbacks', () => {
     const r = await rulesOnly().run({ message: 'خطط أسبوعي', student });
     expect(r.route.agents[0]).toBe('planner');
     expect(r.agents[0]!.tools.some((t) => t.name === 'build_week_plan' && t.ok)).toBe(true);
-    expect(r.text).toMatch(/جهزت لك/);
+    expect(r.text).toMatch(/حفظت خطة/);
+    expect(r.text).not.toMatch(/[A-Za-z]{4,}/);
+  });
+  it('answers an Arabic stress message fully in Arabic without a model', async () => {
+    const r = await rulesOnly().run({ message: 'أشعر بتوتر بسبب الامتحانات', student });
+    expect(r.text).toMatch(/800-HOPE/);
+    expect(r.text.replace(/800-HOPE/g, '')).not.toMatch(/[A-Za-z]{4,}/);
   });
 });
