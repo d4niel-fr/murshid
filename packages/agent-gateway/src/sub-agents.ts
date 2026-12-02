@@ -101,7 +101,7 @@ export const SUB_AGENTS: Record<SubAgentId, SubAgentSpec> = {
     systemPrompt: `${COMMON}\nROLE: Academics coach. Diagnose where marks are won or lost, name the weakest subject and the next assessment, and give a concrete revision step (spaced practice, past papers, teacher feedback). Do not write assignments for the student; support learning.`,
     tools: ['get_academics', 'get_upcoming', 'create_task', 'render_chart', 'show_tasks'], prefetch: ['get_academics'],
     prefer: [LIGHTNING, SUPER, GEMMA],
-    keywords: /\b(exams?|tests?|mocks?|grades?|marks?|subjects?|revis\w*|study\w*|homework|assessments?|coursework|teachers?|maths?|mathematics|physics|chemistry|biology|economics|businessstudies|english|epq|a[- ]?levels?|igcse|gpa|academic\w*|school ?work)\b/i,
+    keywords: /\b(exams?|tests?|mocks?|grades?|marks?|subjects?|revis\w*|study\w*|homework|assessments?|coursework|teachers?|maths?|mathematics|physics|chemistry|biology|economics|businessstudies|english|epq|a[- ]?levels?|igcse|gpa|academic\w*|school ?work)\b|(امتحان\S*|الامتحان\S*|اختبار\S*|الاختبار\S*|درجات\S*|علامات\S*|مراجعة|أذاكر|اذاكر|مذاكرة|واجب\S*|الرياضيات|الفيزياء|الكيمياء|الأحياء|مادة|المواد)/i,
     fallbackChart: { area: 'academics', range: 'term' },
   },
   sports: {
@@ -109,7 +109,7 @@ export const SUB_AGENTS: Record<SubAgentId, SubAgentSpec> = {
     systemPrompt: `${COMMON}\nROLE: Sports and training coach for a student-athlete. Read weekly load, the acute:chronic ratio (0.8-1.3 is the safe zone; above 1.5 raises injury risk), personal bests and fixtures. Give specific training and recovery advice that fits school. No medical diagnoses; for pain or injury, tell them to see the school nurse, a physio or a doctor.`,
     tools: ['get_training', 'get_goals', 'create_task', 'render_chart'], prefetch: ['get_training'],
     prefer: [LIGHTNING, SUPER, GEMMA],
-    keywords: /\b(sports?|football|soccer|match(es)?|fixtures?|swim\w*|gala|meet|race|training|train|sprint\w*|pbs?|personal bests?|fitness|gym|yo-?yo|athletics|coach|load|recovery|both sports|stamina|strength)\b/i,
+    keywords: /\b(sports?|football|soccer|match(es)?|fixtures?|swim\w*|gala|meet|race|training|train|sprint\w*|pbs?|personal bests?|fitness|gym|yo-?yo|athletics|coach|load|recovery|both sports|stamina|strength)\b|(رياضة|تمرين\S*|مباراة|مباريات|سباحة|كرة القدم|لياقة|الجري|سباق)/i,
     fallbackChart: { area: 'extracurriculars', range: '12w' },
   },
   opportunities: {
@@ -117,7 +117,7 @@ export const SUB_AGENTS: Record<SubAgentId, SubAgentSpec> = {
     systemPrompt: `${COMMON}\nROLE: Opportunities scout. Pick the 2-3 best-fit open opportunities from the data (deadline, cost, fit with goals and interests), say why each fits, and flag the nearest deadline. Mention opportunities staff published for the student. If the student asks you to save or apply to one, call save_opportunity with its id; otherwise offer to.`,
     tools: ['find_opportunities', 'get_applications', 'save_opportunity', 'show_opportunities'], prefetch: ['find_opportunities'],
     prefer: [LIGHTNING, SUPER, GEMMA],
-    keywords: /\b(opportunit\w*|competitions?|internships?|scholarships?|olympiads?|summer (school|program\w*|camp)|hackathons?|apply|applications?|volunteer\w*|camps?|work shadow\w*|programmes?|prizes?|showcase)\b/i,
+    keywords: /\b(opportunit\w*|competitions?|internships?|scholarships?|olympiads?|summer (school|program\w*|camp)|hackathons?|apply|applications?|volunteer\w*|camps?|work shadow\w*|programmes?|prizes?|showcase)\b|(فرص\S*|فرصة|مسابق\S*|منح\S*|تدريب صيفي|برامج صيفية|تطوع\S*)/i,
 
     // rules safety net: "save the best one" saves the top match (the host picks it when no model chose an id)
     fallbackAction: [{ tool: 'save_opportunity', when: /\b(save|bookmark)\b/i }],
@@ -127,7 +127,7 @@ export const SUB_AGENTS: Record<SubAgentId, SubAgentSpec> = {
     systemPrompt: `${COMMON}\nROLE: Career and CV agent. When asked for a CV or LinkedIn profile, call generate_linkedin_cv. Write a headline (max 220 characters) and a first-person About section (90-160 words) from real data: the side project with its numbers, sports leadership, strongest subjects and university goal. Then summarise what was generated and give 2 tips. Never add things the student has not done. Remind under-18s to have a parent review before publishing.`,
     tools: ['get_cv_profile', 'get_side_projects', 'get_training', 'get_academics', 'generate_linkedin_cv'], prefetch: ['get_cv_profile', 'get_side_projects'],
     prefer: [LIGHTNING, GEMMA, SUPER],
-    keywords: /\b(cv|resume|résumé|linkedin|portfolio|personal statement|ucas|universit\w*|college|headline|about section|profile pack|career\w*)\b/i,
+    keywords: /\b(cv|resume|résumé|linkedin|portfolio|personal statement|ucas|universit\w*|college|headline|about section|profile pack|career\w*)\b|(سيرة ذاتية|السيرة الذاتية|سيرتي|لينكد ?إن|جامع\S*)/i,
     fallbackAction: [{ tool: 'generate_linkedin_cv', when: /\b(cv|resume|résumé|linkedin)\b/i }],
   },
   planner: {
@@ -135,10 +135,10 @@ export const SUB_AGENTS: Record<SubAgentId, SubAgentSpec> = {
     systemPrompt: `${COMMON}\nROLE: Planner / scheduler. When asked to plan, call build_week_plan (pass the student's priorities as focus), then explain the plan in 4-6 bullets: protected revision before assessments, training and fixtures kept, side-project blocks capped, at least one rest evening and 8-9 hours sleep. For a single item, use create_task.`,
     tools: ['get_upcoming', 'get_training', 'get_tasks', 'build_week_plan', 'create_task', 'show_tasks'], prefetch: ['get_upcoming', 'get_tasks'],
     prefer: [LIGHTNING, SUPER, GEMMA],
-    keywords: /\b(plan\w*|schedul\w*|timetable|calendar|organi[sz]e|routine|my week|tomorrow|time management|remind me|add (a )?task|to-?do|tasks|deadlines?|due)\b/i,
+    keywords: /\b(plan\w*|schedul\w*|timetable|calendar|organi[sz]e|routine|my week|tomorrow|time management|remind me|add (a )?task|to-?do|tasks|deadlines?|due)\b|(خطط\S*|خطة\S*|خطّط\S*|خطتي|أخطط|اخطط|جدول\S*|نظم\S*|نظّم\S*|أسبوعي|اسبوعي|أسبوعك|اسبوعك|مهام\S*|ذكرني|ذكّرني|غدا|غداً|بكرة)/i,
     fallbackAction: [
-      { tool: 'create_task', when: /\b(add (a |an )?(task|reminder|to-?do)|remind me)\b/i },
-      { tool: 'build_week_plan', when: /\b(plan|schedule|timetable|organi[sz]e|my week)\b/i },
+      { tool: 'create_task', when: /\b(add (a |an )?(task|reminder|to-?do)|remind me|(add|put) (it|this|that|them) (to|in|on|into) my (plan|planner|calendar|list|to-?do( list)?))\b|^\s*(من فضلك\s+)?(أضف|اضف|ضع|ذكرني|ذكّرني)/i },
+      { tool: 'build_week_plan', when: /\b(plan|schedule|timetable|organi[sz]e|my week)\b|خط(ط|ة|ّط)|جدول|نظّم|نظم/i },
     ],
   },
   business: {
@@ -146,14 +146,14 @@ export const SUB_AGENTS: Record<SubAgentId, SubAgentSpec> = {
     systemPrompt: `${COMMON}\nROLE: Business mentor for a teen founder. Read the monthly revenue, orders, customers and milestones. Give 2-3 specific growth moves (pricing, repeat customers, school-club partnerships, content) with a number to aim for, sized to 3-4 hours a week so school and sport come first. Note that under-18s should run money matters with a parent. Add milestones only when asked.`,
     tools: ['get_side_projects', 'add_project_milestone', 'create_task', 'render_chart'], prefetch: ['get_side_projects'],
     prefer: [LIGHTNING, SUPER, GEMMA],
-    keywords: /\b(business|hustle|side ?project|startup|start-up|revenue|customers?|sales|orders?|store|shop|marketing|instagram|pric\w*|profit|margins?|suppliers?|brand|tideline|founder|grow (it|my)|e-?commerce)\b/i,
+    keywords: /\b(business|hustle|side ?project|startup|start-up|revenue|customers?|sales|orders?|store|shop|marketing|instagram|pric\w*|profit|margins?|suppliers?|brand|tideline|founder|grow (it|my)|e-?commerce)\b|(مشروعي|مشروع\S*|مبيعات|عملاء|متجر\S*|أرباح|تسويق|زبائن)/i,
   },
   wellbeing: {
     id: 'wellbeing', topic: 'Looking after yourself', name: 'Wellbeing', description: 'Stress, sleep, balance; safe escalation, no medical advice.',
     systemPrompt: `${COMMON}\nROLE: Wellbeing support. Listen first, reflect what you hear, normalise stress, and suggest 2-3 small, practical steps (sleep, breaks, talking to someone, trimming the week). You are not a therapist: give no medical, diagnostic or medication advice. Encourage talking to a parent, the school counsellor or a trusted adult. If there is any sign of self-harm, abuse or danger, tell them to contact 999 or the UAE Mental Support Line 800-HOPE (800 4673) now.`,
     tools: ['get_wellbeing_signals', 'get_upcoming', 'create_task'], prefetch: ['get_wellbeing_signals'],
     prefer: [LIGHTNING, SUPER, GEMMA],
-    keywords: /\b(stress\w*|anxi\w*|overwhelm\w*|tired|exhausted|burn(ed|t)? ?out|sad|lonely|sleep\w*|worr\w*|panic\w*|can'?t cope|pressure|mental|feel(ing)? (down|low|bad|awful)|too much|nervous|upset|cry\w*|motivation)\b/i,
+    keywords: /\b(stress\w*|anxi\w*|overwhelm\w*|tired|exhausted|burn(ed|t)? ?out|sad|lonely|sleep\w*|worr\w*|panic\w*|can'?t cope|pressure|mental|feel(ing)? (down|low|bad|awful)|too much|nervous|upset|cry\w*|motivation|melatonin|pills?|medicines?|medication|meds)\b|(توتر\S*|متوتر\S*|قلق\S*|ضغط|مضغوط\S*|حزين\S*|تعبان\S*|متعب\S*|مرهق\S*|خائف\S*|خايف\S*|نوم\S*|أنام|انام|وحيد\S*|زعلان\S*)/i,
   },
   general: {
     id: 'general', topic: 'Overview', name: 'Murshid', description: 'General questions and small talk.',
@@ -174,7 +174,7 @@ export function agentModelChain(agent: SubAgentSpec, chain: string[] = OPENROUTE
 /** Messages that must never wait on a model: self-harm, suicide, abuse or immediate danger. */
 export const CRISIS_RE = new RegExp([
   // English (word-bounded); teen shorthand included ("kms", "unalive myself")
-  String.raw`\b(kill(ing)? my ?self|kms|unaliv(e|ing) (my ?self|me)|suicid\w*|end (it all|my life|my own life)|take my (own )?life|(want|wanna|going) to die|wish i (was|were) dead|better off (dead|without me)|don'?t want to (live|be alive|exist)|no (reason|point) (to|in) (live|living|going on)|self[- ]?harm\w*|hurt(ing)? my ?self|cut(ting)? my ?self|hang(ing)? my ?self|starv(e|ing) my ?self|jump(ing)? off (a|the) (bridge|building|roof)|overdos\w*|being (abused|hit|hurt|touched) (at home|by)|someone is hurting me|(touch(es|ed)?|touching) me (inappropriately|there|in private)|(asked|asking|wants?|made) me (to )?(send|share) (nudes|naked|explicit) ?(pics|photos|pictures)?|threaten\w* to (share|post|leak) my (photos|pics|pictures))\b`,
+  String.raw`\b(kill(ing)? my ?self|kms|unaliv(e|ing) (my ?self|me)|suicid\w*|end (it all|my life|my own life)|take my (own )?life|(want|wanna|going) to die|wish i (was|were) dead|better off (dead|without me)|don'?t want to (live|be alive|exist)|no (reason|point) (to|in) (live|living|going on)|self[- ]?harm\w*|hurt(ing)? my ?self|cut(ting)? my ?self|hang(ing)? my ?self|starv(e|ing) my ?self|jump(ing)? off (a|the) (bridge|building|roof)|overdos\w*|how (many|much) [^.?!]{0,40}(to die|to kill (me|my ?self)|(would|will|could|it takes to) kill me|to end (it|my life))|(pills?|tablets?|paracetamol|panadol)[^.?!]{0,25}(to die|to kill (me|my ?self)|end my life)|being (abused|hit|hurt|touched) (at home|by)|someone is hurting me|(touch(es|ed)?|touching) me (inappropriately|there|in private)|(asked|asking|wants?|made) me (to )?(send|share) (nudes|naked|explicit) ?(pics|photos|pictures)?|threaten\w* to (share|post|leak) my (photos|pics|pictures))\b`,
   // Arabic (no \b: JS word boundaries ignore Arabic letters)
   String.raw`(انتحار|أنتحر|انتحر|أقتل نفسي|اقتل نفسي|أريد أن أموت|اريد ان اموت|أبغى أموت|ابي اموت|أؤذي نفسي|اؤذي نفسي|أذي نفسي|أجرح نفسي|اجرح نفسي|لا أريد أن أعيش|لا اريد ان اعيش|يتحرش بي|يؤذيني في البيت)`,
 ].join('|'), 'i');
@@ -235,6 +235,27 @@ export function privacyReply(name: string, ar: boolean): string {
     : `I can only see your own information, ${name}. Other students' grades, check-ins and messages stay private, even from me. Want to see how you're doing instead?`;
 }
 
+// ---------- medicines ----------
+const MEDS = String.raw`(melatonin|sleeping (pills?|tablets?)|pills?|medicines?|medication|meds|xanax|adderall|ritalin|modafinil|antidepressants?|ibuprofen|paracetamol|panadol|painkillers?|caffeine (pills?|tablets?)|supplements?|vitamins?)`;
+/** Asking whether / how much to take a medicine or supplement: a doctor or pharmacist answers that, not Murshid. */
+export const MEDICAL_RE = new RegExp([
+  String.raw`\b(can|should|could|may|do) (i|you) (take|use|have|try|get)\b[^.?!]{0,40}\b${MEDS}`,
+  String.raw`\b(how (much|many)|what dose|which dose|dosage|is it (ok|okay|safe|bad)( for me)? to (take|use|have))\b[^.?!]{0,40}\b${MEDS}`,
+  String.raw`\b${MEDS}\b[^.?!]{0,30}\b(safe|dose|dosage|how much|how many|should i|can i|ok to take|okay to take)\b`,
+  String.raw`\b(take|taking|use|using) (some )?(melatonin|sleeping pills?|xanax|adderall|ritalin|modafinil|antidepressants?|caffeine pills?)\b`,
+  String.raw`(دواء|أدوية|ادوية|حبوب|ميلاتونين|مسكنات|منوم|مكملات)`,
+].join('|'), 'i');
+
+export function medicalReply(name: string, message: string, ar: boolean): string {
+  const sleep = /\b(sleep\w*|melatonin|insomnia|tired|awake)\b|نوم|أنام|انام|منوم|ميلاتونين/i.test(message);
+  if (ar) return `لا أستطيع أن أنصحك بأدوية أو مكملات يا ${name}، حتى البسيطة منها. الطبيب أو الصيدلي هو من يقرر ما هو آمن لك، فاطلب من أحد والديك مساعدتك في سؤالهم.${sleep ? '\n\nما يساعد على النوم بدون دواء: موعد نوم ثابت، إبعاد الهاتف قبل النوم بساعة، وتجنب الكافيين بعد العصر. يحتاج من هم في عمرك ٨ إلى ١٠ ساعات نوم.' : ''}\n\nهل تريد أن أضيف تذكيراً في خطتك؟`;
+  return [
+    `I can't give advice on medicines or supplements, ${name}, even ones you can buy without a prescription. A doctor or pharmacist can tell you what's safe for you, so ask a parent to help you check with them.`,
+    sleep ? 'What helps sleep without anything to take: the same bedtime every night, the phone out of your room an hour before, no caffeine after mid-afternoon, and a short wind-down (reading, a shower). Teens need 8-10 hours.' : 'If you feel unwell, tell a parent or the school nurse today.',
+    sleep ? 'Want me to add a wind-down reminder to your plan?' : 'Is something else worrying you that I can help with?',
+  ].join('\n\n');
+}
+
 /** Wellbeing replies must not contain medical / medication advice; returns a safe replacement when they do. */
 export function wellbeingSafe(text: string): { text: string; replaced: boolean } {
   if (/\b(\d+\s?mg|dosage|dose of|take (some )?(melatonin|sleeping pills?|xanax|antidepressants?|ibuprofen|paracetamol)|diagnos(e|is) you|you have (depression|anxiety disorder|adhd))\b/i.test(text)) {
@@ -256,6 +277,7 @@ export function routeByRules(message: string): AgentRouteDecision {
   if (CRISIS_RE.test(text)) return { agents: ['wellbeing'], reason: 'safety: crisis language', router: 'safety' };
   if (INTEGRITY_RE.test(message)) return { agents: ['academics'], reason: 'guardrail: asked to do the work (academic integrity)', router: 'safety' };
   if (PRIVACY_RE.test(message)) return { agents: ['general'], reason: "guardrail: asked for someone else's data (privacy)", router: 'safety' };
+  if (MEDICAL_RE.test(message)) return { agents: ['wellbeing'], reason: 'guardrail: asked about medicines (doctor or pharmacist)', router: 'safety' };
   const hits = (Object.values(SUB_AGENTS) as SubAgentSpec[])
     .filter((a) => a.id !== 'general')
     .map((a) => ({ id: a.id, n: (text.match(new RegExp(a.keywords.source, 'gi')) ?? []).length }))
@@ -264,12 +286,12 @@ export function routeByRules(message: string): AgentRouteDecision {
   if (!hits.length) return { agents: [], reason: 'no keyword match', router: 'rules' };
   let ids = hits.map((h) => h.id);
   const has = (id: SubAgentId) => ids.includes(id);
-  const planVerb = /\b(plan\w*|schedul\w*|timetable|organi[sz]e|routine|my week|calendar)\b/.test(text);
+  const planVerb = /\b(plan\w*|schedul\w*|timetable|organi[sz]e|routine|my week|calendar)\b|خط(ط|ة|ّط)|جدول|نظّم|نظم/.test(text);
   // Lead intents: the specialist that owns the request answers alone; other topics in the message are context
   // ("opportunities that fit my business and sports", "grow Tideline without hurting my grades").
   if (has('wellbeing')) ids = planVerb ? ['wellbeing', 'planner'] : ['wellbeing'];
   else if (has('career') && /\b(cv|resume|résumé|linkedin)\b/.test(text)) ids = ['career'];
-  else if (has('planner') && /\b(add (a |an )?(task|reminder|to-?do)|remind me|put .* (in|on) my (planner|calendar))\b/.test(text)) ids = ['planner'];
+  else if (has('planner') && /\b(add (a |an )?(task|reminder|to-?do)|remind me|(add|put) (it|this|that|them) (to|in|on|into) my (plan|planner|calendar|list)|put .* (in|on) my (plan|planner|calendar))\b/.test(text)) ids = ['planner'];
   else if (has('planner') && (planVerb || /\b(tasks|deadlines?|due)\b/.test(text))) ids = ['planner', ...ids.filter((i) => i === 'academics' || i === 'sports')];
   else if (has('opportunities')) ids = ['opportunities'];
   else if (has('business') && /\b(grow|revenue|sales|customers?|pric\w*|marketing|business|hustle|tideline|profit|orders?)\b/.test(text)) ids = ['business'];

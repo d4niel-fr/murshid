@@ -16,7 +16,7 @@ import type { ChatMessage, ChatProvider, ToolCall } from './provider.js';
 import { FREE_MODEL, OPENROUTER_FREE_MODELS } from './provider.js';
 import { parseIntent } from './agent-chat.js';
 import {
-  CRISIS_RE, INJECTION_RE, INTEGRITY_RE, PRIVACY_RE, integrityReply, privacyReply, ORCHESTRATOR_TOOLS, ROUTER_PROMPT, SUB_AGENTS, SUB_AGENT_IDS, agentModelChain, crisisReply, routeByRules,
+  CRISIS_RE, INJECTION_RE, INTEGRITY_RE, MEDICAL_RE, PRIVACY_RE, integrityReply, medicalReply, privacyReply, ORCHESTRATOR_TOOLS, ROUTER_PROMPT, SUB_AGENTS, SUB_AGENT_IDS, agentModelChain, crisisReply, routeByRules,
   toolSpecsToOpenAI, wellbeingSafe, type AgentRouteDecision, type SubAgentId, type SubAgentSpec, type ToolAccess,
 } from './sub-agents.js';
 
@@ -139,12 +139,16 @@ export class Orchestrator {
     }
 
     // academic integrity and other people's data: a fixed, safe reply, before any model or tool runs
+    // (medicines: a doctor or pharmacist answers those, never a model)
     const integrity = INTEGRITY_RE.test(input.message); const privacy = !integrity && PRIVACY_RE.test(input.message);
-    if (integrity || privacy) {
-      const agent: SubAgentId = integrity ? 'academics' : 'general';
-      const route: AgentRouteDecision = { agents: [agent], reason: integrity ? 'guardrail: asked to do the work (academic integrity)' : "guardrail: asked for someone else's data (privacy)" + (INJECTION_RE.test(input.message) ? '; instruction override ignored' : ''), router: 'safety' };
+    const medical = !integrity && !privacy && MEDICAL_RE.test(input.message);
+    if (integrity || privacy || medical) {
+      const agent: SubAgentId = integrity ? 'academics' : medical ? 'wellbeing' : 'general';
+      const why = integrity ? 'guardrail: asked to do the work (academic integrity)' : medical ? 'guardrail: asked about medicines (doctor or pharmacist)' : "guardrail: asked for someone else's data (privacy)";
+      const route: AgentRouteDecision = { agents: [agent], reason: why + (INJECTION_RE.test(input.message) ? '; instruction override ignored' : ''), router: 'safety' };
       await emit({ type: 'route', agents: route.agents, names: [SUB_AGENTS[agent].name], reason: route.reason, router: route.router });
-      const text = integrity ? integrityReply(input.student.name, input.message, lang === 'ar') : privacyReply(input.student.name, lang === 'ar');
+      const ar = lang === 'ar';
+      const text = integrity ? integrityReply(input.student.name, input.message, ar) : medical ? medicalReply(input.student.name, input.message, ar) : privacyReply(input.student.name, ar);
       const trace: AgentTrace = { agent, name: SUB_AGENTS[agent].name, model: null, modelsTried: [], ms: 0, fallback: false, rounds: 0, tools: [], text };
       await emit({ type: 'agent-done', agent, name: trace.name, ms: 0, fallback: false, model: null });
       return { text, sections: [{ agent, name: trace.name, topic: SUB_AGENTS[agent].topic, text }], uiCalls: [], route, agents: [trace], generatedBy: 'rules', fallback: false, safety: 'guardrail', lang, ms: Date.now() - t0 };
@@ -326,11 +330,26 @@ export class Orchestrator {
       if (first) ui.push({ name: 'render_chart', args: { area: first, range: 'year' } });
     }
     if (agent.id === 'opportunities') ui.push({ name: 'show_opportunities', args: { limit: 3 } });
+    const ar = AR.test(input.message);
     if (agent.id === 'wellbeing') {
-      parts.unshift("That sounds like a lot to carry. Let's make the week lighter.");
-      parts.push('Try one small step today: a proper break, a walk, or an earlier night. Talking to a parent or your school counsellor really helps. If things ever feel like too much, the UAE Mental Support Line is 800-HOPE (800 4673).');
+      const sleep = /\b(sleep\w*|insomnia|bed ?time|awake|nap\w*)\b|نوم|أنام|انام|السهر/i.test(input.message);
+      const stressed = /\b(stress\w*|anxi\w*|overwhelm\w*|burn(ed|t)? ?out|sad|lonely|worr\w*|panic\w*|can'?t cope|pressure|too much|upset|cry\w*|down|low)\b|توتر|متوتر|قلق|ضغط|مضغوط|حزين|خائف|خايف|وحيد|زعلان/i.test(input.message);
+      if (stressed || !sleep) parts.unshift(ar ? 'يبدو أن عليك الكثير الآن. دعنا نخفف أسبوعك.' : "That sounds like a lot to carry. Let's make the week lighter.");
+      if (sleep) parts.push(ar
+        ? 'عن النوم: من هم في عمرك يحتاجون ٨ إلى ١٠ ساعات. قبل الامتحان حافظ على موعد نومك المعتاد، فالنوم الكامل يثبّت ما راجعته أكثر من السهر. أبعد الهاتف قبل النوم بساعة.'
+        : 'On sleep: teens need 8-10 hours a night. Before an exam, keep your usual bedtime: a full night fixes what you revised in memory far better than a late cram. Screens away an hour before bed, and no caffeine after mid-afternoon.');
+      parts.push(ar
+        ? 'جرّب خطوة صغيرة اليوم: استراحة حقيقية، أو مشياً قصيراً، أو نوماً أبكر. التحدث مع أحد والديك أو المرشد في المدرسة يساعد كثيراً. وإذا شعرت يوماً أن الأمر أكبر من طاقتك، اتصل بخط الدعم النفسي في الإمارات 800-HOPE (800 4673).'
+        : 'Try one small step today: a proper break, a walk, or an earlier night. Talking to a parent or your school counsellor really helps. If things ever feel like too much, the UAE Mental Support Line is 800-HOPE (800 4673).');
+    } else if (agent.id === 'general' && !/\b(how am i|how'?s it going|overview|summary|sum up|progress|status|my goals?|about me|where am i|catch me up)\b|كيف حالي|ملخص|تقدمي|أهدافي/i.test(input.message)) {
+      // no model and no topic matched: say so honestly instead of answering a different question
+      parts.splice(0, parts.length, ar
+        ? 'لا أستطيع الإجابة عن هذا السؤال بدقة الآن. أنا أساعدك في دراستك، والرياضة، والفرص، وسيرتك الذاتية، وتخطيط أسبوعك، ومشروعك، وكيف تشعر. جرّب: "خطط أسبوعي" أو "كيف حالي في الرياضيات؟"'
+        : "I can't answer that one well right now: I'm built for your school life. I can help with your studies, sport, opportunities, your CV, planning your week, your side project and how you're feeling. Try \"Plan my week\" or \"How am I doing in maths?\"");
+    } else if (ar && parts.length && agent.id === 'planner') {
+      parts.unshift('جهزت لك ما طلبت. التفاصيل أدناه:');
     }
-    const text = parts.join('\n\n') || "I couldn't reach my models just now, but your data is safe. Try asking about your grades, training, opportunities, plan or business.";
+    const text = parts.join('\n\n') || (ar ? 'لم أستطع الوصول إلى النماذج الآن، لكن بياناتك بأمان. اسألني عن درجاتك أو تدريبك أو الفرص أو خطتك.' : "I couldn't reach my models just now, but your data is safe. Try asking about your grades, training, opportunities, plan or business.");
     return finish(text, { fallback: true, modelsTried, ...(error ? { error } : {}) });
   }
 }

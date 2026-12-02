@@ -7,6 +7,21 @@ which settings are still missing (names only, never values).
 
 Never put a key in the code or in a chat. Keys marked *server* must only be set for the API.
 
+## Before judging: the beta checklist
+
+For the Create AI Agents judges (live until 6 May 2027), in Vercel → the beta project → Settings → Environment Variables:
+
+1. **Models**: `GATEWAY_MODE=openrouter` and `OPENROUTER_API_KEY` (openrouter.ai → Keys). Add about US$10 of credit on
+   OpenRouter: free models stay free, and the credit raises the daily limit from about 50 to 1,000 requests. Without a
+   key the agent still works, on rules.
+2. **Sign-in**: the Supabase settings in section 1, with `AUTH_MODE=jwt`. Leave `PUBLIC_DEMO` empty so the demo seats
+   work with no sign-up.
+3. **Admin passcode**: leave `ADMIN_PASSCODE` empty, or put it in the submission notes: when set, the school admin
+   seat asks for it.
+4. Redeploy, then open `/judges` in a private window and try each seat and each guardrail test. Check **Portal →
+   Integrations** shows the model and Supabase as *Live*.
+5. Run `node scripts/check-links.mjs https://YOUR-DOMAIN`.
+
 ## 1. Supabase (database, files, sign-in)
 
 1. Create a Supabase project in the region closest to your users.
@@ -21,7 +36,8 @@ Never put a key in the code or in a chat. Keys marked *server* must only be set 
 |---|---|---|
 | `SUPABASE_URL` | API (server) | Project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | API (server only) | Saves state and files. Never in the web apps. |
-| `AUTH_MODE=jwt` | API | Accept only real sign-ins (no demo headers) |
+| `AUTH_MODE=jwt` | API | Real sign-ins. The public judge demo still works next to them (see `PUBLIC_DEMO`), but it only ever opens the fictional demo school and students |
+| `PUBLIC_DEMO` | API | Leave empty to keep the no-sign-up demo seats on `/judges`. Set to `off` to turn them off (after the judging period) |
 | `SUPABASE_JWT_SECRET` | API (server) | Only for older projects with a shared JWT secret; newer projects need nothing (the API reads the project's public keys) |
 | `PLATFORM_ADMIN_EMAILS` | API | Comma-separated emails of Murshid's own admins |
 | `NEXT_PUBLIC_SUPABASE_URL` | web + admin | Same project URL |
@@ -103,7 +119,7 @@ Each service has its own age rules (Fitbit and Strava: 13 and over).
 | `SURVEY_ADMIN_CODE` | API | Any long random string; lets Murshid admins read survey results (also run `supabase/survey.sql`) |
 | `INBOX_WEBHOOK_SECRET`, `INBOX_DOMAIN` | API | Only if you set up email forwarding of school emails (an email provider's inbound webhook) |
 | `CORS_ORIGINS` | API | Only if the apps are on different domains from the API |
-| `ADMIN_PASSCODE` | API | Leave empty in production (it guards the public demo only) |
+| `ADMIN_PASSCODE` | API | Asks for a passcode before admin pages (school admin, survey results, AI status). Leave empty for judging, or share it with judges |
 | `TURNSTILE_SECRET_KEY` | API | Leave empty for now: the forms do not show Cloudflare's widget yet |
 
 `TRUST_PROXY` needs no setting on Vercel (it is detected).

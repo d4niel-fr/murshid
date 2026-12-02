@@ -41,6 +41,7 @@ export const GUARDRAILS = [
   'Writes are limited to the student\'s own planner, calendar and saved items, and every write is audit-logged.',
   'Chat tools never send or post anything outside Murshid; publishing (e.g. a LinkedIn post) is blocked in code until the student approves that exact draft.',
   'Crisis language skips the models and returns a fixed safe reply with UAE helplines.',
+  "Requests to do graded work, questions about medicines and requests for another student's data get fixed, safe replies before any model runs.",
 ];
 
 const ROUTER_NAMES: Record<string, string> = {
@@ -66,7 +67,9 @@ export function chatTrace(message: string, r: Pick<OrchestratorResult, 'route' |
   const goal = r.safety === 'crisis'
     ? 'Recognised that the student may be in distress: give a safe, supportive reply with helplines.'
     : r.safety === 'guardrail'
-      ? (/integrity/.test(r.route.reason) ? 'Asked to do the work itself: coach the student to do it, never hand in work for them.' : "Asked for someone else's information: explain that only the student's own data is visible.")
+      ? (/integrity/.test(r.route.reason) ? 'Asked to do the work itself: coach the student to do it, never hand in work for them.'
+        : /medicine/.test(r.route.reason) ? 'Asked about medicines: send the student to a doctor, pharmacist or parent, and help with what is safe (sleep habits, the plan).'
+          : "Asked for someone else's information: explain that only the student's own data is visible.")
       : `"${short(message)}": understood as ${topics.join(' + ') || 'a general question'}.`;
   const plan: string[] = [`Route the request with ${ROUTER_NAMES[r.route.router] ?? r.route.router} (${r.route.reason}).`];
   for (const [i, a] of r.agents.entries()) {

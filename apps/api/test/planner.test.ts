@@ -128,3 +128,12 @@ describe('GET /planner/week', () => {
     expect((await aisha('GET', '/planner/week?start=next-week')).status).toBe(400);
   });
 });
+
+describe('tasks the agent reads from a message', () => {
+  it('keeps the task and drops the instruction around it', async () => {
+    const { taskFromMessage } = await import('../src/v1/agent-tools');
+    expect(taskFromMessage('I need to finish my essay by Friday, add it to my plan', '2026-10-12')).toEqual({ title: 'Finish my essay', date: '2026-10-16', time: '17:00' });
+    expect(taskFromMessage('put this in my calendar: physics past paper on Wednesday', '2026-10-12').title).toBe('Physics past paper');
+    expect(taskFromMessage('Add a task to revise chemistry tomorrow at 5pm', '2026-10-12')).toEqual({ title: 'Revise chemistry', date: '2026-10-13', time: '17:00' });
+  });
+});

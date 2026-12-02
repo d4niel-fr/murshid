@@ -49,14 +49,27 @@ export function parseTime(input: unknown, fallback = '18:00'): string {
 }
 
 /** Deterministic extraction for the rule fallback: "add a task to email my coach tomorrow at 5pm". */
+const AR_DAYS: [RegExp, string][] = [
+  [/(يوم )?(الأحد|الاحد)/, 'sunday'], [/(يوم )?(الاثنين|الإثنين)/, 'monday'], [/(يوم )?الثلاثاء/, 'tuesday'], [/(يوم )?(الأربعاء|الاربعاء)/, 'wednesday'],
+  [/(يوم )?الخميس/, 'thursday'], [/(يوم )?الجمعة/, 'friday'], [/(يوم )?السبت/, 'saturday'], [/(غداً|غدا|بكرة|بكره)/, 'tomorrow'], [/اليوم/, 'today'],
+];
+
 export function taskFromMessage(message: string, today: string): { title: string; date: string; time: string } {
-  const m = message.trim();
+  let m = message.trim();
+  if (/[\u0600-\u06FF]/.test(m)) {
+    // Arabic: "أضف إنهاء مقالي يوم الجمعة إلى خطتي" → "إنهاء مقالي" on Friday
+    m = m.replace(/^(من فضلك\s+)?(أضف|اضف|ضع|ذكرني|ذكّرني)( مهمة)?\s*(ب|بـ)?\s*/, '').replace(/\s*(إلى|الى|في|على) (خطتي|جدولي|مهامي|تقويمي)\s*/, ' ');
+    for (const [re, en] of AR_DAYS) if (re.test(m)) { m = `${m.replace(re, '').trim()} on ${en}`; break; }
+  }
   const timeM = /\bat (\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\b/i.exec(m);
   const dayM = /\b(today|tonight|tomorrow|(?:next |this |on )?(?:sun|mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?)(?:day)?|in \d{1,2} days?|\d{4}-\d{2}-\d{2})\b/i.exec(m);
   let title = m
+    // "…, add it to my plan" / "put this in my calendar": the instruction, not the task
+    .replace(/[,;]?\s*(and\s+)?(please\s+)?(add|put) (it|this|that|them) (to|in|on|into) my (plan|planner|calendar|list|to-?do( list)?)\b/i, '')
     .replace(/^(please\s+)?(can you\s+)?(add (a |an )?(task|reminder|to-?do)( to| for| that)?|remind me( to)?)\s*/i, '')
+    .replace(/^(i (need|have|want|must|should) to|i'?ve got to|i gotta)\s+/i, '')
     .replace(timeM?.[0] ?? '\u0000', '').replace(dayM?.[0] ?? '\u0000', '')
-    .replace(/\s+(on|at|for)\s*$/i, '').replace(/[.!?\s]+$/, '').replace(/\s{2,}/g, ' ').trim();
+    .replace(/\s+(on|at|for|by|before)\s*([,.!?]|$)/i, '$2').replace(/[,.!?\s]+$/, '').replace(/^[:;,\-–\s]+/, '').replace(/\s{2,}/g, ' ').trim();
   if (!title) title = 'Task';
   let date = today;
   try { if (dayM) date = parseDay(dayM[1]!.replace(/^on /i, ''), today); } catch { /* keep today */ }
@@ -209,7 +222,7 @@ export function createAgentTools(env: ToolEnv): Record<string, ToolHandler> {
       const usual = Math.round(t.reduce((s, a) => s + a.weeklyLoad.slice(0, -2).reduce((x, w) => x + w.minutes, 0) / Math.max(1, a.weeklyLoad.length - 2), 0));
       const overdue = tasks(v, 'overdue').length;
       return {
-        summary: `${up.length} assessments in the next 14 days; ${Math.round(lastWeek / 6) / 10}h of training last week (usual ${Math.round(usual / 6) / 10}h); ${overdue} overdue tasks; ${v.profile.studyStreakDays}-day study streak.`,
+        summary: `${up.length} assessments in the next 14 days; ${Math.round(lastWeek / 6) / 10}h of training last week (usual ${Math.round(usual / 6) / 10}h); ${plural(overdue, 'overdue task')}; ${v.profile.studyStreakDays}-day study streak.`,
         assessmentsNext14d: up.map((u) => ({ title: u.title, date: u.date })), trainingMinutesLastWeek: lastWeek, usualTrainingMinutes: usual, overdueTasks: overdue,
         projects: v.record.projects.filter((p) => p.status === 'active').map((p) => p.name),
         note: 'Signals only. No medical data is stored.',
