@@ -20,6 +20,7 @@
  *             GET  /teacher/classes/:id/gradebook?format=json|csv
  */
 import { HTTPException } from 'hono/http-exception';
+import { demoRequest } from '../lib/demo';
 import { z } from 'zod';
 import type { Ctx } from '../lib/context';
 import type { Api } from '../lib/router';
@@ -87,7 +88,7 @@ export function registerClassroom(api: Api, schools: SchoolStore, store: DemoSto
   }
   const isStaffRequest = async (c: Ctx) => {
     const whoami = c.get('deps').whoami;
-    if (!whoami || (c.get('deps').config.authMode === 'dev' && !c.req.header('authorization'))) return Boolean(c.req.header('x-dev-role'));
+    if (!whoami || demoRequest(c)) return Boolean(c.req.header('x-dev-role'));
     const me = await whoami(c);
     return me.role === 'teacher' || me.role === 'school_admin';
   };

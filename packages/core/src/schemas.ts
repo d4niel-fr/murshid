@@ -12,7 +12,7 @@ export const Timestamp = z.string().datetime({ offset: true });
 /** Calendar date YYYY-MM-DD (Postgres `date`). */
 export const IsoDate = z.string().date();
 export const Grade = z.number().int().min(6).max(13);
-export const Json = z.record(z.unknown());
+export const Json = z.record(z.string(), z.unknown());
 /** Raw OAuth tokens never enter the DB: only a vault reference ("vault:..." or a vault secret uuid). */
 export const VaultRef = z
   .string()

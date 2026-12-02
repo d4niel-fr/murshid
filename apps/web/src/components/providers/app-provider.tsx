@@ -107,9 +107,11 @@ export function AppProvider({ initialPrefs, children }: { initialPrefs: Prefs; c
   const [personaStudent, setPersonaStudent] = useState<{ id: string; who: Pick<MockWorld['dashboard']['student'], 'firstName' | 'lastName' | 'nameAr' | 'classLabel' | 'school' | 'grade'> } | null>(null);
   // signed-in product: the person's own world (their name, nothing invented) under whatever the API returns
   const [account, setAccount] = useState<Account | null>(null);
-  const baseWorld = useMemo(() => mergeWorld(authEnabled
+  // the judge demo (sign-in on, demo student picked) shows the demo world, not an empty account
+  const liveAccount = authEnabled && !prefs.persona;
+  const baseWorld = useMemo(() => mergeWorld(liveAccount
     ? emptyWorld(band, { name: account?.me.name, grade: account?.student?.grade ?? null, school: account?.licence?.orgName ?? null })
-    : mockWorld(band, undefined, prefs.persona), user), [band, user, prefs.persona, account]);
+    : mockWorld(band, undefined, prefs.persona), user), [band, user, prefs.persona, account, liveAccount]);
   const world = useMemo<MockWorld>(() => {
     if (!prefs.persona || personaStudent?.id !== prefs.persona) return baseWorld;
     return { ...baseWorld, dashboard: { ...baseWorld.dashboard, student: { ...baseWorld.dashboard.student, ...personaStudent.who } } };
@@ -167,7 +169,7 @@ export function AppProvider({ initialPrefs, children }: { initialPrefs: Prefs; c
     t: (k) => translate(locale, k),
     tx: (en, ar) => (locale === 'ar' ? ar : en),
     bt: (k, vars) => bandT(band, k, locale, vars),
-    world, client, user, update, resetUser, toast, apiStatus, reportSource, hydrated, live: authEnabled, account, setAccount,
+    world, client, user, update, resetUser, toast, apiStatus, reportSource, hydrated, live: liveAccount, account, setAccount,
   }), [prefs, setPrefs, band, locale, world, client, user, update, resetUser, toast, apiStatus, reportSource, hydrated, account]);
 
   return (

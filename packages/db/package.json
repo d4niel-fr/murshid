@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@murshid/core": "workspace:*",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",

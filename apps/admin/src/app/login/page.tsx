@@ -41,7 +41,7 @@ export default function LoginPage() {
     setError(null); setBusy(a.id);
     try {
       const r = await api<{ user: MsAccount; org: { id: string; name: string }; session: { role: 'teacher' | 'school_admin'; headers: Record<string, string> } }>('/auth/microsoft/callback', { method: 'POST', body: { code: a.code }, as: 'public' });
-      setSession({ role: r.session.role, name: r.user.name, email: r.user.email, orgId: r.org.id, orgName: r.org.name, headers: r.session.headers });
+      setSession({ role: r.session.role, name: r.user.name, email: r.user.email, orgId: r.org.id, orgName: r.org.name, headers: r.session.headers, demo: true });
       router.push(r.session.role === 'teacher' ? '/teacher' : '/school');
     } catch (e) { setError((e as Error).message); setBusy(null); }
   };
@@ -50,7 +50,7 @@ export default function LoginPage() {
   const [demo, setDemo] = useState<string | null>(null);
   useEffect(() => { setDemo(new URLSearchParams(window.location.search).get('demo')); }, []);
   useEffect(() => {
-    if (authEnabled || !demo || access === 'checking') return;
+    if (!demo || access === 'checking') return;
     let on = true;
     (async () => {
       try {
@@ -105,7 +105,21 @@ export default function LoginPage() {
 
       <section className="flex items-center justify-center p-6">
         <div className="w-full max-w-[420px]">
-          {authEnabled ? <LiveSignIn /> : step === 'passcode' ? (
+          {authEnabled && step === 'start' ? (
+            <>
+              <LiveSignIn />
+              {/* judges and visitors: the fictional demo school, no account needed */}
+              <div className="mt-8 border-t border-[var(--border)] pt-6">
+                <p className="text-sm font-medium">Just looking? Try the demo school</p>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">Fictional teachers and students, no sign-up.</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <button onClick={() => setDemo('teacher')} disabled={Boolean(demo)} className="h-11 rounded-full border border-[var(--border)] text-sm font-medium hover:border-[var(--text)]">Teacher demo</button>
+                  <button onClick={() => setDemo('admin')} disabled={Boolean(demo)} className="h-11 rounded-full border border-[var(--border)] text-sm font-medium hover:border-[var(--text)]">School admin demo</button>
+                </div>
+              </div>
+              <ErrorBox error={error} />
+            </>
+          ) : step === 'passcode' ? (
             <>
               <button onClick={() => { setStep('start'); setPendingAdmin(null); }} className="mb-5 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[var(--text-muted)] hover:text-[var(--text)]"><ArrowLeft className="size-3.5" />Back</button>
               <PasscodeGate compact />

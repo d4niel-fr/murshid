@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Suspense, useEffect, useState } from 'react';
 import { PageHeader } from '@/components/shell';
 import { Button, Card, cn, ErrorBox, SkeletonRows } from '@/components/ui';
-import { API_BASE, getAdminPasscode, getSession } from '@/lib/api';
+import { API_BASE, authFetchHeaders, getSession } from '@/lib/api';
 import { useData } from '@/lib/use-data';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -29,7 +29,7 @@ function Gradebook() {
   const download = async () => {
     setBusy(true); setErr(null);
     try {
-      const res = await fetch(`${API_BASE}/teacher/classes/${id}/gradebook?format=csv`, { headers: { ...(getSession()?.headers ?? {}), ...(getAdminPasscode() ? { 'x-admin-passcode': getAdminPasscode()! } : {}) } });
+      const res = await fetch(`${API_BASE}/teacher/classes/${id}/gradebook?format=csv`, { headers: await authFetchHeaders() });
       if (!res.ok) throw new Error(`Could not export (HTTP ${res.status}).`);
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement('a'); a.href = url; a.download = `${id}-gradebook.csv`; a.click(); URL.revokeObjectURL(url);

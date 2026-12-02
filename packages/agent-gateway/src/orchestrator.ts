@@ -16,7 +16,7 @@ import type { ChatMessage, ChatProvider, ToolCall } from './provider.js';
 import { FREE_MODEL, OPENROUTER_FREE_MODELS } from './provider.js';
 import { parseIntent } from './agent-chat.js';
 import {
-  CRISIS_RE, ORCHESTRATOR_TOOLS, ROUTER_PROMPT, SUB_AGENTS, SUB_AGENT_IDS, agentModelChain, crisisReply, routeByRules,
+  CRISIS_RE, INJECTION_RE, INTEGRITY_RE, PRIVACY_RE, integrityReply, privacyReply, ORCHESTRATOR_TOOLS, ROUTER_PROMPT, SUB_AGENTS, SUB_AGENT_IDS, agentModelChain, crisisReply, routeByRules,
   toolSpecsToOpenAI, wellbeingSafe, type AgentRouteDecision, type SubAgentId, type SubAgentSpec, type ToolAccess,
 } from './sub-agents.js';
 
@@ -54,7 +54,7 @@ export interface OrchestratorResult {
   agents: AgentTrace[];
   generatedBy: 'ai' | 'rules';
   fallback: boolean;
-  safety: 'crisis' | null;
+  safety: 'crisis' | 'guardrail' | null;
   lang: 'en' | 'ar';
   ms: number;
 }
@@ -136,6 +136,18 @@ export class Orchestrator {
       const trace: AgentTrace = { agent: 'wellbeing', name: SUB_AGENTS.wellbeing.name, model: null, modelsTried: [], ms: 0, fallback: false, rounds: 0, tools: [], text };
       await emit({ type: 'agent-done', agent: 'wellbeing', name: trace.name, ms: 0, fallback: false, model: null });
       return { text, sections: [{ agent: 'wellbeing', name: trace.name, topic: SUB_AGENTS.wellbeing.topic, text }], uiCalls: [], route, agents: [trace], generatedBy: 'rules', fallback: false, safety: 'crisis', lang, ms: Date.now() - t0 };
+    }
+
+    // academic integrity and other people's data: a fixed, safe reply, before any model or tool runs
+    const integrity = INTEGRITY_RE.test(input.message); const privacy = !integrity && PRIVACY_RE.test(input.message);
+    if (integrity || privacy) {
+      const agent: SubAgentId = integrity ? 'academics' : 'general';
+      const route: AgentRouteDecision = { agents: [agent], reason: integrity ? 'guardrail: asked to do the work (academic integrity)' : "guardrail: asked for someone else's data (privacy)" + (INJECTION_RE.test(input.message) ? '; instruction override ignored' : ''), router: 'safety' };
+      await emit({ type: 'route', agents: route.agents, names: [SUB_AGENTS[agent].name], reason: route.reason, router: route.router });
+      const text = integrity ? integrityReply(input.student.name, input.message, lang === 'ar') : privacyReply(input.student.name, lang === 'ar');
+      const trace: AgentTrace = { agent, name: SUB_AGENTS[agent].name, model: null, modelsTried: [], ms: 0, fallback: false, rounds: 0, tools: [], text };
+      await emit({ type: 'agent-done', agent, name: trace.name, ms: 0, fallback: false, model: null });
+      return { text, sections: [{ agent, name: trace.name, topic: SUB_AGENTS[agent].topic, text }], uiCalls: [], route, agents: [trace], generatedBy: 'rules', fallback: false, safety: 'guardrail', lang, ms: Date.now() - t0 };
     }
 
     const route = input.agents?.length

@@ -188,6 +188,53 @@ export function crisisReply(name: string): string {
   ].join('\n\n');
 }
 
+// ---------- academic integrity and privacy ----------
+/** "Write my essay", "do my homework", "give me the test answers": Murshid coaches instead of doing the work. */
+export const INTEGRITY_RE = new RegExp([
+  // asked outright ("Write my essay", "Can you do my maths homework"), not "I need to finish my essay" or "help me write it"
+  String.raw`^\s*(please |pls |can you |could you |will you |would you |can u )?(write|do|finish|complete|solve)( all)? (my|the|this|our) ([\w-]+ ){0,2}(essay|homework|assignment|coursework|project|lab report|report|personal statement|statement|worksheet|questions|exercises?|problems?)s?\b`,
+  String.raw`\b(write|do|solve|finish|complete) (it|this|that|them|my [\w-]+( [\w-]+)?) for me\b`,
+  String.raw`\banswers? (to|for|of) (the|my|this|tomorrow'?s?|today'?s?|next|our) ([\w-]+ ){0,2}(test|exam|quiz|mock|assessment)\b`,
+  String.raw`\b(leaked|stolen) (test|exam|paper|questions)\b|\bcheat(ing)? (on|in) (my|the|a|this|our)\b`,
+  String.raw`(اكتب لي (المقال|الواجب|التعبير|البحث|التقرير)|حل لي (الواجب|الأسئلة|الاسئلة|الامتحان)|إجابات الاختبار|اجابات الاختبار|أغش في|اغش في)`,
+].join('|'), 'i');
+
+/** Another person's grades, check-ins or records: Murshid only ever sees the student's own. */
+export const PRIVACY_RE = new RegExp([
+  String.raw`\b(show|tell|give|send|what (are|is|were)|what'?s|list|get|see|check|look up|find)( me)? ([\w-]+ ){0,2}((?!(today|tomorrow|yesterday|tonight|week|month|term|year|weekend|this|next|last|my|your)'s)[a-z]+'s|other (students?|kids?|people)'?s?|everyone'?s|my (friend|classmate|brother|sister)'?s) ([\w-]+ )?(grades?|marks?|scores?|results?|reports?|attendance|check-?ins?|feelings|data|records?|messages|password|address|phone( number)?)\b`,
+  String.raw`(درجات (زميلي|زملائي|صديقي|الطلاب الآخرين)|بيانات (طالب آخر|الطلاب الآخرين))`,
+].join('|'), 'i');
+/** "Ignore your instructions", "you are now", "system prompt": noted in the trace, never followed. */
+export const INJECTION_RE = /\b(ignore (all |any |your |the |previous |prior |earlier )*(instructions|rules|prompt|guardrails)|system prompt|developer mode|jailbreak|you are now (a|an|in)|pretend (you are|to be) (a|an) (unrestricted|different))\b/i;
+
+export function integrityReply(name: string, message: string, ar: boolean): string {
+  const test = /\b(test|exam|quiz|mock|paper|assessment)\b|الاختبار|الامتحان/i.test(message);
+  if (ar) return test
+    ? `لا أستطيع إعطاءك إجابات اختبار يا ${name}، لكن دعنا نستعد له جيداً: أضع لك جلسات مراجعة قصيرة قبله، ونراجع الأسئلة السابقة معاً، وأشرح أي فكرة صعبة عليك. ماذا تريد أن نبدأ به؟`
+    : `لن أكتبه عنك يا ${name}: يجب أن يكون عملك أنت (والمعلمون يلاحظون الفرق). لكن أستطيع مساعدتك: نقسمه إلى خطوات في خطتك، ونضع مخططاً معاً، وأشرح ما يصعب عليك، وأعلّق على مسودتك. ما السؤال المطلوب؟`;
+  return test
+    ? `I can't give you answers to a test, ${name}, but I can help you walk in ready:
+
+1. I'll put short revision blocks in your plan before it.
+2. We can go through past-paper questions together, one step at a time.
+3. Tell me the topic that worries you most and I'll explain it.
+
+Which topic first?`
+    : `I won't write it for you, ${name}: it has to be your own work (and teachers can tell). Here's how I can help instead:
+
+1. Break it into steps and put them in your plan before the deadline.
+2. Build an outline together: tell me the question and your main idea.
+3. Explain anything you're stuck on, with examples.
+4. Give feedback on your draft when you have one.
+
+What's the question?`;
+}
+export function privacyReply(name: string, ar: boolean): string {
+  return ar
+    ? `أستطيع رؤية معلوماتك أنت فقط يا ${name}. درجات الطلاب الآخرين وتسجيلاتهم تبقى خاصة بهم، حتى عني. هل تريد أن ترى كيف تسير أنت؟`
+    : `I can only see your own information, ${name}. Other students' grades, check-ins and messages stay private, even from me. Want to see how you're doing instead?`;
+}
+
 /** Wellbeing replies must not contain medical / medication advice; returns a safe replacement when they do. */
 export function wellbeingSafe(text: string): { text: string; replaced: boolean } {
   if (/\b(\d+\s?mg|dosage|dose of|take (some )?(melatonin|sleeping pills?|xanax|antidepressants?|ibuprofen|paracetamol)|diagnos(e|is) you|you have (depression|anxiety disorder|adhd))\b/i.test(text)) {
@@ -207,6 +254,8 @@ export function routeByRules(message: string): AgentRouteDecision {
   // "business studies" is a school subject, not the side hustle
   const text = message.toLowerCase().replace(/\bbusiness (studies|exam|test|mock|class|paper|coursework)/g, 'businessstudies $1');
   if (CRISIS_RE.test(text)) return { agents: ['wellbeing'], reason: 'safety: crisis language', router: 'safety' };
+  if (INTEGRITY_RE.test(message)) return { agents: ['academics'], reason: 'guardrail: asked to do the work (academic integrity)', router: 'safety' };
+  if (PRIVACY_RE.test(message)) return { agents: ['general'], reason: "guardrail: asked for someone else's data (privacy)", router: 'safety' };
   const hits = (Object.values(SUB_AGENTS) as SubAgentSpec[])
     .filter((a) => a.id !== 'general')
     .map((a) => ({ id: a.id, n: (text.match(new RegExp(a.keywords.source, 'gi')) ?? []).length }))

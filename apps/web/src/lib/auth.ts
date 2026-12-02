@@ -35,7 +35,18 @@ export function chosenChild(): string | null {
   try { return typeof window === 'undefined' ? null : window.localStorage.getItem(CHILD_KEY); } catch { return null; }
 }
 
+/**
+ * The judge demo: with sign-in on, visitors can still open the fictional demo student without an account. The API
+ * only accepts it for demo data (x-murshid-demo), never for a real account.
+ */
+export const JUDGE_DEMO_KEY = 'murshid:judge-demo';
+export function judgeDemo(): boolean {
+  if (!authEnabled || typeof window === 'undefined') return false;
+  try { return window.localStorage.getItem(JUDGE_DEMO_KEY) === '1'; } catch { return false; }
+}
+
 export async function authHeaders(devUser?: string | null): Promise<Record<string, string>> {
+  if (judgeDemo()) return { 'x-murshid-demo': '1', ...(devUser ? { 'x-dev-user': devUser, 'x-dev-user-id': devUser } : {}) };
   const session = authEnabled ? await getSession() : null;
   if (session) { const child = chosenChild(); return { authorization: `Bearer ${session.access_token}`, ...(child ? { 'x-child': child } : {}) }; }
   return devUser ? { 'x-dev-user': devUser, 'x-dev-user-id': devUser } : {};

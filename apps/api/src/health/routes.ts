@@ -16,6 +16,7 @@
 import { randomBytes } from 'node:crypto';
 import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
+import { demoRequest } from '../lib/demo';
 import type { Ctx } from '../lib/context';
 import type { Api } from '../lib/router';
 import { addDays, dubaiDate } from '../lib/time';
@@ -47,13 +48,13 @@ interface Helpers { view: (c: Ctx) => Promise<DemoView>; cfg: HealthConfig; fetc
 export function registerHealth(api: Api, health: HealthStore, h: Helpers) {
   const { cfg } = h; const f = h.fetch ?? fetch;
   const dateOf = (s: string) => dubaiDate(new Date(s));
-  const dev = (c: Ctx) => c.get('deps').config.authMode === 'dev';
+  const dev = (c: Ctx) => demoRequest(c);
   const ready = (id: OAuthId) => Boolean(cfg.oauth[id] && cfg.tokenKey);
 
   /** The signed-in student. Parents see their child's planner, but not this. */
   async function me(c: Ctx): Promise<{ who: string; v: DemoView }> {
     const whoami = c.get('deps').whoami;
-    if (whoami && !(dev(c) && !c.req.header('authorization'))) {
+    if (whoami && !dev(c)) {
       const m = await whoami(c);
       if (m.role === 'parent') throw new HTTPException(403, { message: 'health and activity data stays with your child', cause: { code: 'health_private' } });
     }

@@ -6,6 +6,7 @@
  * is wired to these views.
  */
 import type { OrchestratorEvent } from '@murshid/agent-gateway';
+import { demoOnlyFictional, demoRequest, strictDemo } from '../lib/demo';
 import { ACTIVITY_KINDS, PROFILE_LINK_KEYS, PROGRESS_RANGES, type DemoStudentId, type ProfileLinkKey } from '@murshid/core';
 import { HTTPException } from 'hono/http-exception';
 import { streamSSE } from 'hono/streaming';
@@ -28,9 +29,11 @@ export const DEFAULT_DEMO_STUDENT: DemoStudentId = 'demo-g11';
 export async function demoView(c: Ctx, store: DemoStore): Promise<DemoView> {
   const { config, now } = c.get('deps');
   let id: string = DEFAULT_DEMO_STUDENT;
-  if (config.authMode === 'dev') {
+  if (demoRequest(c)) {
     const legacy = c.req.header('x-dev-user-id');
     id = c.req.header('x-dev-user') ?? (legacy?.startsWith('demo-') ? legacy : undefined) ?? DEFAULT_DEMO_STUDENT;
+    // next to real accounts, the demo only opens fictional students
+    if (strictDemo(c) && (!store.has(id) || store.view(id, now()).record.real)) demoOnlyFictional();
   } else if (c.get('deps').whoami) {
     const me = await c.get('deps').whoami!(c);
     if (me.role === 'student' && me.studentId) id = me.studentId;
@@ -187,7 +190,7 @@ export function registerV1(api: Api, store: DemoStore = new DemoStore(), engine:
     const { config } = c.get('deps');
     let role: string | undefined;
     let actor = 'unknown';
-    if (config.authMode === 'dev' && !c.req.header('authorization')) {
+    if (demoRequest(c)) {
       role = c.req.header('x-dev-role');
       actor = c.req.header('x-dev-user-id') ?? `dev-${role ?? 'anon'}`;
     } else {
