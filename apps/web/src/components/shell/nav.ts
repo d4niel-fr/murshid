@@ -17,8 +17,22 @@ export function healthOpen(band: BandId, live: boolean, account: { guardian?: { 
   return Boolean(account?.guardian?.health);
 }
 
+/**
+ * Grades 5 to 8 get a short, fixed menu in the sidebar (Home plus 5 or 6 places) instead of the full band list
+ * and the six shared extras. Labels still come from the band. Every other page stays reachable from search and
+ * from links on the pages themselves; `full: true` returns the long list for that.
+ */
+export const KIDS_NAV: Partial<Record<BandId, NavId[]>> = {
+  'g5-6': ['home', 'today', 'chat', 'activities', 'badges', 'settings'],
+  'g7-8': ['home', 'today', 'schoolwork', 'planner', 'activities', 'chat', 'settings'],
+};
+
+export const isKidsBand = (band: BandId): boolean => Boolean(KIDS_NAV[band]);
+
 /** Band nav (labels/order from @murshid/grade-bands), deduped by route, plus Insights (charts studio). */
-export function appNav(band: BandId, locale: Locale, opts: { health?: boolean } = {}): AppNavItem[] {
+export function appNav(band: BandId, locale: Locale, opts: { health?: boolean; full?: boolean } = {}): AppNavItem[] {
+  const kids = opts.full ? undefined : KIDS_NAV[band];
+  if (kids) return kidsNav(band, locale, kids, opts.health === true);
   const seen = new Set<string>();
   const out: AppNavItem[] = [];
   for (const n of visibleNav(band)) {
@@ -44,6 +58,22 @@ export function appNav(band: BandId, locale: Locale, opts: { health?: boolean } 
   if (opts.health !== false) out.splice(actIdx >= 0 ? actIdx + 1 : out.length, 0, health);
   out.push({ key: 'saved', href: '/app/saved', icon: 'Bookmark', label: locale === 'ar' ? 'المحفوظات' : 'Saved', primary: false });
   // Profile & links is always reachable from Settings; surface it in nav when the band has no profile item.
+  return out;
+}
+
+function kidsNav(band: BandId, locale: Locale, ids: NavId[], health: boolean): AppNavItem[] {
+  const byId = new Map(visibleNav(band).map((n) => [n.id, n]));
+  const out: AppNavItem[] = [];
+  for (const id of ids) {
+    const n = byId.get(id);
+    if (!n) continue;
+    out.push({ key: n.id, href: NAV_ROUTE[n.id] ?? n.href, icon: n.icon, label: n.label[locale], primary: true });
+  }
+  // Health & fitness only appears once a parent has turned it on (see healthOpen).
+  if (health) {
+    const at = out.findIndex((i) => i.key === 'activities');
+    out.splice(at >= 0 ? at + 1 : out.length - 1, 0, { key: 'health', href: '/app/health', icon: 'HeartPulse', label: locale === 'ar' ? 'الصحة واللياقة' : 'Health & fitness', primary: false });
+  }
   return out;
 }
 

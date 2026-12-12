@@ -40,6 +40,8 @@
   --brand-light: #5790e6; /* light blue: accents on navy, focus ring */
   --spark: #c2e029;       /* lime: tiny highlights only (dots, live marks) */
   --teal: #0b6e97;
+  --next: #f5b841;        /* gold: the one "next step" on Home and today's point on the trail; never text on white */
+  --next-text: #9a6700;   /* gold words: 4.9:1 on white, 4.6:1 on the dawn page */
 
   /* Status (reserved: never used as a chart series) */
   --success: #1b7a50;   /* all three pass 4.5:1 on white and on cards */
@@ -148,6 +150,15 @@
   --accent: #2563c9; --accent-fg: #ffffff; --accent-soft: #e9f0fb;
   --radius-sm: 12px; --radius: 16px; --radius-lg: 24px;
   --band-scale: 0.985; --scale: 0.985;
+}
+
+/* Grades 5 to 8 "dawn" page: a warmer page with white cards. Light mode only; dark mode keeps its own surfaces.
+ * Muted text 5.0:1 and ink 18.6:1 on #fff7ec. */
+[data-band="g5-6"], [data-band="g7-8"] {
+  --canvas: #fff7ec; --bg: #fff7ec; --surface: #ffffff; --surface-2: #fff7ec;
+}
+.dark[data-band="g5-6"], .dark [data-band="g5-6"], .dark[data-band="g7-8"], .dark [data-band="g7-8"] {
+  --canvas: #060d1a; --bg: #060d1a; --surface: #0e1b31; --surface-2: #14243f;
 }
 
 .dark[data-band="g5-6"],  .dark [data-band="g5-6"]  { --accent: #ee8e4e; --accent-fg: #0a0a0a; --accent-soft: #33220f; --chart-2: #4a86e0; }

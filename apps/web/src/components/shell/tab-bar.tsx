@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarCheck, House, Layers, Menu, MessageCircle } from 'lucide-react';
+import { Award, CalendarCheck, House, Layers, Menu, MessageCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useApp } from '@/components/providers/app-provider';
 import { cn } from '@/lib/utils';
-import { isActive } from './nav';
+import { isActive, isKidsBand } from './nav';
 
 /**
  * Phones and small tablets: the four places students go most, in thumb reach, plus More (the full menu).
@@ -17,7 +17,8 @@ const HIDE_ON = [/^\/app\/chat/, /^\/app\/study\/notebook\/[^/]+/];
 
 export function TabBar({ onMore }: { onMore: () => void }) {
   const pathname = usePathname() ?? '';
-  const { tx } = useApp();
+  const { tx, band } = useApp();
+  const kids = isKidsBand(band);
   const [typing, setTyping] = useState(false);
   const hidden = HIDE_ON.some((r) => r.test(pathname));
 
@@ -38,9 +39,10 @@ export function TabBar({ onMore }: { onMore: () => void }) {
 
   const items = [
     { href: '/app', label: tx('Home', 'الرئيسية'), Icon: House },
-    { href: '/app/planner', label: tx('Today', 'اليوم'), Icon: CalendarCheck },
-    { href: '/app/chat', label: tx('Ask', 'اسأل'), Icon: MessageCircle },
-    { href: '/app/study', label: tx('Study', 'الدراسة'), Icon: Layers },
+    { href: '/app/planner', label: kids ? tx('My day', 'يومي') : tx('Today', 'اليوم'), Icon: CalendarCheck },
+    { href: '/app/chat', label: kids ? tx('Helper', 'المساعد') : tx('Ask', 'اسأل'), Icon: MessageCircle },
+    // Grades 5 to 8: badges for effort take the study tools' place
+    kids ? { href: '/app/goals', label: tx('Badges', 'الشارات'), Icon: Award } : { href: '/app/study', label: tx('Study', 'الدراسة'), Icon: Layers },
   ];
 
   return (

@@ -78,7 +78,7 @@ export function SmartSearch({ open, onOpenChange }: { open: boolean; onOpenChang
   const all = useMemo<Item[]>(() => {
     const pages: Item[] = [];
     const seen = new Set<string>();
-    for (const n of appNav(band, locale, { health: healthOpen(band, live, account) })) {
+    for (const n of appNav(band, locale, { health: healthOpen(band, live, account), full: true })) {
       if (seen.has(n.href)) continue;
       seen.add(n.href);
       pages.push({ id: `p:${n.href}`, group: 'pages', label: n.label, icon: I(n.icon), run: go(n.href), text: `${n.label} ${ALIAS[n.key] ?? ''}` });
