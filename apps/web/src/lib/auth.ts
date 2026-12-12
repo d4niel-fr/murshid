@@ -49,7 +49,16 @@ export async function authHeaders(devUser?: string | null): Promise<Record<strin
   if (judgeDemo()) return { 'x-murshid-demo': '1', ...(devUser ? { 'x-dev-user': devUser, 'x-dev-user-id': devUser } : {}) };
   const session = authEnabled ? await getSession() : null;
   if (session) { const child = chosenChild(); return { authorization: `Bearer ${session.access_token}`, ...(child ? { 'x-child': child } : {}) }; }
-  return devUser ? { 'x-dev-user': devUser, 'x-dev-user-id': devUser } : {};
+  return demoHeaders(devUser);
+}
+
+/**
+ * The demo student's identity headers, marked as a demo request. A demo build of the API (AUTH_MODE=dev) ignores the
+ * mark; a production API (AUTH_MODE=jwt) needs it and then only opens fictional data. Sent whether or not sign-in is
+ * set up on this site, because the API can be in production mode while the site has no Supabase keys.
+ */
+export function demoHeaders(devUser?: string | null): Record<string, string> {
+  return devUser ? { 'x-murshid-demo': '1', 'x-dev-user': devUser, 'x-dev-user-id': devUser } : {};
 }
 
 /** Where a sign-in link or provider sends the person back to (then on to `next`). */

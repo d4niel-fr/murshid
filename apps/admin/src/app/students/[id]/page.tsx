@@ -7,7 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { EntityForm } from '@/components/entity-form';
 import { PageHeader } from '@/components/shell';
 import { Badge, Bar, Button, Card, Empty, ErrorBox, MiniBars, Modal, Stat, Tabs } from '@/components/ui';
-import { api, studentUrl } from '@/lib/api';
+import { api, DEMO_HEADER, studentUrl } from '@/lib/api';
 import {
   achievementForm, activityForm, applicationForm, assessmentForm, cvForm, goalForm, linksForm, milestoneForm, profileForm, projectForm, sessionForm,
   subjectForm, taskForm, type FormDef,
@@ -300,7 +300,7 @@ function toSession(b: Record<string, unknown>) {
 }
 
 async function openPdf(id: string) {
-  const res = await fetch(studentUrl('/student/cv/linkedin.pdf'), { headers: { 'x-dev-user': id } });
+  const res = await fetch(studentUrl('/student/cv/linkedin.pdf'), { headers: { 'x-dev-user': id, ...DEMO_HEADER } });
   const blob = await res.blob();
   window.open(URL.createObjectURL(blob), '_blank');
 }

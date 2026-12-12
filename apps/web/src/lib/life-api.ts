@@ -1,7 +1,8 @@
 /** School life in the student app: feelings check-in, timetable, attendance and leave, points, polls, dates, reports. */
 import { request } from './http';
+import { demoHeaders } from './auth';
 
-const h = (devUser: string) => ({ 'x-dev-user': devUser, 'x-dev-user-id': devUser });
+const h = (devUser: string) => demoHeaders(devUser);
 const get = <T,>(devUser: string, path: string) => request<T>(path, { headers: h(devUser) });
 const send = <T,>(devUser: string, path: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown) => request<T>(path, { method, body, headers: h(devUser) });
 

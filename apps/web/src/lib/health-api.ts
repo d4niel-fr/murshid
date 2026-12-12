@@ -1,8 +1,9 @@
 /** Health and activity in the student app (see the API's health/routes.ts). */
 import { request } from './http';
+import { demoHeaders } from './auth';
 import type { DayIn, WorkoutIn } from './health-import';
 
-const h = (u: string) => ({ 'x-dev-user': u, 'x-dev-user-id': u });
+const h = (u: string) => demoHeaders(u);
 export type ProviderId = 'fitbit' | 'strava' | 'oura' | 'apple' | 'garmin' | 'huawei' | 'samsung' | 'polar' | 'coros' | 'google';
 export interface Provider { id: ProviderId; name: string; how: 'oauth' | 'shortcut' | 'via-strava' | 'file'; metrics: string[]; files?: string[]; available: boolean; simulated: boolean; connected: boolean; lastSync: string | null; error: string | null; demo: boolean }
 export interface HealthDay { date: string; steps: number | null; activeMinutes: number | null; sleepMinutes: number | null; sources: string[] }
