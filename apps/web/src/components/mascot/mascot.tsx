@@ -5,6 +5,7 @@ import { useReducedMotion } from 'motion/react';
 import type { MascotColor, MascotFace, MascotGlow, MascotShape } from '@/lib/prefs';
 import { cn } from '@/lib/utils';
 import { bodyPath, distance, eyePaths, mix, moodPose, readableEyes, type BotMood, type Pose } from './bot-face';
+import { NEXT_LIGHT } from './brand';
 
 /**
  * Murshid, the companion bot: one solid, flat-coloured head and two chunky eyes, nothing else. The eyes live on a 3D
@@ -54,13 +55,15 @@ function follow(el: Element, look: Look) {
 }
 
 function MascotImpl({
-  size = 96, mood = 'idle', shape = 'orb', face = 'tall', color = 'royal', glow = 'auto', track = true, grounded = true, className, label,
+  size = 96, mood = 'idle', shape = 'orb', face = 'tall', color = 'royal', glow = 'auto', track = true, grounded = true, light = false, className, label,
 }: {
   size?: number; mood?: Mood; shape?: MascotShape; face?: MascotFace; color?: MascotColor; glow?: MascotGlow;
   /** eyes and head follow the pointer */
   track?: boolean;
   /** a faint contact shadow underneath */
   grounded?: boolean;
+  /** the gold next-step light at the bot's shoulder (the brand mark); it glows while thinking */
+  light?: boolean;
   className?: string; label?: string;
 }) {
   const reduce = useReducedMotion();
@@ -134,6 +137,12 @@ function MascotImpl({
           <path ref={eye0} d={first[0]} /><path ref={eye1} d={first[1] ?? ''} />
         </g>
       </g>
+      {light && (
+        <g className="mascot-light" aria-hidden="true">
+          <circle className="mascot-light-halo" cx={NEXT_LIGHT.cx} cy={NEXT_LIGHT.cy} r={NEXT_LIGHT.halo} fill={NEXT_LIGHT.fill} />
+          <circle cx={NEXT_LIGHT.cx} cy={NEXT_LIGHT.cy} r={NEXT_LIGHT.r} fill={NEXT_LIGHT.fill} />
+        </g>
+      )}
     </svg>
   );
 }
