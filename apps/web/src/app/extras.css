@@ -18,6 +18,12 @@
 @keyframes mascot-tilt { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(-2deg) translateY(-3px); } }
 @keyframes mascot-bob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.015, 0.985); } }
 @keyframes mascot-hop { 0%, 60%, 100% { transform: translateY(0) scale(1); } 20% { transform: translateY(-9px) scale(0.98, 1.03); } 40% { transform: translateY(0) scale(1.04, 0.96); } }
+/* the next-step light: still at rest, a soft glow while Murshid thinks, a small hop when it's happy */
+.mascot .mascot-light { transform-box: view-box; transform-origin: 99px 17px; }
+.mascot .mascot-light-halo { opacity: 0; transition: opacity 0.3s ease; }
+.mascot-thinking .mascot-light-halo { opacity: 0.3; animation: mascot-glow 1.6s ease-in-out infinite; }
+.mascot-happy .mascot-light { animation: mascot-hop 1.1s cubic-bezier(0.3, 1.5, 0.5, 1) 0.08s 1; }
+@keyframes mascot-glow { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.4; } }
 @keyframes mascot-dot { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
 
 /* the companion's speech bubble */
@@ -52,7 +58,7 @@
 .flip[data-flipped='true'] .flip-inner { transform: rotateY(180deg); }
 .flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .flip-back { transform: rotateY(180deg); }
-@media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } .mascot .mascot-body { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } .mascot .mascot-body, .mascot .mascot-light, .mascot .mascot-light-halo { animation: none !important; } }
 
 /* ---------------------------------------------------------------- loading */
 .skeleton { position: relative; overflow: hidden; border-radius: 12px; background: var(--surface); }
