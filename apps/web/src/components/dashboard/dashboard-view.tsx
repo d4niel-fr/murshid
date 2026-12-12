@@ -2,14 +2,15 @@
 
 import Link from 'next/link';
 import { CalendarDays } from 'lucide-react';
-import { Fragment, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { Fragment, useState, type FormEvent, type ReactNode } from 'react';
 import { useApp, useEndpoint } from '@/components/providers/app-provider';
 import { Bento, Page, RevealTitle } from '@/components/shared/page';
 import { SchoolToday } from '@/components/life/school-today';
 import { isKidsBand } from '@/components/shell/nav';
 import { Arrow, Button } from '@/components/ui/button';
 import { visibleWidgets, greetingKey, type WidgetId } from '@/lib/bands';
-import { diffDays, dubaiHour, formatDate, relativeDay, weekdayIndex } from '@/lib/dates';
+import { diffDays, dubaiHour, formatDate, relativeDay } from '@/lib/dates';
 import { applyTaskState } from '@/lib/merge';
 import type { Dashboard } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -106,64 +107,63 @@ function Slot({ children, side }: { w: WidgetId; side?: boolean; children: React
 }
 
 /**
- * The navy hero card that opens Home: today's date, the greeting, and three glass readouts.
- * Behind it, the school week as faint columns, with today's column lit.
+ * Daylight Home, answer-first: the date, the greeting, one place to ask, and three quiet readouts on the paper page.
+ * No block of colour: the gold light on the ask field is the one accent.
  */
 function DashHero({ data, hello, subtitle }: { data: Dashboard; hello: string; subtitle: string }) {
   const { world, locale, tx } = useApp();
+  const router = useRouter();
+  const [q, setQ] = useState('');
   const done = data.today.filter((x) => x.done).length;
   const total = data.today.length;
   const next = data.upcoming.find((u) => u.date >= world.today);
   const week = data.upcoming.filter((u) => u.date >= world.today && diffDays(u.date, world.today) <= 7);
   const tests = week.filter((u) => u.type === 'test' || u.type === 'exam').length;
-  const today = weekdayIndex(world.today);
-  const days = locale === 'ar' ? ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const suggestion = tx('Plan my week around my tests and training', 'خطّط أسبوعي حول اختباراتي وتدريبي');
+  const ask = (e: FormEvent) => {
+    e.preventDefault();
+    router.push(`/app/chat?q=${encodeURIComponent(q.trim() || suggestion)}`);
+  };
   return (
-    <section className="on-deep relative isolate mb-4 overflow-hidden rounded-[var(--radius-band)] px-6 pb-6 pt-6 sm:px-9 sm:pb-9 sm:pt-7">
-      <div className="relative">
-        {/* the week, drawn as columns behind the greeting */}
-        <div aria-hidden className="pointer-events-none absolute -bottom-2 -top-7 end-[-2.25rem] -z-10 hidden w-[58%] grid-cols-7 sm:grid">
-          {days.map((d, i) => (
-            <div key={d} className={cn('relative border-s border-white/[0.08] px-3 pt-20 text-[0.625rem] font-medium uppercase tracking-[0.2em] text-white/25 rtl:tracking-normal', i === today && 'bg-white/[0.04] text-white/75')}>
-              {i === today && <span className="absolute start-3 top-[3.9rem] size-1.5 rounded-full bg-[var(--spark)]" />}
-              {d}
-            </div>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="eyebrow">{formatDate(world.today, locale, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="glass" size="sm"><Link href="/app/planner"><CalendarDays />{tx('Planner', 'المخطط')}</Link></Button>
-            <Button asChild variant="light" size="sm"><Link href="/app/chat">{tx('Ask Murshid', 'اسأل مرشد')}<Arrow /></Link></Button>
-          </div>
-        </div>
-        <h1 className="display mt-12 max-w-[14ch] text-[2.5rem] leading-[0.98] sm:mt-16 sm:text-[3.75rem]"><RevealTitle text={hello} /></h1>
-        <p className="mt-4 max-w-[48ch] pb-2 text-[0.9375rem] leading-relaxed text-white/70">{subtitle}</p>
+    <section className="relative mb-8 pt-2 sm:pt-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="eyebrow">{formatDate(world.today, locale, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <Button asChild variant="outline" size="sm"><Link href="/app/planner"><CalendarDays />{tx('Planner', 'المخطط')}</Link></Button>
       </div>
-      <div className="mt-8 grid gap-3 sm:grid-cols-3 lg:max-w-[52rem]">
-        <Glass label={tx('Today', 'اليوم')}>
-          <p className="figure text-[1.75rem]">{done}<span className="text-white/60">/{total}</span></p>
-          <p className="mt-1 text-xs text-white/60">{tx('tasks done', 'مهام منجزة')}</p>
-          <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-[var(--spark)]" style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
-        </Glass>
-        <Glass label={tx('Next up', 'التالي')}>
+      <h1 className="display mt-8 max-w-[18ch] text-[2.5rem] leading-[1.02] sm:mt-10 sm:text-[3.5rem]"><RevealTitle text={hello} /></h1>
+      {subtitle && <p className="mt-3 max-w-[56ch] text-[1rem] leading-relaxed text-[var(--text-muted)]">{subtitle}</p>}
+      <form onSubmit={ask} role="search" aria-label={tx('Ask Murshid', 'اسأل مرشد')}
+        className="mt-7 flex max-w-[44rem] items-center gap-3 rounded-full border border-[var(--border)] bg-[var(--surface)] py-1.5 pe-1.5 ps-5 transition-[border-color,box-shadow] duration-150 focus-within:border-[color-mix(in_oklab,var(--border)_40%,var(--text)_40%)] focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--next)_22%,transparent)]">
+        <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-[var(--next)]" />
+        <label htmlFor="home-ask" className="sr-only">{tx('Ask Murshid', 'اسأل مرشد')}</label>
+        <input id="home-ask" value={q} onChange={(e) => setQ(e.target.value)} placeholder={suggestion} autoComplete="off"
+          className="h-10 min-w-0 flex-1 bg-transparent text-[1rem] text-[var(--text)] outline-none placeholder:text-[var(--text-muted)]" />
+        <Button type="submit" size="md">{tx('Ask', 'اسأل')}<Arrow /></Button>
+      </form>
+      <dl className="mt-8 grid max-w-[52rem] grid-cols-1 border-y border-[var(--border)] sm:grid-cols-3">
+        <Readout label={tx('Today', 'اليوم')}>
+          <p className="figure text-[1.75rem]">{done}<span className="text-[var(--text-muted)]">/{total}</span></p>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">{tx('tasks done', 'مهام منجزة')}</p>
+          <div className="mt-3 h-1 max-w-[10rem] overflow-hidden rounded-full bg-[var(--surface-2)]"><div className="h-full rounded-full bg-[var(--deep)] dark:bg-[var(--brand-light)]" style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
+        </Readout>
+        <Readout label={tx('Next up', 'التالي')}>
           <p className="truncate text-[0.9375rem] font-medium">{next?.title ?? tx('Nothing due', 'لا شيء مستحق')}</p>
-          <p className="mt-1 text-xs text-white/60">{next ? `${formatDate(next.date, locale, { weekday: 'short', day: 'numeric', month: 'short' })} · ${relativeDay(next.date, world.today, locale)}` : ''}</p>
-        </Glass>
-        <Glass label={tx('Next 7 days', 'الأيام السبعة القادمة')}>
-          <p className="figure text-[1.75rem]">{tests}<span className="ms-1.5 text-sm font-normal tracking-normal text-white/60">{tx(tests === 1 ? 'test' : 'tests', 'اختبارات')}</span></p>
-          <p className="mt-1 text-xs text-white/60">{tx(`${week.length} things on the calendar`, `${week.length} مواعيد في التقويم`)}</p>
-        </Glass>
-      </div>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">{next ? `${formatDate(next.date, locale, { weekday: 'short', day: 'numeric', month: 'short' })} · ${relativeDay(next.date, world.today, locale)}` : ''}</p>
+        </Readout>
+        <Readout label={tx('Next 7 days', 'الأيام السبعة القادمة')}>
+          <p className="figure text-[1.75rem]">{tests}<span className="ms-1.5 text-sm font-normal tracking-normal text-[var(--text-muted)]">{tx(tests === 1 ? 'test' : 'tests', 'اختبارات')}</span></p>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">{tx(`${week.length} things on the calendar`, `${week.length} مواعيد في التقويم`)}</p>
+        </Readout>
+      </dl>
     </section>
   );
 }
 
-function Glass({ label, children }: { label: string; children: ReactNode }) {
+function Readout({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="glass min-w-0 p-4">
-      <p className="mb-2.5 text-[0.625rem] font-medium uppercase tracking-[0.2em] text-white/55 rtl:tracking-normal">{label}</p>
-      {children}
+    <div className="min-w-0 border-[var(--border)] py-4 sm:px-5 sm:first:ps-0 [&:not(:first-child)]:border-t sm:[&:not(:first-child)]:border-s sm:[&:not(:first-child)]:border-t-0">
+      <dt className="mb-2 text-[0.6875rem] font-medium uppercase tracking-[0.2em] text-[var(--text-muted)] rtl:tracking-normal">{label}</dt>
+      <dd>{children}</dd>
     </div>
   );
 }

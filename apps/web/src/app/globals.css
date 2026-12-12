@@ -15,7 +15,7 @@
   --font-onest: "Onest Variable";
   --font-plex-arabic: "IBM Plex Sans Arabic";
   --topbar-h: 4.25rem;
-  --inset: 0.75rem;      /* the white frame around the navy sidebar */
+  --inset: 0.75rem;      /* the paper margin around the sidebar */
   --rail: 5rem;          /* sidebar widths (without the inset) */
   --side: 16rem;
   --tabbar-h: 0px;     /* the phone tab bar's height, when it shows (set by TabBar) */
@@ -50,8 +50,9 @@
 }
 
 @layer components {
-  /* Card: a soft grey slab. No border, no shadow: spacing does the separating. */
-  .card { position: relative; background: var(--surface); border-radius: var(--radius-lg); }
+  /* Card: a white sheet on the paper page, lifted by one warm hairline. No shadow: space does the rest. */
+  .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+  .on-deep .card { border-color: transparent; }
   .card-title { font-size: calc(0.9375rem * var(--scale)); line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; color: var(--text); }
   /* Eyebrow: tracked caps led by a small dot */
   .eyebrow {
@@ -59,7 +60,8 @@
     font-size: calc(0.6875rem * var(--scale)); line-height: 1.2; font-weight: 500;
     letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted);
   }
-  .eyebrow::before { content: ""; width: 0.375rem; height: 0.375rem; flex-shrink: 0; border-radius: 999px; background: var(--brand); }
+  .eyebrow::before { content: ""; width: 0.375rem; height: 0.375rem; flex-shrink: 0; border-radius: 999px; background: var(--deep); }
+  .dark .eyebrow::before { background: var(--brand-light); }
   .on-deep .eyebrow { color: rgb(255 255 255 / 0.7); }
   .on-deep .eyebrow::before { background: var(--brand-light); }
   .eyebrow-plain::before { display: none; }
@@ -80,7 +82,7 @@
   [dir="rtl"] .nudge { transform: scaleX(-1); }
   /* hover only where there is a real pointer: a tap on a phone would leave it stuck on */
   @media (hover: hover) and (pointer: fine) {
-    .lift:hover { background: color-mix(in oklab, var(--surface) 88%, var(--text) 4%); }
+    .lift:hover { border-color: color-mix(in oklab, var(--border) 55%, var(--text) 30%); }
     .group:hover .nudge, .group\/btn:hover .nudge, .group\/row:hover .nudge { transform: translateX(3px); }
     [dir="rtl"] .group:hover .nudge, [dir="rtl"] .group\/btn:hover .nudge { transform: translateX(-3px) scaleX(-1); }
   }
@@ -147,3 +149,8 @@
    page sideways on phones. Give those grids a column that can shrink. In the base layer, so every grid-cols-* utility
    wins, responsive ones (sm:, lg:) included: unlayered, this rule used to beat them and kept those grids single-column. */
 @layer base { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Daylight: the sidebar is part of the page, not a block on it. Desktop: a hairline at its inner edge, no radius. */
+@media (min-width: 1024px) {
+  .sidebar[data-sidebar="paper"] { inset-block: 0; inset-inline-start: 0; border-radius: 0; background: var(--bg); border-inline-end: 1px solid var(--border); }
+}

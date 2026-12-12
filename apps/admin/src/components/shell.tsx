@@ -172,19 +172,19 @@ export function Shell({ children }: { children: ReactNode }) {
   const sidebar = (
     <>
       <Link href={teacher ? '/teacher' : '/'} className="mb-6 flex h-10 items-center gap-2.5 px-2.5">
-        <span className="grid size-8 place-items-center rounded-[28%] bg-white text-[var(--deep)]"><MurshidStar className="size-5" strokeWidth={1.9} /></span>
-        <span className="leading-tight"><span className="block text-[14px] font-medium uppercase tracking-[0.2em]">Murshid</span><span className="mt-0.5 block text-[10px] uppercase tracking-[0.2em] text-white/60">for Schools</span></span>
+        <span className="grid size-8 place-items-center rounded-[28%] bg-[var(--deep)] text-white"><MurshidStar className="size-5" strokeWidth={1.9} /></span>
+        <span className="leading-tight"><span className="block text-[16px] font-medium tracking-[-0.01em]">Murshid</span><span className="mt-0.5 block text-[12px] text-[var(--text-muted)]">for Schools</span></span>
       </Link>
       <nav className="flex flex-col gap-6" aria-label="Portal">
         {nav.map((g) => (
           <div key={g.section} className="flex flex-col gap-1">
-            <div className="px-3.5 pb-1 text-[10.5px] font-medium uppercase tracking-[0.2em] text-white/60">{g.section}</div>
+            <div className="px-3.5 pb-1 text-[10.5px] font-medium uppercase tracking-[0.2em] text-[var(--text-muted)]">{g.section}</div>
             {g.items.map(({ href, label, icon: Icon }) => {
               const active = isActive(href, path);
               return (
                 <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={cn('group flex h-11 items-center gap-3 rounded-full px-3.5 text-[14px] transition-colors lg:h-10',
-                  active ? 'bg-white font-medium text-[var(--deep)]' : 'text-white/70 hover:bg-white/[0.08] hover:text-white')}>
-                  <Icon className={cn('size-[18px]', active ? 'text-[var(--deep)]' : 'text-white/60 group-hover:text-white')} strokeWidth={1.7} />{label}
+                  active ? 'border border-[var(--border)] bg-[var(--surface)] font-medium text-[var(--text)]' : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]')}>
+                  <Icon className={cn('size-[18px]', active ? 'text-[var(--text)]' : 'text-[var(--text-muted)] group-hover:text-[var(--text)]')} strokeWidth={1.7} />{label}
                 </Link>
               );
             })}
@@ -192,15 +192,15 @@ export function Shell({ children }: { children: ReactNode }) {
         ))}
       </nav>
       <div className="mt-auto pt-4">
-        <p className="mb-3 px-3.5 text-[11.5px] leading-snug text-white/60">All students are synthetic demo data.</p>
+        <p className="mb-3 px-3.5 text-[11.5px] leading-snug text-[var(--text-muted)]">All students are synthetic demo data.</p>
         {session ? (
-          <div className="flex items-center gap-2.5 border-t border-white/15 px-1 pt-3">
-            <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-[var(--brand-light)] text-[11.5px] font-medium text-white">{initials}<span className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-white"><MicrosoftMark className="size-2.5" /></span></span>
-            <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-medium">{session.name}</span><span className="block truncate text-xs text-white/60">{session.orgName}</span></span>
-            <button onClick={() => { setSession(null); setAdminPasscode(null); window.location.href = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/login`; }} aria-label="Sign out" title="Sign out" className="grid size-10 shrink-0 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/[0.1] hover:text-white"><LogOut className="size-4" /></button>
+          <div className="flex items-center gap-2.5 border-t border-[var(--border)] px-1 pt-3">
+            <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-[var(--deep)] text-[11.5px] font-medium text-white">{initials}<span className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-white"><MicrosoftMark className="size-2.5" /></span></span>
+            <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-medium">{session.name}</span><span className="block truncate text-xs text-[var(--text-muted)]">{session.orgName}</span></span>
+            <button onClick={() => { setSession(null); setAdminPasscode(null); window.location.href = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/login`; }} aria-label="Sign out" title="Sign out" className="grid size-10 shrink-0 place-items-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)]"><LogOut className="size-4" /></button>
           </div>
         ) : (
-          <Link href="/login" className="flex h-11 items-center gap-2.5 rounded-full bg-white px-4 text-[13px] font-medium text-[var(--deep)] hover:bg-[var(--brand-light)] hover:text-white"><LogIn className="size-4" />Staff sign-in</Link>
+          <Link href="/login" className="flex h-11 items-center gap-2.5 rounded-full bg-[var(--text)] px-4 text-[13px] font-medium text-[var(--bg)] hover:bg-[var(--deep)] hover:text-white"><LogIn className="size-4" />Staff sign-in</Link>
         )}
       </div>
     </>
@@ -208,11 +208,11 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-[var(--bg)]">
       {/* desktop: fixed sidebar */}
-      <aside className="on-deep fixed inset-y-[var(--inset)] start-[var(--inset)] z-40 hidden w-[var(--side)] flex-col overflow-y-auto rounded-[var(--radius-band)] px-3 pb-3 pt-5 lg:flex">{sidebar}</aside>
+      <aside className="fixed inset-y-0 start-0 z-40 hidden w-[var(--side)] flex-col overflow-y-auto border-e border-[var(--border)] bg-[var(--bg)] px-3 pb-3 pt-5 lg:flex">{sidebar}</aside>
       {/* phones and tablets: the same menu slides in */}
       {menu && <div className="fixed inset-0 z-50 bg-[rgb(15_47_99/0.45)] lg:hidden" onClick={() => setMenu(false)} aria-hidden />}
-      <aside id="portal-menu" aria-label="Menu" className={cn('on-deep fixed inset-y-2 start-2 z-50 flex w-[min(84vw,18rem)] flex-col overflow-y-auto rounded-[var(--radius-band)] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4 transition-transform duration-200 ease-[var(--ease-out)] lg:hidden', menu ? 'translate-x-0' : '-translate-x-[110%] rtl:translate-x-[110%]')} inert={!menu}>
-        <button onClick={() => setMenu(false)} aria-label="Close menu" className="absolute end-3 top-3 grid size-10 place-items-center rounded-full text-white/70 hover:bg-white/[0.1] hover:text-white"><X className="size-4" /></button>
+      <aside id="portal-menu" aria-label="Menu" className={cn('fixed inset-y-2 start-2 z-50 flex w-[min(84vw,18rem)] flex-col overflow-y-auto rounded-[var(--radius-band)] border border-[var(--border)] bg-[var(--bg)] shadow-[var(--shadow-2)] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4 transition-transform duration-200 ease-[var(--ease-out)] lg:hidden', menu ? 'translate-x-0' : '-translate-x-[110%] rtl:translate-x-[110%]')} inert={!menu}>
+        <button onClick={() => setMenu(false)} aria-label="Close menu" className="absolute end-3 top-3 grid size-10 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"><X className="size-4" /></button>
         {sidebar}
       </aside>
       <div className="min-w-0 lg:ps-[calc(var(--side)+var(--inset))]">

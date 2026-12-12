@@ -1,6 +1,6 @@
 /*
- * Murshid marketing pages, in the same "Navy" system as the app (packages/design/SYSTEM.md).
- * A white page with a small inset; navy rounded blocks; grey cards; Onest everywhere.
+ * Murshid marketing pages, in the same "Daylight" system as the app (packages/design/SYSTEM.md).
+ * A warm paper page with a small inset; white cards with a hairline; one ink band at most; Onest everywhere.
  *
  * Layout is authored in rem against a 1920 frame and the root font size follows the viewport
  * (scales down through the vw bands below, up above 1920 in JS), so every block stays proportional.
@@ -29,7 +29,7 @@ html.lenis, html.lenis body { height: auto; }
 .mk :focus-visible { outline: 2px solid var(--brand-light); outline-offset: 2px; border-radius: 4px; }
 
 /* type */
-.mk-title { font-weight: 500; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.85; }
+.mk-title { font-weight: 500; letter-spacing: -0.03em; line-height: 0.95; }
 .mk-h2 { font-weight: 500; letter-spacing: -0.03em; line-height: 0.95; }
 .mk-figure { font-weight: 500; letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
 .mk-eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; line-height: 1.2; font-weight: 500; text-transform: uppercase; letter-spacing: 0.22em; color: var(--text-muted); }
