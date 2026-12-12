@@ -43,6 +43,7 @@ export const SetupSchemas = {
     add: z.array(z.string().min(1).max(80)).max(400).default([]), remove: z.array(z.string().min(1).max(80)).max(400).default([]),
   }),
   JoinClass: z.object({ code: z.string().trim().min(4).max(12) }),
+  ParentalConsent: z.object({ onFile: z.boolean() }).strict(),
 };
 
 interface Helpers { staff: (c: Ctx) => Promise<Staff>; classOf: (s: Staff, id: string) => Stream; classCard: (st: Stream) => unknown; view: (c: Ctx) => Promise<DemoView> }
@@ -64,7 +65,7 @@ export function registerSetup(api: Api, schools: SchoolStore, store: DemoStore, 
     return s;
   };
   const orgCard = (o: Org) => ({
-    id: o.id, name: o.name, shortName: o.shortName, emirate: o.emirate, licence: o.licence, joinCode: o.joinCode, real: Boolean(o.real),
+    id: o.id, name: o.name, shortName: o.shortName, emirate: o.emirate, licence: o.licence, joinCode: o.joinCode, real: Boolean(o.real), parentalConsent: o.parentalConsent ?? null,
     teachers: schools.teachers.filter((t) => t.orgId === o.id).length, students: schools.roster.filter((r) => r.orgId === o.id).length, classes: schools.streams.filter((s) => s.orgId === o.id).length,
   });
   const today = (c: Ctx) => dubaiDate(c.get('deps').now());
@@ -196,6 +197,16 @@ export function registerSetup(api: Api, schools: SchoolStore, store: DemoStore, 
       schools.streams.splice(schools.streams.indexOf(st), 1);
       delete schools.members[st.id];
       return c.json({ ok: true });
+    });
+
+  api.route({ method: 'post', path: '/school/parental-consent', tag: 'setup', auth: 'custom', body: S.ParentalConsent, summary: 'School admin: confirm the school already holds parents\' agreement for students in Grade 7 and below (or take it back)' },
+    async (c, { body }) => {
+      const s = await schoolAdmin(c);
+      const org = schools.org(s.orgId)!;
+      const { onFile } = body as z.output<typeof S.ParentalConsent>;
+      // without this, a Grade 7-or-below student who joins the school still waits for a parent (schools/guardian.ts)
+      org.parentalConsent = onFile ? { confirmedBy: s.actor, confirmedAt: c.get('deps').now().toISOString() } : null;
+      return c.json({ parentalConsent: org.parentalConsent });
     });
 
   api.route({ method: 'post', path: '/school/join-code', tag: 'setup', auth: 'custom', summary: 'School admin: make a new school code (the old one stops working)' },

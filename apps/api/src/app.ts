@@ -19,6 +19,7 @@ import { registerSurvey, surveySinkFromEnv, type SurveySink } from './survey/rou
 import { seedDemoSchool } from './schools/demo-seed';
 import { registerSchools } from './schools/routes';
 import { registerAccounts, signedIn } from './schools/accounts';
+import { healthAllowed, requireConsent } from './schools/guardian';
 import { SchoolStore } from './schools/store';
 import { DemoStore } from './v1/store';
 import { createChatEngine, type ChatEngine } from './v1/chat';
@@ -161,7 +162,9 @@ export function buildApi(opts: CreateAppOptions = {}) {
   const schools = opts.schools ?? new SchoolStore();
   const billing = opts.billing ?? new BillingStore();
   // production sign-in: who is asking, resolved from their account (dev mode keeps the demo headers)
-  if (deps.config.authMode === 'jwt') deps.whoami = (c) => signedIn(c, schools, store);
+  // a student in Grade 7 or below is stopped here until a parent agrees; the /account routes use signedIn directly, so
+  // they stay open (parent code, export, delete). See schools/guardian.ts.
+  if (deps.config.authMode === 'jwt') deps.whoami = async (c) => { const me = await signedIn(c, schools, store); requireConsent(schools, store, me, deps.now()); return me; };
   // saved state shared by every server copy (see lib/durable.ts)
   const backend = opts.stateBackend ?? backendFromEnv(env);
   const persistent = Boolean(opts.stateBackend) || backend.name !== 'memory';
@@ -213,7 +216,7 @@ export function buildApi(opts: CreateAppOptions = {}) {
   registerStudy(api, store, engine);
   registerLive(api, persistent ? backend : null);
   registerSync(api, persistent ? backend : null);
-  registerHealth(api, health, { view: (c) => demoView(c, store), cfg: healthFromEnv(env, deps.config.authMode === 'dev'), fetch: opts.healthFetch, demo: demoExtras });
+  registerHealth(api, health, { view: (c) => demoView(c, store), cfg: healthFromEnv(env, deps.config.authMode === 'dev'), fetch: opts.healthFetch, demo: demoExtras, allowed: (v) => healthAllowed(schools, store, v.profile.id, v.now) });
   registerNotifications(api, hub, schools, store, env);
   registerIntegrations(api, env, () => ({ state: persistent ? backend.name : 'memory', files: schools.classroom.blobs.name, chat: engine.provider?.name ?? null, authMode: deps.config.authMode }));
   registerAdmin(api, store, (id) => schools.licenceOf(id), (c) => demoView(c, store));

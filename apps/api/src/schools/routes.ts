@@ -33,6 +33,7 @@ import { registerLife } from './life-routes';
 import { GraphConnector, graphFromEnv } from './microsoft-graph';
 import { studentInsight, teacherStudents } from './insights';
 import { requireAdmin } from '../admin/routes';
+import { CONSENT_MAX_GRADE } from './guardian';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD')
   .refine((d) => { const t = new Date(`${d}T00:00:00Z`); return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d; }, 'not a real date');
@@ -166,20 +167,22 @@ export function registerSchools(api: Api, schools: SchoolStore, store: DemoStore
         const child = mkStudent(b.path === 'parent' ? b.childName : b.name, b.path === 'parent' ? b.childGrade : b.grade, 'Not linked to a school');
         schools.tenant[child.id] = org.id;
         const account = schools.addAccount({ orgId: org.id, role: b.path, name: b.path === 'parent' ? b.parentName : b.name, email: b.email, studentIds: [child.id], via: 'email', createdAt: day });
-        return c.json({ path: b.path, account, org: orgCard(org.id), student: { id: child.id, name: child.name }, licence: schools.licenceOf(child.id), demo: true }, 201);
+        return c.json({ path: b.path, account, org: orgCard(org.id), student: { id: child.id, name: child.name, grade: child.grade }, guardianNeeded: child.grade <= CONSENT_MAX_GRADE, licence: schools.licenceOf(child.id), demo: true }, 201);
       }
       if (b.via === 'microsoft') {
         const who = schools.microsoft.exchangeCode(b.code);
         if (!who) throw new HTTPException(400, { message: 'Microsoft sign-in failed (unknown code)' });
         if (who.role !== 'student' || !who.appId) throw new HTTPException(400, { message: 'this Microsoft account is not a student account at a Murshid school' });
-        return c.json({ path: 'school', via: 'microsoft', account: { id: who.id, name: who.name, email: who.email, role: 'student', orgId: who.orgId }, org: orgCard(who.orgId), student: { id: who.appId, name: who.name }, licence: schools.licenceOf(who.appId), demo: true }, 201);
+        // the student's real grade, so the app opens in the right age band (it used to assume Grade 11-12)
+        const grade = store.has(who.appId) ? store.view(who.appId, now).profile.grade : null;
+        return c.json({ path: 'school', via: 'microsoft', account: { id: who.id, name: who.name, email: who.email, role: 'student', orgId: who.orgId }, org: orgCard(who.orgId), student: { id: who.appId, name: who.name, grade }, licence: schools.licenceOf(who.appId), demo: true }, 201);
       }
       const org = findBySecret(schools.orgs, (o) => o.joinCode?.toLowerCase(), b.joinCode.toLowerCase());
       if (!org) throw new HTTPException(400, { message: 'school code not recognised' });
       const st = mkStudent(b.name, b.grade, org.name);
       schools.tenant[st.id] = org.id;
       const account = schools.addAccount({ orgId: org.id, role: 'student', name: b.name, email: b.email, studentIds: [st.id], via: 'join_code', createdAt: day });
-      return c.json({ path: 'school', via: 'join_code', account, org: orgCard(org.id), student: { id: st.id, name: st.name }, licence: schools.licenceOf(st.id), demo: true }, 201);
+      return c.json({ path: 'school', via: 'join_code', account, org: orgCard(org.id), student: { id: st.id, name: st.name, grade: st.grade }, guardianNeeded: st.grade <= CONSENT_MAX_GRADE && !org.parentalConsent, licence: schools.licenceOf(st.id), demo: true }, 201);
     });
 
   api.route({ method: 'get', path: '/auth/microsoft/authorize', tag: 'schools', auth: 'none', query: SchoolSchemas.MsAuthorize, summary: 'Start "Sign in with Microsoft" (simulated Entra ID for the demo)' },

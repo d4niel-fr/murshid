@@ -108,7 +108,8 @@ describe('real accounts (production sign-in)', () => {
     const cls = await admin('POST', '/school/classes', { name: 'Grade 7 Science', subject: 'science', teacherId: t.body.id });
     expect(cls.status, JSON.stringify(cls.body)).toBe(201);
     const kid = as(await token('u-kid', 'kid@gmail.com'));
-    await kid('POST', '/account/setup', { role: 'student', name: 'Adam Noor', grade: 7 });
+    // Grade 8: no parent approval needed to open the app (Grade 7 and below is covered in guardian.test.ts)
+    await kid('POST', '/account/setup', { role: 'student', name: 'Adam Noor', grade: 8 });
     const joined = await kid('POST', '/student/classes/join', { code: cls.body.joinCode.toLowerCase() });
     expect(joined.status).toBe(201);
     expect(joined.body.students).toBe(1);
@@ -142,7 +143,8 @@ describe('real accounts (production sign-in)', () => {
     const cls = await admin('POST', '/school/classes', { name: 'Grade 7 Science', subject: 'science', teacherId: t.body.id });
     expect(cls.status, JSON.stringify(cls.body)).toBe(201);
     const kid = as(await token('u-kid', 'kid@gmail.com'));
-    await kid('POST', '/account/setup', { role: 'student', name: 'Adam Noor', grade: 7 });
+    // Grade 8: no parent approval needed to open the app (Grade 7 and below is covered in guardian.test.ts)
+    await kid('POST', '/account/setup', { role: 'student', name: 'Adam Noor', grade: 8 });
     const joined = await kid('POST', '/student/classes/join', { code: cls.body.joinCode });
     expect(joined.status, JSON.stringify(joined.body)).toBe(201);
     // a real school starts empty: no invented check-ins, points, registers or dates

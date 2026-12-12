@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, Building2, CheckCircle2, ChevronRight, GraduationCap, HeartHandshake } from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '@/components/providers/app-provider';
+import { bandForGrade } from '@/lib/bands';
 import { MicrosoftMark } from '@/components/shell/icons';
 import { Footer, MarketingShell, Panel } from '@/components/marketing/chrome';
 import { PageHero } from '@/components/marketing/page-hero';
@@ -49,7 +50,9 @@ export default function WelcomePage() {
   const microsoft = () => run(async () => { await startMs(); setAccounts((await getMsAccounts()).items); setStep('ms'); });
   const pickMs = (a: any) => run(async () => {
     const r = await onboard({ path: 'school', via: 'microsoft', code: a.code });
-    setPrefs({ persona: r.student.id, band: 'g11-12' });
+    // open in the student's own age band (it used to assume Grade 11-12 for everyone)
+    const grade = Number(r.student.grade);
+    setPrefs({ persona: r.student.id, band: Number.isInteger(grade) && grade >= 5 && grade <= 12 ? bandForGrade(grade) : 'g11-12' });
     router.push('/app/school');
   });
   const joinCode = () => run(async () => {

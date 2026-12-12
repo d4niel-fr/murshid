@@ -1,13 +1,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { GraduationCap, HeartHandshake, Loader2, LogOut } from 'lucide-react';
+import { Copy, GraduationCap, HeartHandshake, KeyRound, Loader2, LogOut, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MyMascot } from '@/components/mascot/my-mascot';
 import { useApp } from '@/components/providers/app-provider';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Select } from '@/components/ui/input';
-import { getAccount, setupAccount } from '@/lib/account-api';
+import { getAccount, makeParentCode, setupAccount } from '@/lib/account-api';
 import { authEnabled, getSession, JUDGE_DEMO_KEY, onAuthChange, signOut } from '@/lib/auth';
 import { bandForGrade } from '@/lib/bands';
 import { ApiError } from '@/lib/http';
@@ -27,7 +27,7 @@ import { boardStore } from '@/lib/whiteboard';
 export function AccountGate({ children }: { children: ReactNode }) {
   const { setAccount, account, setPrefs, prefs, user, update } = useApp();
   const router = useRouter();
-  const [state, setState] = useState<'loading' | 'setup' | 'ready' | 'error'>(authEnabled ? 'loading' : 'ready');
+  const [state, setState] = useState<'loading' | 'setup' | 'parent' | 'ready' | 'error'>(authEnabled ? 'loading' : 'ready');
   const [error, setError] = useState<string | null>(null);
 
   const load = async () => {
@@ -36,7 +36,8 @@ export function AccountGate({ children }: { children: ReactNode }) {
     try {
       const a = await getAccount();
       setAccount(a);
-      setState(a.needsSetup ? 'setup' : 'ready');
+      // Grade 7 and below: the app opens once a parent says yes (the API refuses student data until then)
+      setState(a.needsSetup ? 'setup' : a.me.role === 'student' && a.needsParent ? 'parent' : 'ready');
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) { await signOut(); router.replace('/sign-in'); return; }
       setError((e as Error).message); setState('error');
@@ -81,7 +82,37 @@ export function AccountGate({ children }: { children: ReactNode }) {
     <div className="grid min-h-dvh place-items-center bg-background px-4 py-10">
       {state === 'loading' && <div className="flex flex-col items-center gap-4 text-muted-foreground"><span className="text-[var(--deep)]"><MyMascot size={88} mood="thinking" /></span><Loader2 className="size-5 animate-spin" aria-label="Loading" /></div>}
       {state === 'error' && <ErrorCard message={error} onRetry={() => { setState('loading'); void load(); }} />}
-      {state === 'setup' && <SetupCard onDone={(a) => { setAccount(a); setState('ready'); }} />}
+      {state === 'setup' && <SetupCard onDone={(a) => { setAccount(a); setState(a.me.role === 'student' && a.needsParent ? 'parent' : 'ready'); }} />}
+      {state === 'parent' && <AskParentCard onCheck={() => { setState('loading'); void load(); }} />}
+    </div>
+  );
+}
+
+/** Grade 7 and below, before a parent has said yes: the parent code, and nothing else of the app. */
+function AskParentCard({ onCheck }: { onCheck: () => void }) {
+  const { tx, account, toast } = useApp();
+  const [code, setCode] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const paused = account?.guardian?.status === 'withdrawn';
+  const show = async () => {
+    setBusy(true);
+    try { setCode((await makeParentCode()).code); } catch (e) { toast({ title: (e as Error).message, tone: 'danger' }); } finally { setBusy(false); }
+  };
+  return (
+    <div className="card flex w-full max-w-md flex-col items-start gap-4 p-7">
+      <span className="text-[var(--deep)]"><MyMascot size={72} mood="happy" /></span>
+      <h1 className="display text-[1.75rem] leading-tight">{paused ? tx('Your parent has paused Murshid', 'أوقف وليّ أمرك مرشد مؤقتاً') : tx('Ask a parent to say yes', 'اطلب من وليّ أمرك الموافقة')}</h1>
+      <p className="text-sm text-muted-foreground">{paused
+        ? tx('Talk to them about it. Once they turn it back on, tap Check again.', 'تحدّث معه. عندما يعيد تشغيله، اضغط «تحقّق مجدداً».')
+        : tx('You are in Grade 7 or below, so a parent or guardian needs to agree before you start. Give them this code. They sign in to Murshid as a parent, type it, and tap Approve.', 'أنت في الصف السابع أو أقل، لذا يجب أن يوافق وليّ أمرك قبل أن تبدأ. أعطه هذا الرمز، فيسجّل الدخول إلى مرشد كوليّ أمر ويكتبه ثم يضغط «موافقة».')}</p>
+      {!paused && (code ? (
+        <div className="flex items-center gap-2"><span dir="ltr" className="rounded-[12px] bg-surface px-3 py-2 font-mono text-xl tracking-[0.2em]">{code}</span>
+          <Button size="sm" variant="secondary" onClick={() => { void navigator.clipboard?.writeText(code); toast({ title: tx('Code copied', 'نُسخ الرمز') }); }}><Copy />{tx('Copy', 'نسخ')}</Button></div>
+      ) : <Button variant="secondary" disabled={busy} onClick={() => void show()}><KeyRound />{tx('Show my parent code', 'اعرض رمز وليّ الأمر')}</Button>)}
+      <div className="flex flex-wrap gap-2 pt-2">
+        <Button onClick={onCheck}><RefreshCw />{tx('Check again', 'تحقّق مجدداً')}</Button>
+        <Button variant="ghost" onClick={() => void signOut()}><LogOut />{tx('Sign out', 'تسجيل الخروج')}</Button>
+      </div>
     </div>
   );
 }
