@@ -10,3 +10,7 @@ export const linkChild = (code: string) => request<Account>('/account/link-child
 export const exportMyData = () => request<unknown>('/account/export', { timeoutMs: 20_000 });
 export const deleteMyAccount = () => request<{ ok: boolean }>('/account', { method: 'DELETE' });
 export const joinClass = (code: string) => request<{ name: string }>('/student/classes/join', { method: 'POST', body: { code } });
+/** Parent: approve a younger child using Murshid, or pause it. */
+export const decideConsent = (studentId: string, decision: 'approve' | 'withdraw') => request<Account>('/account/consent', { method: 'POST', body: { studentId, decision } });
+/** Parent: turn Health & fitness on or off for a child in Grade 8 or below. */
+export const setHealthConsent = (studentId: string, on: boolean) => request<Account>('/account/consent/health', { method: 'POST', body: { studentId, on } });

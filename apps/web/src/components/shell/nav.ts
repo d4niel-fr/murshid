@@ -11,8 +11,14 @@ export const NAV_ROUTE: Record<NavId, string> = {
 
 export interface AppNavItem { key: string; href: string; icon: string; label: string; primary: boolean }
 
+/** Health & fitness needs a parent to turn it on in Grade 8 and below (live accounts; the demo students have it). */
+export function healthOpen(band: BandId, live: boolean, account: { guardian?: { health: boolean } | null } | null): boolean {
+  if (!live || (band !== 'g5-6' && band !== 'g7-8')) return true;
+  return Boolean(account?.guardian?.health);
+}
+
 /** Band nav (labels/order from @murshid/grade-bands), deduped by route, plus Insights (charts studio). */
-export function appNav(band: BandId, locale: Locale): AppNavItem[] {
+export function appNav(band: BandId, locale: Locale, opts: { health?: boolean } = {}): AppNavItem[] {
   const seen = new Set<string>();
   const out: AppNavItem[] = [];
   for (const n of visibleNav(band)) {
@@ -35,7 +41,7 @@ export function appNav(band: BandId, locale: Locale): AppNavItem[] {
   // Health & fitness (watch and phone apps) sits with the activities
   const health = { key: 'health', href: '/app/health', icon: 'HeartPulse', label: locale === 'ar' ? 'الصحة واللياقة' : 'Health & fitness', primary: false };
   const actIdx = out.findIndex((i) => i.key === 'activities' || i.key === 'clubs');
-  out.splice(actIdx >= 0 ? actIdx + 1 : out.length, 0, health);
+  if (opts.health !== false) out.splice(actIdx >= 0 ? actIdx + 1 : out.length, 0, health);
   out.push({ key: 'saved', href: '/app/saved', icon: 'Bookmark', label: locale === 'ar' ? 'المحفوظات' : 'Saved', primary: false });
   // Profile & links is always reachable from Settings; surface it in nav when the band has no profile item.
   return out;

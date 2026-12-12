@@ -11,7 +11,7 @@ import { spring } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { MurshidMark, NAV_ICONS } from './icons';
-import { appNav, isActive, navSection, SECTION_LABEL, type AppNavItem, type NavSection } from './nav';
+import { appNav, healthOpen, isActive, navSection, SECTION_LABEL, type AppNavItem, type NavSection } from './nav';
 
 function useActive() {
   const pathname = usePathname();
@@ -29,8 +29,8 @@ const ORDER: NavSection[] = ['main', 'learn', 'grow'];
 
 /** Nav list shared by the desktop sidebar and the tablet drawer. `labels` = 'always' | 'responsive'. */
 export function NavList({ labels, onNavigate, layoutId = 'nav-active', tooltips = false }: { labels: 'always' | 'responsive'; onNavigate?: () => void; layoutId?: string; tooltips?: boolean }) {
-  const { band, locale } = useApp();
-  const items = appNav(band, locale);
+  const { band, locale, live, account } = useApp();
+  const items = appNav(band, locale, { health: healthOpen(band, live, account) });
   const active = useActive();
   const settings = items.filter((i) => i.key === 'settings');
   const main = items.filter((i) => i.key !== 'settings');

@@ -86,6 +86,8 @@ export interface Org {
   /** school join code students can type instead of signing in with Microsoft */
   joinCode: string | null;
   microsoft: MicrosoftLink | null;
+  /** schools: the admin confirmed the school already holds parents' agreement for its younger students (see guardian.ts) */
+  parentalConsent?: { confirmedBy: string; confirmedAt: string } | null;
 }
 
 export const SCHOOL_GROUP = 'demo-group';
@@ -147,6 +149,8 @@ export interface Account {
   teacherId?: string;
   /** students: the code a parent types to link to them (made on request) */
   parentCode?: string;
+  /** students in Grade 8 and below: what a linked parent decided (see guardian.ts) */
+  guardian?: { status?: 'granted' | 'withdrawn'; by?: string; at?: string; health?: boolean; healthBy?: string; healthAt?: string };
 }
 
 export function seedAccounts(): Account[] {

@@ -13,11 +13,28 @@ import { PREFS_COOKIE, serializePrefs, type Prefs } from '@/lib/prefs';
 import { Toaster, type ToastInput, type ToastItem } from '@/components/ui/toaster';
 import { STORAGE_FULL } from '@/lib/local-store';
 
+/** Parent approval for one student: Grade 7 and below needs it to use Murshid, Grade 8 and below for Health & fitness. */
+export interface Consent {
+  required: boolean;
+  status: 'not_needed' | 'pending' | 'granted' | 'withdrawn';
+  via: 'parent' | 'school' | null;
+  at: string | null;
+  healthRequired: boolean;
+  health: boolean;
+}
+
 /** The signed-in account (live product only): see GET /account on the API. */
 export interface Account {
   me: { authUserId: string; email: string | null; name: string | null; role: 'student' | 'parent' | 'teacher' | 'school_admin' | 'platform_admin' | null; accountId: string | null; orgId: string | null; studentId: string | null; teacherId: string | null; children: { id: string; name: string }[] };
   needsSetup: boolean;
+  /** students: a parent has not approved yet (Grade 7 and below), so the app stays closed */
   needsParent: boolean;
+  /** students: where parent approval stands (see apps/api/src/schools/guardian.ts) */
+  guardian?: Consent | null;
+  /** parents: each linked child, with where approval stands */
+  consents?: (Consent & { id: string; name: string; grade: number })[];
+  /** parents: what Murshid keeps about a child, shown before they approve */
+  whatWeKeep?: string[];
   licence: { type: 'family' | 'institution'; orgName: string; planName: string; status: string } | null;
   /** filled by the app from the student's profile */
   student?: { grade: number } | null;

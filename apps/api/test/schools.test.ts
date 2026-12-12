@@ -93,7 +93,7 @@ describe('Microsoft 365 (simulated connector)', () => {
     const acc = (await req('GET', '/auth/microsoft/accounts?org=demo-school&role=student')).body.items[0];
     const r = await req('POST', '/onboarding', {}, { path: 'school', via: 'microsoft', code: acc.code });
     expect(r.status).toBe(201);
-    expect(r.body.student).toEqual({ id: 'demo-ideal', name: 'Ahamed Mehta' });
+    expect(r.body.student).toEqual({ id: 'demo-ideal', name: 'Ahamed Mehta', grade: 11 });
     expect(r.body.licence.type).toBe('institution');
   });
 

@@ -17,7 +17,7 @@ import { boards as boardsApi, useBoards } from '@/lib/whiteboard';
 import { useNotebooks } from '@/lib/notebook';
 import { cn } from '@/lib/utils';
 import { NAV_ICONS } from './icons';
-import { appNav } from './nav';
+import { appNav, healthOpen } from './nav';
 
 type Group = 'ask' | 'recent' | 'pages' | 'assignments' | 'notes' | 'decks' | 'boards' | 'opportunities' | 'help' | 'actions';
 interface Item { id: string; group: Group; label: string; hint?: string; icon: ReactNode; run: () => void; text?: string }
@@ -55,7 +55,7 @@ function Highlight({ text, hits }: { text: string; hits: number[] }) {
 
 /** Smart search: pages, notes, decks, opportunities, help and actions, fuzzy-matched, with "Ask Murshid" for anything else. */
 export function SmartSearch({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
-  const { band, locale, tx, world, prefs, setPrefs, toast, client } = useApp();
+  const { band, locale, tx, world, prefs, setPrefs, toast, client, live, account } = useApp();
   // teachers' assignments, fetched once when search first opens
   const [work, setWork] = useState<{ id: string; title: string; subject: string; teacher: string }[] | null>(null);
   useEffect(() => {
@@ -78,7 +78,7 @@ export function SmartSearch({ open, onOpenChange }: { open: boolean; onOpenChang
   const all = useMemo<Item[]>(() => {
     const pages: Item[] = [];
     const seen = new Set<string>();
-    for (const n of appNav(band, locale)) {
+    for (const n of appNav(band, locale, { health: healthOpen(band, live, account) })) {
       if (seen.has(n.href)) continue;
       seen.add(n.href);
       pages.push({ id: `p:${n.href}`, group: 'pages', label: n.label, icon: I(n.icon), run: go(n.href), text: `${n.label} ${ALIAS[n.key] ?? ''}` });
@@ -115,6 +115,7 @@ export function SmartSearch({ open, onOpenChange }: { open: boolean; onOpenChang
       ['/privacy', tx('Privacy', 'الخصوصية'), 'data consent cookies', I('Shield')],
     ];
     for (const [href, label, text, icon] of extra) {
+      if (href === '/app/health' && !healthOpen(band, live, account)) continue;
       const same = pages.find((p) => p.id === `p:${href}`);
       if (same) { same.text = `${same.text ?? same.label} ${label} ${text}`; continue; }
       pages.push({ id: `p:${href}`, group: 'pages', label, icon, run: go(href), text: `${label} ${text}` });
@@ -141,7 +142,7 @@ export function SmartSearch({ open, onOpenChange }: { open: boolean; onOpenChang
       { id: 'a:focus', group: 'actions', label: tx('Start a 25-minute focus', 'ابدأ تركيزاً لمدة 25 دقيقة'), icon: <Timer className="size-4" />, run: () => router.push('/app/study/focus?start=25'), text: 'pomodoro timer focus start' },
     ];
     return [...pages, ...assignments, ...notes, ...decks, ...boardItems, ...opps, ...help, ...actions];
-  }, [band, locale, st, wb, nbs, world, prefs.theme, prefs.textSize, tx, work]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [band, locale, live, account, st, wb, nbs, world, prefs.theme, prefs.textSize, tx, work]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const results = useMemo(() => {
     const query = q.trim();

@@ -43,7 +43,11 @@ export const HealthSchemas = {
   }),
 };
 
-interface Helpers { view: (c: Ctx) => Promise<DemoView>; cfg: HealthConfig; fetch?: FetchLike; demo?: boolean }
+interface Helpers {
+  view: (c: Ctx) => Promise<DemoView>; cfg: HealthConfig; fetch?: FetchLike; demo?: boolean;
+  /** Grade 8 and below: a parent turns Health & fitness on (schools/guardian.ts); missing means always open */
+  allowed?: (v: DemoView) => boolean;
+}
 
 export function registerHealth(api: Api, health: HealthStore, h: Helpers) {
   const { cfg } = h; const f = h.fetch ?? fetch;
@@ -59,6 +63,7 @@ export function registerHealth(api: Api, health: HealthStore, h: Helpers) {
       if (m.role === 'parent') throw new HTTPException(403, { message: 'health and activity data stays with your child', cause: { code: 'health_private' } });
     }
     const v = await h.view(c);
+    if (h.allowed && !h.allowed(v)) throw new HTTPException(403, { message: 'Health & fitness needs a parent to turn it on (Grade 8 and below)', cause: { code: 'health_needs_guardian' } });
     return { who: v.profile.id, v };
   }
   const oauthOf = (c: Ctx): OAuthId => {

@@ -22,6 +22,7 @@ import type { Api } from '../lib/router';
 import type { DemoStore } from '../v1/store';
 import type { Account } from './catalog';
 import type { SchoolStore } from './store';
+import { WHAT_WE_KEEP, consentFor, studentAccountOf } from './guardian';
 
 export type MeRole = 'student' | 'parent' | 'teacher' | 'school_admin' | 'platform_admin';
 export interface Me {
@@ -103,6 +104,8 @@ const Setup = z.discriminatedUnion('role', [
   z.object({ role: z.literal('parent'), name: z.string().trim().min(1).max(80), childCode: z.string().trim().min(4).max(12).optional() }),
 ]);
 const Link = z.object({ code: z.string().trim().min(4).max(12) });
+const ConsentBody = z.object({ studentId: z.string().trim().min(1).max(80), decision: z.enum(['approve', 'withdraw']) }).strict();
+const HealthConsent = z.object({ studentId: z.string().trim().min(1).max(80), on: z.boolean() }).strict();
 
 export function registerAccounts(api: Api, schools: SchoolStore, store: DemoStore) {
   const need = async (c: Ctx) => {
@@ -112,10 +115,16 @@ export function registerAccounts(api: Api, schools: SchoolStore, store: DemoStor
   const accountOf = (me: Me) => schools.accounts.find((a) => a.id === me.accountId);
   const summary = (me: Me) => {
     const licence = me.studentId ? schools.licenceOf(me.studentId) : null;
-    const student = me.studentId && store.has(me.studentId) ? store.view(me.studentId, new Date()).profile : null;
-    // children under 13 need a parent linked (UAE data law: a parent agrees for younger children)
-    const needsParent = Boolean(student && student.age < 13 && !schools.accounts.some((a) => a.role === 'parent' && a.studentIds.includes(student.id)));
-    return { me, needsSetup: me.role === null, licence, needsParent, student: student ? { name: student.name, grade: student.grade } : null };
+    const now = new Date();
+    const student = me.studentId && store.has(me.studentId) ? store.view(me.studentId, now).profile : null;
+    // younger students need a parent's yes (UAE data law: a parent agrees for children under 13); see guardian.ts
+    const guardian = student ? consentFor(schools, store, student.id, now) : null;
+    const needsParent = Boolean(guardian?.required && guardian.status !== 'granted');
+    // parents: where each linked child stands, and what Murshid keeps, so they can decide
+    const consents = me.role === 'parent'
+      ? me.children.map((ch) => ({ id: ch.id, name: ch.name, grade: store.view(ch.id, now).profile.grade, ...consentFor(schools, store, ch.id, now)! }))
+      : [];
+    return { me, needsSetup: me.role === null, licence, needsParent, guardian, consents, whatWeKeep: me.role === 'parent' ? WHAT_WE_KEEP : undefined, student: student ? { name: student.name, grade: student.grade } : null };
   };
 
   api.route({ method: 'get', path: '/account', tag: 'account', auth: 'custom', durable: 'tx', summary: 'Who I am in Murshid (links the sign-in to an account the first time, by email)' },
@@ -170,6 +179,47 @@ export function registerAccounts(api: Api, schools: SchoolStore, store: DemoStor
       const acc = accountOf(me);
       if (me.role !== 'parent' || !acc) throw new HTTPException(403, { message: 'only parents link to a child' });
       linkChild(acc, (body as z.output<typeof Link>).code);
+      return c.json(summary(await need(c)));
+    });
+
+  /** A parent's own linked child (403 otherwise). */
+  const myChild = (me: Me, studentId: string) => {
+    if (me.role !== 'parent') throw new HTTPException(403, { message: 'only a linked parent can decide this', cause: { code: 'not_parent' } });
+    if (!me.children.some((ch) => ch.id === studentId)) throw new HTTPException(403, { message: 'link to your child first with the code from their account page', cause: { code: 'no_child' } });
+    const acc = studentAccountOf(schools, studentId);
+    if (!acc) throw new HTTPException(404, { message: 'that child has no Murshid account', cause: { code: 'no_account' } });
+    return acc;
+  };
+
+  api.route({ method: 'post', path: '/account/consent', tag: 'account', auth: 'custom', body: ConsentBody, summary: 'Parent: approve a younger child using Murshid, or pause it (withdraw)' },
+    async (c, { body }) => {
+      const me = await need(c);
+      const b = body as z.output<typeof ConsentBody>;
+      const acc = myChild(me, b.studentId);
+      const now = c.get('deps').now();
+      const at = now.toISOString();
+      const before = acc.guardian?.status ?? 'pending';
+      const status = b.decision === 'approve' ? 'granted' : 'withdrawn';
+      // withdrawing also turns Health & fitness off; approving again leaves it off until the parent turns it on
+      acc.guardian = { ...acc.guardian, status, by: me.accountId!, at, ...(status === 'withdrawn' ? { health: false, healthBy: me.accountId!, healthAt: at } : {}) };
+      store.audit({ actor: me.accountId!, actorRole: 'guardian', studentId: b.studentId, action: 'update', resource: 'guardian_consent', resourceId: b.studentId,
+        summary: status === 'granted' ? 'Parent approved the account' : 'Parent paused the account', changes: { from: before, to: status }, at });
+      return c.json(summary(await need(c)));
+    });
+
+  api.route({ method: 'post', path: '/account/consent/health', tag: 'account', auth: 'custom', body: HealthConsent, summary: 'Parent: turn Health & fitness on or off for a child in Grade 8 or below' },
+    async (c, { body }) => {
+      const me = await need(c);
+      const b = body as z.output<typeof HealthConsent>;
+      const acc = myChild(me, b.studentId);
+      const now = c.get('deps').now();
+      const cur = consentFor(schools, store, b.studentId, now);
+      if (!cur?.healthRequired) throw new HTTPException(400, { message: 'Health & fitness is already open from Grade 9', cause: { code: 'not_needed' } });
+      if (b.on && cur.required && cur.status !== 'granted') throw new HTTPException(409, { message: 'approve the account first, then Health & fitness', cause: { code: 'needs_guardian' } });
+      const at = now.toISOString();
+      acc.guardian = { ...acc.guardian, health: b.on, healthBy: me.accountId!, healthAt: at };
+      store.audit({ actor: me.accountId!, actorRole: 'guardian', studentId: b.studentId, action: 'update', resource: 'guardian_health_consent', resourceId: b.studentId,
+        summary: b.on ? 'Parent turned Health & fitness on' : 'Parent turned Health & fitness off', changes: { health: b.on }, at });
       return c.json(summary(await need(c)));
     });
 
