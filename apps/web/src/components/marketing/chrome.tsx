@@ -35,17 +35,17 @@ export function ArrowIcon({ className = 'size-4', flip = false }: { className?: 
 
 const PILL = {
   light: 'bg-white text-[var(--deep)] hover:bg-[var(--brand-light)] hover:text-white',
-  solid: 'bg-[var(--text)] text-white hover:bg-[var(--deep)]',
+  solid: 'bg-[var(--text)] text-[var(--bg)] hover:bg-[var(--deep)] hover:text-white',
   outline: 'border border-current text-[var(--text)] hover:bg-[var(--text)] hover:text-white hover:border-[var(--text)]',
   glass: 'border border-white/15 bg-white/10 text-white backdrop-blur hover:bg-white/20',
   accent: 'bg-[var(--brand)] text-white hover:bg-[var(--deep)]',
 } as const;
 
-/** The pill button: uppercase, tracked, with a trailing arrow that nudges on hover. */
+/** The pill button: sentence case, calm, with a trailing arrow that nudges on hover. */
 export function Pill({
   children, href, onClick, variant = 'solid', className = '', testid, external, arrow = true, icon,
 }: { children: ReactNode; href?: string; onClick?: () => void; variant?: keyof typeof PILL; className?: string; testid?: string; external?: boolean; arrow?: boolean; icon?: ReactNode }) {
-  const cls = `mk-pill inline-flex max-w-full items-center justify-center gap-[0.6rem] text-balance rounded-full px-[1.75rem] py-[0.875rem] text-center text-[0.875rem] font-medium uppercase leading-[1.15] sm:whitespace-nowrap sm:leading-none tracking-[0.06em] transition-colors duration-200 ${PILL[variant]} ${className}`;
+  const cls = `mk-pill inline-flex max-w-full items-center justify-center gap-[0.6rem] text-balance rounded-full px-[1.75rem] py-[0.875rem] text-center text-[0.9375rem] font-medium leading-[1.15] sm:whitespace-nowrap sm:leading-none tracking-[-0.005em] transition-colors duration-200 ${PILL[variant]} ${className}`;
   const inner = <>{icon}{children}{arrow && <ArrowIcon className="mk-nudge size-4 shrink-0" />}</>;
   if (href) return <a href={href} className={cls} data-testid={testid} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>{inner}</a>;
   return <button type="button" onClick={onClick} className={cls} data-testid={testid}>{inner}</button>;
@@ -107,7 +107,7 @@ export function Brand({ className = '' }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-[0.5rem] ${className}`}>
       <MurshidStar className="size-[1.25rem]" strokeWidth={1.8} />
-      <span className="text-[1rem] font-medium uppercase leading-none tracking-[0.2em]">Murshid</span>
+      <span className="text-[1.125rem] font-medium leading-none tracking-[-0.01em]">Murshid</span>
     </span>
   );
 }
@@ -191,13 +191,13 @@ export function Masthead({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
   return (
     <header data-chrome className={`relative z-30 flex items-center px-[1.5rem] pt-[1.5rem] text-[0.75rem] sm:px-[2.5rem] sm:pt-[2rem] ${fg}`}>
       <nav aria-label={tx('Primary', 'الرئيسية')} className="hidden flex-1 gap-[1.75rem] lg:flex">
-        {NAV.slice(1, 5).map((n) => <Link key={n.href} href={n.href} className="mk-link uppercase tracking-[0.14em] opacity-90 hover:opacity-100 rtl:tracking-normal">{locale === 'ar' ? n.ar : n.label}</Link>)}
+        {NAV.slice(1, 5).map((n) => <Link key={n.href} href={n.href} className="mk-link text-[0.875rem] opacity-80 hover:opacity-100">{locale === 'ar' ? n.ar : n.label}</Link>)}
       </nav>
       <div className="flex flex-1 lg:justify-center">
         <Link href="/" aria-label="Murshid home"><Brand /></Link>
       </div>
       <div className="flex flex-1 items-center justify-end gap-[0.75rem] sm:gap-[1rem]">
-        <button type="button" onClick={() => open('demo')} className="mk-link hidden uppercase tracking-[0.14em] sm:inline rtl:tracking-normal">{tx('Open the demo', 'افتح العرض')}</button>
+        <button type="button" onClick={() => open('demo')} className="mk-link hidden text-[0.875rem] font-medium sm:inline">{tx('Try Murshid', 'جرّب مرشد')}</button>
         <span className="hidden sm:block"><SiteToggles tone={tone} /></span>
         <button type="button" onClick={() => open('menu')} aria-label={tx('Open menu', 'افتح القائمة')}
           className={`grid size-[2.5rem] place-items-center rounded-full backdrop-blur transition-colors ${tone === 'light' ? 'bg-white/15 hover:bg-white/25' : 'bg-[var(--surface)] hover:bg-[var(--border)]'}`}>
@@ -250,7 +250,7 @@ function MenuSheet({ onClose }: { onClose: () => void }) {
             ))}
           </nav>
           <div className="flex flex-col gap-[1.25rem] border-t border-white/15 pt-[2rem] sm:flex-row sm:items-center sm:justify-between">
-            <Pill variant="light" onClick={() => { onClose(); setTimeout(() => open('demo'), 60); }}>{tx('Open the demo', 'افتح العرض')}</Pill>
+            <Pill variant="light" onClick={() => { onClose(); setTimeout(() => open('demo'), 60); }}>{tx('Try Murshid', 'جرّب مرشد')}</Pill>
             <button type="button" onClick={() => { onClose(); setTimeout(() => open('video'), 60); }} className="mk-link w-max text-[0.875rem] uppercase tracking-[0.14em] text-white/70 hover:text-white rtl:tracking-normal">{tx('Watch the demo · 01:53', 'شاهد العرض · 01:53')}</button>
           </div>
         </div>
@@ -304,7 +304,7 @@ function DemoSheet({ onClose }: { onClose: () => void }) {
 
 export function PlayMark({ className = '', tone = 'dark' }: { className?: string; tone?: 'dark' | 'light' }) {
   return (
-    <span className={`grid place-items-center rounded-full ${tone === 'dark' ? 'bg-[var(--text)] text-white' : 'bg-white text-[var(--deep)]'} ${className}`} aria-hidden>
+    <span className={`grid place-items-center rounded-full ${tone === 'dark' ? 'bg-[var(--text)] text-[var(--bg)]' : 'bg-white text-[var(--deep)]'} ${className}`} aria-hidden>
       <svg viewBox="0 0 24 24" className="ms-[8%] size-[42%]" fill="currentColor"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>
     </span>
   );
@@ -376,7 +376,7 @@ function Loader({ onReady }: { onReady: () => void }) {
 /* ───────────────────────── footer ───────────────────────── */
 
 const FOOT_COLS: { h: [string, string]; links: { label: [string, string]; href?: string; overlay?: Overlay }[] }[] = [
-  { h: ['Try it', 'جرّبه'], links: [{ label: ['For judges', 'للحكّام'], href: '/judges' }, { label: ['Open the demo', 'افتح العرض'], overlay: 'demo' }, { label: ['Watch the video', 'شاهد الفيديو'], overlay: 'video' }, { label: ['Student app', 'تطبيق الطالب'], href: '/#seats' }, { label: ['Teacher portal', 'بوابة المعلم'], href: TEACHER_DEMO_URL }] },
+  { h: ['Try it', 'جرّبه'], links: [{ label: ['For judges', 'للحكّام'], href: '/judges' }, { label: ['Try Murshid', 'جرّب مرشد'], overlay: 'demo' }, { label: ['Watch the video', 'شاهد الفيديو'], overlay: 'video' }, { label: ['Student app', 'تطبيق الطالب'], href: '/#seats' }, { label: ['Teacher portal', 'بوابة المعلم'], href: TEACHER_DEMO_URL }] },
   { h: ['Product', 'المنتج'], links: [{ label: ['How it works', 'كيف يعمل'], href: '/how-it-works' }, { label: ['Study tools', 'أدوات الدراسة'], href: '/features' }, { label: ['Pricing', 'الأسعار'], href: '/pricing' }, { label: ['Get Murshid', 'احصل على مرشد'], href: '/welcome' }] },
   { h: ['Help', 'المساعدة'], links: [{ label: ['FAQ', 'الأسئلة الشائعة'], href: '/faq' }, { label: ['Privacy and cookies', 'الخصوصية وملفات الارتباط'], href: '/privacy' }, { label: ['Security', 'الأمان'], href: '/security' }, { label: ['Guardrails', 'الضوابط'], href: '/how-it-works#guards' }, { label: ['Survey', 'الاستبيان'], href: '/survey' }] },
 ];
@@ -392,7 +392,7 @@ export function Footer() {
           <Eyebrow tone="light">{tx('Get started', 'ابدأ الآن')}</Eyebrow>
           <p className="mk-h2 mt-[1rem] text-[3.75rem] leading-[0.92]"><Lines lines={tx('Ready to|try it?', 'مستعد|لتجربته؟').split('|')} /></p>
         </div>
-        <Rise delay={150} y={20} config={spring(200, 24)}><Pill variant="light" onClick={() => open('demo')}>{tx('Open the demo', 'افتح العرض')}</Pill></Rise>
+        <Rise delay={150} y={20} config={spring(200, 24)}><Pill variant="light" onClick={() => open('demo')}>{tx('Try Murshid', 'جرّب مرشد')}</Pill></Rise>
       </div>
       <div className="grid gap-[2.5rem] py-[3.5rem] md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="max-w-[20rem]">
@@ -440,7 +440,7 @@ function StickyHeader() {
             {NAV.slice(1, 5).map((n) => <Link key={n.href} href={n.href} className="mk-link uppercase tracking-[0.14em] rtl:tracking-normal">{locale === 'ar' ? n.ar : n.label}</Link>)}
           </nav>
           <SiteToggles tone="dark" />
-          <button type="button" onClick={() => open('demo')} className="rounded-full bg-[var(--deep)] px-[1rem] py-[0.625rem] font-medium uppercase tracking-[0.12em] text-white hover:bg-[var(--brand)] rtl:tracking-normal">{tx('Open the demo', 'افتح العرض')}</button>
+          <button type="button" onClick={() => open('demo')} className="rounded-full bg-[var(--deep)] px-[1rem] py-[0.625rem] font-medium uppercase tracking-[0.12em] text-white hover:bg-[var(--brand)] rtl:tracking-normal">{tx('Try Murshid', 'جرّب مرشد')}</button>
         </motion.header>
       )}
     </AnimatePresence>

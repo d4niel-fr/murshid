@@ -1,7 +1,8 @@
 /*
  * @murshid/design — tokens.css
  * Contract: docs/V1-WEB-CONTRACT.md ("Design tokens contract"). Full spec: packages/design/SYSTEM.md.
- * Theme name: "Navy" — white page, deep-navy brand blocks, soft grey cards, royal-blue actions, Onest type.
+ * Theme name: "Daylight" — a warm paper page, white cards with a hairline, ink-navy type and actions,
+ * one gold light for the next step, Onest type set calmly. (Replaces "Navy", Dec 2026.)
  * One system for the landing site, the student app and the teacher portal.
  *
  * Usage:
@@ -14,19 +15,19 @@
 
 /* ───────────────────────── Light (default) ───────────────────────── */
 :root {
-  /* Surfaces: a white page, soft grey cards, white wells and fields inside them */
-  --canvas: #ffffff;      /* the page frame behind everything */
-  --bg: #ffffff;          /* page */
-  --surface: #f4f5f7;     /* cards (no border, no shadow) */
-  --surface-2: #ffffff;   /* wells, chips and hovers inside a card */
+  /* Surfaces: a warm paper page, white cards lifted by a hairline (no shadow), paper wells inside them */
+  --canvas: #f7f5f0;      /* the page frame behind everything */
+  --bg: #f7f5f0;          /* page: warm paper */
+  --surface: #ffffff;     /* cards: white with a hairline */
+  --surface-2: #f3f0e9;   /* wells, chips and hovers inside a card */
   --field: #ffffff;       /* inputs */
   --popover: #ffffff;     /* menus, dialogs, toasts */
-  --border: #e6e8ec;      /* hairlines */
+  --border: #e6e1d6;      /* warm hairlines */
 
   /* Text */
-  --text: #0a0a0a;        /* ink */
-  --text-muted: #666c79;  /* 5.3:1 on white, 4.8:1 on cards */
-  --ghost: #d7dae1;       /* oversized ghost type */
+  --text: #16203a;        /* ink navy: 14.8:1 on paper */
+  --text-muted: #5a6272;  /* 5.6:1 on paper, 6.1:1 on white cards */
+  --ghost: #e3ded2;       /* oversized ghost type */
 
   /* Accent (default band g9-10 = teal) */
   --accent: #0b6e97;
@@ -41,7 +42,7 @@
   --spark: #c2e029;       /* lime: tiny highlights only (dots, live marks) */
   --teal: #0b6e97;
   --next: #f5b841;        /* gold: the one "next step" on Home and today's point on the trail; never text on white */
-  --next-text: #9a6700;   /* gold words: 4.9:1 on white, 4.6:1 on the dawn page */
+  --next-text: #8a5c00;   /* gold words: 5.8:1 on white, 5.3:1 on paper */
 
   /* Status (reserved: never used as a chart series) */
   --success: #1b7a50;   /* all three pass 4.5:1 on white and on cards */
@@ -64,11 +65,11 @@
   --radius-band: 32px;  /* navy bands, hero cards, the sidebar */
   --radius-pill: 999px;
 
-  /* Elevation: cards are flat; only floating things cast a shadow */
+  /* Elevation: cards are flat and outlined; only floating things cast a soft, warm shadow */
   --shadow-1: none;
-  --shadow-2: 0 24px 60px -20px rgb(15 47 99 / 0.35), 0 0 0 1px rgb(15 47 99 / 0.06);
+  --shadow-2: 0 18px 48px -24px rgb(22 32 58 / 0.28), 0 0 0 1px rgb(22 32 58 / 0.06);
 
-  /* Type: Onest everywhere (400 body, 500 headings and labels) */
+  /* Type: Onest everywhere, at 400 and 500 only (never bold). Answers read at 16px / 1.65, in a 68ch column. */
   --font-sans: var(--font-onest, "Onest Variable"), "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-sans);
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
@@ -80,16 +81,16 @@
 
 /* ───────────────────────── Dark (night navy) ───────────────────────── */
 .dark {
-  --canvas: #060d1a;
-  --bg: #060d1a;
-  --surface: #0e1b31;
-  --surface-2: #14243f;
-  --field: #0a1527;
-  --popover: #0f1d35;
-  --border: #1d2d4a;
+  --canvas: #0b1220;
+  --bg: #0b1220;
+  --surface: #111a2b;
+  --surface-2: #172236;
+  --field: #0e1726;
+  --popover: #131d30;
+  --border: #223049;
 
-  --text: #eef2f8;
-  --text-muted: #94a1b8;
+  --text: #e9edf4;
+  --text-muted: #97a3b6;
   --ghost: #1b2a45;
 
   --accent: #3fa7cf;
@@ -158,7 +159,7 @@
   --canvas: #fff7ec; --bg: #fff7ec; --surface: #ffffff; --surface-2: #fff7ec;
 }
 .dark[data-band="g5-6"], .dark [data-band="g5-6"], .dark[data-band="g7-8"], .dark [data-band="g7-8"] {
-  --canvas: #060d1a; --bg: #060d1a; --surface: #0e1b31; --surface-2: #14243f;
+  --canvas: #0b1220; --bg: #0b1220; --surface: #111a2b; --surface-2: #172236;
 }
 
 .dark[data-band="g5-6"],  .dark [data-band="g5-6"]  { --accent: #ee8e4e; --accent-fg: #0a0a0a; --accent-soft: #33220f; --chart-2: #4a86e0; }
