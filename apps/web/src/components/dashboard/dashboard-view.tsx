@@ -6,6 +6,7 @@ import { Fragment, type ReactNode } from 'react';
 import { useApp, useEndpoint } from '@/components/providers/app-provider';
 import { Bento, Page, RevealTitle } from '@/components/shared/page';
 import { SchoolToday } from '@/components/life/school-today';
+import { isKidsBand } from '@/components/shell/nav';
 import { Arrow, Button } from '@/components/ui/button';
 import { visibleWidgets, greetingKey, type WidgetId } from '@/lib/bands';
 import { diffDays, dubaiHour, formatDate, relativeDay, weekdayIndex } from '@/lib/dates';
@@ -16,6 +17,7 @@ import {
   AcademicsWidget, ApplicationsWidget, AskWidget, BadgesWidget, BriefingWidget, ExtracurricularsWidget, GoalsWidget,
   OpportunitiesWidget, ProfileLinksWidget, RingsWidget, StreakWidget, TodayWidget, UpcomingWidget,
 } from './widgets';
+import { NextStepCard } from './next-step';
 
 /** Column placement: 'main' widgets fill the wide column, 'side' widgets the narrow one (desktop ≥1280). */
 const PLACE: Record<WidgetId, 'main' | 'side' | 'full' | 'none'> = {
@@ -25,6 +27,12 @@ const PLACE: Record<WidgetId, 'main' | 'side' | 'full' | 'none'> = {
 };
 
 const PERSONA_WIDGETS = new Set<WidgetId>(['today', 'ai-chat-entry', 'upcoming', 'progress-rings', 'streaks']);
+
+/** Grades 5 to 8: the few cards Home shows under the next step, so the eye has one place to start. No streaks. */
+const KIDS_CARDS: Partial<Record<string, WidgetId[]>> = {
+  'g5-6': ['today', 'ai-chat-entry', 'badges'],
+  'g7-8': ['today', 'ai-chat-entry', 'upcoming', 'goals'],
+};
 
 export function DashboardView() {
   const { world, locale, bt, band, user, prefs } = useApp();
@@ -60,13 +68,18 @@ export function DashboardView() {
   };
 
   // Ask Murshid always sits right under Today so the AI entry is above the fold.
-  const ordered = [...widgets].sort((a, b) => (a === 'ai-chat-entry' ? (b === 'today' ? 1 : -1) : b === 'ai-chat-entry' ? (a === 'today' ? -1 : 1) : 0));
+  const sorted = [...widgets].sort((a, b) => (a === 'ai-chat-entry' ? (b === 'today' ? 1 : -1) : b === 'ai-chat-entry' ? (a === 'today' ? -1 : 1) : 0));
+  const kids = isKidsBand(band);
+  const cap = KIDS_CARDS[band];
+  const ordered = cap ? sorted.filter((w) => cap.includes(w)) : sorted;
   const main = ordered.filter((w) => PLACE[w] === 'main');
   const side = ordered.filter((w) => PLACE[w] === 'side');
 
   return (
     <Page wide>
-      <DashHero data={data} hello={hello.includes(name) ? hello : `${hello}, ${name}`} subtitle={subtitle !== 'dashboard.subtitle' ? subtitle : data.highlights[0] ?? ''} />
+      {kids
+        ? <NextStepCard data={data} hello={hello.includes(name) ? hello : `${hello}, ${name}`} />
+        : <DashHero data={data} hello={hello.includes(name) ? hello : `${hello}, ${name}`} subtitle={subtitle !== 'dashboard.subtitle' ? subtitle : data.highlights[0] ?? ''} />}
       {/* Desktop: two columns (8 + 4). iPad: one stacked column of full-width cards, side widgets pair up 6+6. */}
       <Bento className="items-start">
         <div className="col-span-12 grid min-w-0 grid-cols-12 gap-4 lg:col-span-7 xl:col-span-8">
