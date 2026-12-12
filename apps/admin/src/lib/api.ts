@@ -14,7 +14,9 @@ export const newIdempotencyKey = (prefix = 'adm') => `${prefix}-${globalThis.cry
 /** Staff session from "Sign in with Microsoft" (dev headers in the demo; a real Murshid session in production). */
 export interface StaffSession { role: 'teacher' | 'school_admin' | 'student'; name: string; email: string; orgId: string; orgName: string; headers: Record<string, string>; demo?: boolean }
 /** The no-sign-up demo next to real sign-in: the API only opens the demo school for requests marked like this. */
-const DEMO_HEADER: Record<string, string> = authEnabled ? { 'x-murshid-demo': '1' } : {};
+// Sent whether or not sign-in is set up here: a production API (AUTH_MODE=jwt) needs the mark even when this site has
+// no Supabase keys, and a demo build of the API ignores it.
+export const DEMO_HEADER: Record<string, string> = { 'x-murshid-demo': '1' };
 const SESSION_KEY = 'murshid:staff-session';
 export function getSession(): StaffSession | null {
   if (typeof window === 'undefined') return null;

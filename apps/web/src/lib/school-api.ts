@@ -3,12 +3,13 @@ import { API_BASE } from './api';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { request } from './http';
+import { demoHeaders } from './auth';
 
 // timeouts, retries for safe requests, readable errors (see lib/http.ts)
 function req<T>(path: string, init: { method?: string; body?: unknown; devUser?: string; idempotencyKey?: string; timeoutMs?: number } = {}): Promise<T> {
   return request<T>(path, {
     method: (init.method ?? 'GET') as 'GET' | 'POST' | 'DELETE', body: init.body, idempotencyKey: init.idempotencyKey, timeoutMs: init.timeoutMs,
-    headers: init.devUser ? { 'x-dev-user': init.devUser, 'x-dev-user-id': init.devUser } : undefined,
+    headers: init.devUser ? demoHeaders(init.devUser) : undefined,
   });
 }
 

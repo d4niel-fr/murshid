@@ -2,6 +2,7 @@
 
 import { explainCard, generateCards, generateNotes, type GenCard } from '@murshid/study';
 import { request } from './http';
+import { demoHeaders } from './auth';
 
 export type Engine = 'model' | 'rules' | 'device';
 export interface Generated { engine: Engine; model?: string | null; cards: GenCard[]; notes: { title: string; body: string } | null }
@@ -12,7 +13,7 @@ export interface Generated { engine: Engine; model?: string | null; cards: GenCa
  */
 export async function generate(devUser: string, text: string, kind: 'cards' | 'notes' | 'both', opts: { title?: string; max?: number } = {}): Promise<Generated> {
   try {
-    const r = await request<Generated>('/study/generate', { method: 'POST', body: { text: text.slice(0, 60_000), kind, title: opts.title, max: opts.max ?? 30 }, headers: { 'x-dev-user': devUser, 'x-dev-user-id': devUser }, timeoutMs: 25_000 });
+    const r = await request<Generated>('/study/generate', { method: 'POST', body: { text: text.slice(0, 60_000), kind, title: opts.title, max: opts.max ?? 30 }, headers: demoHeaders(devUser), timeoutMs: 25_000 });
     if (r && Array.isArray(r.cards)) return r;
   } catch { /* offline or no server: the rules below */ }
   return {
@@ -25,7 +26,7 @@ export async function generate(devUser: string, text: string, kind: 'cards' | 'n
 export type ExplainStyle = 'simple' | 'example' | 'mnemonic' | 'deeper';
 export async function explain(devUser: string, front: string, back: string, style: ExplainStyle, context = ''): Promise<{ text: string; engine: Engine }> {
   try {
-    const r = await request<{ text: string; engine: Engine }>('/study/explain', { method: 'POST', body: { front, back, style, context: context.slice(0, 6000) }, headers: { 'x-dev-user': devUser, 'x-dev-user-id': devUser }, timeoutMs: 15_000 });
+    const r = await request<{ text: string; engine: Engine }>('/study/explain', { method: 'POST', body: { front, back, style, context: context.slice(0, 6000) }, headers: demoHeaders(devUser), timeoutMs: 15_000 });
     if (r?.text) return r;
   } catch { /* fall back */ }
   const e = explainCard(front, back, context);
