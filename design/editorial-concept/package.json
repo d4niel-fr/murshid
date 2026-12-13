@@ -1,0 +1,10 @@
+{
+  "name": "murshid-editorial-concept",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --outfile=public/main.js",
+    "serve": "python3 -m http.server 4321 -d public"
+  },
+  "dependencies": { "gsap": "^3.15.1", "lenis": "^1.3.30" },
+  "devDependencies": { "esbuild": "^0.28.2" }
+}
