@@ -146,8 +146,7 @@ if (reduce) {
 
   /* ── topic cards: image drifts inside its frame, text rises ── */
   $$('.card').forEach((c) => {
-    gsap.fromTo($('img', c), { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: c, start: 'top bottom', end: 'bottom top', scrub: true } });
-    gsap.from(c, { y: 120, rotate: () => +getComputedStyle(c).getPropertyValue('--tilt') * 2, ease: 'none', scrollTrigger: { trigger: c, start: 'top bottom', end: 'top 40%', scrub: true } });
+        gsap.from(c, { y: 120, rotate: () => +getComputedStyle(c).getPropertyValue('--tilt') * 2, ease: 'none', scrollTrigger: { trigger: c, start: 'top bottom', end: 'top 40%', scrub: true } });
     gsap.from($('.card__txt', c).children, { y: 30, opacity: 0, stagger: 0.12, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: c, start: 'top 55%' } });
   });
 

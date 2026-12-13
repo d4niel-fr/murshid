@@ -16,7 +16,7 @@ Screenshots of every section are in `screenshots/`.
 |---|---|---|
 | Ground | `#fffcf8` warm paper, `#f3f3f0` beige, `#e0ded5` cream | same |
 | Ink | `#12110e` for text and dark sections | same |
-| Highlight | `#e7e72b` lime on stats over photos | `#d9e83a` (Murshid lime, nudged towards theirs) |
+| Highlight | `#e7e72b` lime on stats over pictures | `#d9e83a` (Murshid lime, nudged towards theirs) |
 | Accents | gold, green, ocean-blue squares in the logo | gold `#cb9a56`, teal `#337c83`, royal `#2563c9` |
 | Display type | SerrifCompressed, uppercase, italic key word (commercial font) | Instrument Serif (free, OFL) |
 | Text type | Serrif (commercial) | Newsreader (free, OFL) |
@@ -28,19 +28,19 @@ Screenshots of every section are in `screenshots/`.
 
 ## Patterns copied
 
-1. **Hero:** a huge narrow serif headline with photos that spring in from the centre and scatter on scroll.
+1. **Hero:** a huge narrow serif headline with product moments that spring in from the centre and scatter on scroll.
 2. **Intro:** a vertical tick line, a `[ 01 ]` counter, and body copy that brightens word by word as you scroll.
-3. **Question:** photos and small colour squares orbit a centred question as you scroll.
+3. **Question:** product moments and small colour squares orbit a centred question as you scroll.
 4. **Partner line:** large serif text with an inline black chip and an italic muted closing line.
 5. **Cinematic scroll:** a small card opens to full screen, then three images wipe up with lime stats, then it shrinks into a "Let's go deeper" card.
 6. **Topic:** a kicker, a headline, and two staggered stat cards that drift inside their frames.
-7. **Dark section:** sticky copy with uppercase pillars and a split pill button, beside a column of photos moving faster than the copy.
+7. **Dark section:** sticky copy with uppercase pillars and a split pill button, beside a column of product moments moving faster than the copy.
 8. **Quote:** a big compressed uppercase quote with an attribution in brackets.
 9. **Footer:** dark, with related cards.
 10. **Fixed controls:** a logo that hides on scroll, a menu circle that opens as a circular wipe, a section rail on the right, and a bottom dock with a counter and CTA.
 
 ## Before this ships
 
-- **Photos:** the desert, city, coast, night and desk images are drawn placeholders (`scenes.py`), plus real app screenshots. Replace them with real, licensed UAE photography.
+- **Pictures:** there is no stock photography. Every image is a real Murshid moment drawn in the new paper, ink and lime style: Ahamed's week, real agent replies in English and Arabic, the helpline card, the 8 guardrails and the eval result. They are built from the seeded demo data in `fragments/fragments.html`. Run `node fragments/render.cjs` to re-render them into `public/img/f-*.jpg`.
 - **Not copied:** the reference site's fonts, photos and copy. They aren't ours to use. Every number on the page is a real Murshid figure: the 37/37 eval, the 8 guardrails, the 5 agents.
 - **Next.js:** porting this into `apps/web` means moving each section into a component and calling the GSAP code from `useGSAP`.
