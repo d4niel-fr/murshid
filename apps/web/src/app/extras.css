@@ -78,3 +78,8 @@
   .print-only { display: block !important; }
 }
 .print-only { display: none; }
+
+/* Page change in the student app: content rises in. CSS (not a transform left in place) so fixed children stay fixed afterwards. */
+.page-enter { animation: page-in .38s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }

@@ -218,16 +218,16 @@ Presets in `packages/design/motion.ts` (plain objects for `motion/react`):
 | `spring.gentle` | stiffness 210, damping 26 | Cards, panels, sheets, messages |
 | `spring.fill` | stiffness 70, damping 20 | Rings, progress bars |
 | `spring.layout` | stiffness 380, damping 36 | `layoutId` moves (nav pill, composer, toggle indicator) |
-| `fadeUp` | opacity 0→1, 150ms ease-out, no slide | Block entry |
-| `stagger` | no per-item delay (the group fades as one) | Bento grid, lists |
-| `pressable` | tap scale 0.97, no hover lift | Any button-like element |
+| `fadeUp` | opacity 0→1, rise 14px, scale 0.985→1, soft spring | Block entry |
+| `stagger` | 55ms between children, 40ms lead-in | Bento grid, lists |
+| `pressable` | tap scale 0.97 | Any button-like element |
 | `cardHover`, `iconSwap`, `messageIn`, `overlay`, `chartAnimation`, `bandMotion` | see file | Specs above |
 
 Guidelines (after Emil Kowalski's design engineering rules):
 - Wrap app once: `<MotionConfig reducedMotion="user" transition={spring.gentle}>`.
-- **Ask how often it is seen.** Product screens open many times a day: no route transitions, no word-by-word titles, no hover lifts, no count-ups or fills on mount (numbers, rings and bars animate only when the value changes). Keyboard-opened UI (search, the shortcuts sheet) opens instantly (`DialogContent instant`).
+- **Ask how often it is seen.** Product screens open many times a day, so motion stays short: a page rises in (≈250ms), blocks follow in a 55ms cascade, numbers count up and rings and bars fill once on open, clickable cards lift 2px on hover. No word-by-word titles. Keyboard-opened UI (search, the shortcuts sheet) opens instantly (`DialogContent instant`). The teacher portal follows the same rules in CSS (`.enter`, `.enter-list`, `.fill-x`).
 - **Easing:** CSS tokens `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` for entering/exiting and presses, `--ease-in-out` for on-screen movement, plain `ease` for hover colour. Never `ease-in`. List exact properties; never `transition: all`.
-- **Durations:** press feedback 150ms, small UI 150–250ms, nothing in the product over 300ms. Buttons scale to 0.97 on `:active`. Never animate from `scale(0)`; start at 0.9 or more with opacity.
+- **Durations:** press feedback 150ms, small UI 150–250ms, entrances and fills up to ~900ms, and the whole page settles within a second. Buttons scale to 0.97 on `:active`. Never animate from `scale(0)`; start at 0.9 or more with opacity.
 - **Hover** only behind `@media (hover: hover) and (pointer: fine)` (Tailwind's `hover:` already is), so a tap on a phone never leaves a hover stuck on.
 - **Marketing pages** may reveal on scroll, softly: at most 16px of rise, scale no lower than 0.97, delay capped at 240ms, text revealed as a block, never word by word.
 - Celebration (task complete streak milestones): g5-6 and g7-8 only (`bandMotion[band].celebrate`) — Magic UI `Confetti`, max 1 burst, 80 particles, ≤1.2s. g9-12: a soft accent pulse on the streak numeral instead.

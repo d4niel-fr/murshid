@@ -721,14 +721,16 @@ html.menu-open .site .seat-star { opacity: 1; transform: none; }
   .site .hero__stack { position: absolute; inset: 0; height: auto; max-width: none; margin: 0; pointer-events: none; }
   .site .hc { pointer-events: auto; }
   .site .hc--avg { left: 6%; top: 32%; width: 214px; }
-  .site .hc--eval { left: auto; right: 17%; top: 12%; width: 168px; }
-  .site .hc--streak { right: 7%; top: 8%; width: 82px; }
+  .site .hc--eval { left: auto; right: 17%; top: calc(84px + 3%); width: 168px; }
+  .site .hc--streak { right: 6%; top: calc(88px + 4.5%); width: 82px; }
   .site .hc--help { left: auto; right: 4.5%; top: 34%; width: 214px; }
   .site .hc--week { display: block; left: 5%; top: 62%; width: 290px; --r: 0deg; }
   .site .hc--chat { left: auto; right: 5%; top: 58%; width: 310px; }
   .site .hc--task { right: auto; left: 2%; top: 87%; width: 200px; }
   .site .hc--help .hc__big--l, .site .hc--eval .hc__big--l { font-size: 34px; }
 }
+@media (min-width: 1040px) and (max-width: 1359px) { .site .hero__foot .lede { max-width: 28em; } .site .hc--chat { width: 262px; right: 4%; } .site .hc--week { width: 250px; } }
+@media (min-width: 1040px) and (max-height: 820px) { .site .hc--chat .chips { display: none; } }
 @media (min-width: 1440px) { .site .hc--avg { left: 9%; } .site .hc--week { left: 9%; } .site .hc--chat { right: 8%; } .site .hc--help { right: 7%; } }
 .site .hide-s-inline { display: none; }
 @media (min-width: 560px) { .site .hide-s-inline { display: inline; } .site .hero__cta .btn--l { height: 54px; padding: 0 26px; font-size: 16px; } }

@@ -18,7 +18,7 @@ function fmt(v: unknown, unit?: string) {
   return `${n} ${unit}`;
 }
 
-/** Pure Recharts renderer for a ChartSpec. Memoized; no draw-in animation (people read this data, often). */
+/** Pure Recharts renderer for a ChartSpec. Memoized; draws in once on mount (chartAnimation). */
 export const ChartView = memo(function ChartView({ spec, height = 220, rtl = false, compact = false }: { spec: ChartSpec; height?: number; rtl?: boolean; compact?: boolean }) {
   const anim = { ...chartAnimation };
   const gid = (k: string) => `fill-${spec.id}-${k}`.replace(/[^a-zA-Z0-9-_]/g, '');

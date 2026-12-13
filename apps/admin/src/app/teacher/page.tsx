@@ -8,7 +8,7 @@ import { PageHeader, MicrosoftMark, useSession } from '@/components/shell';
 import { Workings } from '@/components/workings';
 import { AssignmentsTable, PostAssignmentForm } from '@/components/assignments';
 import { ClassStreamPanel } from '@/components/stream';
-import { Delegation, HomeworkTiming, ProgressTable, SummaryStats, WeeklyReports } from '@/components/teacher';
+import { Delegation, HomeworkTiming, ProgressTable, SummaryStats, TodayStrip, WeeklyReports } from '@/components/teacher';
 import { Button, cn, Empty, ErrorBox, Modal, Tabs } from '@/components/ui';
 import { getSession } from '@/lib/api';
 import { useData } from '@/lib/use-data';
@@ -51,6 +51,7 @@ function TeacherPortal() {
   const rec = useData<any>(cls && tab === 'delegate' ? `/teacher/classes/${cls}/recommendations` : null, 'staff');
   const timing = useData<any>(cls ? `/teacher/classes/${cls}/homework-timing${minutes ? `?minutes=${minutes}` : ''}` : null, 'staff');
   const weekly = useData<any>(cls && tab === 'weekly' ? `/teacher/classes/${cls}/weekly-reports?week=${week}` : null, 'staff');
+  const inbox = useData<any>(ready ? '/teacher/inbox' : null, 'staff');
   const assignments = useData<any>(cls && tab === 'assignments' ? `/teacher/classes/${cls}/assignments` : null, 'staff');
 
   if (!ready || !session) return <Empty>Loading…</Empty>;
@@ -58,6 +59,7 @@ function TeacherPortal() {
   const t = me.data?.teacher;
   const today: string = me.data?.today ?? '';
   const openPost = (setDate?: string, dueDate?: string) => setPosting({ setDate: setDate ?? today, dueDate: dueDate ?? timing.data?.best?.due ?? today });
+  const goTab = (id: string) => { switchTab(id); requestAnimationFrame(() => document.getElementById('class-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
 
   return (
     <>
@@ -95,8 +97,10 @@ function TeacherPortal() {
           </div>
         </div>
       )}
+      {report.data && <TodayStrip s={report.data.summary} best={timing.data?.best} inbox={inbox.data ? inbox.data.total : null} onHelp={() => goTab('delegate')} onPost={(s, d) => openPost(s, d)} onWeekly={() => goTab('weekly')} />}
       {report.data && <SummaryStats s={report.data.summary} />}
-      <div className="mb-4"><Tabs tabs={TABS} active={tab} onChange={switchTab} /></div>
+      <div id="class-tabs" className="mb-4 scroll-mt-24"><Tabs tabs={TABS} active={tab} onChange={switchTab} /></div>
+      <div key={`${tab}-${cls}`} className="enter">
 
       {tab === 'progress' && (report.data ? <ProgressTable report={report.data} subjectName={c?.subjectName ?? ''} classId={cls ?? undefined} /> : <Empty>Loading the class picture…</Empty>)}
       {tab === 'delegate' && (rec.data ? <Delegation rec={rec.data} /> : <Empty>Working out groups…</Empty>)}
@@ -104,6 +108,7 @@ function TeacherPortal() {
       {tab === 'weekly' && (weekly.data ? <WeeklyReports w={weekly.data} week={week} onWeek={setWeek} /> : <Empty>Loading reports…</Empty>)}
       {tab === 'stream' && cls && <ClassStreamPanel key={cls} classId={cls} />}
       {tab === 'assignments' && (assignments.error ? <ErrorBox error={assignments.error} /> : <AssignmentsTable items={assignments.data?.items ?? null} loading={assignments.loading} classId={cls!} onPost={() => openPost()} />)}
+      </div>
 
       <Modal open={posting !== null} title={`Post an assignment \u00b7 ${c?.name ?? ''}`} onClose={() => setPosting(null)} wide>
         {posting && <PostAssignmentForm classId={cls!} initial={posting} minutes={timing.data?.minutes ?? c?.minutes ?? 45} best={timing.data?.best} students={report.data?.students}

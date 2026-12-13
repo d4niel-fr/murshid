@@ -17,6 +17,7 @@ const T_OVER = T.overview;
 import { Chat, R, GUARDS, Helpline, TeacherTable, Approval } from './snippets';
 import { Readiness, HomeworkDay, Record, SmallStuff, BothSides } from './product';
 import { Avatar, Check } from './avatars';
+import { landingMotion } from './motion';
 
 if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger);
 
@@ -416,8 +417,10 @@ function useLenis() {
 
 export default function Landing() {
   useLenis();
+  const root = useRef(null);
+  useEffect(() => landingMotion(root.current), []);
   return (
-    <div className="site">
+    <div className="site" ref={root}>
       <Nav />
       <main id="main">
         <Hero />

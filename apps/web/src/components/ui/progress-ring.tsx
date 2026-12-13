@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { spring } from '@/lib/motion';
 import { NumberTicker } from './number-ticker';
 
-/** SVG ring; the fill (pathLength) animates when the value changes, not on mount. */
+/** SVG ring; the fill (pathLength) draws in on mount and moves when the value changes. */
 export function ProgressRing({ value, size = 88, stroke = 9, color = 'var(--chart-1)', label, locale = 'en' }: { value: number; size?: number; stroke?: number; color?: string; label?: string; locale?: 'en' | 'ar' }) {
   const r = (size - stroke) / 2;
   const v = Math.max(0, Math.min(100, value)) / 100;
@@ -15,7 +15,7 @@ export function ProgressRing({ value, size = 88, stroke = 9, color = 'var(--char
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--surface-2)" strokeWidth={stroke} />
           <motion.circle
             cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
-            initial={false}
+            initial={{ pathLength: 0 }}
             animate={{ pathLength: v }}
             transition={spring.fill}
           />
