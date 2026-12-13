@@ -12,6 +12,7 @@ import { spring } from '@/lib/motion';
 import { PREFS_COOKIE, serializePrefs, type Prefs } from '@/lib/prefs';
 import { Toaster, type ToastInput, type ToastItem } from '@/components/ui/toaster';
 import { STORAGE_FULL } from '@/lib/local-store';
+import { loadMascot, mascotBody, saveMascot, sameMascot } from '@/lib/mascot-sync';
 
 /** The signed-in account (live product only): see GET /account on the API. */
 export interface Account {
@@ -136,6 +137,41 @@ export function AppProvider({ initialPrefs, children }: { initialPrefs: Prefs; c
     });
     return () => { alive = false; };
   }, [client, prefs.persona, prefs.dataMode]);
+
+  // the student's own Murshid bot is saved on the server (see lib/mascot-sync.ts): load it once the person is known,
+  // then save each change (after a short pause, so clicking through colours sends one save)
+  const mascotSynced = useRef<string | null>(null);
+  const prefsRef = useRef(prefs); prefsRef.current = prefs;
+  const mascotOwner = prefs.dataMode === 'mock' ? null : authEnabled && !prefs.persona ? (account?.me.role === 'student' ? account.me.authUserId : null) : client.devUser;
+  useEffect(() => {
+    mascotSynced.current = null;
+    if (!mascotOwner) return;
+    let alive = true;
+    void loadMascot(client.devUser).then((saved) => {
+      if (!alive) return;
+      const mine = prefsRef.current.mascot;
+      if (saved) {
+        mascotSynced.current = JSON.stringify(mascotBody(saved));
+        if (!sameMascot(saved, mine)) setPrefs({ mascot: saved });
+      } else {
+        // nothing saved yet: keep the bot made on this device before saving existed (the next change saves it)
+        mascotSynced.current = '';
+      }
+    }).catch(() => { if (alive) mascotSynced.current = ''; });
+    return () => { alive = false; };
+  }, [mascotOwner]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const m = prefs.mascot;
+    if (!mascotOwner || mascotSynced.current === null || !m) return;
+    const json = JSON.stringify(mascotBody(m));
+    if (json === mascotSynced.current) return;
+    const timer = setTimeout(() => {
+      void saveMascot(client.devUser, m).then(() => { mascotSynced.current = json; }).catch(() => {
+        toast({ tone: 'danger', title: locale === 'ar' ? 'لم يُحفظ مرشد' : 'Murshid was not saved', description: locale === 'ar' ? 'تحقق من اتصالك. سيبقى على هذا الجهاز.' : 'Check your connection. It stays on this device for now.' });
+      });
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [prefs.mascot, mascotOwner]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const reportSource = useCallback((s: 'api' | 'mock') => {
     setApiStatus((cur) => (s === 'api' ? 'up' : cur === 'up' ? 'up' : 'down'));

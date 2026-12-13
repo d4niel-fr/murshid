@@ -1,4 +1,5 @@
 import { Avatar } from './avatars';
+import { Bot } from './bot';
 
 /* Product panels for the "What it does" rows. Synthetic demo data, shaped like the real teacher portal and student record. */
 
@@ -119,6 +120,25 @@ export function BothSides() {
         <p className="both__k"><Avatar name="Ms Huda Saleh" size={22} />His teacher sees</p>
         <p className="both__t">Yusuf · week 95% full</p>
         <p className="small dim">Up to date in Economics. Suggested: same task, due 2 school days later.</p>
+      </div>
+    </div>
+  );
+}
+
+const PLAN = [['Mon', 'Physics revision', '45 min'], ['Tue', 'Swim training, light homework', '20 min'], ['Wed', 'Mid-term, then a rest evening', ''], ['Thu', 'Match day, no study block', ''], ['Fri', 'English essay draft', '40 min']];
+/** Ask Murshid planning a week: the request, the plan it saved and how it got there. */
+export function PlanChat() {
+  return (
+    <div className="pc">
+      <p className="pc__q"><span className="bub">Plan my week around my mid-term and both sports</span></p>
+      <div className="pc__a">
+        <Bot size={30} label="" track={false} />
+        <div className="pc__body">
+          <p className="reply__h">Your week</p>
+          <p className="pc__t">Saved a 7-day plan around Wednesday’s physics mid-term, Tuesday’s swim training and Thursday’s match.</p>
+          <ul className="pc__plan">{PLAN.map(([d, t, m]) => <li key={d}><b>{d}</b><span>{t}</span><em>{m}</em></li>)}</ul>
+          <p className="pc__how"><span>How Murshid worked this out</span><span>4 steps · 3 tools · 5 changes</span></p>
+        </div>
       </div>
     </div>
   );

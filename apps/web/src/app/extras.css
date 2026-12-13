@@ -83,3 +83,9 @@
 .page-enter { animation: page-in .38s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
+
+/* the mascot's glow (Settings → Your Murshid → Glow) */
+.mascot .mascot-aura { transform-box: fill-box; transform-origin: center; }
+.mascot .mascot-aura--pulse { animation: mascot-aura 3.2s ease-in-out infinite; }
+@keyframes mascot-aura { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.85; transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .mascot .mascot-aura--pulse { animation: none; } }

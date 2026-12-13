@@ -791,3 +791,20 @@ html.demo-open .cookie-banner { visibility: hidden; }
   .site .seat__cta { height: 46px; margin-top: 0; }
   .site .seat__who .ava, .site .seat__who svg { width: 40px; height: 40px; }
 }
+
+/* ---------- Ask Murshid, planning a week (inner pages) ---------- */
+.site .pc__q { display: flex; justify-content: flex-end; }
+.site .pc__q .bub { font-size: 14.5px; }
+.site .pc__a { display: flex; gap: 12px; margin-top: 16px; align-items: flex-start; }
+.site .pc__a > svg { flex: none; margin-top: 2px; }
+.site .pc__body { min-width: 0; flex: 1; }
+.site .pc__t { font-family: var(--f-text); font-size: 15px; line-height: 1.5; color: var(--ink-2); margin-top: 2px; }
+.site .pc__plan { list-style: none; margin-top: 12px; border-top: 1px solid var(--line); }
+.site .pc__plan li { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.site .pc__plan b { font-weight: 600; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.site .pc__plan em { font-style: normal; font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--muted); }
+.site .pc__plan li:first-child span::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 2px var(--ink); vertical-align: 1px; }
+.site .pc__how { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: 12px; padding: 10px 12px; border-radius: var(--r-s); background: var(--paper); font-size: 12.5px; font-weight: 560; }
+.site .pc__how span:last-child { color: var(--muted); font-weight: 500; }
+/* product pieces placed on the inner pages: the frame comes from the page, not the landing */
+.site.snip { background: transparent; overflow: visible; }

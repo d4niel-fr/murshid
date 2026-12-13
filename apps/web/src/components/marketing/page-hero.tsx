@@ -1,18 +1,18 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Eyebrow, Masthead, WeekColumns } from './chrome';
+import { Eyebrow, WeekColumns } from './chrome';
 import { Lines, Rise } from './motion';
 
 /**
- * The opening block of every inner page: a navy band with the header, the week columns behind,
- * a big uppercase title and the intro opposite it.
+ * The opening block of every inner page: an ink band under the site nav, the week columns behind,
+ * a big uppercase title and the intro opposite it. The guide rests on its corner.
  */
 export function PageHero({ eyebrow, lines, intro, aside }: { eyebrow: string; lines: string[]; intro: ReactNode; aside?: ReactNode }) {
   return (
-    <section className="mk-band relative isolate flex min-h-[34rem] flex-col overflow-hidden bg-[var(--deep)] text-white">
-      <WeekColumns labelTop="6.5rem" />
-      <Masthead />
+    <section className="mk-band is-ink relative isolate flex min-h-[26rem] flex-col overflow-hidden bg-[var(--deep)] text-white">
+      <WeekColumns labelTop="1.75rem" />
+      <i className="perch perch--mk-hero" data-perch data-size="48" data-size-m="40" data-mood="happy" data-look="down-left" />
       <div className="mt-auto grid gap-[2.5rem] px-[1.5rem] pb-[2.5rem] pt-[6rem] sm:px-[2.5rem] lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-8">
           <Eyebrow tone="light">{eyebrow}</Eyebrow>
@@ -32,7 +32,8 @@ export function PageHero({ eyebrow, lines, intro, aside }: { eyebrow: string; li
 /** A section heading in the house style: eyebrow, stacked title, optional note opposite. */
 export function SectionHead({ eyebrow, lines, note, tone = 'light' }: { eyebrow: string; lines: string[]; note?: ReactNode; tone?: 'light' | 'dark' }) {
   return (
-    <div className="flex flex-col gap-[1.5rem] sm:flex-row sm:items-end sm:justify-between">
+    <div className="relative flex flex-col gap-[1.5rem] sm:flex-row sm:items-end sm:justify-between">
+      <i className="perch perch--mk-head" data-perch data-size="42" data-size-m="36" data-mood={tone === 'dark' ? 'listening' : 'thinking'} data-look="down" />
       <div>
         <Eyebrow tone={tone === 'dark' ? 'light' : 'dark'}>{eyebrow}</Eyebrow>
         <h2 className="mk-h2 mt-[1rem] text-[3rem]"><Lines lines={lines} /></h2>

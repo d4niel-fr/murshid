@@ -15,13 +15,16 @@ export type MascotFace = 'tall' | 'round' | 'wide' | 'mono';
 export type MascotColor = 'royal' | 'navy' | 'sky' | 'teal' | 'violet' | 'coral' | 'lime' | 'graphite';
 /** eye colour: 'auto' = near-black, or white on a dark body */
 export type MascotGlow = 'auto' | 'ink' | 'white' | 'sky' | 'lime';
+/** the light around the bot: none, a soft halo in its own colour, or a bright neon edge */
+export type MascotAura = 'none' | 'soft' | 'neon';
 /** v: the look's version (2 = the flat bot with dark eyes) */
-export interface MascotPrefs { shape: MascotShape; face: MascotFace; color: MascotColor; glow: MascotGlow; v?: 2 }
+export interface MascotPrefs { shape: MascotShape; face: MascotFace; color: MascotColor; glow: MascotGlow; aura?: MascotAura; v?: 2 }
 export const MASCOT_SHAPES: MascotShape[] = ['orb', 'pebble', 'cube', 'capsule'];
 export const MASCOT_FACES: MascotFace[] = ['tall', 'round', 'wide', 'mono'];
 export const MASCOT_COLORS: MascotColor[] = ['royal', 'navy', 'sky', 'teal', 'violet', 'coral', 'lime', 'graphite'];
 export const MASCOT_GLOWS: MascotGlow[] = ['auto', 'ink', 'white', 'sky', 'lime'];
-export const DEFAULT_MASCOT: MascotPrefs = { shape: 'orb', face: 'tall', color: 'graphite', glow: 'lime', v: 2 };
+export const MASCOT_AURAS: MascotAura[] = ['none', 'soft', 'neon'];
+export const DEFAULT_MASCOT: MascotPrefs = { shape: 'orb', face: 'tall', color: 'graphite', glow: 'lime', aura: 'none', v: 2 };
 export const MASCOT_NAME = { en: 'Murshid', ar: 'مرشد' } as const;
 
 export interface Prefs {
@@ -48,7 +51,7 @@ export interface Prefs {
 
 export const DEFAULT_PREFS: Prefs = { band: 'g9-10', locale: 'en', theme: 'light', dataMode: 'auto', sidebar: null, textSize: 'md', mascot: DEFAULT_MASCOT, companion: false, voice: false };
 
-function parseMascot(x: unknown): MascotPrefs {
+export function parseMascot(x: unknown): MascotPrefs {
   if (!x || typeof x !== 'object') return DEFAULT_MASCOT; // nothing saved yet: the default bot
   const m = x as Partial<Record<keyof MascotPrefs, unknown>>;
   const pick = <T extends string>(list: readonly T[], v: unknown, fallback: T): T => (list.includes(v as T) ? (v as T) : fallback);
@@ -59,6 +62,7 @@ function parseMascot(x: unknown): MascotPrefs {
     color: pick(MASCOT_COLORS, m.color, DEFAULT_MASCOT.color),
     // white eyes were the old default: bots saved before the redesign move to the new automatic eyes
     glow: m.v !== 2 && m.glow === 'white' ? 'auto' : pick(MASCOT_GLOWS, m.glow, DEFAULT_MASCOT.glow),
+    aura: pick(MASCOT_AURAS, m.aura, 'none'),
     v: 2,
   };
 }

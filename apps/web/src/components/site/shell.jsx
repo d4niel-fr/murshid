@@ -169,8 +169,12 @@ function Footer() {
 
 /* ---------- the shell ---------- */
 
-/** Wraps a page of the new site. `home` is the landing page (in-page anchors); other pages link across the site. */
-export function SiteShell({ home = false, children, rootRef }) {
+/**
+ * Wraps a page of the new site. `home` is the landing page (in-page anchors); other pages link across the site.
+ * `bare` keeps the page's own content outside the `.site` styles (the inner pages, built with utility classes), while
+ * the nav, footer, guide and demo chooser stay the same as on the landing page.
+ */
+export function SiteShell({ home = false, bare = false, children, rootRef = undefined }) {
   useLenis();
   const [demo, setDemo] = useState(false);
   const open = useCallback(() => setDemo(true), []);
@@ -179,6 +183,17 @@ export function SiteShell({ home = false, children, rootRef }) {
   useEffect(() => { if (window.location.hash === '#demo') setDemo(true); }, []);
   return (
     <DemoCtx.Provider value={{ open }}>
+      {bare ? (
+        <>
+          <div className="site site--page site--bar"><Nav home={false} /></div>
+          <main id="main" className="site-bare" ref={rootRef}>{children}</main>
+          <div className="site site--page site--end">
+            <Footer />
+            <Traveller />
+            <DemoPicker open={demo} onClose={close} />
+          </div>
+        </>
+      ) : (
       <div className={`site${home ? '' : ' site--page'}`} ref={rootRef}>
         <Nav home={home} />
         <main id="main">{children}</main>
@@ -186,6 +201,7 @@ export function SiteShell({ home = false, children, rootRef }) {
         <Traveller />
         <DemoPicker open={demo} onClose={close} />
       </div>
+      )}
     </DemoCtx.Provider>
   );
 }

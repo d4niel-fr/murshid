@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Search, X } from 'lucide-react';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useApp } from '@/components/providers/app-provider';
-import { Footer, MarketingShell } from '@/components/marketing/chrome';
+import { MarketingShell } from '@/components/marketing/chrome';
 import { PageHero } from '@/components/marketing/page-hero';
 import { CopyButton, SaveButton, ShareButton } from '@/components/shared/actions';
 import { EmptyState } from '@/components/shared/states';
@@ -37,7 +37,7 @@ export function FaqView() {
 
   return (
     <MarketingShell>
-      <main>
+      <div className="mk-page">
         <PageHero eyebrow={tx('Help centre', 'مركز المساعدة')} lines={tx('Questions,|answered', 'أسئلة|وأجوبة').split('|')}
           intro={tx('Search what Murshid does, the plans, the teacher portal and how student data is handled. Can’t find it? Ask in the app.', 'ابحث عما يفعله مرشد والخطط وبوابة المعلم وطريقة التعامل مع بيانات الطالب. لم تجده؟ اسأل في التطبيق.')}
           aside={<ShareButton tone="glass" title={tx('Murshid FAQ', 'أسئلة مرشد')} />} />
@@ -81,8 +81,7 @@ export function FaqView() {
             )}
           </div>
         </section>
-      </main>
-      <Footer />
+      </div>
     </MarketingShell>
   );
 }

@@ -10,7 +10,8 @@ import { Tip } from '@/components/ui/tooltip';
 import { spring } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { useMediaQuery } from '@/lib/use-media-query';
-import { MurshidMark, NAV_ICONS } from './icons';
+import { NAV_ICONS } from './icons';
+import { MyMascot } from '@/components/mascot/my-mascot';
 import { appNav, isActive, navSection, SECTION_LABEL, type AppNavItem, type NavSection } from './nav';
 
 function useActive() {
@@ -100,7 +101,7 @@ export function Sidebar({ overlayOpen, setOverlayOpen }: { overlayOpen: boolean;
   return (
     <aside className="sidebar on-deep fixed inset-y-0 start-0 z-40 hidden flex-col px-3 pb-3 pt-5 transition-[width,box-shadow] duration-200 ease-[cubic-bezier(.22,1,.36,1)] lg:flex">
       <div className="mb-6 flex h-10 items-center gap-2.5 px-2.5">
-        <MurshidMark tone="light" className="size-8 shrink-0" />
+        <MyMascot size={32} track={false} grounded={false} className="shrink-0" />
         <span className="nav-label text-[0.9375rem] font-medium uppercase tracking-[0.2em]">{t('app.name')}</span>
       </div>
       <NavList labels="responsive" tooltips={rail} onNavigate={() => setOverlayOpen(false)} />

@@ -66,3 +66,14 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 768px) {
   .mk-pill:hover .mk-nudge, .mk-row:hover .mk-nudge, .mk-row:hover .mk-row-arrow { transform: none; }
 }
+
+/* inside the site frame (SiteShell bare): clear the fixed nav, and give the guide places to rest */
+.site-bare { display: block; }
+.site-bare .mk-main { padding-top: calc(68px + var(--mk-inset)); }
+.mk .perch { position: absolute; width: 1px; height: 1px; pointer-events: none; }
+.mk .perch--mk-hero { right: 2.5rem; top: 2.25rem; }
+.mk .perch--mk-head { right: 0; top: -1.75rem; }
+[dir="rtl"] .mk .perch--mk-hero { right: auto; left: 2.5rem; }
+.site--end .foot { margin-top: 0; }
+/* a live piece of the product, drawn with the landing page's styles */
+.mk .snip { font-size: 16px; }

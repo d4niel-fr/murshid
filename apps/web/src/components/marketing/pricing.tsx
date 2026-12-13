@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Check, Minus } from 'lucide-react';
 import { useApp } from '@/components/providers/app-provider';
 import { MicrosoftMark } from '@/components/shell/icons';
-import { Eyebrow, Footer, MarketingShell, Panel, Pill } from '@/components/marketing/chrome';
+import { Eyebrow, MarketingShell, Panel, Pill } from '@/components/marketing/chrome';
 import { Letters, Rise, spring } from '@/components/marketing/motion';
 import { PageHero } from '@/components/marketing/page-hero';
 import { ShareButton } from '@/components/shared/actions';
@@ -48,7 +48,7 @@ export function PricingView() {
 
   return (
     <MarketingShell>
-      <main>
+      <div className="mk-page">
         <PageHero eyebrow={tx('Plans and pricing · UAE dirhams', 'الخطط والأسعار · بالدرهم الإماراتي')} lines={tx('Two plans|one Murshid', 'خطتان|مرشد واحد').split('|')}
           intro={tx('Buy the Single plan for one student today. Schools license Murshid for every student, set up directly with the school.', 'اشترِ الخطة الفردية لطالب واحد اليوم. وترخّص المدارس مرشد لكل طلابها، ويُجهَّز ذلك مباشرة مع المدرسة.')}
           aside={<ShareButton tone="glass" title={tx('Murshid plans and pricing', 'خطط وأسعار مرشد')} />} />
@@ -140,8 +140,7 @@ export function PricingView() {
             <p className="mt-[1.25rem] text-[0.9375rem]"><Link href="/faq" className="mk-link font-medium">{tx('All questions', 'كل الأسئلة')}</Link></p>
           </Rise>
         </section>
-      </main>
-      <Footer />
+      </div>
     </MarketingShell>
   );
 }

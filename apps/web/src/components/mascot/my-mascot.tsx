@@ -8,7 +8,7 @@ import { Mascot, type Mood } from './mascot';
 export function MyMascot(props: { size?: number; mood?: Mood; track?: boolean; grounded?: boolean; className?: string }) {
   const { prefs, locale } = useApp();
   const m = prefs.mascot ?? DEFAULT_MASCOT;
-  return <Mascot {...props} shape={m.shape} face={m.face} color={m.color} glow={m.glow} label={MASCOT_NAME[locale]} />;
+  return <Mascot {...props} shape={m.shape} face={m.face} color={m.color} glow={m.glow} aura={m.aura ?? 'none'} label={MASCOT_NAME[locale]} />;
 }
 
 /** The mascot is always called Murshid. */
