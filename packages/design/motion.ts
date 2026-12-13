@@ -7,9 +7,9 @@
  *  - Wrap the app in <MotionConfig reducedMotion="user">. With reduced motion Motion drops
  *    transforms and keeps opacity, so every preset below still reads correctly.
  *  - Entry animations run once per mount; never on scroll-into-view inside long lists.
- *  - Product screens are opened many times a day: entrances are a quick fade (no slide, no stagger), hover never lifts,
- *    keyboard-opened UI never animates, numbers and fills animate only when the value changes (not on mount).
- *    Marketing pages (components/marketing) keep their own, richer motion.
+ *  - Product screens: blocks rise in with a short cascade (a few px, a soft spring), numbers count up and bars and
+ *    rings fill once when a page opens, then only when the value changes. Keyboard-opened UI never animates.
+ *    Keep it quick: the whole page settles in well under a second.
  */
 
 /* ── Springs ─────────────────────────────────────────────── */
@@ -40,17 +40,17 @@ export const duration = {
 
 /* ── Variants ───────────────────────────────────────────── */
 
-/** Card / block entry: a quick fade only. These surfaces are seen many times a day, so they do not slide in. */
+/** Card / block entry: rises a few px with a soft spring as it fades in. */
 export const fadeUp = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { duration: 0.15, ease: ease.outSoft } },
+  hidden: { opacity: 0, y: 14, scale: 0.985 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 260, damping: 28, mass: 0.9 } },
   exit: { opacity: 0, transition: { duration: duration.instant, ease: ease.outSoft } },
 } as const;
 
-/** Parent of fadeUp children (bento grid, list of tasks): the group fades in as one, no per-item cascade. */
+/** Parent of fadeUp children (bento grid, list of tasks): children follow each other in a short cascade. */
 export const stagger = {
   hidden: {},
-  show: { transition: { staggerChildren: 0, delayChildren: 0 } },
+  show: { transition: { staggerChildren: 0.055, delayChildren: 0.04 } },
 } as const;
 
 /** Spread onto any tappable motion element: <motion.button {...pressable} />. Press feedback only, no hover lift. */
@@ -61,8 +61,9 @@ export const pressable = {
 
 /* ── Extras used by the specs ───────────────────────────── */
 
-/** Clickable bento cards: a slight press (hover is a colour change in CSS, .lift). */
+/** Clickable bento cards: a small lift on hover and a slight press. */
 export const cardHover = {
+  whileHover: { y: -2 },
   whileTap: { scale: 0.99 },
   transition: spring.snappy,
 } as const;
@@ -95,11 +96,11 @@ export const overlay = {
 } as const;
 
 /** Recharts props: spread onto <Bar>/<Area>/<Line>/<RadialBar>. */
-/** Charts show data people read, so they do not redraw from zero on every mount. */
+/** Charts draw in once when they mount, quickly enough not to hold up reading. */
 export const chartAnimation = {
-  isAnimationActive: false,
-  animationBegin: 0,
-  animationDuration: 250,
+  isAnimationActive: true,
+  animationBegin: 120,
+  animationDuration: 700,
   animationEasing: "ease-out",
 } as const;
 

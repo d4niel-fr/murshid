@@ -1,8 +1,8 @@
 'use client';
 
-import { CalendarCheck2, CheckCircle2, Info, Smartphone, TriangleAlert, Users } from 'lucide-react';
+import { ArrowRight, CalendarCheck2, CheckCircle2, FileText, Inbox, Info, LifeBuoy, Smartphone, TriangleAlert, Users } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Badge, Bar, Card, cn } from './ui';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -17,6 +17,50 @@ function Avatar({ initials, app }: { initials: string; app?: boolean }) {
       {app && <span title="Uses the Murshid app" className="absolute -bottom-0.5 -right-0.5 grid size-3.5 place-items-center rounded-full bg-[var(--success)] text-white"><Smartphone className="size-2.5" /></span>}
     </span>
   );
+}
+
+/** The four things a teacher usually opens the portal for, as one-tap shortcuts in plain words. */
+export function TodayStrip({ s, best, inbox, onHelp, onPost, onWeekly }: { s: any; best?: any; inbox?: number | null; onHelp: () => void; onPost: (set?: string, due?: string) => void; onWeekly: () => void }) {
+  const items: { key: string; icon: typeof Users; label: string; value: ReactNode; sub: ReactNode; tone?: string; onClick?: () => void; href?: string }[] = [
+    { key: 'help', icon: LifeBuoy, label: 'Who needs help', value: s.atRisk, sub: s.atRisk === 1 ? 'student needs support this week' : 'students need support this week', tone: s.atRisk ? 'danger' : undefined, onClick: onHelp },
+    { key: 'post', icon: CalendarCheck2, label: 'Set homework', value: best ? `${best.setLabel.split(' ')[0]} → ${best.dueLabel.split(' ')[0]}` : '…', sub: best ? `best days · ${best.likelihood}% likely on time` : 'finding the best day', onClick: () => onPost(best?.set, best?.due) },
+    { key: 'inbox', icon: Inbox, label: 'Inbox', value: inbox ?? '…', sub: inbox === 0 ? 'all caught up' : 'hand-ins and messages waiting', href: '/teacher/inbox' },
+    { key: 'weekly', icon: FileText, label: 'Friday report', value: 'Ready', sub: 'one summary per student, sends itself', onClick: onWeekly },
+  ];
+  return (
+    <section aria-label="Today" className="enter-list mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {items.map(({ key, icon: Icon, label, value, sub, tone, onClick, href }) => {
+        const body = (
+          <>
+            <span className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 text-[13px] font-medium"><span className={cn('grid size-8 place-items-center rounded-full bg-[var(--surface-2)] transition-colors group-hover:bg-[var(--deep)] group-hover:text-white', tone === 'danger' && 'text-[var(--danger)]')}><Icon className="size-4" strokeWidth={1.8} /></span>{label}</span>
+              <ArrowRight className="nudge hidden size-4 shrink-0 text-[var(--text-muted)] transition-colors group-hover:text-[var(--text)] sm:block" />
+            </span>
+            <span className={cn('figure mt-4 block text-[1.9rem] leading-none sm:text-[2.2rem]', tone === 'danger' && 'text-[var(--danger)]')}>{value}</span>
+            <span className="mt-1.5 block text-xs leading-snug text-[var(--text-muted)]">{sub}</span>
+          </>
+        );
+        const cls = 'today-card group block rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-4 text-start sm:p-5';
+        return href ? <Link key={key} href={href} className={cls}>{body}</Link> : <button key={key} type="button" onClick={onClick} className={cls}>{body}</button>;
+      })}
+    </section>
+  );
+}
+
+/** Counts a number (or "95%") up from zero once when it appears; anything else renders as is. */
+function CountUp({ value }: { value: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const m = typeof value === 'number' || typeof value === 'string' ? String(value).match(/^(\d+)(%?)$/) : null;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !m || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = Number(m[1]); const t0 = performance.now(); let raf = 0;
+    const step = (t: number) => { const k = Math.min(1, (t - t0) / 900); el.textContent = `${Math.round(to * (1 - Math.pow(1 - k, 3)))}${m[2]}`; if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [String(value)]);
+  return <span ref={ref}>{value}</span>;
 }
 
 export function SummaryStats({ s }: { s: any }) {
@@ -37,7 +81,7 @@ export function SummaryStats({ s }: { s: any }) {
         {items.map(([label, value, sub, tone]) => (
           <div key={label} className="min-w-0 border-t border-white/20 pt-5">
             <dt className="truncate text-[10.5px] font-medium uppercase tracking-[0.2em] text-white/60">{label}</dt>
-            <dd className={cn('figure mt-3 text-[2.25rem] sm:mt-4 sm:text-[3rem]', tone === 'danger' && 'text-[#ff9b8f]', tone === 'warning' && 'text-[#f3c76f]')}>{value}</dd>
+            <dd className={cn('figure mt-3 text-[2.25rem] sm:mt-4 sm:text-[3rem]', tone === 'danger' && 'text-[#ff9b8f]', tone === 'warning' && 'text-[#f3c76f]')}><CountUp value={value} /></dd>
             {sub && <dd className="mt-2 truncate text-xs text-white/60">{sub}</dd>}
           </div>
         ))}
@@ -47,17 +91,19 @@ export function SummaryStats({ s }: { s: any }) {
 }
 
 export function ProgressTable({ report, subjectName, classId }: { report: any; subjectName: string; classId?: string }) {
-  const [filter, setFilter] = useState<string>('all');
-  const rows = report.students.filter((r: any) => filter === 'all' || r.status === filter);
+  const s0 = report.summary;
+  // open on the students who need something, unless nobody does
+  const [filter, setFilter] = useState<string>(s0.atRisk + s0.watch > 0 ? 'attention' : 'all');
+  const rows = report.students.filter((r: any) => filter === 'all' || r.status === filter || (filter === 'attention' && (r.status === 'at_risk' || r.status === 'watch')));
   const chip = (id: string, label: string, n: number) => (
     <button key={id} onClick={() => setFilter(id)} className={cn('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium transition-colors', filter === id ? 'bg-[var(--deep)] text-white' : 'text-[var(--text-muted)] hover:text-[var(--text)]')}>{label}<span className={cn('tabular-nums', filter === id ? 'text-white/60' : 'text-[var(--text-muted)]')}>{n}</span></button>
   );
   const s = report.summary;
   return (
     <Card pad={false} title={<span>Class progress <span className="hidden font-normal text-[var(--text-muted)] xl:inline">&middot; {subjectName} work, with each student&rsquo;s whole week in view</span></span>}
-      action={<div className="tabs-scroll flex max-w-[calc(100vw-5rem)] gap-0.5 overflow-x-auto rounded-full bg-[var(--surface-2)] p-1">{chip('all', 'All', s.students)}{chip('at_risk', 'At risk', s.atRisk)}{chip('watch', 'Keep an eye', s.watch)}{chip('on_track', 'On track', s.onTrack)}{chip('ahead', 'Ahead', s.ahead)}</div>}>
+      action={<div className="tabs-scroll flex max-w-[calc(100vw-5rem)] gap-0.5 overflow-x-auto rounded-full bg-[var(--surface-2)] p-1">{chip('attention', 'Needs attention', s.atRisk + s.watch)}{chip('all', 'Everyone', s.students)}{chip('at_risk', 'At risk', s.atRisk)}{chip('watch', 'Keep an eye', s.watch)}{chip('on_track', 'On track', s.onTrack)}{chip('ahead', 'Ahead', s.ahead)}</div>}>
       {/* phones: one card per student */}
-      <ul className="divide-y divide-[var(--border)] md:hidden">
+      <ul key={`m-${filter}`} className="enter-list divide-y divide-[var(--border)] md:hidden">
         {rows.map((r: any) => {
           const inner = (
             <>
@@ -75,7 +121,7 @@ export function ProgressTable({ report, subjectName, classId }: { report: any; s
       </ul>
       <table className="tbl hidden min-w-[920px] md:table">
         <thead><tr><th>Student</th><th>Status</th><th>Handed in</th><th>Avg</th><th>Still to do</th><th>Next 7 days</th><th className="w-[30%]">Why</th></tr></thead>
-        <tbody>
+        <tbody key={filter} className="enter-list">
           {rows.map((r: any) => (
             <tr key={r.id}>
               <td>
@@ -105,6 +151,7 @@ export function ProgressTable({ report, subjectName, classId }: { report: any; s
           ))}
         </tbody>
       </table>
+      {filter === 'attention' && <button type="button" onClick={() => setFilter('all')} className="flex w-full items-center justify-center gap-2 border-t border-[var(--border)] px-4 py-3 text-[13px] font-medium transition-colors hover:bg-[var(--surface-2)]">Show everyone ({s.students}) <ArrowRight className="size-4" /></button>}
       <div className="border-t border-[var(--border)] px-4 py-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
         <span className="font-medium text-[var(--text)]">How status is set: </span>{report.rules.join(' ')} &ldquo;Next 7 days&rdquo; = how full the week is after school (homework in all subjects, test revision, sport and events). <Smartphone className="inline size-3" /> = already using the Murshid app.
       </div>

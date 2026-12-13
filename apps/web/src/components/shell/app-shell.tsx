@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { Dialog as D } from 'radix-ui';
 import { ParentBar } from '@/components/account/parent-bar';
 import { DemoBar } from '@/components/account/demo-bar';
@@ -16,6 +17,7 @@ import { TabBar } from './tab-bar';
 import { TopBar } from './topbar';
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const path = usePathname();
   const { prefs, setPrefs, t } = useApp();
   const [overlay, setOverlay] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -52,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <TopBar onMenu={() => setDrawer(true)} onSearch={() => setPalette(true)} onShortcuts={() => setHelp(true)} />
           <DemoBar />
           <ParentBar />
-          <main id="main" tabIndex={-1} className="flex-1 pb-[var(--tabbar-h)] outline-none">{children}</main>
+          <main id="main" tabIndex={-1} className="flex-1 pb-[var(--tabbar-h)] outline-none"><div key={path} className="page-enter">{children}</div></main>
         </div>
       </div>
       <D.Root open={drawer} onOpenChange={setDrawer}>
