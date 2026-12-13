@@ -60,13 +60,23 @@ html.menu-open body { overflow: hidden; }
 .site .bot { overflow: visible; flex: none; }
 .site .bot-rim { stroke: transparent; stroke-width: 1; }
 .site .is-ink .bot-rim, .site .card--ink .bot-rim { stroke: rgba(255, 255, 255, .22); }
-.site .traveller { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; will-change: transform; transition: opacity .3s; }
-.site .traveller__tilt { width: 100%; height: 100%; transform-origin: 50% 70%; filter: drop-shadow(0 10px 14px rgba(18, 18, 16, .18)); }
-.site .traveller.is-home .traveller__tilt { filter: none; }
-.site .traveller .bot { width: 100%; height: 100%; }
-.site .traveller .bot circle, .site .traveller .bot g { transition: fill .35s; }
-.site .traveller.on-dark { --bot-body: var(--lime); --bot-eyes: var(--ink); }
-.site .traveller.on-dark .traveller__tilt { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .45)); }
+.site .traveller { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; will-change: transform; }
+.site .traveller__bot { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 62%; filter: drop-shadow(0 12px 16px rgba(18, 17, 14, .22)); transition: filter .4s; }
+.site .traveller.is-home .traveller__bot { filter: none; }
+.site .traveller.is-neon .traveller__bot { filter: drop-shadow(0 0 12px rgba(212, 228, 58, .6)) drop-shadow(0 0 30px rgba(212, 228, 58, .28)); }
+.site .tv-base circle { fill: var(--ink); } .site .tv-base use { fill: var(--lime); }
+.site .tv-neon circle { fill: var(--lime); } .site .tv-neon use { fill: var(--ink); }
+.site .traveller__say { --sx: -50%; position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(var(--sx), 8px) scale(.85); transform-origin: 50% 100%; background: var(--lime); color: var(--ink); font: 560 13px/1.2 var(--f-body); letter-spacing: -.01em; padding: 8px 13px; border-radius: 999px; white-space: nowrap; box-shadow: 0 10px 24px -10px rgba(18, 17, 14, .5); opacity: 0; transition: opacity .2s, transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+.site .traveller__say.is-on { opacity: 1; transform: translate(var(--sx), 0) scale(1); }
+.site .traveller.say-l .traveller__say { --sx: 0%; left: auto; right: 20%; transform-origin: 100% 100%; }
+.site .traveller.say-r .traveller__say { --sx: 0%; left: 20%; transform-origin: 0 100%; }
+.site .logo__seat { position: relative; display: grid; place-items: center; }
+.site .seat-star { width: 66%; height: 66%; fill: var(--ink); opacity: 0; transform: scale(.3) rotate(-120deg); transition: opacity .3s, transform .6s cubic-bezier(.34, 1.56, .64, 1); }
+.site .seat-star circle { fill: var(--lime); }
+html.bot-away .site .seat-star { opacity: 1; transform: none; }
+.site .seat-star__spin { transform-origin: 12px 12px; transform-box: view-box; animation: seat-spin 6s linear infinite; }
+@keyframes seat-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .site .seat-star__spin { animation: none; } }
 .site .perch { position: absolute; width: 1px; height: 1px; pointer-events: none; }
 .site .bot-rim { stroke: rgba(255, 255, 255, .0); }
 

@@ -11,7 +11,7 @@ import Counter from './rb/Counter';
 import Magnet from './rb/Magnet';
 import '@fontsource-variable/newsreader';
 import './site.css';
-import { Bot, Traveller } from './bot';
+import { Bot, Traveller, SeatStar } from './bot';
 import T from './teacher.json';
 const T_OVER = T.overview;
 import { WEEK, WeekStrip, GradeChart, SubjectBars, TrainingBars, SleepRing, Streak, Chat, R, TaskAdded, Opps, CV, GUARDS, Helpline, TeacherTable, Approval, Today, D } from './snippets';
@@ -26,7 +26,7 @@ const Arrow = () => <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden=
 export function Logo({ home = false }) {
   return (
     <a href="/" className="logo" aria-label="Murshid home">
-      {home ? <span className="logo__seat" data-home aria-hidden="true" /> : <Bot size={30} label="" />}
+      {home ? <span className="logo__seat" data-home aria-hidden="true"><SeatStar /></span> : <Bot size={30} label="" />}
       <span className="logo__word">Murshid<span className="logo__sq" aria-hidden="true"><i /><i /><i /></span></span>
     </a>
   );
@@ -44,7 +44,7 @@ function Nav() {
       <Logo home />
       <nav className="nav__links" aria-label="Main">{links.map(([t, h]) => <a key={h} href={h} onClick={(e) => go(e, h)}>{t}</a>)}</nav>
       <div className="nav__cta">
-        <a href="/sign-in" className="nav__in">Sign in</a>
+        <a href="/sign-in" className="nav__in" data-say="Welcome back">Sign in</a>
         <a href="/app" onClick={demo} className="btn btn--ink btn--s">Try the demo <Arrow /></a>
         <button className="burger" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}><i /><i /></button>
       </div>
@@ -107,8 +107,8 @@ function Hero() {
         <p className="lede">The AI study guide for UAE schools. Murshid plans each student’s week around tests, training and rest, in English and <span lang="ar">العربية</span>.</p>
         <div className="hero__cta">
           <i className="perch perch--hero" data-perch data-size="52" data-size-m="44" data-mood="happy" data-look="right" />
-          <Magnet padding={50} magnetStrength={5}><a href="/app" onClick={demo} className="btn btn--ink btn--l"><span className="hide-s-inline">Try the student demo</span><span className="show-s-inline">Student demo</span> <Arrow /></a></Magnet>
-          <a href={TEACHER_DEMO_URL} className="btn btn--ghost btn--l">Teacher portal</a>
+          <Magnet padding={50} magnetStrength={5}><a href="/app" onClick={demo} className="btn btn--ink btn--l" data-say="Let’s go!"><span className="hide-s-inline">Try the student demo</span><span className="show-s-inline">Student demo</span> <Arrow /></a></Magnet>
+          <a href={TEACHER_DEMO_URL} className="btn btn--ghost btn--l" data-say="Hello, teachers!">Teacher portal</a>
         </div>
       </div>
       <div className="hero__stack" aria-hidden="true">
@@ -317,7 +317,7 @@ function Pricing() {
             <li>Opportunities, applications and a CV</li>
             <li>A weekly summary for a parent (opt-in)</li>
           </ul>
-          <a href={`/checkout?plan=single&billing=${yearly ? 'yearly' : 'monthly'}`} className="btn btn--ink btn--block">Get Single <Arrow /></a>
+          <a href={`/checkout?plan=single&billing=${yearly ? 'yearly' : 'monthly'}`} className="btn btn--ink btn--block" data-say="Smart choice">Get Single <Arrow /></a>
         </article>
         <article className="plan plan--school is-ink">
           <i className="perch perch--pricing" data-perch data-size="54" data-mood="happy" data-look="left" />
@@ -332,7 +332,7 @@ function Pricing() {
             <li>Microsoft 365 sign-in and Teams sync</li>
             <li>Separate school tenant, admin console and audit log</li>
           </ul>
-          <a href="/survey" className="btn btn--lime btn--block">Book a school pilot <Arrow /></a>
+          <a href="/survey" className="btn btn--lime btn--block" data-say="Bring your school!">Book a school pilot <Arrow /></a>
         </article>
       </div>
     </section>
