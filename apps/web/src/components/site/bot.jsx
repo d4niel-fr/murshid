@@ -1,5 +1,6 @@
 'use client';
 
+import { gsap } from 'gsap';
 import { useEffect, useRef } from 'react';
 import { createFace, CX, CY, R } from './mascot';
 
@@ -81,7 +82,7 @@ export function Traveller() {
   useEffect(() => {
     const node = el.current; const reduce = reduceMotion(); const root = document.documentElement;
     const face = createFace(a.current, b.current, { reduce });
-    let perches = []; let inks = []; let raf = 0; let last = 0; let clipKey = '';
+    let perches = []; let inks = []; let last = 0; let clipKey = '';
     const st = {
       x: -200, y: -200, vx: 0, vy: 0, s: 34, mood: 'idle', init: false,
       key: null, cand: null, candAt: 0, fl: null, flAt: 0, land: 0, landAxis: 'y', jump: 0, jumpP: 1, rot: null,
@@ -94,7 +95,8 @@ export function Traveller() {
     };
     collect();
     const ro = new ResizeObserver(collect); ro.observe(document.body);
-    let mt = 0; const mo = new MutationObserver(() => { clearTimeout(mt); mt = setTimeout(collect, 120); });
+    // rescan when the page changes, but not for the bot's own neon clip (it rewrites itself while moving)
+    let mt = 0; const mo = new MutationObserver((ms) => { if (ms.every((m) => node.contains(m.target))) return; clearTimeout(mt); mt = setTimeout(collect, 120); });
     mo.observe(document.body, { childList: true, subtree: true });
 
     const hop = (power = 1, spin = false) => {
@@ -140,10 +142,13 @@ export function Traveller() {
         const r = home.getBoundingClientRect();
         return { key: home, x: r.left + r.width / 2, y: r.top + r.height / 2, size: mobile ? 30 : 34, mood: 'idle', home: true };
       }
+      // nearest perch to the middle of the screen; one that is actually on screen always wins over one that isn't,
+      // so the bot never sits pinned to the top edge waiting for a perch that has scrolled away
       let best = null; let bd = Infinity;
       for (const p of perches) {
         const r = p.getBoundingClientRect(); if (!r.width && !r.height && !r.top) continue;
-        const d = Math.abs(r.top + r.height / 2 - vh * 0.48);
+        const cy = r.top + r.height / 2;
+        const d = Math.abs(cy - vh * 0.48) + (cy < 70 || cy > vh - 20 ? 5000 : 0);
         if (d < bd) { bd = d; best = p; }
       }
       if (!best) return null;
@@ -210,8 +215,8 @@ export function Traveller() {
       if (opts.flip && d > 420 && !st.rot && Math.random() < 0.4) st.rot = { t0: now, dur: st.fl.dur, dir: tx >= st.x ? 1 : -1 };
     };
 
-    const tick = (now) => {
-      raf = requestAnimationFrame(tick);
+    const tick = () => {
+      const now = performance.now();
       const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
       const vw = innerWidth; const vh = innerHeight; const mobile = vw < 760;
       const menu = root.classList.contains('menu-open');
@@ -264,11 +269,14 @@ export function Traveller() {
         if (!fast && (c.key === st.key || settled || st.key === null)) t = c;
         else {
           // hold on: stay where it is on screen until the scroll settles
-          if (!st.hold) st.hold = { x: clamp(st.x, 40, vw - 40), y: clamp(st.y, 110, vh - 50), size: st.s };
+          // leaving the logo seat: drop out of the nav right away instead of waiting there for the scroll to stop
+          if (!st.hold) st.hold = st.wasHome ? { x: mobile ? vw - 52 : Math.min(vw - 70, 140), y: Math.min(vh * 0.32, 230), size: mobile ? 44 : 54 }
+            : { x: clamp(st.x, 40, vw - 40), y: clamp(st.y, 110, vh - 50), size: st.s };
           t = { key: st.key, x: st.hold.x, y: st.hold.y, size: st.hold.size, mood: 'listening', holding: true };
         }
       }
       if (!t.holding) st.hold = null;
+      st.wasHome = !!t.home || (st.wasHome && !!t.holding);
 
       // a new target starts one flight; a target that changes mid-flight just bends the same flight
       if (t.key !== st.key) {
@@ -311,10 +319,7 @@ export function Traveller() {
       const lean = reduce ? 0 : clamp(st.vx * 0.016, -16, 16);
       const rot = lean + angle;
       const X0 = st.x - s / 2; const Y0 = st.y - s / 2 + hopY;
-      node.style.transform = `translate3d(${X0.toFixed(2)}px, ${Y0.toFixed(2)}px, 0)`;
-      node.style.width = node.style.height = `${s.toFixed(2)}px`;
-      svg.current.style.transform = `rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-
+      // read first (where the black things are), write after: no forced layout in the middle of a frame
       // neon: clip the lime copy to the black things it overlaps, drawn in the bot's own (un-rotated) frame
       let cover = 0; let rects = '';
       if (!t.home) {
@@ -327,6 +332,10 @@ export function Traveller() {
           cover += (ix * iy) / (s * s);
         }
       }
+      node.style.transform = `translate3d(${X0.toFixed(2)}px, ${Y0.toFixed(2)}px, 0)`;
+      node.style.width = node.style.height = `${s.toFixed(2)}px`;
+      svg.current.style.transform = `rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+
       if (rects !== clipKey) { clipKey = rects; clip.current.innerHTML = rects; }
       const k = 120 / s; const ox = s * 0.5; const oy = s * 0.62;
       clip.current.setAttribute('transform', `scale(${k}) translate(${ox} ${oy}) scale(${1 / sx} ${1 / sy}) rotate(${-rot}) translate(${-ox} ${-oy})`);
@@ -350,11 +359,13 @@ export function Traveller() {
       const d = Math.hypot(dx, dy) || 1; const k = Math.min(1, d / 420);
       face.lookAt((dx / d) * k, (dy / d) * k);
     });
-    raf = requestAnimationFrame(tick);
+    // one loop with the smooth scroll: GSAP's ticker runs Lenis first (it is added with priority), then the bot,
+    // so the bot always measures the page after this frame's scroll, never a frame behind
+    gsap.ticker.add(tick);
     // expose a little state for tests
     node._st = st;
     return () => {
-      cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); stopLook(); face.destroy(); root.classList.remove('bot-away');
+      gsap.ticker.remove(tick); ro.disconnect(); mo.disconnect(); stopLook(); face.destroy(); root.classList.remove('bot-away');
       removeEventListener('pointermove', moved); document.removeEventListener('pointerover', over); document.removeEventListener('pointerout', out); document.removeEventListener('pointerdown', click);
     };
   }, []);

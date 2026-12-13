@@ -13,8 +13,9 @@ export const newIdempotencyKey = (prefix = 'adm') => `${prefix}-${globalThis.cry
 
 /** Staff session from "Sign in with Microsoft" (dev headers in the demo; a real Murshid session in production). */
 export interface StaffSession { role: 'teacher' | 'school_admin' | 'student'; name: string; email: string; orgId: string; orgName: string; headers: Record<string, string>; demo?: boolean }
-/** The no-sign-up demo next to real sign-in: the API only opens the demo school for requests marked like this. */
-const DEMO_HEADER: Record<string, string> = authEnabled ? { 'x-murshid-demo': '1' } : {};
+/** The no-sign-up demo: a production API (JWT mode) only opens the demo school for requests marked like this.
+ *  Always sent on demo requests, whether or not this portal has its own sign-in configured: the API decides. */
+const DEMO_HEADER: Record<string, string> = { 'x-murshid-demo': '1' };
 const SESSION_KEY = 'murshid:staff-session';
 export function getSession(): StaffSession | null {
   if (typeof window === 'undefined') return null;
