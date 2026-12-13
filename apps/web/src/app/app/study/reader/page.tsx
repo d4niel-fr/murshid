@@ -33,7 +33,7 @@ export default function ReaderPage() {
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>
             <CardHeader title={tx('Paste any text', 'الصق أي نص')} icon={<BookOpenText />} />
-            <textarea dir="auto" rows={8} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={tx('A chapter, an article, instructions from a teacher…', 'فصل أو مقال أو تعليمات من المعلم…')} className="w-full rounded-[18px] border border-border bg-transparent px-4 py-3 text-[0.9375rem] outline-none focus:border-[var(--brand-light)]" />
+            <textarea dir="auto" rows={8} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={tx('A chapter, an article, instructions from a teacher…', 'فصل أو مقال أو تعليمات من المعلم…')} className="w-full rounded-[18px] border border-border bg-transparent px-4 py-3 text-[0.9375rem] outline-none focus:border-[var(--text)]" />
             <Button className="mt-3 self-start" disabled={!draft.trim()} onClick={() => open({ title: '', text: draft })}>{tx('Open in the reader', 'افتح في القارئ')}</Button>
           </Card>
           <Card>

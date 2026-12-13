@@ -19,10 +19,10 @@ export type Mood = BotMood;
 
 /** Body colours: one family, similar weight, built around Murshid blue and the brand lime. */
 export const MASCOT_FILL: Record<MascotColor, string> = {
-  royal: '#5a84ec', navy: '#1f3f7c', sky: '#8dbdf6', teal: '#2a9cb8', violet: '#8477ee', coral: '#f07a62', lime: '#c2e029', graphite: '#2b303d',
+  royal: '#5a84ec', navy: '#1f3f7c', sky: '#8dbdf6', teal: '#2a9cb8', violet: '#8477ee', coral: '#f07a62', lime: '#d4e43a', graphite: '#12110e',
 };
 /** Eye colours. "auto" is near-black ink, or white on a dark body. */
-export const MASCOT_GLOW: Record<Exclude<MascotGlow, 'auto'>, string> = { ink: '#10131c', white: '#ffffff', sky: '#d6e6ff', lime: '#dcf26e' };
+export const MASCOT_GLOW: Record<Exclude<MascotGlow, 'auto'>, string> = { ink: '#10131c', white: '#ffffff', sky: '#d6e6ff', lime: '#d4e43a' };
 
 /** The eye colour actually drawn: the chosen one when it stands out on the body, else ink or white. */
 export function eyeColour(glow: MascotGlow, body: string): string {
@@ -54,7 +54,7 @@ function follow(el: Element, look: Look) {
 }
 
 function MascotImpl({
-  size = 96, mood = 'idle', shape = 'orb', face = 'tall', color = 'royal', glow = 'auto', track = true, grounded = true, className, label,
+  size = 96, mood = 'idle', shape = 'orb', face = 'tall', color = 'graphite', glow = 'lime', track = true, grounded = true, className, label,
 }: {
   size?: number; mood?: Mood; shape?: MascotShape; face?: MascotFace; color?: MascotColor; glow?: MascotGlow;
   /** eyes and head follow the pointer */

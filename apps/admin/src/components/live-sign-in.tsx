@@ -66,7 +66,7 @@ export function LiveSignIn() {
       {sent ? <p className="mt-6 rounded-[var(--radius)] bg-[var(--surface)] p-4 text-sm">Check {email}: the sign-in link works once and expires in an hour.</p> : (
         <form onSubmit={(e) => { e.preventDefault(); void go('email', async () => { const r = await emailLink(email.trim()); if (!r.error) setSent(true); return r; }); }} className="mt-6 flex gap-2">
           <label className="sr-only" htmlFor="staff-email">School email</label>
-          <input id="staff-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@school.ae" autoComplete="email" dir="ltr" className="h-12 min-w-0 flex-1 rounded-full border border-[var(--border)] bg-white px-5 text-[15px] outline-none focus:border-[var(--brand-light)]" />
+          <input id="staff-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@school.ae" autoComplete="email" dir="ltr" className="h-12 min-w-0 flex-1 rounded-full border border-[var(--border)] bg-white px-5 text-[15px] outline-none focus:border-[var(--text)]" />
           <button type="submit" disabled={busy !== null} className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-[var(--deep)] px-5 text-sm font-medium text-white disabled:opacity-60">{busy === 'email' ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />}Email me a link</button>
         </form>
       )}

@@ -131,7 +131,7 @@ export default function FeelingsPage() {
                     </fieldset>
                     <label className="mt-6 block text-sm font-medium" htmlFor="feel-note">{tx('Anything you want to add?', 'هل تريد إضافة شيء؟')} <span className="font-normal text-muted-foreground">{tx('(optional)', '(اختياري)')}</span></label>
                     <textarea id="feel-note" dir="auto" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder={tx('What happened, or what would help…', 'ماذا حدث، أو ما الذي قد يساعد…')}
-                      className="mt-2 w-full resize-y rounded-[18px] border border-border bg-transparent px-4 py-3 text-[0.9375rem] outline-none focus:border-[var(--brand-light)]" />
+                      className="mt-2 w-full resize-y rounded-[18px] border border-border bg-transparent px-4 py-3 text-[0.9375rem] outline-none focus:border-[var(--text)]" />
                     <div className="mt-5 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={tx('Who sees this', 'من يرى هذا')}>
                       {([['teacher', Users, tx('Share with my teachers', 'شارك مع معلميّ'), tx('They see the face, words and note', 'يرون الوجه والكلمات والملاحظة')], ['private', Lock, tx('Just for me', 'لي وحدي'), tx('Only counted, never shown', 'يُحتسب فقط ولا يظهر')]] as const).map(([v, I, t, s]) => (
                         <button key={v} type="button" role="radio" aria-checked={(talk ? 'teacher' : share) === v} disabled={talk && v === 'private'} onClick={() => setShare(v)}

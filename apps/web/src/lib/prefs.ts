@@ -21,7 +21,7 @@ export const MASCOT_SHAPES: MascotShape[] = ['orb', 'pebble', 'cube', 'capsule']
 export const MASCOT_FACES: MascotFace[] = ['tall', 'round', 'wide', 'mono'];
 export const MASCOT_COLORS: MascotColor[] = ['royal', 'navy', 'sky', 'teal', 'violet', 'coral', 'lime', 'graphite'];
 export const MASCOT_GLOWS: MascotGlow[] = ['auto', 'ink', 'white', 'sky', 'lime'];
-export const DEFAULT_MASCOT: MascotPrefs = { shape: 'orb', face: 'tall', color: 'royal', glow: 'auto', v: 2 };
+export const DEFAULT_MASCOT: MascotPrefs = { shape: 'orb', face: 'tall', color: 'graphite', glow: 'lime', v: 2 };
 export const MASCOT_NAME = { en: 'Murshid', ar: 'مرشد' } as const;
 
 export interface Prefs {
@@ -58,7 +58,7 @@ function parseMascot(x: unknown): MascotPrefs {
     face: pick(MASCOT_FACES, m.face, DEFAULT_MASCOT.face),
     color: pick(MASCOT_COLORS, m.color, DEFAULT_MASCOT.color),
     // white eyes were the old default: bots saved before the redesign move to the new automatic eyes
-    glow: m.v !== 2 && (m.glow === 'white' || m.glow === undefined) ? 'auto' : pick(MASCOT_GLOWS, m.glow, DEFAULT_MASCOT.glow),
+    glow: m.v !== 2 && m.glow === 'white' ? 'auto' : pick(MASCOT_GLOWS, m.glow, DEFAULT_MASCOT.glow),
     v: 2,
   };
 }

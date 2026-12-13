@@ -79,7 +79,7 @@ export default function LoginPage() {
           ))}
         </div>
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-[28%] bg-white text-[var(--deep)]"><MurshidStar className="size-6" strokeWidth={1.9} /></span>
+          <span className="grid size-10 place-items-center text-[var(--spark)]"><MurshidStar className="size-10" eyes="#12110e" /></span>
           <span className="text-[14px] font-medium uppercase tracking-[0.24em]">Murshid <span className="text-white/55">for Schools</span></span>
         </div>
         {/* the mark, as an object */}
@@ -96,7 +96,7 @@ export default function LoginPage() {
             {authEnabled ? <div><div className="font-medium">Murshid for Schools</div><div className="mt-0.5 text-white/60">UAE &middot; data kept per school</div></div>
               : <div><div className="font-medium">Demo Secondary School, Dubai</div><div className="mt-0.5 text-white/60">Fictional school &middot; proposed Grade 11 pilot (demo)</div></div>}
             <div className="flex items-center gap-3">
-              <div className="flex -space-x-2" aria-hidden>{['#5790e6', '#c2e029', '#0b6e97', '#ffffff'].map((c) => <span key={c} className="size-6 rounded-full border border-[rgb(15_47_99/0.5)]" style={{ background: c }} />)}</div>
+              <div className="flex -space-x-2" aria-hidden>{['#cb9a56', '#2f737a', '#2563c9', '#d4e43a'].map((c) => <span key={c} className="size-6 rounded-full border border-[rgb(15_47_99/0.5)]" style={{ background: c }} />)}</div>
               <span className="text-white/60">30 students</span>
             </div>
           </div>
@@ -126,7 +126,7 @@ export default function LoginPage() {
             </>
           ) : step === 'start' ? (
             <>
-              <span className="mb-8 grid size-12 place-items-center rounded-[28%] bg-[var(--deep)] text-white lg:hidden"><MurshidStar className="size-7" strokeWidth={1.9} /></span>
+              <span className="mb-8 grid size-12 place-items-center text-[var(--deep)] lg:hidden"><MurshidStar className="size-12" /></span>
               <div className="eyebrow">Staff sign-in</div>
               <h2 className="display mt-5 text-[3rem] leading-[0.98]">Sign in to your school</h2>
               <p className="mt-4 text-[15px] leading-relaxed text-[var(--text-muted)]">Use your school Microsoft 365 account. Murshid only sees your own school&rsquo;s classes.</p>

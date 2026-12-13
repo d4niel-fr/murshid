@@ -6,7 +6,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'group/btn inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full pointer-coarse:min-h-11 text-sm font-medium tracking-[-0.005em] transition-[background-color,color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-light)] focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+  'group/btn inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full pointer-coarse:min-h-11 text-sm font-medium tracking-[-0.005em] transition-[background-color,color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-[var(--text)] focus-visible:ring-offset-2 focus-visible:ring-offset-background',
   {
     variants: {
       variant: {
@@ -16,7 +16,7 @@ export const buttonVariants = cva(
         secondary: 'bg-surface text-foreground hover:bg-[color-mix(in_oklab,var(--surface)_80%,var(--text)_7%)]',
         outline: 'border border-border bg-transparent text-foreground hover:border-foreground',
         ghost: 'text-foreground hover:bg-surface',
-        light: 'bg-white text-[var(--deep)] hover:bg-[var(--brand-light)] hover:text-white',
+        light: 'bg-white text-[var(--deep)] hover:bg-[var(--spark)] hover:text-[#12110e]',
         glass: 'border border-white/15 bg-white/10 text-white backdrop-blur hover:bg-white/20',
         danger: 'bg-danger text-white hover:brightness-110',
         link: 'text-primary underline-offset-4 hover:underline px-0',

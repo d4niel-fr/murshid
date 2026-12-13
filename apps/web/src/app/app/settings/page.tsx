@@ -240,7 +240,7 @@ function BuddyCard() {
         <form className="mt-3 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (code.trim()) void flip(askCode, code.trim()); }}>
           <span className="w-full text-xs text-muted-foreground">{tx('On the public demo, only a guardian or the school can change this. Enter the demo passcode.', 'في العرض التجريبي العام، يمكن لوليّ الأمر أو المدرسة فقط تغيير هذا. أدخل رمز المرور التجريبي.')}</span>
           <input type="password" value={code} onChange={(e) => setCode(e.target.value)} autoFocus aria-label={tx('Demo passcode', 'رمز المرور التجريبي')} placeholder={tx('Passcode', 'رمز المرور')}
-            className="h-10 min-w-0 flex-1 rounded-full border border-border bg-field px-4 text-sm outline-none focus:border-[var(--brand-light)]" />
+            className="h-10 min-w-0 flex-1 rounded-full border border-border bg-field px-4 text-sm outline-none focus:border-[var(--text)]" />
           <Button type="submit" size="sm" disabled={!code.trim() || busy}>{tx('Confirm', 'تأكيد')}</Button>
           <Button type="button" size="sm" variant="ghost" onClick={() => { setAskCode(null); setCode(''); }}>{tx('Cancel', 'إلغاء')}</Button>
         </form>

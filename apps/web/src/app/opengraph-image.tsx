@@ -11,7 +11,7 @@ export default function OgImage() {
   const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: '#0f2f63', color: '#fff', fontFamily: 'sans-serif' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: '#12110e', color: '#fffcf8', fontFamily: 'sans-serif' }}>
         <div style={{ position: 'absolute', inset: 0, display: 'flex' }}>
           {days.map((d, i) => <div key={d} style={{ flex: 1, borderLeft: i ? '1px solid rgba(255,255,255,0.08)' : 'none', display: 'flex', paddingTop: 96, paddingLeft: 18, fontSize: 14, letterSpacing: 4, color: 'rgba(255,255,255,0.22)' }}>{d}</div>)}
         </div>

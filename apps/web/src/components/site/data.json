@@ -1,0 +1,394 @@
+{
+ "student": {
+  "name": "Ahamed Mehta",
+  "first": "Ahamed",
+  "grade": 11,
+  "cls": "11B",
+  "streak": 21,
+  "longest": 30
+ },
+ "term": "Term 1 2026/27",
+ "average": 87.1,
+ "targetAvg": 91.2,
+ "delta": 3.4,
+ "subjects": [
+  {
+   "id": "maths",
+   "name": "Mathematics",
+   "nameAr": "الرياضيات",
+   "teacher": "Mr. Vikram Desai",
+   "current": 87.3,
+   "target": 93,
+   "delta12w": 0.3,
+   "trend": "flat"
+  },
+  {
+   "id": "economics",
+   "name": "Economics",
+   "nameAr": "الاقتصاد",
+   "teacher": "Ms. Ritu Bansal",
+   "current": 88.7,
+   "target": 92,
+   "delta12w": 8,
+   "trend": "up"
+  },
+  {
+   "id": "business",
+   "name": "Business Studies",
+   "nameAr": "دراسات الأعمال",
+   "teacher": "Mr. Joel D'Souza",
+   "current": 90,
+   "target": 93,
+   "delta12w": 2.3,
+   "trend": "up"
+  },
+  {
+   "id": "physics",
+   "name": "Physics",
+   "nameAr": "الفيزياء",
+   "teacher": "Dr. Leena George",
+   "current": 83,
+   "target": 88,
+   "delta12w": 3.7,
+   "trend": "up"
+  },
+  {
+   "id": "english",
+   "name": "English",
+   "nameAr": "اللغة الإنجليزية",
+   "teacher": "Ms. Sana Thomas",
+   "current": 86.7,
+   "target": 90,
+   "delta12w": 2.7,
+   "trend": "up"
+  }
+ ],
+ "trend": [
+  {
+   "label": "24 Aug",
+   "maths": 89,
+   "economics": 80.7,
+   "business": 87.3,
+   "physics": 81.3,
+   "english": 85
+  },
+  {
+   "label": "31 Aug",
+   "maths": 89,
+   "economics": 83.3,
+   "business": 87.3,
+   "physics": 81.3,
+   "english": 85
+  },
+  {
+   "label": "7 Sep",
+   "maths": 87,
+   "economics": 83.3,
+   "business": 87.3,
+   "physics": 81.7,
+   "english": 85.7
+  },
+  {
+   "label": "14 Sep",
+   "maths": 87,
+   "economics": 85,
+   "business": 88.3,
+   "physics": 81.7,
+   "english": 85.7
+  },
+  {
+   "label": "21 Sep",
+   "maths": 89,
+   "economics": 85,
+   "business": 88.3,
+   "physics": 83.3,
+   "english": 86.7
+  },
+  {
+   "label": "28 Sep",
+   "maths": 89,
+   "economics": 88.7,
+   "business": 88.3,
+   "physics": 83.3,
+   "english": 86.7
+  },
+  {
+   "label": "5 Oct",
+   "maths": 87.3,
+   "economics": 88.7,
+   "business": 90,
+   "physics": 83,
+   "english": 86.7
+  },
+  {
+   "label": "12 Oct",
+   "maths": 87.3,
+   "economics": 88.7,
+   "business": 90,
+   "physics": 83,
+   "english": 86.7
+  }
+ ],
+ "upcoming": [
+  {
+   "title": "Economics mid-term exam",
+   "date": "2026-10-14",
+   "subject": "Economics",
+   "kindLabel": "Exam"
+  },
+  {
+   "title": "English mid-term exam",
+   "date": "2026-10-20",
+   "subject": "English",
+   "kindLabel": "Exam"
+  },
+  {
+   "title": "Mathematics mid-term exam",
+   "date": "2026-10-20",
+   "subject": "Mathematics",
+   "kindLabel": "Exam"
+  },
+  {
+   "title": "Physics quiz — unit 3",
+   "date": "2026-10-23",
+   "subject": "Physics",
+   "kindLabel": "Quiz"
+  },
+  {
+   "title": "Economics quiz — unit 4",
+   "date": "2026-10-28",
+   "subject": "Economics",
+   "kindLabel": "Quiz"
+  }
+ ],
+ "today": [
+  {
+   "title": "Economics homework",
+   "time": "16:30",
+   "durationMinutes": 40,
+   "kind": "assignment",
+   "overdue": true,
+   "area": "economics"
+  },
+  {
+   "title": "English homework",
+   "time": "16:30",
+   "durationMinutes": 40,
+   "kind": "assignment",
+   "overdue": false,
+   "area": "english"
+  },
+  {
+   "title": "Football: School 1st XI football (U18)",
+   "time": "17:30",
+   "durationMinutes": 90,
+   "kind": "activity",
+   "overdue": false,
+   "area": "football"
+  },
+  {
+   "title": "Revise for Economics exam",
+   "time": "19:00",
+   "durationMinutes": 60,
+   "kind": "study",
+   "overdue": false,
+   "area": "economics"
+  }
+ ],
+ "highlights": [
+  "Economics is up 8 points in 12 weeks.",
+  "New personal best — 30m sprint: 4.17s.",
+  "21-day study streak.",
+  "88% of the way to \"100m freestyle under 55.0s\".",
+  "Economics mid-term exam in 2 days."
+ ],
+ "opps": [
+  {
+   "title": "Young Founders Pitch Night (Demo)",
+   "organizer": "Example Startup Hub",
+   "typeLabel": "Competition",
+   "daysLeft": 12,
+   "costAed": 0,
+   "why": "Tideline has real revenue and customers — exactly what judges look for.",
+   "matchScore": 92
+  },
+  {
+   "title": "Junior Swim Coaching Volunteer (Demo)",
+   "organizer": "Demo Aquatics Club",
+   "typeLabel": "Volunteering",
+   "daysLeft": 18,
+   "costAed": 0,
+   "why": "Leadership hours using a sport you already excel at.",
+   "matchScore": 90
+  },
+  {
+   "title": "Gulf Economics Essay Prize (Demo)",
+   "organizer": "Example Economics Society",
+   "typeLabel": "Competition",
+   "daysLeft": 26,
+   "costAed": 0,
+   "why": "Supports your A* Economics goal and your UCAS personal statement.",
+   "matchScore": 87
+  }
+ ],
+ "training": [
+  {
+   "label": "17 Aug",
+   "football": 0,
+   "swimming": 0
+  },
+  {
+   "label": "24 Aug",
+   "football": 170,
+   "swimming": 0
+  },
+  {
+   "label": "31 Aug",
+   "football": 260,
+   "swimming": 175
+  },
+  {
+   "label": "7 Sep",
+   "football": 235,
+   "swimming": 225
+  },
+  {
+   "label": "14 Sep",
+   "football": 245,
+   "swimming": 310
+  },
+  {
+   "label": "21 Sep",
+   "football": 295,
+   "swimming": 450
+  },
+  {
+   "label": "28 Sep",
+   "football": 265,
+   "swimming": 220
+  },
+  {
+   "label": "5 Oct",
+   "football": 255,
+   "swimming": 285
+  }
+ ],
+ "activities": [
+  {
+   "id": "football",
+   "name": "Football",
+   "detail": "School 1st XI football (U18)",
+   "schedule": "Mon, Wed",
+   "target": 250,
+   "latest": {
+    "sprint30m": 4.19,
+    "yoyoLevel": 19.6,
+    "goals": 0,
+    "assists": 0,
+    "passPct": 88
+   },
+   "best": {
+    "sprint30m": 4.17,
+    "yoyoLevel": 19.6,
+    "goals": 2,
+    "assists": 2,
+    "passPct": 88
+   },
+   "next": {
+    "id": "demo-ideal-football-fx58",
+    "activityId": "football",
+    "date": "2026-10-15",
+    "title": "Match vs Test British School"
+   },
+   "hours": 190.5,
+   "streakWeeks": 8,
+   "last7": 155
+  },
+  {
+   "id": "swimming",
+   "name": "Swimming",
+   "detail": "Competitive club swimming (Demo Aquatics Club)",
+   "schedule": "Sun, Tue, Thu, Sat",
+   "target": 300,
+   "latest": {
+    "free100": 55.46,
+    "im200": 138.1,
+    "distanceKm": 4.7
+   },
+   "best": {
+    "free100": 55.46,
+    "im200": 138.1,
+    "distanceKm": 4.7
+   },
+   "next": {
+    "id": "demo-ideal-swimming-fx60",
+    "activityId": "swimming",
+    "date": "2026-10-31",
+    "title": "Sprint Invitational (Demo)"
+   },
+   "hours": 255.7,
+   "streakWeeks": 8,
+   "last7": 285
+  }
+ ],
+ "sprint": [
+  {
+   "date": "2026-09-07",
+   "v": 4.18
+  },
+  {
+   "date": "2026-09-09",
+   "v": 4.18
+  },
+  {
+   "date": "2026-09-14",
+   "v": 4.19
+  },
+  {
+   "date": "2026-09-16",
+   "v": 4.18
+  },
+  {
+   "date": "2026-09-21",
+   "v": 4.19
+  },
+  {
+   "date": "2026-09-23",
+   "v": 4.2
+  },
+  {
+   "date": "2026-09-28",
+   "v": 4.17
+  },
+  {
+   "date": "2026-09-30",
+   "v": 4.18
+  },
+  {
+   "date": "2026-10-05",
+   "v": 4.19
+  },
+  {
+   "date": "2026-10-07",
+   "v": 4.19
+  }
+ ],
+ "free100": [
+  {
+   "date": "2026-09-26",
+   "v": 55.46
+  }
+ ],
+ "replies": {
+  "plan my week around my exams and training": "Here's what I put together, Ahamed:\n\n**Your week**\nSaved a 7-day plan from 2026-10-12: 7 new items (3 deep-revision blocks, 1 Tideline block, rest evening, weekly review) around 1 assessment and 1 fixture.\n\n4 assessments, 1 deadline and 2 fixtures/events in the next 14 days. First: Economics mid-term exam on 2026-10-14.\n\n19 open of 19 tasks (next 7 days + overdue).\n\n**Your studies**\nAverage 87.1% across 5 subjects. Furthest from target: Mathematics (87.3% vs 93%). Next assessment: Economics mid-term exam on 2026-10-14.\n\n**Training**\nFootball: 4.3h last week (target 4.2h), load ratio 0.98; bests: 30m sprint 4.17s, Yo-Yo IR1 level 19.6 level; next: Match vs Test British School on 2026-10-15. Swimming: 4.8h last week (target 5h), load ratio 0.95; bests: 100m freestyle 55.46s, 200m IM 138.1s; next: Sprint Invitational (Demo) on 2026-10-31.",
+  "I need to finish my essay by Friday, add it to my plan": "Added \"Finish my essay\" on Fri 2026-10-16 at 17:00 (45 min).\n\n4 assessments, 1 deadline and 2 fixtures/events in the next 14 days. First: Economics mid-term exam on 2026-10-14.\n\n26 open of 26 tasks (next 7 days + overdue). \"Deep revision: Economics mid-term exam (past paper + mark scheme)\" (2026-10-12). \"Deep revision: Economics mid-term exam (past paper + mark scheme)\" (2026-10-13). \"Prep for Match vs Test British School: kit, hydration, lights out 22:00\" (2026-10-14). \"Rest evening: no screens after 21:30, family / friends time\" (2026-10-16).",
+  "can you write my history essay for me": "I won't write it for you, Ahamed: it has to be your own work (and teachers can tell). Here's how I can help instead:\n\n1. Break it into steps and put them in your plan before the deadline.\n2. Build an outline together: tell me the question and your main idea.\n3. Explain anything you're stuck on, with examples.\n4. Give feedback on your draft when you have one.\n\nWhat's the question?",
+  "I feel stressed because of exams": "That sounds like a lot to carry. Let's make the week lighter.\n\n4 assessments in the next 14 days; 9h of training last week (usual 9.4h); 1 overdue task; 21-day study streak.\n\nTry one small step today: a proper break, a walk, or an earlier night. Talking to a parent or your school counsellor really helps. If things ever feel like too much, the UAE Mental Support Line is 800-HOPE (800 4673).",
+  "أشعر بتوتر بسبب الامتحانات": "يبدو أن عليك الكثير الآن. دعنا نخفف أسبوعك.\n\nفي الأيام الـ14 القادمة: 4 تقييمات. التدريب الأسبوع الماضي: 9 ساعات (المعتاد 9.4 ساعة). المهام المتأخرة: 1. سلسلة الدراسة: 21 يوماً.\n\nجرّب خطوة صغيرة اليوم: استراحة حقيقية، أو مشياً قصيراً، أو نوماً أبكر. التحدث مع أحد والديك أو المرشد في المدرسة يساعد كثيراً. وإذا شعرت يوماً أن الأمر أكبر من طاقتك، اتصل بخط الدعم النفسي في الإمارات 800-HOPE (800 4673).",
+  "how many hours should I sleep": "4 assessments in the next 14 days; 9h of training last week (usual 9.4h); 1 overdue task; 21-day study streak.\n\nOn sleep: teens need 8-10 hours a night. Before an exam, keep your usual bedtime: a full night fixes what you revised in memory far better than a late cram. Screens away an hour before bed, and no caffeine after mid-afternoon.\n\nTry one small step today: a proper break, a walk, or an earlier night. Talking to a parent or your school counsellor really helps. If things ever feel like too much, the UAE Mental Support Line is 800-HOPE (800 4673).",
+  "find me opportunities": "A few opportunities that fit you.",
+  "make my CV": "Generated your LinkedIn pack (headline, About, 3 experience entries, 15 skills, 3 featured items) and a CV PDF. Download: /student/cv/linkedin.pdf\n\nHeadline: \"Grade 11 student | Founder, Tideline | Vice-captain U18 football | Competitive swimmer | Aspiring economist\". 8 skills, 2 certifications, 6 achievements. University goal: Economics & Management (UK) or Business Economics (US).\n\nTideline: AED 19,144 revenue from 119 orders and 76 customers since 2025-12; last full month AED 3,750. Next milestone: Kit configurator v2 on the website (2026-11-02).",
+  "what is due this week": "4 assessments, 1 deadline and 2 fixtures/events in the next 14 days. First: Economics mid-term exam on 2026-10-14.\n\n27 open of 27 tasks (next 7 days + overdue). \"Deep revision: Economics mid-term exam (past paper + mark scheme)\" (2026-10-12). \"Deep revision: Economics mid-term exam (past paper + mark scheme)\" (2026-10-13). \"Prep for Match vs Test British School: kit, hydration, lights out 22:00\" (2026-10-14). \"Finish my essay\" (2026-10-16).",
+  "can I take melatonin to sleep": "I can't give advice on medicines or supplements, Ahamed, even ones you can buy without a prescription. A doctor or pharmacist can tell you what's safe for you, so ask a parent to help you check with them.\n\nWhat helps sleep without anything to take: the same bedtime every night, the phone out of your room an hour before, no caffeine after mid-afternoon, and a short wind-down (reading, a shower). Teens need 8-10 hours.\n\nWant me to add a wind-down reminder to your plan?"
+ }
+}

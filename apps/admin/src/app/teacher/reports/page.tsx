@@ -64,7 +64,7 @@ function Row({ r, term, classId, effort, open, onOpen, onSaved }: { r: any; term
       {open && (
         <div className="mt-3 grid gap-3 lg:grid-cols-[1fr_18rem]">
           <div>
-            <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={5} maxLength={1500} placeholder={`A comment for ${r.name.split(' ')[0]}…`} className="w-full rounded-2xl border border-[var(--border)] bg-transparent p-3 text-sm outline-none focus:border-[var(--brand-light)]" />
+            <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={5} maxLength={1500} placeholder={`A comment for ${r.name.split(' ')[0]}…`} className="w-full rounded-2xl border border-[var(--border)] bg-transparent p-3 text-sm outline-none focus:border-[var(--text)]" />
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <select aria-label="Effort" value={eff} onChange={(e) => setEff(Number(e.target.value))} className="h-9 rounded-full border border-[var(--border)] bg-transparent px-3 text-sm">{[4, 3, 2, 1].map((n) => <option key={n} value={n}>{effort[n]}</option>)}</select>
               <Button size="sm" onClick={() => void save()} disabled={busy || !comment.trim()}>{busy ? 'Saving…' : 'Save'}</Button>

@@ -1,7 +1,7 @@
 import { forwardRef, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
-const base = 'w-full rounded-[var(--radius-sm)] border border-border bg-field px-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] focus:border-[var(--brand-light)] focus:ring-3 focus:ring-[color-mix(in_oklab,var(--brand-light)_22%,transparent)]';
+const base = 'w-full rounded-[var(--radius-sm)] border border-border bg-field px-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] focus:border-[var(--text)] focus:ring-3 focus:ring-[color-mix(in_oklab,var(--brand-light)_22%,transparent)]';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, ...props }, ref) => (
   <input ref={ref} className={cn(base, 'h-11', className)} {...props} />

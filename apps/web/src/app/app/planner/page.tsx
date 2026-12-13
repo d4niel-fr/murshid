@@ -127,7 +127,7 @@ export default function PlannerPage() {
                 onDragOver={(e) => { if (dragging) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (over !== d) setOver(d); } }}
                 onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver((o) => (o === d ? null : o)); }}
                 onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData('text/murshid-block') || dragging; if (id) moveBlock(id, d); setDragging(null); setOver(null); }}
-                className={cn('card flex min-h-[220px] min-w-0 flex-col p-3 transition-shadow', isToday && 'border-transparent ring-[1.5px] ring-[var(--accent)]', over === d && 'ring-2 ring-[var(--brand-light)]')}>
+                className={cn('card flex min-h-[220px] min-w-0 flex-col p-3 transition-shadow', isToday && 'border-transparent ring-[1.5px] ring-[var(--accent)]', over === d && 'ring-2 ring-[var(--text)]')}>
                 <div className="mb-2 flex items-baseline justify-between">
                   <span className="text-xs font-medium text-muted-foreground">{formatDate(d, locale, { weekday: 'short' })}</span>
                   <span className={cn('text-lg font-semibold tabular', isToday && 'text-primary')}>{formatDate(d, locale, { day: 'numeric' })}</span>
@@ -136,7 +136,7 @@ export default function PlannerPage() {
                   {byDay[d]!.slice(0, showAll[d] ? undefined : 6).map((it) => (
                     <li key={it.id} {...openOn(() => setDetail(it.detail))} title={tx('Double-click for details', 'انقر مرتين للتفاصيل')}
                       draggable={it.kind === 'block'} onDragStart={(e) => { if (it.kind !== 'block') return; e.dataTransfer.setData('text/murshid-block', it.id); e.dataTransfer.effectAllowed = 'move'; setDragging(it.id); }} onDragEnd={() => { setDragging(null); setOver(null); }}
-                      className={cn('group flex cursor-pointer select-none items-start gap-1.5 rounded-md border-s-[3px] bg-surface-2 px-2 py-1.5 text-xs transition-[background-color,box-shadow] hover:bg-[color-mix(in_oklab,var(--text)_6%,var(--surface-2))] focus-within:ring-2 focus-within:ring-[var(--brand-light)]', it.kind === 'block' && 'cursor-grab active:cursor-grabbing', dragging === it.id && 'opacity-50')} style={{ borderInlineStartColor: it.color }}>
+                      className={cn('group flex cursor-pointer select-none items-start gap-1.5 rounded-md border-s-[3px] bg-surface-2 px-2 py-1.5 text-xs transition-[background-color,box-shadow] hover:bg-[color-mix(in_oklab,var(--text)_6%,var(--surface-2))] focus-within:ring-2 focus-within:ring-[var(--text)]', it.kind === 'block' && 'cursor-grab active:cursor-grabbing', dragging === it.id && 'opacity-50')} style={{ borderInlineStartColor: it.color }}>
                       {(it.kind === 'block' || it.kind === 'task') && <Check checked={!!it.done} label={it.title} className="mt-px size-4 border" onChange={(v) => tick(it, v)} />}
                       <span className="min-w-0 flex-1">
                         <span className={cn('line-clamp-2 font-medium', it.done && (it.kind === 'block' || it.kind === 'task') && 'text-muted-foreground line-through')}>{it.title}</span>

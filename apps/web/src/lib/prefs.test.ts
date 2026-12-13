@@ -7,9 +7,9 @@ import { eyeColour, MASCOT_FILL, MASCOT_GLOW } from '@/components/mascot/mascot'
 const raw = (mascot: unknown) => serializePrefs({ ...parsePrefs(null), mascot } as never);
 
 describe('mascot prefs', () => {
-  it('defaults to a flat Murshid-blue orb with automatic (dark) eyes, called Murshid', () => {
+  it('defaults to a flat ink orb with lime eyes, called Murshid', () => {
     expect(parsePrefs(null).mascot).toEqual(DEFAULT_MASCOT);
-    expect(DEFAULT_MASCOT).toEqual({ shape: 'orb', face: 'tall', color: 'royal', glow: 'auto', v: 2 });
+    expect(DEFAULT_MASCOT).toEqual({ shape: 'orb', face: 'tall', color: 'graphite', glow: 'lime', v: 2 });
     expect(MASCOT_NAME).toEqual({ en: 'Murshid', ar: 'مرشد' });
   });
   it('keeps every choice the bot still has', () => {
@@ -21,7 +21,7 @@ describe('mascot prefs', () => {
   });
   it('carries older looks over where they still exist, and drops the rest', () => {
     // star shape, mint eyes and accessories are gone; the colour stays
-    expect(parsePrefs(raw({ shape: 'star', face: 'round', color: 'teal', glow: 'mint', accessory: 'antenna' })).mascot).toEqual({ shape: 'orb', face: 'round', color: 'teal', glow: 'auto', v: 2 });
+    expect(parsePrefs(raw({ shape: 'star', face: 'round', color: 'teal', glow: 'mint', accessory: 'antenna' })).mascot).toEqual({ shape: 'orb', face: 'round', color: 'teal', glow: DEFAULT_MASCOT.glow, v: 2 });
     expect(parsePrefs(raw({ kind: 'guide', skin: 'deep', hair: 'curly', name: 'Rashid' })).mascot).toEqual(DEFAULT_MASCOT);
   });
 });

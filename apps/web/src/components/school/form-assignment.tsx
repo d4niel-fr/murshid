@@ -93,7 +93,7 @@ function FormFill({ a, onDone }: { a: any; onDone: (r: FormResponse) => void }) 
               <legend className="mb-2">{label}</legend>
               <div className="grid gap-2 sm:grid-cols-2">
                 {q.options!.map((o, k) => (
-                  <label key={o} className={cn('flex cursor-pointer items-center gap-2.5 rounded-[14px] border px-3.5 py-2.5 text-sm transition-colors has-[:checked]:border-[var(--deep)] has-[:checked]:bg-[color-mix(in_oklab,var(--brand-light)_8%,transparent)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--brand-light)]', bad ? 'border-danger' : 'border-border hover:border-foreground/40')}>
+                  <label key={o} className={cn('flex cursor-pointer items-center gap-2.5 rounded-[14px] border px-3.5 py-2.5 text-sm transition-colors has-[:checked]:border-[var(--deep)] has-[:checked]:bg-[color-mix(in_oklab,var(--brand-light)_8%,transparent)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--text)]', bad ? 'border-danger' : 'border-border hover:border-foreground/40')}>
                     <input id={k === 0 ? `fq-${q.id}` : undefined} type="radio" name={q.id} value={o} checked={answers[q.id] === o} onChange={() => set(q.id, o)} className="size-4 accent-[var(--deep)]" />
                     {o}
                   </label>

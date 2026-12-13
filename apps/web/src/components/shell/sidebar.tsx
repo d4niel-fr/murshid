@@ -105,7 +105,7 @@ export function Sidebar({ overlayOpen, setOverlayOpen }: { overlayOpen: boolean;
       </div>
       <NavList labels="responsive" tooltips={rail} onNavigate={() => setOverlayOpen(false)} />
       <div className="mt-3 flex items-center gap-2.5 border-t border-white/15 px-1 pt-3">
-        <span className="nav-avatar size-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-light)] text-[0.75rem] font-medium text-white">{s.firstName[0]}{s.lastName[0]}</span>
+        <span className="nav-avatar size-9 shrink-0 items-center justify-center rounded-full bg-[var(--spark)] text-[0.75rem] font-medium text-[#12110e]">{s.firstName[0]}{s.lastName[0]}</span>
         <div className="nav-label min-w-0 flex-1 leading-tight">
           <p className="truncate text-[0.8125rem] font-medium">{locale === 'ar' ? s.nameAr : `${s.firstName} ${s.lastName}`}</p>
           <p className="truncate text-xs text-white/60">{s.classLabel}</p>

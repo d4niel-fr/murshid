@@ -2,7 +2,7 @@ import {
   Activity, Award, BookOpen, Building2, CalendarCheck, CalendarRange, ChartLine, Compass, FileText, FolderOpen, GraduationCap, House,
   Bookmark, Heart, HeartPulse, Info, Layers, Link as LinkIcon, ListChecks, MessageCircle, Send, Settings, Shield, Sparkles, Target, Trophy, Users, Wallet, type LucideIcon,
 } from 'lucide-react';
-import type { SVGProps } from 'react';
+import { useId, type SVGProps } from 'react';
 
 export const NAV_ICONS: Record<string, LucideIcon> = {
   House, CalendarCheck, BookOpen, Activity, Target, Award, Users, Trophy, CalendarRange, Sparkles, ListChecks, Compass,
@@ -24,19 +24,29 @@ export const InstagramIcon = (p: SVGProps<SVGSVGElement>) => (
  * Murshid's mark: an eight-point star (the outline of two squares, one turned 45°) with a solid centre.
  * "Murshid" means guide; the star is the guide you navigate by. Line-drawn, currentColor.
  */
-export function MurshidStar({ className = '', strokeWidth = 1.7 }: { className?: string; strokeWidth?: number }) {
+/** Murshid's mark: the bot. A solid round head with two capsule eyes ("Murshid" means guide). Body takes currentColor.
+ *  `cutout` punches the eyes through instead of painting them, so the mark works on any background in one colour. */
+export function MurshidStar({ className = 'size-5', eyes = 'var(--spark, #d4e43a)', cutout = false }: { className?: string; strokeWidth?: number; eyes?: string; cutout?: boolean }) {
+  const id = useId();
+  if (cutout) return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <mask id={id}><rect width="24" height="24" fill="#fff" /><rect x="7.4" y="6.6" width="2.9" height="6.4" rx="1.45" fill="#000" /><rect x="13.7" y="6.6" width="2.9" height="6.4" rx="1.45" fill="#000" /></mask>
+      <circle cx="12" cy="12" r="11" fill="currentColor" mask={`url(#${id})`} />
+    </svg>
+  );
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinejoin="round" aria-hidden>
-      <path d="M12.00 1.80 L13.76 7.75 L19.21 4.79 L16.25 10.24 L22.20 12.00 L16.25 13.76 L19.21 19.21 L13.76 16.25 L12.00 22.20 L10.24 16.25 L4.79 19.21 L7.75 13.76 L1.80 12.00 L7.75 10.24 L4.79 4.79 L10.24 7.75Z" />
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <circle cx="12" cy="12" r="11" fill="currentColor" />
+      <rect x="7.4" y="6.6" width="2.9" height="6.4" rx="1.45" fill={eyes} />
+      <rect x="13.7" y="6.6" width="2.9" height="6.4" rx="1.45" fill={eyes} />
     </svg>
   );
 }
 
-/** App-icon version of the mark: a navy tile with a white star. `tone="light"` = white tile, navy star (for navy blocks). */
 export function MurshidMark({ className = '', tone = 'brand' }: { className?: string; tone?: 'brand' | 'light' }) {
   return (
-    <span className={`inline-flex items-center justify-center rounded-[28%] ${tone === 'light' ? 'bg-white text-[var(--deep)]' : 'bg-[var(--deep)] text-white'} ${className}`}>
-      <MurshidStar className="size-[66%]" strokeWidth={1.9} />
+    <span className={`inline-flex items-center justify-center ${tone === 'light' ? 'text-[var(--spark)]' : 'text-[var(--deep)]'} ${className}`}>
+      <MurshidStar className="size-full" eyes={tone === 'light' ? '#12110e' : 'var(--spark, #d4e43a)'} />
     </span>
   );
 }
@@ -45,7 +55,7 @@ export function MurshidMark({ className = '', tone = 'brand' }: { className?: st
 export function Wordmark({ className = '', tone = 'ink' }: { className?: string; tone?: 'ink' | 'light' }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
-      <MurshidStar className={`size-[1.2em] ${tone === 'light' ? 'text-white' : 'text-[var(--deep)]'}`} strokeWidth={1.8} />
+      <MurshidStar className={`size-[1.2em] ${tone === 'light' ? 'text-[var(--spark)]' : 'text-[var(--deep)]'}`} eyes={tone === 'light' ? '#12110e' : undefined} />
       <span className="text-[1em] font-medium uppercase leading-none tracking-[0.2em]">Murshid</span>
     </span>
   );

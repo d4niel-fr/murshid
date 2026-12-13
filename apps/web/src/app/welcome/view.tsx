@@ -25,7 +25,7 @@ const CHOICES: { id: Path; title: string; sub: string; icon: typeof Building2; b
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <label className="flex flex-col gap-2"><span className="text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-[var(--text-muted)]">{label}</span>{children}</label>;
 }
-const inputCls = 'h-12 rounded-[1rem] border border-[var(--border)] bg-white px-4 text-[1rem] text-[var(--text)] outline-none focus:border-[var(--brand-light)]';
+const inputCls = 'h-12 rounded-[1rem] border border-[var(--border)] bg-white px-4 text-[1rem] text-[var(--text)] outline-none focus:border-[var(--text)]';
 
 export default function WelcomePage() {
   const router = useRouter();
@@ -72,7 +72,7 @@ export default function WelcomePage() {
                     style={{ clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 1.25rem), calc(100% - 1.25rem) 100%, 0 100%)' }}>
                     <span className="flex w-full flex-col items-start gap-4 p-8">
                       <span className="flex w-full items-center justify-between">
-                        <c.icon className={cn('size-6', c.id === 'school' ? 'text-[var(--brand-light)]' : 'text-[var(--brand)]')} strokeWidth={1.6} />
+                        <c.icon className={cn('size-6', c.id === 'school' ? 'text-[var(--teal)]' : 'text-[var(--brand)]')} strokeWidth={1.6} />
                         <span className={cn('text-[0.75rem] font-medium uppercase', c.id === 'school' ? 'text-[var(--spark)]' : 'text-[var(--text-muted)]')}>{c.badge ?? `0${i + 1}`}</span>
                       </span>
                       <span className="mk-h2 mt-4 text-[2rem]">{c.title}</span>

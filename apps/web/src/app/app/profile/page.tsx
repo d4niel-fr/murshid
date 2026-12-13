@@ -45,7 +45,7 @@ function ConnectDialog({ p, open, setOpen, onConnect }: { p: (typeof PROVIDERS)[
         <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="grid gap-4">
           <div>
             <Label htmlFor="h">{tx('Profile', 'الملف')}</Label>
-            <div className="flex items-center overflow-hidden rounded-[var(--radius-sm)] border border-border bg-field focus-within:border-[var(--brand-light)]" dir="ltr">
+            <div className="flex items-center overflow-hidden rounded-[var(--radius-sm)] border border-border bg-field focus-within:border-[var(--text)]" dir="ltr">
               <span className="whitespace-nowrap bg-surface-2 px-3 py-2.5 text-sm text-muted-foreground">{p.prefix}</span>
               <input id="h" autoFocus value={handle} onChange={(e) => setHandle(e.target.value)} placeholder={p.placeholder} className="h-10 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none" />
             </div>
