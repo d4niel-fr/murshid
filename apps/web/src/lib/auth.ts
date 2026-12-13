@@ -49,7 +49,9 @@ export async function authHeaders(devUser?: string | null): Promise<Record<strin
   if (judgeDemo()) return { 'x-murshid-demo': '1', ...(devUser ? { 'x-dev-user': devUser, 'x-dev-user-id': devUser } : {}) };
   const session = authEnabled ? await getSession() : null;
   if (session) { const child = chosenChild(); return { authorization: `Bearer ${session.access_token}`, ...(child ? { 'x-child': child } : {}) }; }
-  return devUser ? { 'x-dev-user': devUser, 'x-dev-user-id': devUser } : {};
+  // no token: this is the demo. Saying so lets an API that has sign-in on serve the fictional demo data (and only that);
+  // an API in demo mode treats every request this way anyway.
+  return { 'x-murshid-demo': '1', ...(devUser ? { 'x-dev-user': devUser, 'x-dev-user-id': devUser } : {}) };
 }
 
 /** Where a sign-in link or provider sends the person back to (then on to `next`). */
