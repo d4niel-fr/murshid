@@ -15,6 +15,7 @@ const PEOPLE = {
   'Ahamed Mehta': { s: 2, h: 0, style: 'curly', bg: '#eef2cc', top: '#12110e' },
   'Priya Menon': { s: 2, h: 0, style: 'long', bg: '#f4e1dc', top: '#12110e' },
   'Zayed Al Mansoori': { s: 2, h: 0, style: 'short', bg: '#e6ecf7', top: '#2f737a' },
+  'Ms. Sana Thomas': { s: 1, h: 2, style: 'bun', bg: '#2a2925', top: '#d4e43a' },
   'Ms Huda Saleh': { s: 1, h: 0, style: 'hijab', bg: '#2a2925', top: '#d4e43a', scarf: '#cb9a56' },
 };
 const hash = (t) => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);

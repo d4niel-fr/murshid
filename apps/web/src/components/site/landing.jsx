@@ -3,15 +3,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-import { openStudent, TEACHER_DEMO_URL } from '@/lib/demo';
+import { TEACHER_DEMO_URL } from '@/lib/demo';
+import { SiteShell, Arrow, useDemo } from './shell';
 import ScrollVelocity from './rb/ScrollVelocity';
 import ScrollReveal from './rb/ScrollReveal';
 import Counter from './rb/Counter';
 import Magnet from './rb/Magnet';
 import '@fontsource-variable/newsreader';
-import './site.css';
-import { Bot, Traveller, SeatStar } from './bot';
+import { Bot } from './bot';
 import T from './teacher.json';
 const T_OVER = T.overview;
 import { Chat, R, GUARDS, Helpline, TeacherTable, Approval } from './snippets';
@@ -21,64 +20,11 @@ import { landingMotion } from './motion';
 
 if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger);
 
-/** Open the no-sign-up student demo (Ahamed, Grade 11). */
-const demo = (e) => { e.preventDefault(); openStudent(); };
-
-const Arrow = () => <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-
-export function Logo({ home = false }) {
-  return (
-    <a href="/" className="logo" aria-label="Murshid home">
-      {home ? <span className="logo__seat" data-home aria-hidden="true"><SeatStar /></span> : <Bot size={30} label="" />}
-      <span className="logo__word">Murshid<span className="logo__sq" aria-hidden="true"><i /><i /><i /></span></span>
-    </a>
-  );
-}
-
-function Nav() {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => { const f = () => setScrolled(scrollY > 12); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
-  useEffect(() => {
-    document.documentElement.classList.toggle('menu-open', open);
-    if (open) lenis?.stop(); else lenis?.start();
-    if (!open) return;
-    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
-    const wide = () => { if (innerWidth >= 1040) setOpen(false); };
-    addEventListener('keydown', esc); addEventListener('resize', wide);
-    return () => { removeEventListener('keydown', esc); removeEventListener('resize', wide); };
-  }, [open]);
-  const links = [['Product', '#product'], ['How it works', '#how'], ['Safety', '#safety'], ['Schools', '#schools'], ['Pricing', '#pricing']];
-  const go = (e, h) => {
-    e.preventDefault(); setOpen(false);
-    const t = document.querySelector(h); if (!t) return;
-    // wait a frame so the menu has let go of the page before scrolling
-    requestAnimationFrame(() => { if (lenis) { lenis.start(); lenis.scrollTo(t, { offset: -72, duration: 1.2 }); } else t.scrollIntoView({ behavior: 'smooth' }); });
-  };
-  return (
-    <header className={`nav${scrolled ? ' is-scrolled' : ''}${open ? ' is-open' : ''}`}>
-      <Logo home />
-      <nav className="nav__links" aria-label="Main">{links.map(([t, h]) => <a key={h} href={h} onClick={(e) => go(e, h)}>{t}</a>)}</nav>
-      <div className="nav__cta">
-        <a href="/sign-in" className="nav__in">Sign in</a>
-        <a href="/app" onClick={demo} className="btn btn--ink btn--s">Try the demo <Arrow /></a>
-        <button className="burger" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}><i /><i /></button>
-      </div>
-      <div className="sheet" aria-hidden={!open}>
-        <nav aria-label="Mobile">{links.map(([t, h], i) => <a key={h} href={h} onClick={(e) => go(e, h)} style={{ '--i': i }}>{t}</a>)}</nav>
-        <div className="sheet__foot">
-          <a href="/app" onClick={demo} className="btn btn--lime">Try the student demo <Arrow /></a>
-          <a href={TEACHER_DEMO_URL} className="btn btn--ghost-l">See the teacher portal</a>
-        </div>
-      </div>
-    </header>
-  );
-}
-
 const HERO_LINES = [['Where'], ['Students', true], ['Find their'], ['Way']];
 
 function Hero() {
   const ref = useRef(null);
+  const pick = useDemo();
   useEffect(() => {
     const hero = ref.current;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -95,8 +41,7 @@ function Hero() {
         const r = c.getBoundingClientRect();
         const dx = cx - (r.left + r.width / 2); const dy = cy - (r.top + r.height / 2);
         gsap.from(inner, {
-          x: dx * 0.9, y: dy * 0.9, scale: 0.35, opacity: 0, rotation: 0, duration: 1.25, ease: 'back.out(1.25)', delay: desk ? 0.45 + i * 0.06 : i * 0.06,
-          scrollTrigger: desk ? undefined : { trigger: stack, start: 'top 88%', once: true },
+          x: dx * 0.9, y: dy * 0.9, scale: 0.35, opacity: 0, rotation: 0, duration: 1.25, ease: 'back.out(1.25)', delay: (desk ? 0.45 : 0.5) + i * 0.06,
         });
         if (desk) gsap.to(c, { x: -dx * 0.55, y: -dy * 0.35 - 140, rotation: i % 2 ? 7 : -7, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6 } });
       });
@@ -113,8 +58,8 @@ function Hero() {
         <p className="lede">The AI study guide for UAE schools. Murshid plans each student’s week around tests, training and rest, in English and <span lang="ar">العربية</span>.</p>
         <div className="hero__cta">
           <i className="perch perch--hero" data-perch data-size="52" data-size-m="44" data-mood="happy" data-look="right" />
-          <Magnet padding={50} magnetStrength={5}><a href="/app" onClick={demo} className="btn btn--ink btn--l"><span className="hide-s-inline">Try the student demo</span><span className="show-s-inline">Student demo</span> <Arrow /></a></Magnet>
-          <a href={TEACHER_DEMO_URL} className="btn btn--ghost btn--l">Teacher portal</a>
+          <Magnet padding={50} magnetStrength={5}><a href="/app" onClick={(e) => { e.preventDefault(); pick(); }} className="btn btn--ink btn--l" data-testid="hero-demo">Try the demo <Arrow /></a></Magnet>
+          <a href="/how-it-works" className="btn btn--ghost btn--l">How it works</a>
         </div>
       </div>
       <div className="hero__stack" aria-hidden="true">
@@ -375,67 +320,35 @@ function Faq() {
 }
 
 function Final() {
+  const pick = useDemo();
   return (
     <section className="final is-ink">
       <i className="perch perch--final" data-perch data-size="104" data-size-m="76" data-mood="happy" data-look="down" />
       <h2 className="display final__h">Find your <em>way.</em></h2>
-      <p className="lede">The demo opens as a Grade 11 student with a mid-term on Wednesday and a match on Thursday. No sign-up.</p>
+      <p className="lede">Open it as a Grade 11 student with a mid-term on Wednesday and a match on Thursday, or as their English teacher. No sign-up.</p>
       <div className="hero__cta hero__cta--c">
-        <Magnet padding={60} magnetStrength={4}><a href="/app" onClick={demo} className="btn btn--lime btn--l"><span className="hide-s-inline">Try the student demo</span><span className="show-s-inline">Student demo</span> <Arrow /></a></Magnet>
-        <a href={TEACHER_DEMO_URL} className="btn btn--ghost-l btn--l">See the teacher portal</a>
+        <Magnet padding={60} magnetStrength={4}><a href="/app" onClick={(e) => { e.preventDefault(); pick(); }} className="btn btn--lime btn--l">Try the demo <Arrow /></a></Magnet>
+        <a href="/survey" className="btn btn--ghost-l btn--l">Book a school pilot</a>
       </div>
     </section>
   );
 }
 
-function Footer() {
-  return (
-    <footer className="foot is-ink">
-      <div className="foot__grid">
-        <div><Logo /><p className="dim small">مرشد يعني الدليل. Murshid means guide.</p></div>
-        <div><p className="card__k">Product</p><a href="/app" onClick={demo}>Student demo</a><a href={TEACHER_DEMO_URL}>Teacher portal</a><a href="/pricing">Pricing</a></div>
-        <div><p className="card__k">Trust</p><a href="/security">Security</a><a href="/privacy">Privacy</a><a href="/how-it-works">How it works</a></div>
-        <div><p className="card__k">Company</p><a href="/features">Features</a><a href="/faq">FAQ</a><a href="/judges">For judges</a></div>
-      </div>
-      <p className="foot__base small dim">© 2026 Murshid · Demo data is synthetic</p>
-    </footer>
-  );
-}
-
-/** Smooth scrolling for the landing page only, driven by GSAP's ticker so ScrollTrigger stays in step. */
-let lenis = null;
-function useLenis() {
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
-    lenis.on('scroll', ScrollTrigger.update);
-    const tick = (t) => lenis.raf(t * 1000);
-    gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0);
-    return () => { gsap.ticker.remove(tick); lenis.destroy(); lenis = null; };
-  }, []);
-}
-
 export default function Landing() {
-  useLenis();
   const root = useRef(null);
   useEffect(() => landingMotion(root.current), []);
   return (
-    <div className="site" ref={root}>
-      <Nav />
-      <main id="main">
-        <Hero />
-        <Band />
-        <Statement />
-        <Does />
-        <How />
-        <Safety />
-        <Schools />
-        <Pricing />
-        <Faq />
-        <Final />
-      </main>
-      <Footer />
-      <Traveller />
-    </div>
+    <SiteShell home rootRef={root}>
+      <Hero />
+      <Band />
+      <Statement />
+      <Does />
+      <How />
+      <Safety />
+      <Schools />
+      <Pricing />
+      <Faq />
+      <Final />
+    </SiteShell>
   );
 }
