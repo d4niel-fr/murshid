@@ -19,7 +19,7 @@ export function CookieBanner() {
     <AnimatePresence>
       {show && (
         <motion.div role="region" aria-label={tx('Cookies', 'ملفات تعريف الارتباط')} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }}
-          className="no-print fixed bottom-[calc(0.75rem+var(--tabbar-h))] start-3 z-[70] flex w-[min(calc(100vw-1.5rem),25rem)] items-center gap-3 rounded-[20px] bg-popover p-3 ps-4 shadow-lift sm:start-4 sm:block sm:rounded-[24px] sm:p-5">
+          className="cookie-banner no-print fixed bottom-[calc(0.75rem+var(--tabbar-h))] start-3 z-[70] flex w-[min(calc(100vw-1.5rem),25rem)] items-center gap-3 rounded-[20px] bg-popover p-3 ps-4 shadow-lift sm:start-4 sm:block sm:rounded-[24px] sm:p-5">
           <p className="hidden text-[0.9375rem] font-medium sm:block">{tx('Just the essentials', 'الضروري فقط')}</p>
           <p className="min-w-0 flex-1 text-[0.8125rem] leading-snug text-muted-foreground sm:hidden">{tx('Only essential storage. No ads, no trackers.', 'تخزين ضروري فقط. لا إعلانات ولا تتبّع.')} <Link href="/privacy#cookies" className="underline underline-offset-2">{tx('Details', 'التفاصيل')}</Link></p>
           <p className="mt-1.5 hidden text-[0.8125rem] leading-relaxed text-muted-foreground sm:block">
