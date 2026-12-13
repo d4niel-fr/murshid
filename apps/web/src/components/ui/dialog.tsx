@@ -14,7 +14,7 @@ export const DialogClose = D.Close;
 export function DialogContent({ title, description, children, className, side, instant }: { title: ReactNode; description?: ReactNode; children: ReactNode; className?: string; side?: 'start'; instant?: boolean }) {
   return (
     <D.Portal>
-      <D.Overlay className={cn('fixed inset-0 z-50 bg-[rgb(15_47_99/0.4)] backdrop-blur-sm', !instant && 'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0')} />
+      <D.Overlay className={cn('fixed inset-0 z-50 bg-[rgb(18_17_14/0.4)] backdrop-blur-sm', !instant && 'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0')} />
       <D.Content
         className={cn(
           'fixed z-50 bg-popover shadow-lift outline-none',

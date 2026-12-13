@@ -125,7 +125,7 @@ function resolveUi(v: DemoView, calls: UiCall[], ar: boolean, texts: string[], q
         const items = tasks(v, scope);
         out.push({ name: 'show_tasks', args: { scope, title: scope === 'today' ? (ar ? 'اليوم' : 'Today') : scope === 'week' ? (ar ? 'الأيام السبعة القادمة' : 'Next 7 days') : (ar ? 'متأخرة' : 'Overdue'), tasks: items } });
         const open = items.filter((t) => !t.done).length;
-        if (quick && !ar) texts.push(open ? `${open} still to do${scope === 'today' ? ' today' : ''}.` : 'All done — nice work.');
+        if (quick && !ar) texts.push(open ? `${open} still to do${scope === 'today' ? ' today' : ''}.` : 'All done. Nice work.');
       }
     } else if (call.name === 'show_opportunities') {
       const type = typeof call.args.type === 'string' && call.args.type ? call.args.type : undefined;

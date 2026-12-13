@@ -39,7 +39,7 @@ export const stubAgent: AgentService = {
     }
     if (/\b(opportunit|competition|internship|scholarship|olympiad|mun|hackathon|summer)\w*/.test(m)) {
       return { ...base, intent: 'opportunities',
-        reply: ctx.topOpportunity ? `Your best match right now is "${ctx.topOpportunity.title}" (${ctx.topOpportunity.score}%).` : 'I have no strong matches yet — add some interests to your profile.',
+        reply: ctx.topOpportunity ? `Your best match right now is "${ctx.topOpportunity.title}" (${ctx.topOpportunity.score}%).` : 'I have no strong matches yet. Add some interests to your profile.',
         suggested_actions: [{ label: 'Browse matches', method: 'GET', path: '/opportunities?sort=score' }] };
     }
     if (/\b(cv|resume|résumé)\b/.test(m)) {

@@ -97,7 +97,7 @@ export function Modal({ open, title, onClose, children, wide }: { open: boolean;
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="modal-back fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgb(15_47_99/0.4)] p-3 pt-[6vh] backdrop-blur-sm sm:p-6 sm:pt-[8vh]" onMouseDown={onClose}>
+    <div className="modal-back fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgb(18_17_14/0.4)] p-3 pt-[6vh] backdrop-blur-sm sm:p-6 sm:pt-[8vh]" onMouseDown={onClose}>
       <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={cn('modal-box w-full min-w-0 rounded-[24px] bg-[var(--popover)] shadow-[var(--shadow-2)] outline-none sm:rounded-[28px]', wide ? 'max-w-3xl' : 'max-w-xl')} onMouseDown={(e) => e.stopPropagation()}>
         <header className="flex items-start justify-between gap-3 px-5 pb-2 pt-5 sm:px-7 sm:pt-6">
           <h2 className="display min-w-0 text-[1.375rem] [overflow-wrap:anywhere] sm:text-[1.75rem]">{title}</h2>
@@ -148,7 +148,8 @@ export function Empty({ children }: { children: ReactNode }) {
 
 export function ErrorBox({ error }: { error: string | null }) {
   if (!error) return null;
-  return <div className="tint-danger rounded-[var(--radius-sm)] px-4 py-3 text-sm">{error}</div>;
+  // API messages are written in lower case for logs; show them as a sentence
+  return <div role="alert" className="tint-danger rounded-[var(--radius-sm)] px-4 py-3 text-sm">{error.charAt(0).toUpperCase() + error.slice(1)}</div>;
 }
 
 export function Bar({ value, max = 100, tone = 'accent' }: { value: number; max?: number; tone?: 'accent' | 'success' | 'warning' }) {

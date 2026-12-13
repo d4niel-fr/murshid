@@ -117,7 +117,7 @@ function genAssessments(p: DemoProfile, today: string): AssessmentResult[] {
       const midWeek = Math.abs(dayDiff(mid, date)) <= 3;
       const kind: AssessmentKind = examWeek || midWeek ? 'exam' : KIND_CYCLE[n % KIND_CYCLE.length]!;
       const unit = Math.max(1, Math.ceil(dayDiff(term.start, date) / 21));
-      const title = examWeek ? `${s.name} end-of-term exam` : midWeek ? `${s.name} mid-term exam` : `${s.name} ${ASSESSMENT_KIND_LABELS[kind].en.toLowerCase()} — unit ${unit}`;
+      const title = examWeek ? `${s.name} end-of-term exam` : midWeek ? `${s.name} mid-term exam` : `${s.name} ${ASSESSMENT_KIND_LABELS[kind].en.toLowerCase()}, unit ${unit}`;
       const weeksFromStart = dayDiff(addDays(today, -364), date) / 7;
       const noise = (r() - 0.5) * 11;
       const pct = clamp(s.base + s.slope * weeksFromStart + noise, 30, 99);

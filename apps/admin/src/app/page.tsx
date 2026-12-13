@@ -67,10 +67,10 @@ export default function StudentsPage() {
                   </td>
                   <td className="whitespace-nowrap">{s.classLabel}</td>
                   <td className="max-w-[220px]"><div>{s.school}</div><div className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">{s.licence && <Badge tone={s.licence.type === 'institution' ? 'accent' : 'neutral'}>{s.licence.type === 'institution' ? 'School licence' : s.licence.boughtBy === 'parent' ? 'Family · parent' : 'Family · student'}</Badge>}<span className="truncate">{s.curriculumLabel}</span></div></td>
-                  <td className="tabular-nums">{s.average ?? '—'}{s.average !== null && '%'}</td>
-                  <td className="w-32">{s.goalsProgress === null ? '—' : <div className="flex items-center gap-2"><Bar value={s.goalsProgress} /><span className="text-xs tabular-nums">{s.goalsProgress}%</span></div>}</td>
+                  <td className="tabular-nums">{s.average ?? '–'}{s.average !== null && '%'}</td>
+                  <td className="w-32">{s.goalsProgress === null ? '–' : <div className="flex items-center gap-2"><Bar value={s.goalsProgress} /><span className="text-xs tabular-nums">{s.goalsProgress}%</span></div>}</td>
                   <td><div className="flex flex-wrap gap-1">{s.activities.map((a: string) => <Badge key={a}>{a}</Badge>)}</div></td>
-                  <td>{s.projects.join(', ') || '—'}</td>
+                  <td>{s.projects.join(', ') || '–'}</td>
                   <td className="whitespace-nowrap">{s.openTasksWeek} open{s.overdue > 0 && <Badge tone="danger" className="ml-1.5">{s.overdue} overdue</Badge>}</td>
                 </tr>
               ))}

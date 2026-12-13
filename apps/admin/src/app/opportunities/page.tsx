@@ -35,7 +35,7 @@ export default function OpportunitiesPage() {
                 <td><div className="font-medium">{o.title}</div><div className="text-xs text-[var(--text-muted)]">{o.organizer} · {o.why}</div></td>
                 <td>{o.type}</td><td className="tabular-nums">{o.deadline}</td>
                 <td className="text-xs">{o.audience.studentIds === 'all' ? `Grades ${o.audience.minGrade}–${o.audience.maxGrade}` : o.audience.studentIds.map((id: string) => names.get(id) ?? id).join(', ')}</td>
-                <td className="text-xs">{o.reach.map((id: string) => names.get(id) ?? id).join(', ') || '—'}</td>
+                <td className="text-xs">{o.reach.map((id: string) => names.get(id) ?? id).join(', ') || '–'}</td>
                 <td><Badge tone={o.status === 'published' ? 'success' : o.status === 'closed' ? 'danger' : 'neutral'}>{o.status}</Badge></td>
                 <td className="whitespace-nowrap text-right">
                   <Button size="sm" variant="ghost" onClick={() => setEditing({ ...o, audienceIds: o.audience.studentIds === 'all' ? '' : o.audience.studentIds })}>Edit</Button>

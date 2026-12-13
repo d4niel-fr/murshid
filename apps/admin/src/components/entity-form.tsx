@@ -55,7 +55,7 @@ export function EntityForm({ def, initial, submitLabel = 'Save', onSubmit, onCan
                   <label htmlFor={id} className="text-xs font-medium text-[var(--text-muted)]">{f.label}</label>
                   {f.type === 'select' ? (
                     <select {...common} value={String(values[f.name] ?? '')} onChange={(e) => set(e.target.value)}>
-                      {f.options?.map((o) => <option key={o} value={o}>{o || '—'}</option>)}
+                      {f.options?.map((o) => <option key={o} value={o}>{o || '–'}</option>)}
                     </select>
                   ) : f.type === 'textarea' ? (
                     <textarea {...common} value={String(values[f.name] ?? '')} onChange={(e) => set(e.target.value)} />

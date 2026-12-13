@@ -413,7 +413,7 @@ export function NotebookEditor({ id }: { id: string }) {
         </div>
       )}
       <div className="overflow-auto rounded-[14px]" onWheel={(e) => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); setZoom((z) => Math.max(1, Math.min(3, Math.round((z - e.deltaY * 0.004) * 10) / 10))); } }}>
-      <div ref={wrap} className="relative overflow-hidden rounded-[14px] shadow-[0_1px_3px_rgb(0_0_0/0.08),0_8px_24px_-12px_rgb(15_47_99/0.18)]" style={{ aspectRatio: `${PAGE_W} / ${PAGE_H}`, width: `${zoom * 100}%` }}>
+      <div ref={wrap} className="relative overflow-hidden rounded-[14px] shadow-[0_1px_3px_rgb(0_0_0/0.08),0_8px_24px_-12px_rgb(18_17_14/0.18)]" style={{ aspectRatio: `${PAGE_W} / ${PAGE_H}`, width: `${zoom * 100}%` }}>
         <canvas ref={base} className="absolute inset-0" aria-hidden />
         {editText && (
           <textarea autoFocus dir="auto" value={editText.text} onChange={(e) => setEditText({ ...editText, text: e.target.value })} onBlur={saveText}

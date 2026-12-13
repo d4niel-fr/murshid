@@ -40,7 +40,7 @@ export function NotificationsCard() {
         </div>
         {live && (
           <div className="flex items-center justify-between gap-3">
-            <div><p className="flex items-center gap-1.5 text-sm font-medium"><Mail className="size-4" />{tx('By email', 'بالبريد')}</p><p className="text-xs text-muted-foreground" dir="auto">{inbox?.email.address ?? '—'}{inbox && !inbox.channels.email ? ` · ${tx('email is not set up yet', 'البريد غير مُعدّ بعد')}` : ''}</p></div>
+            <div><p className="flex items-center gap-1.5 text-sm font-medium"><Mail className="size-4" />{tx('By email', 'بالبريد')}</p><p className="text-xs text-muted-foreground" dir="auto">{inbox?.email.address ?? '–'}{inbox && !inbox.channels.email ? ` · ${tx('email is not set up yet', 'البريد غير مُعدّ بعد')}` : ''}</p></div>
             <Switch checked={Boolean(inbox?.email.on)} onCheckedChange={(v) => void toggleEmail(v)} disabled={!inbox?.email.address} aria-label={tx('Email notifications', 'إشعارات البريد')} />
           </div>
         )}

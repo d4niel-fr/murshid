@@ -49,6 +49,12 @@ export interface Reports {
 }
 export const getReports = (u: string) => get<Reports>(u, '/student/reports');
 
+export interface MarkValue { [columnId: string]: number | 'AB' | 'EX' | null }
+export interface SharedMarks {
+  classes: { id: string; name: string; scale: string; columns: { id: string; label: string; max: number; group: string }[]; values: MarkValue; result: number | null; grade: string | null }[];
+}
+export const getMarks = (u: string) => get<SharedMarks>(u, '/student/marks');
+
 export interface TodayAtSchool { date: string; parent?: boolean; checkedIn: boolean | null; mood: Mood | null; prompt: { question: string } | null; current: Lesson | null; next: Lesson | null; lessonsLeft: number; polls: number; pointsWeek: number; event: SchoolEvent | null }
 export const getTodayAtSchool = (u: string) => get<TodayAtSchool>(u, '/student/today-at-school');
 

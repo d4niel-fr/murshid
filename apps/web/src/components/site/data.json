@@ -149,13 +149,13 @@
    "kindLabel": "Exam"
   },
   {
-   "title": "Physics quiz — unit 3",
+   "title": "Physics quiz, unit 3",
    "date": "2026-10-23",
    "subject": "Physics",
    "kindLabel": "Quiz"
   },
   {
-   "title": "Economics quiz — unit 4",
+   "title": "Economics quiz, unit 4",
    "date": "2026-10-28",
    "subject": "Economics",
    "kindLabel": "Quiz"
@@ -197,7 +197,7 @@
  ],
  "highlights": [
   "Economics is up 8 points in 12 weeks.",
-  "New personal best — 30m sprint: 4.17s.",
+  "New personal best in the 30m sprint: 4.17s.",
   "21-day study streak.",
   "88% of the way to \"100m freestyle under 55.0s\".",
   "Economics mid-term exam in 2 days."
@@ -209,7 +209,7 @@
    "typeLabel": "Competition",
    "daysLeft": 12,
    "costAed": 0,
-   "why": "Tideline has real revenue and customers — exactly what judges look for.",
+   "why": "Tideline has real revenue and customers, exactly what judges look for.",
    "matchScore": 92
   },
   {

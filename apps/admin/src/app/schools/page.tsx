@@ -48,7 +48,7 @@ export default function SchoolsPage() {
             <ul className="divide-y divide-[var(--border)]">
               {list.data.items.map((o: any) => (
                 <li key={o.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
-                  <span className="min-w-0 flex-1"><span className="block font-medium">{o.name}</span><span className="block text-xs text-[var(--text-muted)]">{o.teachers} teachers · {o.students} students · {o.classes} classes · code <span className="font-mono">{o.joinCode ?? '—'}</span></span></span>
+                  <span className="min-w-0 flex-1"><span className="block font-medium">{o.name}</span><span className="block text-xs text-[var(--text-muted)]">{o.teachers} teachers · {o.students} students · {o.classes} classes · code <span className="font-mono">{o.joinCode ?? '–'}</span></span></span>
                   <Badge tone={o.licence?.status === 'active' ? 'success' : 'neutral'}>{o.licence?.status ?? 'no licence'}</Badge>
                   {!o.real && <Badge>Demo</Badge>}
                 </li>

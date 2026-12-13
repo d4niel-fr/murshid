@@ -31,7 +31,7 @@ import { SUBJECT_NAMES, type RosterStudent, type Stream } from './catalog';
 import { initialsOf, streamsOf } from './engine';
 import {
   attendanceRate, commentBank, concern, CONFIDENCE, demoEvents, demoFeelings, demoMark, demoPoints, EFFORT, EMOTION_IDS, EMOTIONS, generatedLessons,
-  POINT_REASONS, REASON_LABEL, termOf, termStart, toMin, type CheckIn, type Lesson, type LeaveRequest, type Mark, type PointAward, type Poll, type SchoolEvent, type Term,
+  POINT_REASONS, REASON_LABEL, termOf, termStart, toMin, type CheckIn, type Lesson, type LeaveRequest, type Mark, type PointAward, type PointReset, type Poll, type SchoolEvent, type Term,
 } from './life';
 import type { Staff } from './routes';
 import type { SchoolStore } from './store';
@@ -64,6 +64,7 @@ export const LifeSchemas = {
     studentIds: z.array(z.string().min(1).max(80)).min(1).max(200),
     reason: z.enum(POINT_REASONS), points: z.number().int().min(-3).max(5).refine((n) => n !== 0, 'points cannot be 0'), note: z.string().trim().max(200).default(''),
   }),
+  Reset: z.object({ studentIds: z.array(z.string().min(1).max(80)).min(1).max(400).optional(), note: z.string().trim().max(200).default('') }),
   Poll: z.object({
     kind: z.enum(['choice', 'exit', 'confidence']), question: z.string().trim().min(3).max(200),
     options: z.array(z.string().trim().min(1).max(80)).max(6).default([]), anonymous: z.boolean().default(false),
@@ -283,7 +284,11 @@ export function registerLife(api: Api, schools: SchoolStore, h: Helpers) {
     async (c, { body }) => {
       const s = await h.staff(c); const st = h.classOf(s, c.req.param('id')!);
       const lessons = (body as z.infer<typeof S.Timetable>).lessons.sort((a, b) => a.day - b.day || a.start.localeCompare(b.start));
-      for (let i = 1; i < lessons.length; i++) if (lessons[i]!.day === lessons[i - 1]!.day && lessons[i]!.start < lessons[i - 1]!.end) throw new HTTPException(400, { message: 'two lessons of this class overlap' });
+      const DAY = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      for (let i = 1; i < lessons.length; i++) {
+        const a = lessons[i - 1]!; const b = lessons[i]!;
+        if (b.day === a.day && b.start < a.end) throw new HTTPException(400, { message: `Two lessons overlap on ${DAY[a.day]}: ${a.start}–${a.end} and ${b.start}–${b.end}. Change a time or remove one.` });
+      }
       life.timetable[st.id] = lessons;
       return c.json({ lessons, set: true });
     });
@@ -410,15 +415,23 @@ export function registerLife(api: Api, schools: SchoolStore, h: Helpers) {
     return [...demo, ...own].sort((a, b) => a.at.localeCompare(b.at));
   };
 
+  /** When this student's points in this class last started from zero (a class reset or one just for them). */
+  const resetAt = (streamId: string, studentId: string): string =>
+    (life.pointResets[streamId] ?? []).filter((x) => !x.studentIds || x.studentIds.includes(studentId)).reduce((t, x) => (x.at > t ? x.at : t), '');
+  /** Awards that count: this term, and after the latest reset that covers the student. */
+  const counting = (p: PointAward, from: string) => p.at.slice(0, 10) >= from && p.at > resetAt(p.streamId, p.studentId);
+
   api.route({ method: 'get', path: '/teacher/classes/:id/points', tag: 'life', auth: 'custom', summary: 'Points in this class: each student\'s total and the latest awards' },
     async (c) => {
       const s = await h.staff(c); const st = h.classOf(s, c.req.param('id')!); const today = h.today(c); const from = termStart(today);
       const rows = membersOf(st).map((m) => {
-        const ps = pointsOf(m, today).filter((p) => p.streamId === st.id && p.at.slice(0, 10) >= from);
+        const ps = pointsOf(m, today).filter((p) => p.streamId === st.id && counting(p, from));
         return { id: m.id, name: m.name, initials: initialsOf(m.name), section: m.section, total: ps.reduce((t, p) => t + p.points, 0), positive: ps.filter((p) => p.points > 0).reduce((t, p) => t + p.points, 0), needsWork: ps.filter((p) => p.points < 0).length };
       });
-      const recent = membersOf(st).flatMap((m) => pointsOf(m, today).filter((p) => p.streamId === st.id).map((p) => ({ ...p, name: m.name }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30);
-      return c.json({ students: rows, recent, reasons: POINT_REASONS.map((id) => ({ id, label: REASON_LABEL[id], positive: !['off_task', 'unprepared', 'late'].includes(id) })), classTotal: rows.reduce((t, r) => t + r.total, 0) });
+      const recent = membersOf(st).flatMap((m) => pointsOf(m, today).filter((p) => p.streamId === st.id).map((p) => ({ ...p, name: m.name, counts: counting(p, from) }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30);
+      const names = new Map(membersOf(st).map((m) => [m.id, m.name]));
+      const resets = (life.pointResets[st.id] ?? []).slice(-10).reverse().map((x) => ({ ...x, names: x.studentIds ? x.studentIds.map((id) => names.get(id) ?? 'A student') : null }));
+      return c.json({ students: rows, recent, resets, reasons: POINT_REASONS.map((id) => ({ id, label: REASON_LABEL[id], positive: !['off_task', 'unprepared', 'late'].includes(id) })), classTotal: rows.reduce((t, r) => t + r.total, 0) });
     });
 
   api.route({ method: 'post', path: '/teacher/classes/:id/points', tag: 'life', auth: 'custom', body: S.Award, summary: 'Give points (or a needs-work note) to one or more students' },
@@ -437,6 +450,28 @@ export function registerLife(api: Api, schools: SchoolStore, h: Helpers) {
       return c.json({ awarded: out }, 201);
     });
 
+  api.route({ method: 'post', path: '/teacher/classes/:id/points/reset', tag: 'life', auth: 'custom', body: S.Reset, summary: 'Start points from zero for the whole class, or for the students named. The history is kept and the reset can be undone.' },
+    async (c, { body }) => {
+      const s = await h.staff(c); const st = h.classOf(s, c.req.param('id')!); const b = body as z.infer<typeof S.Reset>;
+      const members = new Set(schools.members[st.id] ?? []);
+      const ids = b.studentIds ? [...new Set(b.studentIds)].filter((id) => members.has(id)) : null;
+      if (ids && !ids.length) throw new HTTPException(400, { message: 'none of those students are in this class' });
+      const at = c.get('deps').now().toISOString();
+      const reset: PointReset = { id: life.id('pr'), streamId: st.id, studentIds: ids, by: s.actor, byName: staffName(s), at, note: b.note };
+      const list = (life.pointResets[st.id] ??= []); list.push(reset); if (list.length > 100) list.shift();
+      return c.json({ reset }, 201);
+    });
+
+  api.route({ method: 'delete', path: '/teacher/classes/:id/points/reset/:resetId', tag: 'life', auth: 'custom', summary: 'Undo a points reset: the earlier points count again' },
+    async (c) => {
+      const s = await h.staff(c); const st = h.classOf(s, c.req.param('id')!);
+      const list = life.pointResets[st.id] ?? [];
+      const i = list.findIndex((x) => x.id === c.req.param('resetId'));
+      if (i < 0) throw new HTTPException(404, { message: 'reset not found' });
+      list.splice(i, 1);
+      return c.json({ deleted: true });
+    });
+
   api.route({ method: 'delete', path: '/teacher/points/:id', tag: 'life', auth: 'custom', summary: 'Undo points you gave' },
     async (c) => {
       const s = await h.staff(c);
@@ -453,7 +488,7 @@ export function registerLife(api: Api, schools: SchoolStore, h: Helpers) {
   api.route({ method: 'get', path: '/student/points', tag: 'life', auth: 'custom', summary: 'My points this term: total, by reason and by class, and the latest' },
     async (c) => {
       const { r, now } = await pupil(c); const today = dubaiDate(now); const from = termStart(today);
-      const list = pointsOf(r, today).filter((p) => p.at.slice(0, 10) >= from);
+      const list = pointsOf(r, today).filter((p) => counting(p, from));
       const byReason: Record<string, number> = {}; const byClass: Record<string, number> = {};
       for (const p of list) { byReason[p.reason] = (byReason[p.reason] ?? 0) + p.points; byClass[p.streamId] = (byClass[p.streamId] ?? 0) + p.points; }
       const week = list.filter((p) => p.at.slice(0, 10) >= addDays(today, -6)).reduce((t, p) => t + p.points, 0);
@@ -626,10 +661,11 @@ export function registerLife(api: Api, schools: SchoolStore, h: Helpers) {
       const next = lessons.find((l) => toMin(l.start) > mins) ?? null;
       const mine = new Set(streamsOf(schools.school(r.orgId), r.id).map((st) => st.id));
       const polls = life.polls.filter((p) => mine.has(p.streamId) && p.open && !p.answers[r.id]).length;
-      const week = pointsOf(r, today).filter((p) => p.at.slice(0, 10) >= addDays(today, -6)).reduce((t, p) => t + p.points, 0);
+      const week = pointsOf(r, today).filter((p) => counting(p, termStart(today)) && p.at.slice(0, 10) >= addDays(today, -6)).reduce((t, p) => t + p.points, 0);
       const ev = eventsOf(r.orgId, today).find((e) => e.end >= today && (!e.grades.length || (r.grade !== undefined && e.grades.includes(r.grade)))) ?? null;
       const checkIn = (life.feelings[r.id] ?? []).find((x) => x.date === today) ?? null;
       const parent = by === 'parent';
       return c.json({ date: today, checkedIn: parent ? null : Boolean(checkIn), mood: parent ? null : checkIn?.mood ?? null, prompt: parent ? null : promptFor(r, today), current, next, lessonsLeft: lessons.filter((l) => toMin(l.end) > mins).length, polls: parent ? 0 : polls, pointsWeek: week, event: ev, parent });
     });
+  return { pupil };
 }

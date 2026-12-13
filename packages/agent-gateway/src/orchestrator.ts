@@ -334,7 +334,8 @@ export class Orchestrator {
       if (s) parts.push(s);
     }
     parts.push(...summaries);
-    if (agent.fallbackChart) {
+    // after adding something, the "Added …" line leads: no progress chart under it
+    if (agent.fallbackChart && !action) {
       const parsed = parseIntent(input.message);
       ui.push({ name: 'render_chart', args: { area: agent.fallbackChart.area, range: parsed.rangeExplicit ? parsed.range : agent.fallbackChart.range } });
     }

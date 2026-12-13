@@ -85,7 +85,7 @@ export function buildWeeklyBriefing(input: {
 
   const suggestions: string[] = [];
   if (overdue.length) suggestions.push(`Clear ${overdue.length} overdue task${overdue.length > 1 ? 's' : ''} first: ${overdue.map((t) => t.title).join(', ')}.`);
-  if (plan.unscheduled.length || plan.partially_scheduled.length) suggestions.push(`Your week is tight — ${plan.stats.unscheduled_minutes} min of work did not fit. Consider moving an activity or asking for an extension.`);
+  if (plan.unscheduled.length || plan.partially_scheduled.length) suggestions.push(`Your week is tight: ${plan.stats.unscheduled_minutes} min of work did not fit. Consider moving an activity or asking for an extension.`);
   const urgentApp = applications.find((a) => a.deadline && Date.parse(a.deadline) - now.getTime() < 14 * 86400_000);
   if (urgentApp) suggestions.push(`"${urgentApp.opportunity_title}" closes soon and has ${urgentApp.open_items} checklist item(s) left.`);
   const stalled = goals.find((g) => g.progress < 25 && g.next_milestone);

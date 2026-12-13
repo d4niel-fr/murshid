@@ -70,6 +70,8 @@ export const REASON_LABEL: Record<PointReason, string> = {
   creativity: 'Creativity', improvement: 'Big improvement', homework: 'Excellent homework', focus: 'Focused work', off_task: 'Off task', unprepared: 'Not prepared', late: 'Late to class',
 };
 export interface PointAward { id: string; studentId: string; streamId: string; by: string; byName: string; reason: PointReason; points: number; note: string; at: string; demo?: boolean }
+/** A fresh start for a class's points (or a few students'): awards before it stay in the history but stop counting. */
+export interface PointReset { id: string; streamId: string; studentIds: string[] | null; by: string; byName: string; at: string; note: string }
 
 /* ------------------------------------------------------------------ polls */
 
@@ -105,6 +107,8 @@ export class SchoolLife {
   attendance: Record<string, Record<string, Record<string, Mark>>> = {};
   leave: LeaveRequest[] = [];
   points: Record<string, PointAward[]> = {};
+  /** class -> its point resets, oldest first */
+  pointResets: Record<string, PointReset[]> = {};
   polls: Poll[] = [];
   events: SchoolEvent[] = [];
   /** class -> term -> roster student -> comment */

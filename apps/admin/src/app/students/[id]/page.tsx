@@ -63,11 +63,11 @@ export default function StudentPage() {
           {s.createdBy === 'admin' && <Button variant="danger" onClick={() => { if (window.confirm('Delete this student?')) void api(base, { method: 'DELETE' }).then(() => router.push('/')); }}><Trash2 className="size-4" />Delete</Button>}
         </div>} />
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-        <Stat label="Average" value={s.average === null ? '—' : `${s.average}%`} sub={`${s.subjects} subjects`} />
-        <Stat label="Goals" value={s.goalsProgress === null ? '—' : `${s.goalsProgress}%`} sub="average progress" />
+        <Stat label="Average" value={s.average === null ? '–' : `${s.average}%`} sub={`${s.subjects} subjects`} />
+        <Stat label="Goals" value={s.goalsProgress === null ? '–' : `${s.goalsProgress}%`} sub="average progress" />
         <Stat label="Open tasks (7 days)" value={s.openTasksWeek} sub={s.overdue ? `${s.overdue} overdue` : 'none overdue'} />
         <Stat label="Activities" value={s.activities.length} sub={s.lastSession ? `last session ${new Date(`${s.lastSession}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : 'no sessions'} />
-        <Stat label="Projects" value={s.projects.length} sub={s.projects.join(', ') || '—'} />
+        <Stat label="Projects" value={s.projects.length} sub={s.projects.join(', ') || '–'} />
       </div>
       <Tabs tabs={tabs} active={tab} onChange={setTab} />
       <div className="mt-4 flex flex-col gap-4">
@@ -78,7 +78,7 @@ export default function StudentPage() {
           <Card title="Profile" action={<Button size="sm" variant="outline" onClick={() => open(profileForm, 'Edit profile', (b) => api(base, { method: 'PATCH', body: b }), d.profile)}><Pencil className="size-3.5" />Edit</Button>}>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
               {Object.entries(d.profile).map(([k, v]) => (
-                <div key={k}><dt className="eyebrow">{profileLabel(k)}</dt><dd className="mt-0.5">{Array.isArray(v) ? v.join(', ') || '—' : String(v || '—')}</dd></div>
+                <div key={k}><dt className="eyebrow">{profileLabel(k)}</dt><dd className="mt-0.5">{Array.isArray(v) ? v.join(', ') || '–' : String(v || '–')}</dd></div>
               ))}
             </dl>
           </Card>
@@ -102,7 +102,7 @@ export default function StudentPage() {
                 <table className="tbl"><thead><tr><th>Date</th><th>Subject</th><th>Title</th><th>Kind</th><th>Score</th><th>Status</th><th /></tr></thead><tbody>
                   {d.assessments.slice(0, 150).map((a: any) => (
                     <tr key={a.id}><td className="whitespace-nowrap tabular-nums">{a.date}</td><td>{a.subject}</td><td>{a.title}{a.source !== 'generated' && <Badge tone="accent" className="ml-1.5">{a.source}</Badge>}</td><td>{a.kindLabel}</td>
-                      <td className="tabular-nums">{a.score === null ? '—' : `${a.score}/${a.maxScore} (${a.percent}%)`}</td><td><Badge tone={statusTone(a.status)}>{a.status}</Badge></td>
+                      <td className="tabular-nums">{a.score === null ? '–' : `${a.score}/${a.maxScore} (${a.percent}%)`}</td><td><Badge tone={statusTone(a.status)}>{a.status}</Badge></td>
                       <td className="text-right"><RowActions onEdit={() => open(assessmentForm(d.subjects), 'Edit assessment', (b) => api(`${base}/assessments/${a.id}`, { method: 'PATCH', body: b }), a)} onDelete={() => del(`${base}/assessments/${a.id}`, a.title)} /></td></tr>
                   ))}
                 </tbody></table>
@@ -124,13 +124,13 @@ export default function StudentPage() {
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <Kv k="Schedule" v={a.schedule} /><Kv k="Weekly target" v={`${a.weeklyTargetMinutes} min`} />
                     <Kv k="This week" v={`${a.totals.thisWeekMinutes} min`} /><Kv k="Year" v={`${a.totals.sessions} sessions · ${a.totals.hours} h`} />
-                    {a.metricDefs.map((m: any) => <Kv key={m.key} k={`${m.label} (best)`} v={a.bestMetrics[m.key] !== undefined ? `${a.bestMetrics[m.key]} ${m.unit}` : '—'} />)}
+                    {a.metricDefs.map((m: any) => <Kv key={m.key} k={`${m.label} (best)`} v={a.bestMetrics[m.key] !== undefined ? `${a.bestMetrics[m.key]} ${m.unit}` : '–'} />)}
                   </div>
                   <div className="max-h-56 overflow-y-auto">
                     <table className="tbl text-xs"><thead><tr><th>Date</th><th>Type</th><th>Min</th><th>Metrics / note</th><th /></tr></thead><tbody>
                       {(a.sessions ?? []).map((x: any) => (
                         <tr key={x.id}><td className="tabular-nums">{x.date}</td><td>{x.type ?? 'training'}</td><td>{x.minutes}</td>
-                          <td>{Object.entries(x.metrics).map(([k, v]) => `${k} ${v}`).join(' · ')}{x.note ? ` — ${x.note}` : ''}</td>
+                          <td>{Object.entries(x.metrics).map(([k, v]) => `${k} ${v}`).join(' · ')}{x.note ? ` (${x.note})` : ''}</td>
                           <td className="text-right"><Button size="sm" variant="danger" aria-label="Delete session" onClick={() => del(`${base}/sessions/${x.id}`, 'this session')}><Trash2 className="size-3" /></Button></td></tr>
                       ))}
                     </tbody></table>
@@ -196,8 +196,8 @@ export default function StudentPage() {
             <Card title="Applications & outcomes" pad={false} action={<Button size="sm" onClick={() => open(applicationForm, 'Record application', (b) => api(`${base}/applications`, { method: 'POST', body: b }), { type: 'competition', status: 'submitted' })}><Plus className="size-3.5" />Application</Button>}>
               <table className="tbl"><thead><tr><th>Applied</th><th>Title</th><th>Status</th><th>Outcome</th><th /></tr></thead><tbody>
                 {d.applications.map((a: any) => (
-                  <tr key={a.id}><td className="whitespace-nowrap tabular-nums">{a.appliedAt ?? '—'}</td><td><div className="font-medium">{a.title}</div><div className="text-xs text-[var(--text-muted)]">{a.organizer}</div></td>
-                    <td><Badge tone={statusTone(a.status)}>{a.status}</Badge></td><td>{a.outcome ?? '—'}</td>
+                  <tr key={a.id}><td className="whitespace-nowrap tabular-nums">{a.appliedAt ?? '–'}</td><td><div className="font-medium">{a.title}</div><div className="text-xs text-[var(--text-muted)]">{a.organizer}</div></td>
+                    <td><Badge tone={statusTone(a.status)}>{a.status}</Badge></td><td>{a.outcome ?? '–'}</td>
                     <td className="text-right"><Button size="sm" variant="ghost" aria-label="Edit" onClick={() => open(applicationForm, 'Update application', (b) => api(`${base}/applications/${a.id}`, { method: 'PATCH', body: { status: b.status, outcome: b.outcome, appliedAt: b.appliedAt } }), a)}><Pencil className="size-3.5" /></Button></td></tr>
                 ))}
               </tbody></table>
@@ -247,15 +247,15 @@ export default function StudentPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <Card title="CV fields" action={<Button size="sm" variant="outline" onClick={() => open(cvForm, 'Edit CV fields', (b) => api(`${base}/cv`, { method: 'PUT', body: b }), d.cv)}><Pencil className="size-3.5" />Edit</Button>}>
               <dl className="space-y-2.5 text-sm">
-                <Kv k="Headline" v={d.cv.headline} /><Kv k="Summary" v={d.cv.summary || '—'} /><Kv k="Email" v={d.cv.email ?? '—'} /><Kv k="Location" v={d.cv.location} />
-                <Kv k="Skills" v={d.cv.skills.join(', ') || '—'} /><Kv k="Predicted" v={d.cv.predicted ?? '—'} /><Kv k="University goal" v={d.cv.universityGoal ?? '—'} />
-                <Kv k="Certifications" v={d.cv.certifications.map((c: any) => `${c.name} (${c.issuer})`).join('; ') || '—'} />
+                <Kv k="Headline" v={d.cv.headline} /><Kv k="Summary" v={d.cv.summary || '–'} /><Kv k="Email" v={d.cv.email ?? '–'} /><Kv k="Location" v={d.cv.location} />
+                <Kv k="Skills" v={d.cv.skills.join(', ') || '–'} /><Kv k="Predicted" v={d.cv.predicted ?? '–'} /><Kv k="University goal" v={d.cv.universityGoal ?? '–'} />
+                <Kv k="Certifications" v={d.cv.certifications.map((c: any) => `${c.name} (${c.issuer})`).join('; ') || '–'} />
               </dl>
             </Card>
             <div className="flex flex-col gap-4">
               <Card title="Social & portfolio links" action={<Button size="sm" variant="outline" onClick={() => open(linksForm, 'Edit links', (b) => api(`${base}/links`, { method: 'PUT', body: b }), d.links)}><Pencil className="size-3.5" />Edit</Button>}>
                 <dl className="space-y-2 text-sm">
-                  {['linkedin', 'github', 'instagram', 'portfolio', 'website'].map((k) => <Kv key={k} k={k} v={d.links[k] ? <a href={d.links[k]} className="text-[var(--accent)] hover:underline" target="_blank" rel="noreferrer">{d.links[k]}</a> : '—'} />)}
+                  {['linkedin', 'github', 'instagram', 'portfolio', 'website'].map((k) => <Kv key={k} k={k} v={d.links[k] ? <a href={d.links[k]} className="text-[var(--accent)] hover:underline" target="_blank" rel="noreferrer">{d.links[k]}</a> : '–'} />)}
                   {Object.keys(d.links.restrictions ?? {}).length > 0 && <p className="text-xs text-[var(--text-muted)]">Restricted by age: {Object.entries(d.links.restrictions).map(([k, v]) => `${k} (${v})`).join(', ')}</p>}
                 </dl>
               </Card>
