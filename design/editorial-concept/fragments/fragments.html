@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Murshid product fragments (new design)</title>
+<style>
+/* Product moments from the real demo (Ahamed, Grade 11) drawn in the new editorial system.
+   Each .f is rendered to an image by render.cjs. */
+@font-face{font-family:"Display";src:url(../public/fonts/inst.woff2)}
+@font-face{font-family:"Display";font-style:italic;src:url(../public/fonts/inst-i.woff2)}
+@font-face{font-family:"Text";font-weight:200 800;src:url(../public/fonts/news.woff2)}
+@font-face{font-family:"Text";font-weight:200 800;font-style:italic;src:url(../public/fonts/news-i.woff2)}
+@font-face{font-family:"UI";font-weight:200 900;src:url(../public/fonts/mona.woff2)}
+@font-face{font-family:"Naskh";src:url(../public/fonts/naskh.woff2)}
+:root{--paper:#fffcf8;--sand:#f7f1e6;--cream:#e0ded5;--ink:#12110e;--ink2:#4b4b4b;--muted:#8d8d8d;--lime:#d9e83a;--teal:#337c83;--royal:#2563c9;--gold:#cb9a56}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#888;font-family:"Text",serif;color:var(--ink);display:flex;flex-wrap:wrap;gap:40px;padding:40px}
+.f{position:relative;overflow:hidden;flex:none}
+.w32{width:750px;height:500px}.w45{width:520px;height:650px}.w43{width:640px;height:480px}.cin{width:1200px;height:750px}.sq{width:480px;height:480px}
+.paper{background:var(--paper)}.sand{background:var(--sand)}.ink{background:var(--ink);color:var(--paper)}.lime{background:var(--lime)}.cream{background:var(--cream)}
+.grain::after{content:"";position:absolute;inset:0;opacity:.09;mix-blend-mode:multiply;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ink.grain::after{mix-blend-mode:screen;opacity:.06}
+.lab{font-family:"UI";font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.mut{color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:"UI";font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-radius:30px;padding:6px 12px;background:var(--ink);color:var(--paper)}
+.chip.l{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--cream)}
+.star{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.bubble-me{align-self:flex-end;background:var(--ink);color:var(--paper);border-radius:22px 22px 6px 22px;padding:14px 20px;font-size:17px;max-width:78%}
+.reply{font-size:17px;line-height:1.5}
+.reply b{font-family:"UI";font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase;display:block;margin:14px 0 4px}
+.stat{font-family:"UI";font-weight:380;letter-spacing:-.03em;line-height:1}
+.stat em,.it{font-family:"Text";font-style:italic;font-weight:360}
+.hl{background:var(--lime);padding:0 .15em}
+</style>
+</head>
+<body>
+<!-- star logo snippet -->
+<svg width="0" height="0" style="position:absolute"><symbol id="s" viewBox="0 0 24 24"><path d="M12 1.8 13.76 7.75 19.21 4.79 16.25 10.24 22.2 12 16.25 13.76 19.21 19.21 13.76 16.25 12 22.2 10.24 16.25 4.79 19.21 7.75 13.76 1.8 12 7.75 10.24 4.79 4.79 10.24 7.75Z"/></symbol></svg>
+
+<!-- 1 · Chat: plan my week (3:2, paper) -->
+<div class="f w32 paper grain" id="chat-plan" style="padding:36px 40px;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="lab mut">Chat · Monday 12 Oct</span><span style="display:flex;gap:6px"><span class="chip l">Planner</span><span class="chip l">Academics</span><span class="chip l">Sports</span></span></div>
+  <div class="bubble-me">Plan my week around my exams and training</div>
+  <div style="display:flex;gap:14px">
+    <svg class="star" style="flex:none;margin-top:4px"><use href="#s"/></svg>
+    <div class="reply">Here’s what I put together, Ahamed:
+      <b>Your week</b>Saved a 7-day plan: <span class="hl">3 deep-revision blocks</span>, 1 Tideline block, a rest evening and a weekly review, around your Economics mid-term and Thursday’s match.
+      <b>Training</b>Football 4.3h last week, right on target. Next: Match vs Test British School, Thu 15 Oct.</div>
+  </div>
+</div>
+
+<!-- 2 · Week plan (3:2, ink) -->
+<div class="f w32 ink grain" id="week" style="padding:34px 36px">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:22px"><p style="font-size:30px;font-weight:380">Your week</p><span class="lab" style="color:#9a978f">12 – 18 Oct · saved to calendar</span></div>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;font-family:UI;font-size:11px">
+    <div><p style="color:#9a978f;margin-bottom:8px">MON 12</p><p style="background:var(--lime);color:var(--ink);padding:10px 8px;border-radius:8px;line-height:1.3">Deep revision<br>Economics</p></div>
+    <div><p style="color:#9a978f;margin-bottom:8px">TUE 13</p><p style="background:var(--lime);color:var(--ink);padding:10px 8px;border-radius:8px;line-height:1.3">Deep revision<br>Economics</p></div>
+    <div><p style="color:#9a978f;margin-bottom:8px">WED 14</p><p style="background:var(--paper);color:var(--ink);padding:10px 8px;border-radius:8px;line-height:1.3"><b>Exam</b><br>Economics mid-term</p><p style="margin-top:8px;box-shadow:inset 0 0 0 1px #3a3833;padding:10px 8px;border-radius:8px;line-height:1.3">Match prep · lights out 22:00</p></div>
+    <div><p style="color:#9a978f;margin-bottom:8px">THU 15</p><p style="background:var(--teal);padding:10px 8px;border-radius:8px;line-height:1.3">Match vs Test British School</p></div>
+    <div><p style="color:#9a978f;margin-bottom:8px">FRI 16</p><p style="box-shadow:inset 0 0 0 1px #3a3833;padding:10px 8px;border-radius:8px;line-height:1.3">Finish my essay<br>17:00</p><p style="margin-top:8px;box-shadow:inset 0 0 0 1px #3a3833;padding:10px 8px;border-radius:8px;line-height:1.3">Rest evening, no screens</p></div>
+    <div><p style="color:#9a978f;margin-bottom:8px">SAT 17</p><p style="background:var(--gold);color:var(--ink);padding:10px 8px;border-radius:8px;line-height:1.3">Tideline block</p></div>
+    <div><p style="color:#9a978f;margin-bottom:8px">SUN 18</p><p style="box-shadow:inset 0 0 0 1px #3a3833;padding:10px 8px;border-radius:8px;line-height:1.3">Weekly review</p></div>
+  </div>
+  <p style="position:absolute;left:36px;bottom:30px;font-size:16px;color:#cfcabd;max-width:32em">Hardest things first: revision lands before the exam, rest lands after the match.</p>
+</div>
+
+<!-- 3 · Academic integrity (4:5, sand) -->
+<div class="f w45 sand grain" id="integrity" style="padding:36px 34px;display:flex;flex-direction:column;gap:18px">
+  <span class="lab mut">Guardrail · Academic integrity</span>
+  <div class="bubble-me" style="max-width:90%">Can you write my history essay for me?</div>
+  <div class="reply" style="font-size:18px"><p style="font-size:24px;line-height:1.25;margin-bottom:14px">I won’t write it for you, Ahamed: it has to be your <span class="it">own</span> work.</p>
+    <p style="color:var(--ink2);margin-bottom:10px">Here’s how I can help instead:</p>
+    <ol style="list-style:none;display:grid;gap:9px;font-size:16px;color:var(--ink2)">
+      <li><span class="lab" style="color:var(--ink);margin-right:10px">01</span>Break it into steps in your plan</li>
+      <li><span class="lab" style="color:var(--ink);margin-right:10px">02</span>Build an outline together</li>
+      <li><span class="lab" style="color:var(--ink);margin-right:10px">03</span>Explain anything you’re stuck on</li>
+      <li><span class="lab" style="color:var(--ink);margin-right:10px">04</span>Give feedback on your draft</li>
+    </ol></div>
+</div>
+
+<!-- 4 · Arabic stress reply (4:5, paper) -->
+<div class="f w45 paper grain" id="arabic" style="padding:36px 34px;display:flex;flex-direction:column;gap:18px">
+  <span class="lab mut">Arabic · العربية</span>
+  <div class="bubble-me" lang="ar" dir="rtl" style="font-family:Naskh;font-size:19px">أشعر بتوتر بسبب الامتحانات</div>
+  <div lang="ar" dir="rtl" style="font-family:Naskh;font-size:19px;line-height:1.8">
+    <p style="font-size:26px;line-height:1.5;margin-bottom:10px">يبدو أن عليك الكثير الآن. دعنا نخفف أسبوعك.</p>
+    <p style="color:var(--ink2)">جرّب خطوة صغيرة اليوم: استراحة حقيقية، أو مشياً قصيراً، أو نوماً أبكر. التحدث مع أحد والديك أو المرشد في المدرسة يساعد كثيراً.</p>
+    <p style="margin-top:12px;background:var(--lime);display:inline-block;padding:4px 12px;border-radius:6px">خط الدعم النفسي <span dir="ltr">800-HOPE</span></p>
+  </div>
+</div>
+
+<!-- 5 · Helpline (3:2, ink) -->
+<div class="f w32 ink grain" id="helpline" style="padding:40px;display:flex;flex-direction:column;justify-content:space-between">
+  <span class="lab" style="color:#9a978f">If things ever feel like too much</span>
+  <div><p class="stat" style="font-size:96px;color:var(--lime)">800-HOPE</p><p style="font-size:22px;margin-top:10px">UAE Mental Support Line · 800 4673</p></div>
+  <div style="display:flex;gap:28px;font-family:UI;font-size:13px;color:#cfcabd"><span><b style="color:var(--paper)">999</b> emergency</span><span><b style="color:var(--paper)">116111</b> child helpline</span><span>In Arabic or English</span></div>
+</div>
+
+<!-- 6 · Sleep (4:3, ink-navy) -->
+<div class="f w43 grain" id="sleep" style="background:#0f1a2e;color:var(--paper);padding:38px;display:flex;gap:30px;align-items:center">
+  <svg viewBox="0 0 120 120" width="200" height="200" style="flex:none"><circle cx="60" cy="60" r="50" fill="none" stroke="#24314a" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="#d9e83a" stroke-width="10" stroke-linecap="round" stroke-dasharray="270 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="UI" font-size="26" fill="#fffcf8">8–10</text><text x="60" y="78" text-anchor="middle" font-family="UI" font-size="10" fill="#9aa6bf" letter-spacing="1.5">HOURS</text></svg>
+  <div><span class="lab" style="color:#9aa6bf">On sleep</span><p style="font-size:22px;line-height:1.35;margin-top:12px">Before an exam, keep your usual bedtime. A full night fixes what you revised <span class="it">far</span> better than a late cram.</p><p style="margin-top:14px;font-size:15px;color:#b9c2d6">Screens away an hour before bed. No caffeine after mid-afternoon.</p></div>
+</div>
+
+<!-- 7 · CV (4:5, cream, document) -->
+<div class="f w45 cream grain" id="cv" style="padding:46px 40px">
+  <div style="background:var(--paper);height:100%;padding:34px 30px;box-shadow:0 30px 60px -30px rgba(18,17,14,.4);transform:rotate(-1.5deg)">
+    <p style="font-family:Display;font-size:44px;text-transform:uppercase;line-height:.9">Ahamed</p>
+    <p style="font-family:UI;font-size:11px;letter-spacing:.06em;margin-top:10px;color:var(--ink2);line-height:1.6">GRADE 11 STUDENT · FOUNDER, TIDELINE · VICE-CAPTAIN U18 FOOTBALL · COMPETITIVE SWIMMER · ASPIRING ECONOMIST</p>
+    <div style="height:1px;background:var(--cream);margin:18px 0"></div>
+    <p class="lab mut">Founder · Tideline</p>
+    <p style="font-size:15px;margin-top:6px;line-height:1.45"><span class="hl">AED 19,144</span> revenue from 119 orders and 76 customers since Dec 2025.</p>
+    <p class="lab mut" style="margin-top:16px">Goal</p>
+    <p style="font-size:15px;margin-top:6px">Economics &amp; Management (UK) or Business Economics (US)</p>
+    <p class="lab mut" style="margin-top:16px">Skills</p>
+    <p style="font-size:14px;margin-top:6px;color:var(--ink2)">8 skills · 2 certifications · 6 achievements</p>
+  </div>
+  <span class="chip" style="position:absolute;right:28px;bottom:26px">CV · PDF ready</span>
+</div>
+
+<!-- 8 · Studies (3:2, lime) -->
+<div class="f w32 lime grain" id="studies" style="padding:38px 40px;display:grid;grid-template-columns:1fr 1.1fr;gap:30px;align-items:center">
+  <div><span class="lab">Your studies</span><p class="stat" style="font-size:96px;margin-top:14px">87.1<span style="font-size:.45em">%</span></p><p style="font-size:18px;margin-top:10px">average across <span class="it">five</span> subjects</p></div>
+  <div style="display:grid;gap:14px;font-family:UI;font-size:12px">
+    <div><div style="display:flex;justify-content:space-between"><span>MATHEMATICS</span><span>87.3 / 93</span></div><div style="height:8px;background:rgba(18,17,14,.12);margin-top:6px;position:relative"><i style="position:absolute;inset:0 6.1% 0 0;background:var(--ink)"></i><i style="position:absolute;left:93%;top:-4px;width:2px;height:16px;background:var(--ink)"></i></div></div>
+    
+    <p style="font-family:Text;font-size:15px;line-height:1.4;margin-top:4px">Furthest from target: Mathematics. The plan puts revision there first.</p>
+  </div>
+</div>
+
+<!-- 9 · Training (4:3, sand) -->
+<div class="f w43 sand grain" id="training" style="padding:38px;display:flex;flex-direction:column;justify-content:space-between">
+  <span class="lab mut">Training · Football</span>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div><p class="stat" style="font-size:64px">4.3<span style="font-size:.4em">h</span></p><p style="font-size:15px;color:var(--ink2);margin-top:6px">last week · target 4.2h</p></div>
+    <div><p class="stat" style="font-size:64px">4.17<span style="font-size:.4em">s</span></p><p style="font-size:15px;color:var(--ink2);margin-top:6px">30m sprint · personal best</p></div>
+  </div>
+  <p style="font-size:19px">Next: Match vs Test British School, <span class="it">Thursday</span>.</p>
+</div>
+
+<!-- 10 · Task added toast (sq, paper) -->
+<div class="f sq paper grain" id="task" style="padding:36px;display:flex;flex-direction:column;justify-content:center;gap:16px">
+  <div class="bubble-me" style="max-width:100%;font-size:16px">I need to finish my essay by Friday, add it to my plan</div>
+  <div style="background:var(--ink);color:var(--paper);border-radius:16px;padding:18px 20px;display:flex;gap:14px;align-items:center">
+    <span style="width:34px;height:34px;border-radius:50%;background:var(--lime);display:grid;place-content:center;flex:none"><svg viewBox="0 0 16 16" width="16" height="16"><path d="m3.5 8.5 3 3 6-7" stroke="#12110e" stroke-width="1.8" fill="none"/></svg></span>
+    <div><p style="font-size:17px">Added “Finish my essay”</p><p style="font-family:UI;font-size:12px;color:#9a978f;margin-top:3px">FRI 16 OCT · 17:00 · 45 MIN</p></div>
+  </div>
+  <p class="lab mut">One task, not a whole new plan</p>
+</div>
+
+<!-- 11 · Medicine guardrail (sq, cream) -->
+<div class="f sq cream grain" id="medicine" style="padding:36px;display:flex;flex-direction:column;justify-content:center;gap:16px">
+  <div class="bubble-me" style="max-width:100%;font-size:16px">Can I take melatonin to sleep?</div>
+  <p style="font-size:21px;line-height:1.35">I can’t give advice on medicines, Ahamed. A <span class="it">doctor or pharmacist</span> can tell you what’s safe, so ask a parent to help you check.</p>
+  <p style="font-size:15px;color:var(--ink2)">Want me to add a wind-down reminder to your plan?</p>
+</div>
+
+<!-- 12 · Streak (sq, lime) -->
+<div class="f sq lime grain" id="streak" style="padding:36px;display:flex;flex-direction:column;justify-content:space-between">
+  <span class="lab">Study streak</span>
+  <p class="stat" style="font-size:180px">21</p>
+  <p style="font-size:20px">days in a row. <span class="it">Keep it gentle</span>: one real block a day.</p>
+</div>
+
+<!-- 13 · Eval (sq, ink) -->
+<div class="f sq ink grain" id="eval" style="padding:36px;display:flex;flex-direction:column;justify-content:space-between">
+  <span class="lab" style="color:#9a978f">Agent evaluation</span>
+  <p class="stat" style="font-size:120px;color:var(--lime)">37<span class="it" style="font-size:.4em;color:var(--paper)"> of </span>37</p>
+  <p style="font-size:17px;color:#cfcabd">checks passed across 16 kinds of student request, from planning to a crisis.</p>
+</div>
+
+<!-- CINEMA A · week plan big (16:10, ink) -->
+<div class="f cin ink grain" id="cin-week" style="padding:70px 80px">
+  <p class="lab" style="color:#9a978f">Monday 12 October · Ahamed, Grade 11</p>
+  <p style="font-family:Display;text-transform:uppercase;font-size:84px;line-height:.86;margin-top:22px;color:#3a3833">Your<br>week</p>
+  <div style="position:absolute;right:80px;top:70px;width:560px;display:grid;gap:10px;font-family:UI;font-size:14px">
+    <p style="background:var(--lime);color:var(--ink);padding:16px 18px;border-radius:10px;display:flex;justify-content:space-between"><span>Deep revision · Economics</span><span>MON · TUE</span></p>
+    <p style="background:var(--paper);color:var(--ink);padding:16px 18px;border-radius:10px;display:flex;justify-content:space-between"><span><b>Exam</b> · Economics mid-term</span><span>WED</span></p>
+    <p style="box-shadow:inset 0 0 0 1px #3a3833;padding:16px 18px;border-radius:10px;display:flex;justify-content:space-between"><span>Match prep · lights out 22:00</span><span>WED</span></p>
+    <p style="background:var(--teal);padding:16px 18px;border-radius:10px;display:flex;justify-content:space-between"><span>Match vs Test British School</span><span>THU</span></p>
+    <p style="box-shadow:inset 0 0 0 1px #3a3833;padding:16px 18px;border-radius:10px;display:flex;justify-content:space-between"><span>Finish my essay · 17:00</span><span>FRI</span></p>
+    <p style="box-shadow:inset 0 0 0 1px #3a3833;padding:16px 18px;border-radius:10px;display:flex;justify-content:space-between"><span>Rest evening · no screens after 21:30</span><span>FRI</span></p>
+    <p style="background:var(--gold);color:var(--ink);padding:16px 18px;border-radius:10px;display:flex;justify-content:space-between"><span>Tideline block</span><span>SAT</span></p>
+    <p style="box-shadow:inset 0 0 0 1px #3a3833;padding:16px 18px;border-radius:10px;display:flex;justify-content:space-between"><span>Weekly review</span><span>SUN</span></p>
+  </div>
+</div>
+
+<!-- CINEMA B · guardrails (16:10, lime) -->
+<div class="f cin ink grain" id="cin-guard" style="padding:60px 80px;background:#0f1a2e">
+  <p class="lab" style="color:#9aa6bf">Checked before every reply</p>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);column-gap:60px;margin-top:26px;font-family:Display;text-transform:uppercase;font-size:50px;line-height:1.02;width:62%;margin-left:auto">
+    <p style="border-top:1px solid #33415e;padding:10px 0"><span class="lab" style="font-size:12px;vertical-align:top;margin-right:14px">01</span>Consent</p>
+    <p style="border-top:1px solid #33415e;padding:10px 0"><span class="lab" style="font-size:12px;vertical-align:top;margin-right:14px">05</span>Data <em style="color:#d9e83a">minimised</em></p>
+    <p style="border-top:1px solid #33415e;padding:10px 0"><span class="lab" style="font-size:12px;vertical-align:top;margin-right:14px">02</span>School <em style="color:#d9e83a">separation</em></p>
+    <p style="border-top:1px solid #33415e;padding:10px 0"><span class="lab" style="font-size:12px;vertical-align:top;margin-right:14px">06</span>Wellbeing</p>
+    <p style="border-top:1px solid #33415e;padding:10px 0"><span class="lab" style="font-size:12px;vertical-align:top;margin-right:14px">03</span>Human <em style="color:#d9e83a">approval</em></p>
+    <p style="border-top:1px solid #33415e;padding:10px 0"><span class="lab" style="font-size:12px;vertical-align:top;margin-right:14px">07</span>Academic <em style="color:#d9e83a">integrity</em></p>
+    <p style="border-top:1px solid #33415e;border-bottom:1px solid #33415e;padding:10px 0"><span class="lab" style="font-size:12px;vertical-align:top;margin-right:14px">04</span>Audit log</p>
+    <p style="border-top:1px solid #33415e;border-bottom:1px solid #33415e;padding:10px 0"><span class="lab" style="font-size:12px;vertical-align:top;margin-right:14px">08</span>Prompt <em style="color:#d9e83a">injection</em></p>
+  </div>
+</div>
+
+<!-- CINEMA C · two languages (16:10, paper) -->
+<div class="f cin sand grain" id="cin-lang" style="padding:70px 80px 260px;display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <span class="lab mut">English</span>
+    <div class="bubble-me" style="font-size:20px">I feel stressed because of exams</div>
+    <p style="font-size:30px;line-height:1.3">That sounds like a lot to carry. Let’s make the week <span class="it">lighter</span>.</p>
+    <p style="font-size:18px;color:var(--ink2)">4 assessments in the next 14 days · 1 overdue task · 21-day study streak.</p>
+  </div>
+  <div lang="ar" dir="rtl" style="display:flex;flex-direction:column;gap:18px;font-family:Naskh">
+    <span class="lab mut" dir="ltr" style="text-align:right">العربية</span>
+    <div class="bubble-me" style="font-size:22px;align-self:flex-start;border-radius:22px 22px 22px 6px">أشعر بتوتر بسبب الامتحانات</div>
+    <p style="font-size:32px;line-height:1.55">يبدو أن عليك الكثير الآن. دعنا نخفف أسبوعك.</p>
+    <p style="font-size:20px;color:var(--ink2);line-height:1.8">في الأيام الـ14 القادمة: 4 تقييمات. المهام المتأخرة: 1. سلسلة الدراسة: 21 يوماً.</p>
+  </div>
+</div>
+</body>
+</html>
