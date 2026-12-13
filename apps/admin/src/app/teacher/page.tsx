@@ -97,6 +97,8 @@ function TeacherPortal() {
           </div>
         </div>
       )}
+      {/* hold the space of the two blocks below while the report loads, so the tabs do not jump down */}
+      {!report.data && !report.error && <div aria-hidden><div className="skeleton mb-5 h-[314px] rounded-[var(--radius)] lg:h-[147px]" /><div className="skeleton mb-6 h-[463px] rounded-[var(--radius-band)] lg:h-[235px]" /></div>}
       {report.data && <TodayStrip s={report.data.summary} best={timing.data?.best} inbox={inbox.data ? inbox.data.total : null} onHelp={() => goTab('delegate')} onPost={(s, d) => openPost(s, d)} onWeekly={() => goTab('weekly')} />}
       {report.data && <SummaryStats s={report.data.summary} />}
       <div id="class-tabs" className="mb-4 scroll-mt-24"><Tabs tabs={TABS} active={tab} onChange={switchTab} /></div>
