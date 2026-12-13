@@ -76,11 +76,11 @@ export const IDEAL_PROFILE: DemoProfile = {
     portfolio: 'https://ahamed-demo.example.com',
   },
   opportunities: [
-    { id: 'opp-ideal-pitch', title: 'Young Founders Pitch Night (Demo)', organizer: 'Example Startup Hub', type: 'competition', emirate: 'dubai', deadlineInDays: 12, minGrade: 9, maxGrade: 12, costAed: 0, tags: ['entrepreneurship', 'business'], why: 'Tideline has real revenue and customers — exactly what judges look for.' },
+    { id: 'opp-ideal-pitch', title: 'Young Founders Pitch Night (Demo)', organizer: 'Example Startup Hub', type: 'competition', emirate: 'dubai', deadlineInDays: 12, minGrade: 9, maxGrade: 12, costAed: 0, tags: ['entrepreneurship', 'business'], why: 'Tideline has real revenue and customers, exactly what judges look for.' },
     { id: 'opp-ideal-econ', title: 'Gulf Economics Essay Prize (Demo)', organizer: 'Example Economics Society', type: 'competition', emirate: null, deadlineInDays: 26, minGrade: 10, maxGrade: 12, costAed: 0, tags: ['economics', 'university'], why: 'Supports your A* Economics goal and your UCAS personal statement.' },
     { id: 'opp-ideal-summer', title: 'Business & Economics Summer School (Demo)', organizer: 'Example University London', type: 'summer_program', emirate: null, deadlineInDays: 70, minGrade: 11, maxGrade: 12, costAed: 9800, tags: ['economics', 'university', 'business'], why: 'A university-level taster for Economics & Management.' },
     { id: 'opp-ideal-coach', title: 'Junior Swim Coaching Volunteer (Demo)', organizer: 'Demo Aquatics Club', type: 'volunteering', emirate: 'dubai', deadlineInDays: 18, minGrade: 10, maxGrade: 12, costAed: 0, tags: ['swimming', 'volunteering', 'leadership'], why: 'Leadership hours using a sport you already excel at.' },
-    { id: 'opp-ideal-intern', title: 'E-commerce Ops Work Shadow (Demo)', organizer: 'Example Retail Group', type: 'internship', emirate: 'dubai', deadlineInDays: 33, minGrade: 11, maxGrade: 12, costAed: 0, tags: ['business', 'entrepreneurship'], why: 'See how a large online retailer runs fulfilment — useful for Tideline.' },
+    { id: 'opp-ideal-intern', title: 'E-commerce Ops Work Shadow (Demo)', organizer: 'Example Retail Group', type: 'internship', emirate: 'dubai', deadlineInDays: 33, minGrade: 11, maxGrade: 12, costAed: 0, tags: ['business', 'entrepreneurship'], why: 'See how a large online retailer runs fulfilment. Useful for Tideline.' },
     { id: 'opp-ideal-football', title: 'Elite U18 Football Showcase Camp (Demo)', organizer: 'Example Football Academy', type: 'summer_program', emirate: 'dubai', deadlineInDays: 45, minGrade: 10, maxGrade: 12, costAed: 1500, tags: ['football', 'sport'], why: 'Scouts attend; your Yo-Yo and sprint numbers are at squad level.' },
   ],
   projects: [

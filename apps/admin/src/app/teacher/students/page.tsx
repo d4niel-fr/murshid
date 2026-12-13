@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronRight, GraduationCap, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { ClassContacts } from '@/components/contacts';
 import { PageHeader, useSession } from '@/components/shell';
 import { STATUS_TONE } from '@/components/teacher';
 import { Badge, Bar, Card, cn, EmptyState, ErrorBox, SkeletonRows, SortHeader } from '@/components/ui';
@@ -27,6 +28,9 @@ export default function MyStudents() {
   const [cls, setCls] = useState('all');
   const [status, setStatus] = useState('all');
   const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'status', dir: 'asc' });
+  // progress (status, hand-ins, marks) or contact details (student and parents)
+  const [view, setView] = useState<'progress' | 'contacts'>('progress');
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('view') === 'contacts') setView('contacts'); }, []);
 
   const all: any[] = data.data?.students ?? [];
   const rows = useMemo(() => {
@@ -44,6 +48,20 @@ export default function MyStudents() {
       <PageHeader title={session?.role === 'school_admin' ? 'Student progress' : 'My students'}
         sub={data.data ? `${all.length} students across ${data.data.classes.length} class${data.data.classes.length === 1 ? '' : 'es'} · worst status first` : 'Every student you teach, in one list'} />
       <ErrorBox error={data.error} />
+      <div role="tablist" aria-label="Show" className="mb-4 inline-flex rounded-full bg-[var(--surface)] p-1">
+        {([['progress', 'Progress'], ['contacts', 'Contacts']] as const).map(([k, label]) => (
+          <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} data-testid={`view-${k}`}
+            className={cn('h-9 rounded-full px-4 text-[13px] font-medium transition-colors', view === k ? 'bg-[var(--popover)] text-[var(--text)] shadow-[var(--shadow-1)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]')}>{label}</button>
+        ))}
+      </div>
+      {view === 'contacts' ? (
+        <>
+          <select aria-label="Class" className="input mb-3 w-full sm:w-auto sm:min-w-[16rem]" value={cls === 'all' ? data.data?.classes?.[0]?.id ?? '' : cls} onChange={(e) => setCls(e.target.value)}>
+            {(data.data?.classes ?? []).map((c: any) => <option key={c.id} value={c.id}>{c.name} ({c.students})</option>)}
+          </select>
+          {(cls !== 'all' || data.data?.classes?.[0]) && <ClassContacts key={cls === 'all' ? data.data.classes[0].id : cls} classId={cls === 'all' ? data.data.classes[0].id : cls} />}
+        </>
+      ) : <>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <label className="relative min-w-[12rem] flex-1 sm:max-w-xs"><span className="sr-only">Find a student</span>
           <Search className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4 text-[var(--text-muted)]" aria-hidden />
@@ -100,7 +118,7 @@ export default function MyStudents() {
                     <td><Badge tone={STATUS_TONE[s.status]}>{STATUS_LABEL[s.status]}</Badge></td>
                     <td className="text-xs text-[var(--text-muted)]">{s.classes.map((c: any) => c.name.replace(/ \(.*\)$/, '')).join(' · ')}</td>
                     <td className="w-40"><div className="flex items-center gap-2"><Bar value={s.completion} tone={s.completion < 70 ? 'warning' : s.completion >= 95 ? 'success' : 'accent'} /><span className="text-xs tabular-nums">{s.completion}%</span></div></td>
-                    <td className="tabular-nums">{s.avgGrade === null ? '—' : `${s.avgGrade}%`}</td>
+                    <td className="tabular-nums">{s.avgGrade === null ? '–' : `${s.avgGrade}%`}</td>
                   </tr>
                 ))}
               </tbody>
@@ -108,6 +126,7 @@ export default function MyStudents() {
           </Card>
         </>
       )}
+      </>}
     </>
   );
 }

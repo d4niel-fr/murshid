@@ -110,7 +110,7 @@ function seed(): StudyState {
     },
     {
       id: 'note_keeping-quiet', title: 'Keeping Quiet: analysis plan', subject: 'English', tags: ['essay'], createdAt: now - DAY, updatedAt: now - DAY,
-      body: `## Thesis\n\nNeruda asks us to stop, so we can see what our busyness costs.\n\n## Quotations to use\n\n- "Now we will count to twelve / and we will all keep still" — the counting slows the reader down.\n- "Perhaps the earth can teach us" — the volta: nature as the teacher.\n\n## Structure (300 words)\n\n- [x] Introduction with the thesis\n- [ ] Paragraph on stillness and repetition\n- [ ] Paragraph on the volta\n- [ ] Conclusion: what the silence offers`,
+      body: `## Thesis\n\nNeruda asks us to stop, so we can see what our busyness costs.\n\n## Quotations to use\n\n- "Now we will count to twelve / and we will all keep still": the counting slows the reader down.\n- "Perhaps the earth can teach us": the volta: nature as the teacher.\n\n## Structure (300 words)\n\n- [x] Introduction with the thesis\n- [ ] Paragraph on stillness and repetition\n- [ ] Paragraph on the volta\n- [ ] Conclusion: what the silence offers`,
     },
     {
       id: 'note_market-structures', title: 'Market structures cheat sheet', subject: 'Economics', tags: ['unit 4'], createdAt: now - 5 * DAY, updatedAt: now - 4 * DAY,

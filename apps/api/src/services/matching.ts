@@ -84,7 +84,7 @@ export function scoreOpportunity(
   if (daysLeft === null) score += 5;
   else if (daysLeft >= 0) {
     const d = Math.ceil(daysLeft);
-    if (d <= 3) { score += 4; reasons.push(`deadline in ${d} day${d === 1 ? '' : 's'} — act now`); }
+    if (d <= 3) { score += 4; reasons.push(`deadline in ${d} day${d === 1 ? '' : 's'}, act now`); }
     else if (d <= 30) { score += 10; reasons.push(`deadline in ${d} days`); }
     else if (d <= 90) score += 8;
     else score += 5;

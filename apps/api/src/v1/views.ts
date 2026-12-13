@@ -191,7 +191,7 @@ export function dashboard(v: DemoView) {
     const ob = m.better === 'lower' ? Math.min(...older) : Math.max(...older);
     if (m.better === 'lower' ? rb < ob : rb > ob) {
       const u = m.unit === 's' ? 's' : ` ${m.unit}`;
-      highlights.push({ id: `hl-pb-${a.id}-${m.key}`, kind: 'personal-best', text: `New personal best — ${m.label}: ${rb}${u}.`, textAr: `رقم شخصي جديد — ${activityLabel(a.id, 'ar')}: ${rb}${u}.`, area: a.id });
+      highlights.push({ id: `hl-pb-${a.id}-${m.key}`, kind: 'personal-best', text: `New personal best in ${m.label}: ${rb}${u}.`, textAr: `رقم شخصي جديد في ${activityLabel(a.id, 'ar')}: ${rb}${u}.`, area: a.id });
       break;
     }
   }

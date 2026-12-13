@@ -281,7 +281,7 @@ const BASE_PROFILES: Record<Exclude<DemoStudentId, 'demo-ideal'>, DemoProfile> =
     ],
     links: { github: 'https://github.com/priya-demo' },
     opportunities: [
-      { id: 'opp-g9-hack', title: 'Youth AI Hackathon (Demo)', organizer: 'Example Tech Hub', type: 'hackathon', emirate: 'dubai', deadlineInDays: 12, minGrade: 8, maxGrade: 12, costAed: 0, tags: ['ai', 'coding'], why: 'Your placements keep improving — this one has a junior track.' },
+      { id: 'opp-g9-hack', title: 'Youth AI Hackathon (Demo)', organizer: 'Example Tech Hub', type: 'hackathon', emirate: 'dubai', deadlineInDays: 12, minGrade: 8, maxGrade: 12, costAed: 0, tags: ['ai', 'coding'], why: 'Your placements keep improving, and this one has a junior track.' },
       { id: 'opp-g9-olympiad', title: 'National Science Olympiad (Demo)', organizer: 'Example Science Society', type: 'olympiad', emirate: null, deadlineInDays: 27, minGrade: 8, maxGrade: 10, costAed: 100, tags: ['science', 'maths'], why: 'Fits your Science goal.' },
       { id: 'opp-g9-mun', title: 'Sharjah Junior MUN (Demo)', organizer: 'Example MUN Society', type: 'mun', emirate: 'sharjah', deadlineInDays: 33, minGrade: 8, maxGrade: 12, costAed: 250, tags: ['debate'], why: 'You listed debate as an interest.' },
       { id: 'opp-g9-volunteer', title: 'Coding for Kids Volunteers (Demo)', organizer: 'Example Charity', type: 'volunteering', emirate: 'sharjah', deadlineInDays: 40, minGrade: 9, maxGrade: 12, costAed: 0, tags: ['coding', 'volunteering'], why: 'Teach what you build.' },

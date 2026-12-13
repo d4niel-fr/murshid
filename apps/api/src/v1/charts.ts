@@ -275,7 +275,7 @@ function compareChart(v: DemoView, areas: ResolvedArea[], range: ProgressRange, 
     const totals = areas.map((a) => ({ a, m: data.reduce((s, r) => s + Number(r[a.id]), 0) })).sort((x, y) => y.m - x.m);
     const [top, second] = totals;
     const insight = second && second.m > 0
-      ? `${top!.a.label}: ${fmtMin(top!.m)} vs ${second.a.label}: ${fmtMin(second.m)} over ${RANGE_TEXT[range]} — ${round(top!.m / second.m, 1)}× the time.`
+      ? `${top!.a.label}: ${fmtMin(top!.m)} vs ${second.a.label}: ${fmtMin(second.m)} over ${RANGE_TEXT[range]}: ${round(top!.m / second.m, 1)}× the time.`
       : `${top!.a.label}: ${fmtMin(top!.m)} over ${RANGE_TEXT[range]}.`;
     return { id, type: 'bar', title, subtitle: `Minutes · ${RANGE_TITLE[range]}`, unit: 'min', xKey: 'label', series, data, insight, generatedBy: 'rules' };
   }

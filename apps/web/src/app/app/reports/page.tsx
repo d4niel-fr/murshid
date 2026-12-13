@@ -7,23 +7,30 @@ import { useLoad } from '@/components/life/use-load';
 import { useApp } from '@/components/providers/app-provider';
 import { Button } from '@/components/ui/button';
 import { Card, Muted } from '@/components/ui/card';
-import { getReports } from '@/lib/life-api';
+import { getMarks, getReports, type SharedMarks } from '@/lib/life-api';
 import { cn } from '@/lib/utils';
 
 const EFFORT_AR = ['', 'يحتاج إلى بذل جهد أكبر', 'جهد مقبول', 'جهد جيد', 'جهد ممتاز'];
 
+const loadAll = async (u: string) => {
+  const [r, m] = await Promise.all([getReports(u), getMarks(u).catch(() => ({ classes: [] }) as SharedMarks)]);
+  return { ...r, marks: m.classes };
+};
+
 export default function ReportsPage() {
   const { tx, locale } = useApp();
-  const load = useLoad(getReports);
+  // marks and comments load together, so the marks section never pushes the report down after it appears
+  const load = useLoad(loadAll);
   const [term, setTerm] = useState<string | null>(null);
   return (
-    <SchoolSection title={tx('Reports', 'التقارير')} subtitle={tx('Your teachers’ end-of-term comments. Print or save as PDF to keep a copy.', 'تعليقات معلميك في نهاية الفصل. اطبعها أو احفظها PDF.')}
+    <SchoolSection title={tx('Reports', 'التقارير')} subtitle={tx('Your marks and your teachers’ end-of-term comments. Print or save as PDF to keep a copy.', 'درجاتك وتعليقات معلميك في نهاية الفصل. اطبعها أو احفظها PDF.')}
       actions={load.data?.terms.length ? <Button variant="secondary" onClick={() => window.print()}><Printer className="size-4" />{tx('Print or save PDF', 'طباعة أو حفظ PDF')}</Button> : undefined} load={load}>
       {(d) => {
-        if (!d.terms.length) return <Muted>{tx('No reports yet. They appear here when your teachers publish them at the end of term.', 'لا تقارير بعد. تظهر هنا عندما ينشرها معلموك في نهاية الفصل.')}</Muted>;
+        if (!d.terms.length) return <><Marks classes={d.marks} /><Muted>{tx('No reports yet. They appear here when your teachers publish them at the end of term.', 'لا تقارير بعد. تظهر هنا عندما ينشرها معلموك في نهاية الفصل.')}</Muted></>;
         const active = d.terms.find((t) => t.term === term) ?? d.terms.at(-1)!;
         return (
           <>
+            <Marks classes={d.marks} />
             {d.terms.length > 1 && (
               <div role="tablist" className="no-print mb-4 flex gap-2">
                 {d.terms.map((t) => <button key={t.term} role="tab" aria-selected={t.term === active.term} onClick={() => setTerm(t.term)} className={cn('h-10 rounded-full px-4 text-sm font-medium', t.term === active.term ? 'bg-[var(--deep)] text-white' : 'bg-surface')}>{t.term.replace('T', tx('Term ', 'الفصل '))}</button>)}
@@ -59,5 +66,53 @@ export default function ReportsPage() {
         );
       }}
     </SchoolSection>
+  );
+}
+
+/** Test and exam marks from every class whose teacher has shared them. Hidden until at least one has. */
+function Marks({ classes }: { classes: SharedMarks['classes'] }) {
+  const { tx } = useApp();
+  if (!classes.length) return null;
+  return (
+    <section aria-labelledby="marks-h" className="mb-8 print:mb-6" data-testid="student-marks">
+      <h2 id="marks-h" className="mb-1 text-lg font-medium">{tx('Marks', 'الدرجات')}</h2>
+      <p className="mb-4 text-sm text-muted-foreground">{tx('Tests and exams your teachers have marked so far. Result is weighted the way your teacher set it up.', 'الاختبارات التي صحّحها معلموك حتى الآن. النتيجة موزونة كما حددها معلمك.')}</p>
+      <div className="grid gap-4">
+        {classes.map((k) => <ClassMarks key={k.id} k={k} />)}
+      </div>
+    </section>
+  );
+}
+
+function ClassMarks({ k }: { k: SharedMarks['classes'][number] }) {
+  const { tx } = useApp();
+  const show = (v: number | 'AB' | 'EX' | null | undefined) => v === 'AB' ? tx('Absent', 'غائب') : v === 'EX' ? tx('Exempt', 'معفى') : v === null || v === undefined ? '–' : String(v);
+  return (
+    <Card className="break-inside-avoid">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-base font-medium">{k.name}</h3>
+        {k.result !== null && (
+          <p className="text-sm">
+            {tx('Result', 'النتيجة')}: <b className="font-medium tabular-nums">{k.result}%</b>
+            {k.grade && k.scale !== 'percent' && <span className="ms-2 rounded-full bg-surface px-2.5 py-0.5 text-xs font-medium">{tx('Grade', 'التقدير')} {k.grade}</span>}
+          </p>
+        )}
+      </div>
+      {k.columns.length ? (
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+          {k.columns.map((c) => {
+            const v = k.values[c.id];
+            return (
+              <li key={c.id} className="rounded-xl bg-surface px-3 py-2">
+                <p className="truncate text-xs text-muted-foreground" title={c.group ? `${c.group} · ${c.label}` : c.label}>{c.label}</p>
+                <p className={cn('text-sm font-medium tabular-nums', typeof v !== 'number' && 'text-muted-foreground')}>
+                  {show(v)}{typeof v === 'number' && <span className="text-xs font-normal text-muted-foreground"> / {c.max}</span>}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      ) : <Muted>{tx('No tests set up yet.', 'لا اختبارات بعد.')}</Muted>}
+    </Card>
   );
 }

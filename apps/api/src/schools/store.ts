@@ -5,6 +5,7 @@
 import { familyOrg, DEMO_SCHOOL, PLANS, seedAccounts, seedOrgs, seedRoster, seedStreams, STUDENT_TENANT, TEACHERS, type Account, type LicenceType, type Org, type PlanId, type RosterStudent, type Stream, type Teacher } from './catalog';
 import type { School, WorkItem } from './engine';
 import { ClassroomStore } from './classroom';
+import { MarkBook } from './marks';
 import { SchoolLife, seedDemoPolls } from './life';
 import { SimulatedMicrosoft365, type SchoolDirectoryConnector } from './microsoft';
 
@@ -41,6 +42,10 @@ export class SchoolStore {
   readonly classroom = new ClassroomStore();
   /** feelings, timetable, attendance, points, polls, events, term reports (see life.ts) */
   readonly life = new SchoolLife();
+  /** roster student id -> contact details a teacher or the school office corrected (see contacts.ts) */
+  contacts: Record<string, import('./contacts').StudentContact> = {};
+  /** each class's marks book: curriculum columns, weights and typed marks (see marks.ts) */
+  markbook = new MarkBook();
   private seq = 0;
 
   constructor() {

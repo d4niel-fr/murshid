@@ -40,7 +40,7 @@ export default function SurveyResults() {
             <Stat label="Responses" value={d.total} sub={d.store === 'supabase' ? 'Stored in Supabase' : 'In memory (resets on restart)'} />
             <Stat label="Students" value={d.byVersion.student} sub="Target: 20+" />
             <Stat label="Teachers / counsellors" value={d.byVersion.teacher} sub="Target: 3+ teachers, 1 counsellor" />
-            <Stat label="Collected" value={d.first ? new Date(d.first).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—'} sub={d.last ? `to ${new Date(d.last).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'No responses yet'} />
+            <Stat label="Collected" value={d.first ? new Date(d.first).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '–'} sub={d.last ? `to ${new Date(d.last).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'No responses yet'} />
           </div>
           <div className="mb-4"><Tabs tabs={[{ id: 'student', label: 'Student version', count: d.byVersion.student }, { id: 'teacher', label: 'Teacher version', count: d.byVersion.teacher }]} active={tab} onChange={(id) => setTab(id as 'student' | 'teacher')} /></div>
           {d.byVersion[tab] === 0 ? <Empty>No {tab} responses yet.</Empty> : (

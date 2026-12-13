@@ -49,7 +49,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Suspense fallback={null}>
           <Sidebar overlayOpen={overlay} setOverlayOpen={setOverlay} />
         </Suspense>
-        {overlay && <button aria-label="Close menu" onClick={() => setOverlay(false)} className="fixed inset-0 z-[35] hidden bg-[rgb(15_47_99/0.25)] backdrop-blur-[2px] lg:block xl:hidden" />}
+        {overlay && <button aria-label="Close menu" onClick={() => setOverlay(false)} className="fixed inset-0 z-[35] hidden bg-[rgb(18_17_14/0.25)] backdrop-blur-[2px] lg:block xl:hidden" />}
         <div className="shell-main flex min-h-dvh flex-col">
           <TopBar onMenu={() => setDrawer(true)} onSearch={() => setPalette(true)} onShortcuts={() => setHelp(true)} />
           <DemoBar />

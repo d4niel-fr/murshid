@@ -96,7 +96,7 @@ export default function LoginPage() {
             {authEnabled ? <div><div className="font-medium">Murshid for Schools</div><div className="mt-0.5 text-white/60">UAE &middot; data kept per school</div></div>
               : <div><div className="font-medium">Demo Secondary School, Dubai</div><div className="mt-0.5 text-white/60">Fictional school &middot; proposed Grade 11 pilot (demo)</div></div>}
             <div className="flex items-center gap-3">
-              <div className="flex -space-x-2" aria-hidden>{['#cb9a56', '#2f737a', '#2563c9', '#d4e43a'].map((c) => <span key={c} className="size-6 rounded-full border border-[rgb(15_47_99/0.5)]" style={{ background: c }} />)}</div>
+              <div className="flex -space-x-2" aria-hidden>{['#cb9a56', '#2f737a', '#2563c9', '#d4e43a'].map((c) => <span key={c} className="size-6 rounded-full border border-[rgb(18_17_14/0.5)]" style={{ background: c }} />)}</div>
               <span className="text-white/60">30 students</span>
             </div>
           </div>

@@ -68,7 +68,7 @@ function Review() {
           <PageHeader title={a.title} sub={<>{list.data.class.name} · due {a.dueLabel}, {a.dueTime}{a.photosRequired ? ' · photos of notes' : ''}{a.rubric ? ` · rubric (${a.rubric.reduce((t: number, r: any) => t + r.points, 0)} pts)` : ''}</>}
             action={<div className="flex flex-wrap gap-2">{a.posted && <Button variant="ghost" onClick={() => setCopy(true)}><Copy />Copy to class</Button>}<Button variant="outline" onClick={() => setRemind(true)} disabled={!k.notStarted && !k.returned}><BellRing />Remind {k.notStarted + k.returned}</Button></div>} />
           <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            {[['To review', k.toReview, 'to_review'], ['Handed in', k.handedIn + k.marked + k.returned, 'all'], ['Not handed in', k.notStarted, 'not_started'], ['Late', k.late, 'late'], ['Marked', k.marked, 'marked'], ['Average', list.data.average === null ? '—' : `${list.data.average}%`, 'marked']].map(([l, v, f]) => (
+            {[['To review', k.toReview, 'to_review'], ['Handed in', k.handedIn + k.marked + k.returned, 'all'], ['Not handed in', k.notStarted, 'not_started'], ['Late', k.late, 'late'], ['Marked', k.marked, 'marked'], ['Average', list.data.average === null ? '–' : `${list.data.average}%`, 'marked']].map(([l, v, f]) => (
               <button key={l as string} type="button" onClick={() => setFilter(f as Filter)} className="card px-4 py-3 text-start transition-colors hover:bg-[var(--surface)]">
                 <span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]">{l as string}</span>
                 <span className="mt-1 block text-2xl font-semibold tabular-nums">{v as string}</span>

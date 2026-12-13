@@ -30,6 +30,8 @@ import { refOf } from './classroom';
 import { registerClassroom } from './classroom-routes';
 import { registerSetup } from './setup';
 import { registerLife } from './life-routes';
+import { registerContacts } from './contacts';
+import { registerMarks } from './marks';
 import { GraphConnector, graphFromEnv } from './microsoft-graph';
 import { studentInsight, teacherStudents } from './insights';
 import { requireAdmin } from '../admin/routes';
@@ -550,6 +552,10 @@ export function registerSchools(api: Api, schools: SchoolStore, store: DemoStore
   const room = registerClassroom(api, schools, store, { view, staff, classOf, today, nowMinutes, classCard });
   registerSetup(api, schools, store, { staff, classOf, classCard, view });
   // ---------- school life: feelings, timetable, attendance and leave, points, polls, events, term reports ----------
-  registerLife(api, schools, { view, staff, classOf, today, nowMinutes, averages: room.averages });
+  const life = registerLife(api, schools, { view, staff, classOf, today, nowMinutes, averages: room.averages });
+  // ---------- the marks book: curriculum columns, weights, grades ----------
+  registerMarks(api, schools, { staff, classOf, today, averages: room.averages, pupil: life.pupil });
+  // ---------- contact details for students and their parents ----------
+  registerContacts(api, schools, store, { staff, classOf });
   return { averages: room.averages };
 }

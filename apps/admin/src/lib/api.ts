@@ -73,7 +73,7 @@ export async function api<T = any>(path: string, init: { method?: string; body?:
     });
   } catch (err) {
     if ((err as Error).name === 'AbortError') throw new ApiError('The Murshid API took too long to answer. Please try again.', 0, undefined, 'timeout');
-    throw new ApiError(`Can't reach the Murshid API at ${API_BASE}. Start it with: cd apps/api && pnpm start`, 0, undefined, 'offline');
+    throw new ApiError("Can't reach Murshid right now. Check your connection and try again.", 0, undefined, 'offline');
   } finally { clearTimeout(timer); }
   const text = await res.text();
   let body: any = null;

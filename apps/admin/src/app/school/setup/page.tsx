@@ -45,7 +45,7 @@ export default function SchoolSetupPage() {
           <Card title={<span className="flex items-center gap-2"><KeyRound className="size-4" />School code</span>} action={<Badge>{d.school.students} / {d.school.licence?.seats ?? '∞'} seats</Badge>}>
             <p className="text-sm text-[var(--text-muted)]">Students type this when they set up Murshid, to join {d.school.name}.</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[var(--surface-2)] px-4 py-2 font-mono text-lg tracking-[0.15em]">{d.school.joinCode ?? '—'}</span>
+              <span className="rounded-full bg-[var(--surface-2)] px-4 py-2 font-mono text-lg tracking-[0.15em]">{d.school.joinCode ?? '–'}</span>
               {d.school.joinCode && <Button size="sm" variant="outline" onClick={() => copy(d.school.joinCode!)}><Copy className="size-3.5" />{copied === d.school.joinCode ? 'Copied' : 'Copy'}</Button>}
               <Button size="sm" variant="ghost" disabled={busy === 'code'} onClick={() => { if (window.confirm('Make a new school code? The old one stops working.')) void run('code', () => api('/school/join-code', { method: 'POST', as: 'staff' })); }}><RefreshCw className="size-3.5" />New code</Button>
             </div>

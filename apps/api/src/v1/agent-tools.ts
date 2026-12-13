@@ -86,7 +86,7 @@ const AR_DAYS: [RegExp, string][] = [
   [/(يوم )?الخميس/, 'thursday'], [/(يوم )?الجمعة/, 'friday'], [/(يوم )?السبت/, 'saturday'], [/(غداً|غدا|بكرة|بكره)/, 'tomorrow'], [/اليوم/, 'today'],
 ];
 
-export function taskFromMessage(message: string, today: string): { title: string; date: string; time: string } {
+export function taskFromMessage(message: string, today: string): { title: string; date: string; time: string; durationMinutes?: number } {
   let m = message.trim();
   if (/[\u0600-\u06FF]/.test(m)) {
     // Arabic: "أضف إنهاء مقالي يوم الجمعة إلى خطتي" → "إنهاء مقالي" on Friday
@@ -94,18 +94,21 @@ export function taskFromMessage(message: string, today: string): { title: string
     for (const [re, en] of AR_DAYS) if (re.test(m)) { m = `${m.replace(re, '').trim()} on ${en}`; break; }
   }
   const timeM = /\bat (\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\b/i.exec(m);
+  const lenM = /\bfor (\d{1,3})\s*(m|mins?|minutes?|h|hrs?|hours?)\b/i.exec(m);
+  const durationMinutes = lenM ? Number(lenM[1]) * (/^h/i.test(lenM[2]!) ? 60 : 1) : undefined;
   const dayM = /\b(today|tonight|tomorrow|(?:next |this |on )?(?:sun|mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?)(?:day)?|in \d{1,2} days?|\d{4}-\d{2}-\d{2})\b/i.exec(m);
   let title = m
     // "…, add it to my plan" / "put this in my calendar": the instruction, not the task
     .replace(/[,;]?\s*(and\s+)?(please\s+)?(add|put) (it|this|that|them) (to|in|on|into) my (plan|planner|calendar|list|to-?do( list)?)\b/i, '')
-    .replace(/^(please\s+)?(can you\s+)?(add (a |an )?(task|reminder|to-?do)( to| for| that)?|remind me( to)?)\s*/i, '')
+    .replace(/^(please\s+)?(can you\s+)?(add (a |an )?(task|reminder|to-?do)( to| for| that)?|remind me( to)?|add)\s+/i, '')
+    .replace(lenM?.[0] ?? '\u0000', '')
     .replace(/^(i (need|have|want|must|should) to|i'?ve got to|i gotta)\s+/i, '')
     .replace(timeM?.[0] ?? '\u0000', '').replace(dayM?.[0] ?? '\u0000', '')
     .replace(/\s+(on|at|for|by|before)\s*([,.!?]|$)/i, '$2').replace(/[,.!?\s]+$/, '').replace(/^[:;,\-–\s]+/, '').replace(/\s{2,}/g, ' ').trim();
   if (!title) title = 'Task';
   let date = today;
   try { if (dayM) date = parseDay(dayM[1]!.replace(/^on /i, ''), today); } catch { /* keep today */ }
-  return { title: title[0]!.toUpperCase() + title.slice(1), date, time: parseTime(timeM?.[1], '17:00') };
+  return { title: title[0]!.toUpperCase() + title.slice(1), date, time: parseTime(timeM?.[1], '17:00'), ...(durationMinutes ? { durationMinutes } : {}) };
 }
 
 const clip = (s: unknown, n: number) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -395,7 +398,7 @@ export function createAgentTools(env: ToolEnv): Record<string, ToolHandler> {
         summary: `Generated your LinkedIn pack (headline, About, ${pack.experience.length} experience entries, ${pack.skills.length} skills, ${pack.featured.length} featured items) and a CV PDF. Download: /student/cv/linkedin.pdf`,
         summaryAr: `جهزت حزمة لينكدإن (العنوان، والنبذة، و${arCount(pack.experience.length, AR_N.experience)}، و${arCount(pack.skills.length, AR_N.skill)}، و${arCount(pack.featured.length, AR_N.item)} مميزة) وملف السيرة الذاتية PDF. التحميل: /student/cv/linkedin.pdf`,
         pdfUrl: '/student/cv/linkedin.pdf',
-        pack: { headline: pack.headline, about: pack.about, experience: pack.experience.map((e) => `${e.title} — ${e.organization}`), skills: pack.skills, featured: pack.featured.map((f) => f.title) },
+        pack: { headline: pack.headline, about: pack.about, experience: pack.experience.map((e) => `${e.title}, ${e.organization}`), skills: pack.skills, featured: pack.featured.map((f) => f.title) },
         ui: { name: 'show_cv', args: { pdfUrl: '/student/cv/linkedin.pdf', headline: pack.headline, about: pack.about, experience: pack.experience, skills: pack.skills, featured: pack.featured, synthetic: true } },
       };
     },

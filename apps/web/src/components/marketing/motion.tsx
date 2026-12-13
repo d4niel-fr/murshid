@@ -23,12 +23,12 @@ export const spring = (tension: number, friction: number) => ({ type: 'spring' a
 
 /** Named configs, as the references ship them. */
 export const SPRING = {
-  reveal: spring(90, 26),
+  reveal: spring(150, 26),
   item: spring(170, 24),
   sheet: spring(190, 26),
   figure: spring(200, 24),
   type: spring(210, 24),
-  copy: spring(110, 26),
+  copy: spring(150, 26),
   hover: spring(300, 20),
   lift: spring(300, 22),
 } as const;

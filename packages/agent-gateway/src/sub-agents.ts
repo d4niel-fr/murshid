@@ -9,6 +9,12 @@
 import type { OpenAITool } from './provider.js';
 import { FREE_MODEL, OPENROUTER_FREE_MODELS } from './provider.js';
 
+/** "Add revise trigonometry for 30 minutes tomorrow": a plain "add …" with a day, time or length is one planner item. */
+export const QUICK_ADD_RE = /^\s*(please\s+)?(can you\s+)?add\s+(?!(it|this|that|them)\b)\S.{1,80}?\b(today|tonight|tomorrow|(on |next |this )?(sun|mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?)(day)?|at \d{1,2}(:\d{2})?\s*(am|pm)?|for \d+\s*(m|mins?|minutes?|h|hrs?|hours?))\b/i;
+/** Any request to put one item in the plan: "add a task …", "remind me …", "add it to my planner", or a quick add. */
+export const ADD_ITEM_RE = new RegExp(`\\b(add (a |an )?(task|reminder|to-?do)|remind me|(add|put) (it|this|that|them) (to|in|on|into) my (plan|planner|calendar|list|to-?do( list)?))\\b|${QUICK_ADD_RE.source}|^\\s*(من فضلك\\s+)?(أضف|اضف|ضع|ذكرني|ذكّرني)`, 'i');
+
+
 export const SUB_AGENT_IDS = ['academics', 'sports', 'opportunities', 'career', 'planner', 'business', 'wellbeing', 'general'] as const;
 export type SubAgentId = (typeof SUB_AGENT_IDS)[number];
 
@@ -104,6 +110,7 @@ export const SUB_AGENTS: Record<SubAgentId, SubAgentSpec> = {
     prefer: [LIGHTNING, SUPER, GEMMA],
     keywords: /\b(exams?|tests?|mocks?|grades?|marks?|subjects?|revis\w*|study\w*|homework|assessments?|coursework|teachers?|maths?|mathematics|physics|chemistry|biology|economics|businessstudies|english|epq|a[- ]?levels?|igcse|gpa|academic\w*|school ?work)\b|(امتحان\S*|الامتحان\S*|اختبار\S*|الاختبار\S*|درجات\S*|علامات\S*|مراجعة|أذاكر|اذاكر|مذاكرة|واجب\S*|الرياضيات|الفيزياء|الكيمياء|الأحياء|مادة|المواد)/i,
     fallbackChart: { area: 'academics', range: 'term' },
+    fallbackAction: [{ tool: 'create_task', when: ADD_ITEM_RE }],
   },
   sports: {
     id: 'sports', topic: 'Training', name: 'Sports & training coach', description: 'Training load, matches, races, personal bests, recovery.',
@@ -112,6 +119,7 @@ export const SUB_AGENTS: Record<SubAgentId, SubAgentSpec> = {
     prefer: [LIGHTNING, SUPER, GEMMA],
     keywords: /\b(sports?|football|soccer|match(es)?|fixtures?|swim\w*|gala|meet|race|training|train|sprint\w*|pbs?|personal bests?|fitness|gym|yo-?yo|athletics|coach|load|recovery|both sports|stamina|strength)\b|(رياضة|تمرين\S*|مباراة|مباريات|سباحة|كرة القدم|لياقة|الجري|سباق)/i,
     fallbackChart: { area: 'extracurriculars', range: '12w' },
+    fallbackAction: [{ tool: 'create_task', when: ADD_ITEM_RE }],
   },
   opportunities: {
     id: 'opportunities', topic: 'Opportunities', name: 'Opportunities scout', description: 'Competitions, programmes, internships, applications.',
@@ -138,7 +146,7 @@ export const SUB_AGENTS: Record<SubAgentId, SubAgentSpec> = {
     prefer: [LIGHTNING, SUPER, GEMMA],
     keywords: /\b(plan\w*|schedul\w*|timetable|calendar|organi[sz]e|routine|my week|tomorrow|time management|remind me|add (a )?task|to-?do|tasks|deadlines?|due)\b|(خطط\S*|خطة\S*|خطّط\S*|خطتي|أخطط|اخطط|جدول\S*|نظم\S*|نظّم\S*|أسبوعي|اسبوعي|أسبوعك|اسبوعك|مهام\S*|ذكرني|ذكّرني|غدا|غداً|بكرة)/i,
     fallbackAction: [
-      { tool: 'create_task', when: /\b(add (a |an )?(task|reminder|to-?do)|remind me|(add|put) (it|this|that|them) (to|in|on|into) my (plan|planner|calendar|list|to-?do( list)?))\b|^\s*(من فضلك\s+)?(أضف|اضف|ضع|ذكرني|ذكّرني)/i },
+      { tool: 'create_task', when: ADD_ITEM_RE },
       { tool: 'build_week_plan', when: /\b(plan|schedule|timetable|organi[sz]e|my week)\b|خط(ط|ة|ّط)|جدول|نظّم|نظم/i },
     ],
   },
@@ -290,6 +298,8 @@ export function routeByRules(message: string): AgentRouteDecision {
     .map((a) => ({ id: a.id, n: (text.match(new RegExp(a.keywords.source, 'gi')) ?? []).length }))
     .filter((h) => h.n > 0)
     .sort((a, b) => b.n - a.n);
+  // "add laundry at 5pm": one planner item. With a subject or sport named, that coach adds it (it has create_task).
+  if (QUICK_ADD_RE.test(message) && !hits.some((h) => h.id === 'academics' || h.id === 'sports')) return { agents: ['planner'], reason: 'add one item to the planner', router: 'rules' };
   if (!hits.length) return { agents: [], reason: 'no keyword match', router: 'rules' };
   let ids = hits.map((h) => h.id);
   const has = (id: SubAgentId) => ids.includes(id);

@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, CalendarClock, CheckCircle2, Info, Lightbulb, Plus, Sparkles, TriangleAlert } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
 import { PostAssignmentForm, type PostPreset } from '@/components/assignments';
+import { ContactCard } from '@/components/contacts';
 import { GradeLine, StudyBars } from '@/components/charts';
 import { PageHeader } from '@/components/shell';
 import { STATUS_TONE } from '@/components/teacher';
@@ -67,14 +68,16 @@ function StudentPage() {
 
       <dl className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Handed in" value={`${st.completion}%`} sub={st.overdue ? `${st.overdue} overdue` : `${st.pending} open`} tone={st.completion < 70 ? 'danger' : undefined} />
-        <StatCard label="Average mark" value={st.avgGrade === null ? '—' : `${st.avgGrade}%`} sub="this class" tone={st.avgGrade !== null && st.avgGrade < 60 ? 'danger' : undefined} />
-        <StatCard label="On time" value={st.onTimeRate === null ? '—' : `${st.onTimeRate}%`} sub="of work due so far" />
-        <StatCard label="Study last week" value={st.studyHoursLastWeek === null ? '—' : `${st.studyHoursLastWeek} h`} sub={trend === null ? 'estimated' : `${trend >= 0 ? '+' : ''}${trend}% on the week before`} tone={trend !== null && trend <= -20 ? 'warning' : undefined} />
+        <StatCard label="Average mark" value={st.avgGrade === null ? '–' : `${st.avgGrade}%`} sub="this class" tone={st.avgGrade !== null && st.avgGrade < 60 ? 'danger' : undefined} />
+        <StatCard label="On time" value={st.onTimeRate === null ? '–' : `${st.onTimeRate}%`} sub="of work due so far" />
+        <StatCard label="Study last week" value={st.studyHoursLastWeek === null ? '–' : `${st.studyHoursLastWeek} h`} sub={trend === null ? 'estimated' : `${trend >= 0 ? '+' : ''}${trend}% on the week before`} tone={trend !== null && trend <= -20 ? 'warning' : undefined} />
       </dl>
 
       {s.flags.length > 0 && (
         <p className="mb-4 flex items-start gap-2 rounded-[var(--radius-sm)] bg-[var(--surface)] px-4 py-3 text-sm"><Info className="mt-0.5 size-4 shrink-0 text-[var(--accent)]" /><span><span className="font-medium">Why {s.statusLabel.toLowerCase()}:</span> {s.flags.join(' · ')}</span></p>
       )}
+
+      <div className="mb-4"><ContactCard studentId={id} first={first} /></div>
 
       <div className="mb-4 grid gap-4 xl:grid-cols-2">
         <Card title="Study time per week" action={<span className="text-[11px] text-[var(--text-muted)]">estimated · last 8 weeks</span>}><StudyBars weeks={s.weeks} /></Card>
@@ -106,7 +109,7 @@ function StudentPage() {
               <li key={x.classId} className={cn('flex items-center gap-3 px-6 py-3', x.mine && 'bg-[color-mix(in_oklab,var(--brand-light)_6%,transparent)]')}>
                 <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{x.subject}{x.mine && <span className="ms-2 text-xs font-normal text-[var(--text-muted)]">your class</span>}</span><span className="block truncate text-xs text-[var(--text-muted)]">{x.teacher}</span></span>
                 <span className="hidden w-28 items-center gap-2 sm:flex"><Bar value={x.completion} tone={x.completion < 70 ? 'warning' : 'accent'} /><span className="w-9 text-xs tabular-nums">{x.completion}%</span></span>
-                <span className="w-12 text-end text-sm tabular-nums">{x.avgGrade === null ? '—' : `${x.avgGrade}%`}</span>
+                <span className="w-12 text-end text-sm tabular-nums">{x.avgGrade === null ? '–' : `${x.avgGrade}%`}</span>
                 {x.overdue > 0 && <Badge tone="danger">{x.overdue}</Badge>}
               </li>
             ))}

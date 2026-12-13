@@ -212,7 +212,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* desktop: fixed sidebar */}
       <aside className="on-deep fixed inset-y-[var(--inset)] start-[var(--inset)] z-40 hidden w-[var(--side)] flex-col overflow-y-auto rounded-[var(--radius-band)] px-3 pb-3 pt-5 lg:flex">{sidebar}</aside>
       {/* phones and tablets: the same menu slides in */}
-      {menu && <div className="fixed inset-0 z-50 bg-[rgb(15_47_99/0.45)] lg:hidden" onClick={() => setMenu(false)} aria-hidden />}
+      {menu && <div className="fixed inset-0 z-50 bg-[rgb(18_17_14/0.45)] lg:hidden" onClick={() => setMenu(false)} aria-hidden />}
       <aside id="portal-menu" aria-label="Menu" className={cn('on-deep fixed inset-y-2 start-2 z-50 flex w-[min(84vw,18rem)] flex-col overflow-y-auto rounded-[var(--radius-band)] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4 transition-transform duration-200 ease-[var(--ease-out)] lg:hidden', menu ? 'translate-x-0' : '-translate-x-[110%] rtl:translate-x-[110%]')} inert={!menu}>
         <button onClick={() => setMenu(false)} aria-label="Close menu" className="absolute end-3 top-3 grid size-10 place-items-center rounded-full text-white/70 hover:bg-white/[0.1] hover:text-white"><X className="size-4" /></button>
         {sidebar}
