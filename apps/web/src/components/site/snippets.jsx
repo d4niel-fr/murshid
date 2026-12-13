@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
+import { Avatar, Check } from './avatars';
 import D from './data.json';
 import T from './teacher.json';
 import { Bot } from './bot';
@@ -165,8 +166,8 @@ export function TaskAdded() {
   return (
     <div className="added">
       <p className="bub bub--me">I need to finish my essay by Friday, add it to my plan</p>
-      <div className="added__card"><span className="tick" aria-hidden="true">✓</span><div><b>Added “Finish my essay”</b><span>Fri 16 Oct · 17:00 · 45 min</span></div></div>
-      <p className="muted small">One task, not a whole new plan.</p>
+      <div className="added__card"><span className="tick" aria-hidden="true"><Check /></span><div><b>Added “Finish my essay”</b><span>Fri 16 Oct · 17:00 · 45 min</span></div></div>
+      <p className="muted small">Added as one task. The rest of the plan stays put.</p>
     </div>
   );
 }
@@ -197,13 +198,13 @@ export function CV() {
 }
 
 export const GUARDS = [
-  ['Consent', 'Parents opt in. Nothing runs without it.'],
+  ['Consent', 'Parents opt in before anything runs.'],
   ['School separation', 'Each school is its own tenant.'],
   ['Human approval', 'A teacher signs off every wellbeing flag.'],
   ['Audit log', 'Every staff action is recorded.'],
-  ['Data minimised', 'Only what planning needs. Nothing sold.'],
+  ['Data minimised', 'Only what planning needs, and none of it is sold.'],
   ['Wellbeing', 'Crisis words route to a person and 800-HOPE.'],
-  ['Academic integrity', 'Helps with the work. Never does it.'],
+  ['Academic integrity', 'Explains and gives feedback. The work stays the student’s.'],
   ['Prompt injection', 'Text in uploads can’t give orders.'],
 ];
 
@@ -226,7 +227,7 @@ export function TeacherTable({ limit = 5 }) {
       <tbody>
         {rows.map((s) => (
           <tr key={s.name}>
-            <td><span className="av">{s.initials}</span><span><b>{s.name}</b><i>{s.classLabel}</i></span></td>
+            <td><Avatar name={s.name} size={34} /><span><b>{s.name}</b><i>{s.classLabel}</i></span></td>
             <td className="num">{s.average}%</td>
             <td className="hide-s"><span className="bar"><i style={{ width: `${s.goalsProgress}%` }} /></span></td>
             <td>{s.overdue ? <span className="flag">{s.overdue} overdue</span> : <span className="ok">On track</span>}</td>
@@ -241,8 +242,8 @@ export function Approval() {
   return (
     <div className="appr">
       <p className="eyebrow">Needs a teacher · Wellbeing</p>
-      <p className="appr__t">Ahamed mentioned exam stress.</p>
-      <p className="muted small">Murshid replied with a lighter week and the 800-HOPE line. Suggested: a check-in after Wednesday’s Economics mid-term.</p>
+      <p className="appr__t">A Grade 11 student mentioned exam stress.</p>
+      <p className="muted small">Murshid replied with a lighter week and the 800-HOPE line. Suggested: a check-in after Wednesday’s mid-term.</p>
       <div className="appr__b"><button className="btn btn--ink btn--s">Approve check-in</button><button className="btn btn--ghost btn--s">Edit</button></div>
     </div>
   );
