@@ -1,6 +1,7 @@
 'use client';
 
-import { Footer, MarketingShell, Panel, Shot } from '@/components/marketing/chrome';
+import { MarketingShell, Panel } from '@/components/marketing/chrome';
+import { HomeworkDay } from '@/components/site/product';
 import { Rise, spring } from '@/components/marketing/motion';
 import { PageHero, SectionHead } from '@/components/marketing/page-hero';
 import { PrintButton, ShareButton } from '@/components/shared/actions';
@@ -53,10 +54,10 @@ const ROUTING: [string, string][] = [
 ];
 
 export function HowItWorks() {
-  const minutes = useReadingTime('.mk-main main');
+  const minutes = useReadingTime('.mk-main .mk-page');
   return (
     <MarketingShell>
-      <main>
+      <div className="mk-page">
         <PageHero
           eyebrow="For schools, families and the curious"
           lines={['How Murshid', 'works']}
@@ -100,8 +101,10 @@ export function HowItWorks() {
               ))}
             </ol>
             <Rise delay={200} y="2rem" className="lg:col-span-6">
-              <Shot src="/shots/d-bestday.jpg" alt="Best day for homework: every set and due day with the class on-time likelihood" focus="62% 30%" className="aspect-[4/3] w-full !rounded-[2rem]" />
-              <p className="mt-[1rem] text-[0.8125rem] uppercase tracking-[0.12em] text-[var(--text-muted)]">Best day for homework · Grade 11 English · synthetic class</p>
+              <div className="site snip" role="img" aria-label="Best day for homework: each day the essay could be set, with how many of the class would likely hand it in on time">
+                <div className="ex__panel card--ink is-dark is-ink"><HomeworkDay /></div>
+              </div>
+              <p className="mt-[1rem] text-[0.8125rem] uppercase tracking-[0.12em] text-[var(--text-muted)]">Best day for homework · Grade 11 English · synthetic class · the teacher portal</p>
             </Rise>
           </div>
         </section>
@@ -121,7 +124,7 @@ export function HowItWorks() {
         </section>
 
         {/* guardrails */}
-        <section id="guards" aria-labelledby="guards-title" className="scroll-mt-[5rem] mk-band relative isolate overflow-hidden bg-[var(--deep)] px-[1.5rem] py-[6rem] text-white sm:px-[2.5rem]">
+        <section id="guards" aria-labelledby="guards-title" className="scroll-mt-[5rem] mk-band is-ink relative isolate overflow-hidden bg-[var(--deep)] px-[1.5rem] py-[6rem] text-white sm:px-[2.5rem]">
           <SectionHead tone="dark" eyebrow="Safe by design" lines={['Eight', 'guardrails']} note="In the code, not in a policy document." />
           <div className="mt-[3.5rem] grid gap-[1.25rem] md:grid-cols-2 xl:grid-cols-4">
             {GUARDRAILS.map(([t, d], i) => (
@@ -151,8 +154,7 @@ export function HowItWorks() {
           </div>
           <p className="mt-[3rem] text-[0.8125rem] uppercase tracking-[0.1em] text-[var(--text-muted)]">Demo build: all students and teachers are fictional. Microsoft 365 sign-in is simulated. Proposed Grade 11 pilot at a Dubai secondary school; the school in the demo is fictional.</p>
         </section>
-      </main>
-      <Footer />
+      </div>
     </MarketingShell>
   );
 }

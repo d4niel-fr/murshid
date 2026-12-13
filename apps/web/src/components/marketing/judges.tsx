@@ -1,6 +1,6 @@
 'use client';
 
-import { Footer, MarketingShell, Pill, Eyebrow } from '@/components/marketing/chrome';
+import { MarketingShell, Pill, Eyebrow } from '@/components/marketing/chrome';
 import { PageHero, SectionHead } from '@/components/marketing/page-hero';
 import { useApp } from '@/components/providers/app-provider';
 import { ADMIN_DEMO_URL, TEACHER_DEMO_URL, openStudent } from '@/lib/demo';
@@ -56,7 +56,7 @@ export function JudgesView() {
   ];
   return (
     <MarketingShell>
-      <main>
+      <div className="mk-page">
         <PageHero eyebrow={tx('For judges', 'للحكّام')} lines={[tx('Try Murshid', 'جرّب مرشد'), tx('in two minutes', 'في دقيقتين')]}
           intro={tx('No sign-up and nothing to install. Pick a seat below and follow the steps. Every student, teacher and school in the demo is fictional.', 'بلا تسجيل وبلا تثبيت. اختر مقعداً أدناه واتبع الخطوات. كل الطلاب والمعلمين والمدارس في العرض وهميون.')}
           aside={<Pill variant="light" onClick={() => openStudent()} testid="judges-start">{tx('Start as Ahamed', 'ابدأ كأحمد')}</Pill>} />
@@ -114,8 +114,7 @@ export function JudgesView() {
             </div>
           </div>
         </section>
-      </main>
-      <Footer />
+      </div>
     </MarketingShell>
   );
 }

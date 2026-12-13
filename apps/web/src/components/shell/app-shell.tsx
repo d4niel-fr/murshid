@@ -9,7 +9,7 @@ import { BackToTop } from '@/components/shared/page-aids';
 import { useApp } from '@/components/providers/app-provider';
 import { DialogContent } from '@/components/ui/dialog';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { MurshidMark } from './icons';
+import { MyMascot } from '@/components/mascot/my-mascot';
 import { ShortcutsDialog, useShortcuts } from './shortcuts';
 import { NavList, Sidebar } from './sidebar';
 import { SmartSearch } from './smart-search';
@@ -58,7 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </div>
       <D.Root open={drawer} onOpenChange={setDrawer}>
-        <DialogContent side="start" title={<span className="flex items-center gap-2.5 text-[0.9375rem] font-medium uppercase tracking-[0.2em]"><MurshidMark tone="light" className="size-8" />{t('app.name')}</span>} className="on-deep flex flex-col">
+        <DialogContent side="start" title={<span className="flex items-center gap-2.5 text-[0.9375rem] font-medium uppercase tracking-[0.2em]"><MyMascot size={32} track={false} grounded={false} />{t('app.name')}</span>} className="on-deep flex flex-col">
           <Suspense fallback={null}>
             <NavList labels="always" layoutId="drawer-active" onNavigate={() => setDrawer(false)} />
           </Suspense>

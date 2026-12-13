@@ -25,6 +25,7 @@ import { createChatEngine, type ChatEngine } from './v1/chat';
 import { registerStudy } from './v1/study';
 import { registerLive } from './v1/live';
 import { registerSync } from './v1/sync';
+import { registerMascot } from './v1/mascot';
 import { HealthStore } from './health/store';
 import { registerHealth } from './health/routes';
 import { healthFromEnv } from './health/providers';
@@ -88,7 +89,7 @@ export function buildApi(opts: CreateAppOptions = {}) {
   app.use('*', cors({
     // only listed origins (the apps themselves are same-origin); anything else gets no CORS header at all
     origin: (origin) => (origin && allowed.has(origin) ? origin : null),
-    allowHeaders: ['authorization', 'content-type', 'accept', 'last-event-id', 'x-dev-user', 'x-dev-user-id', 'x-dev-role', 'x-dev-email', 'x-dev-school-id', 'x-inbox-secret', 'x-admin-passcode', 'idempotency-key', 'x-request-id', 'x-live-host', 'x-child', 'cf-turnstile-response'],
+    allowHeaders: ['authorization', 'content-type', 'accept', 'last-event-id', 'x-dev-user', 'x-dev-user-id', 'x-dev-role', 'x-dev-email', 'x-dev-school-id', 'x-murshid-device', 'x-inbox-secret', 'x-admin-passcode', 'idempotency-key', 'x-request-id', 'x-live-host', 'x-child', 'cf-turnstile-response'],
     allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     exposeHeaders: ['x-request-id', 'retry-after', 'ratelimit-limit', 'ratelimit-remaining', 'ratelimit-reset', 'idempotent-replayed'],
     maxAge: 600,
@@ -213,6 +214,7 @@ export function buildApi(opts: CreateAppOptions = {}) {
   registerStudy(api, store, engine);
   registerLive(api, persistent ? backend : null);
   registerSync(api, persistent ? backend : null);
+  registerMascot(api, persistent ? backend : null);
   registerHealth(api, health, { view: (c) => demoView(c, store), cfg: healthFromEnv(env, deps.config.authMode === 'dev'), fetch: opts.healthFetch, demo: demoExtras });
   registerNotifications(api, hub, schools, store, env);
   registerIntegrations(api, env, () => ({ state: persistent ? backend.name : 'memory', files: schools.classroom.blobs.name, chat: engine.provider?.name ?? null, authMode: deps.config.authMode }));

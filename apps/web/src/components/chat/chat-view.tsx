@@ -10,7 +10,7 @@ import { ArrowDown, ArrowUp, Check, Copy, Mic, RotateCcw, Square, SquarePen, Thu
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useApp } from '@/components/providers/app-provider';
 import { suggestionChips } from '@/components/dashboard/widgets';
-import { MurshidMark } from '@/components/shell/icons';
+import { MyMascot } from '@/components/mascot/my-mascot';
 import { Button } from '@/components/ui/button';
 import { iconSwap, messageIn, pressable, spring, stagger, fadeUp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -187,7 +187,7 @@ function AssistantMessage() {
   const { toast, tx } = useApp();
   return (
     <MessagePrimitive.Root className="group/msg flex gap-3">
-      <MurshidMark className="mt-0.5 size-7 shrink-0" />
+      <MyMascot size={28} track={false} grounded={false} className="mt-0.5 shrink-0" />
       <motion.div {...messageIn} className="flex min-w-0 flex-1 flex-col gap-3">
         <MessagePrimitive.Parts components={{ Text: TextPart, Empty: Thinking, tools }} unstable_showEmptyOnNonTextEnd={false} />
         <ActionBarPrimitive.Root hideWhenRunning autohide="not-last" className="-ms-1.5 flex gap-0.5 opacity-100 transition-opacity data-[floating]:opacity-0 group-hover/msg:data-[floating]:opacity-100">
@@ -371,7 +371,7 @@ function ChatInner({ runtime }: { runtime: AssistantRuntime }) {
     <div className="fill-view relative flex flex-col">
       {count > 0 && (
         <div className="flex h-14 shrink-0 items-center justify-between gap-2 px-3 sm:px-4 md:px-8 [@media(max-height:560px)]:h-12">
-          <span className="flex shrink-0 items-center gap-2 text-sm font-medium"><MurshidMark className="size-6" /><span className="hidden sm:inline">{t('chat.title')}</span></span>
+          <span className="flex shrink-0 items-center gap-2 text-sm font-medium"><MyMascot size={24} track={false} grounded={false} /><span className="hidden sm:inline">{t('chat.title')}</span></span>
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2"><PersonaToggle compact onSwitch={() => runtime.thread.reset()} /><CompanionToggles compact /></div>
           <Button variant="ghost" size="sm" onClick={() => runtime.thread.reset()}><SquarePen /><span className="hidden sm:inline">{t('chat.new')}</span><span className="sr-only sm:hidden">{t('chat.new')}</span></Button>
         </div>
@@ -384,7 +384,7 @@ function ChatInner({ runtime }: { runtime: AssistantRuntime }) {
       {count === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-6 px-4 pb-[12vh]">
           <motion.div initial="hidden" animate="show" variants={fadeUp} className="flex flex-col items-center gap-4 text-center">
-            {prefs.companion ? <CompanionStage runtime={runtime} /> : <MurshidMark className="size-12" />}
+            {prefs.companion ? <CompanionStage runtime={runtime} /> : <MyMascot size={56} mood="happy" grounded={false} />}
             <h1 className={cn('display text-[2rem] sm:text-[2.5rem]', prefs.companion && 'sr-only')}>{tx(`What should we work on, ${name}?`, `على ماذا نعمل اليوم يا ${name}؟`)}</h1>
             {!prefs.companion && <p className="text-sm text-muted-foreground">{prefs.chatPersona === 'buddy' ? tx('Your AI study buddy: pep talks, study plans and bad puns.', 'رفيق دراستك بالذكاء الاصطناعي: تشجيع وخطط دراسة ونكات.') : t('chat.sub')}</p>}
           </motion.div>

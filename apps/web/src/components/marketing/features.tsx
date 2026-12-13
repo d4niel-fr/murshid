@@ -2,7 +2,8 @@
 
 import { useApp } from '@/components/providers/app-provider';
 import { Mascot } from '@/components/mascot/mascot';
-import { Pill, Shot } from '@/components/marketing/chrome';
+import { Pill } from '@/components/marketing/chrome';
+import { PlanChat } from '@/components/site/product';
 import { LongForm } from './long-form';
 
 const Li = ({ children }: { children: React.ReactNode }) => <li className="flex gap-[0.75rem]"><span className="mt-[0.7rem] size-1.5 shrink-0 rounded-full bg-[var(--brand)]" /><span>{children}</span></li>;
@@ -13,7 +14,9 @@ export function FeaturesView() {
     { id: 'plan', title: tx('A plan for the real week', 'خطة للأسبوع الحقيقي'), body: <>
       <p>{tx('A Grade 11 week has six subjects, homework from every teacher, tests, and often two sports. Murshid reads all of it: the timetable, the tests and deadlines, the training and fixtures. Ask in plain words (“plan my week around my mid-term and both sports”) and it writes study blocks and reminders straight into your planner, on the days that have room.', 'أسبوع الصف 11 فيه ست مواد وواجبات من كل معلم واختبارات وغالباً رياضتان. يقرأ مرشد كل ذلك: الجدول والاختبارات والمواعيد والتدريب والمباريات. اطلب بكلمات بسيطة («خطط أسبوعي حول اختبار منتصف الفصل ورياضتيّ») فيكتب فترات دراسة وتذكيرات في مخططك مباشرة، في الأيام التي فيها متسع.')}</p>
       <p className="mt-[1rem]">{tx('Under every reply, “How Murshid worked this out” lists the goal it understood, the steps it planned, the tools it used and exactly what it changed. Nothing is a black box.', 'تحت كل رد، يعرض «كيف توصّل مرشد إلى ذلك» الهدف الذي فهمه والخطوات التي خططها والأدوات التي استخدمها وما غيّره بالضبط. لا شيء غامض.')}</p>
-      <Shot src="/shots/m-chat.jpg" alt={tx('Ask Murshid planning a student’s week', '«اسأل مرشد» يخطط أسبوع طالب')} className="mt-[1.5rem] aspect-[16/10]" focus="50% 30%" />
+      <div className="site snip mt-[1.5rem]" role="img" aria-label={tx('Ask Murshid planning a student’s week', '«اسأل مرشد» يخطط أسبوع طالب')}>
+        <div className="ex__panel" dir="ltr"><PlanChat /></div>
+      </div>
     </> },
     { id: 'flashcards', title: tx('Flashcards that remember for you', 'بطاقات تتذكر عنك'), body: <>
       <p>{tx('Murshid’s flashcards use spaced repetition. After you answer a card you rate it: Again, Hard, Good or Easy. A card you struggled with comes back in ten minutes; one you knew well waits a few days, then a week, then longer. Each interval grows by how easy the card has been for you, so your revision time goes to the cards you are about to forget.', 'تستخدم بطاقات مرشد التكرار المتباعد. بعد الإجابة تقيّم البطاقة: مجدداً أو صعبة أو جيدة أو سهلة. البطاقة الصعبة تعود بعد عشر دقائق، والتي تعرفها جيداً تنتظر أياماً ثم أسبوعاً ثم أطول. تكبر كل فترة بقدر سهولة البطاقة عليك، فيذهب وقت المراجعة إلى البطاقات التي أوشكت أن تنساها.')}</p>

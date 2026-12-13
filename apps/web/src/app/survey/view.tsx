@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { SURVEYS, type SurveyQuestion, type SurveyVersion } from '@murshid/survey';
-import { Footer, MarketingShell, Panel } from '@/components/marketing/chrome';
+import { MarketingShell, Panel } from '@/components/marketing/chrome';
 import { Rise } from '@/components/marketing/motion';
 import { PageHero } from '@/components/marketing/page-hero';
 import { API_BASE } from '@/lib/api';
@@ -80,7 +80,7 @@ export default function SurveyPage() {
 
   return (
     <MarketingShell>
-      <main>
+      <div className="mk-page">
         <PageHero eyebrow="Anonymous · 2–3 minutes · no names" lines={state === 'done' ? ['Thank', 'you'] : ['Help shape', 'Murshid']}
           intro={state === 'done' ? 'Your answers help us build something that actually makes the school week easier.' : <>Murshid is a student project for the Dubai Chamber “Create AI Agents” championship: one plan for every class, assignment, test and activity. We’d love a few minutes of honest answers.</>} />
         <section className="px-[1.5rem] py-[5rem] text-[var(--text)] sm:px-[2.5rem]">
@@ -126,8 +126,7 @@ export default function SurveyPage() {
             )}
           </div>
         </section>
-      </main>
-      <Footer />
+      </div>
     </MarketingShell>
   );
 }

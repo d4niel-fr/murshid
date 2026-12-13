@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useId, useMemo, useRef } from 'react';
 import { useReducedMotion } from 'motion/react';
-import type { MascotColor, MascotFace, MascotGlow, MascotShape } from '@/lib/prefs';
+import type { MascotAura, MascotColor, MascotFace, MascotGlow, MascotShape } from '@/lib/prefs';
 import { cn } from '@/lib/utils';
 import { bodyPath, distance, eyePaths, mix, moodPose, readableEyes, type BotMood, type Pose } from './bot-face';
 
@@ -27,6 +27,12 @@ export const MASCOT_GLOW: Record<Exclude<MascotGlow, 'auto'>, string> = { ink: '
 /** The eye colour actually drawn: the chosen one when it stands out on the body, else ink or white. */
 export function eyeColour(glow: MascotGlow, body: string): string {
   return readableEyes(glow === 'auto' ? MASCOT_GLOW.ink : (MASCOT_GLOW[glow] ?? MASCOT_GLOW.ink), body);
+}
+
+/** The neon edge: the eye colour when it is a bright one, else the brand lime (blue on a lime body). */
+export function neonColour(glow: MascotGlow, body: string): string {
+  if (glow === 'sky' || glow === 'white') return MASCOT_GLOW[glow];
+  return body.toLowerCase() === MASCOT_FILL.lime ? '#5a84ec' : MASCOT_GLOW.lime;
 }
 
 const CX = 60; const CY = 56; const R = 44;
@@ -54,9 +60,11 @@ function follow(el: Element, look: Look) {
 }
 
 function MascotImpl({
-  size = 96, mood = 'idle', shape = 'orb', face = 'tall', color = 'graphite', glow = 'lime', track = true, grounded = true, className, label,
+  size = 96, mood = 'idle', shape = 'orb', face = 'tall', color = 'graphite', glow = 'lime', aura = 'none', track = true, grounded = true, className, label,
 }: {
   size?: number; mood?: Mood; shape?: MascotShape; face?: MascotFace; color?: MascotColor; glow?: MascotGlow;
+  /** the light around the bot */
+  aura?: MascotAura;
   /** eyes and head follow the pointer */
   track?: boolean;
   /** a faint contact shadow underneath */
@@ -69,6 +77,7 @@ function MascotImpl({
   const eye0 = useRef<SVGPathElement>(null); const eye1 = useRef<SVGPathElement>(null);
   const base = MASCOT_FILL[color] ?? MASCOT_FILL.royal;
   const ink = eyeColour(glow, base);
+  const neon = neonColour(glow, base);
   const body = useMemo(() => bodyPath(shape, CX, CY, R), [shape]);
   const first = useMemo(() => eyePaths(moodPose(mood, face), CX, CY, R), [mood, face]);
 
@@ -126,8 +135,20 @@ function MascotImpl({
           <ellipse cx="60" cy="109" rx="30" ry="4.5" fill={`url(#${g('ground')})`} />
         </>
       )}
+      {aura !== 'none' && (
+        <>
+          <defs>
+            <filter id={g('aura')} x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation={aura === 'neon' ? 7 : 9} />
+            </filter>
+          </defs>
+          <path d={body} fill={aura === 'neon' ? neon : base} opacity={aura === 'neon' ? 0.7 : 0.5} filter={`url(#${g('aura')})`}
+            className={cn('mascot-aura', aura === 'neon' && !reduce && 'mascot-aura--pulse')} />
+        </>
+      )}
       <g className="mascot-body">
         <path d={body} fill={base} />
+        {aura === 'neon' && <path d={body} fill="none" stroke={neon} strokeWidth="2.5" className="mascot-neon" />}
         {/* a faint edge so dark bodies still read on the dark theme (transparent in light) */}
         <path d={body} fill="none" className="mascot-rim" strokeWidth="1" />
         <g fill={ink}>

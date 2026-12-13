@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { billing, price, useBilling } from '@/lib/billing';
 import { ApiError, newIdempotencyKey } from '@/lib/http';
 import { cancelPlan } from '@/lib/school-api';
-import { DEFAULT_MASCOT, MASCOT_COLORS, MASCOT_FACES, MASCOT_GLOWS, MASCOT_SHAPES, type MascotColor, type MascotFace, type MascotGlow, type MascotShape, type TextSize } from '@/lib/prefs';
+import { DEFAULT_MASCOT, MASCOT_AURAS, MASCOT_COLORS, MASCOT_FACES, MASCOT_GLOWS, MASCOT_SHAPES, type MascotAura, type MascotColor, type MascotFace, type MascotGlow, type MascotShape, type TextSize } from '@/lib/prefs';
 import { eyeColour, MASCOT_FILL } from '@/components/mascot/mascot';
 import { cn } from '@/lib/utils';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -267,6 +267,8 @@ function MascotCard() {
   const FACE: Record<MascotFace, string> = { tall: tx('Tall', 'طويلة'), round: tx('Round', 'دائرية'), wide: tx('Wide', 'عريضة'), mono: tx('Single', 'واحدة') };
   const COL: Record<MascotColor, string> = { royal: tx('Murshid blue', 'أزرق مرشد'), navy: tx('Navy', 'كحلي'), sky: tx('Sky', 'سماوي'), teal: tx('Teal', 'تركوازي'), violet: tx('Violet', 'بنفسجي'), coral: tx('Coral', 'مرجاني'), lime: tx('Lime', 'ليموني'), graphite: tx('Graphite', 'رمادي داكن') };
   const GLOW: Record<MascotGlow, string> = { auto: tx('Auto', 'تلقائي'), ink: tx('Ink', 'حبر'), white: tx('White', 'أبيض'), sky: tx('Ice blue', 'أزرق ثلجي'), lime: tx('Lime', 'ليموني') };
+  const AURA: Record<MascotAura, string> = { none: tx('None', 'بدون'), soft: tx('Soft', 'ناعم'), neon: tx('Neon', 'نيون') };
+  const aura = m.aura ?? 'none';
   const label = 'mb-2 block text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-muted-foreground rtl:tracking-normal';
   const swatch = (on: boolean) => cn('size-10 rounded-full ring-offset-2 ring-offset-[var(--surface)] transition-shadow duration-150 hover:ring-2 hover:ring-[var(--border)] active:scale-[0.95] sm:size-9', on && 'ring-2 ring-[var(--text)]');
   const tile = (on: boolean) => cn('flex min-w-0 flex-col items-center gap-1 rounded-2xl border px-1 py-2 text-[0.75rem] font-medium transition-colors active:scale-[0.98]', on ? 'border-[var(--deep)] bg-[color-mix(in_oklab,var(--deep)_6%,transparent)] text-foreground' : 'border-[var(--border)] text-muted-foreground hover:bg-surface');
@@ -274,7 +276,7 @@ function MascotCard() {
     <Card id="mascot" className="col-span-12 scroll-mt-24 lg:col-span-6">
       <CardHeader title={tx('Your Murshid', 'مرشد الخاص بك')} icon={<Smile />} />
       <div className="flex flex-col items-center gap-5">
-        <div className="grid h-44 w-full max-w-[20rem] shrink-0 place-items-center rounded-[28px] bg-surface"><Mascot size={140} shape={m.shape} face={m.face} color={m.color} glow={m.glow} mood="happy" /></div>
+        <div className="grid h-44 w-full max-w-[20rem] shrink-0 place-items-center rounded-[28px] bg-surface"><Mascot size={140} shape={m.shape} face={m.face} color={m.color} glow={m.glow} aura={aura} mood="happy" /></div>
         <div className="flex w-full min-w-0 flex-col gap-4">
           <div>
             <p className={label}>{tx('Shape', 'الشكل')}</p>
@@ -312,6 +314,17 @@ function MascotCard() {
               </button>)}
             </div>
           </div>
+          <div>
+            <p className={label}>{tx('Glow', 'التوهّج')}</p>
+            <div role="radiogroup" aria-label={tx('Glow', 'التوهّج')} className="grid grid-cols-3 gap-2">
+              {MASCOT_AURAS.map((k) => (
+                <button key={k} type="button" role="radio" aria-checked={aura === k} onClick={() => set({ aura: k })} className={tile(aura === k)}>
+                  <span aria-hidden className="grid size-11 place-items-center"><Mascot size={36} shape={m.shape} face={m.face} color={m.color} glow={m.glow} aura={k} track={false} grounded={false} /></span>{AURA[k]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="text-[0.75rem] text-muted-foreground">{tx('Saved to your account: your Murshid looks the same on every device and everywhere in the app.', 'يُحفظ في حسابك: يظهر مرشد بالشكل نفسه على كل أجهزتك وفي كل مكان في التطبيق.')}</p>
         </div>
       </div>
       <div className="mt-4">

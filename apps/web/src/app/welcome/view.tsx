@@ -7,7 +7,7 @@ import { ArrowLeft, Building2, CheckCircle2, ChevronRight, GraduationCap, HeartH
 import { useState } from 'react';
 import { useApp } from '@/components/providers/app-provider';
 import { MicrosoftMark } from '@/components/shell/icons';
-import { Footer, MarketingShell, Panel } from '@/components/marketing/chrome';
+import { MarketingShell, Panel } from '@/components/marketing/chrome';
 import { PageHero } from '@/components/marketing/page-hero';
 import { Button } from '@/components/ui/button';
 import { getMsAccounts, onboard, startMs } from '@/lib/school-api';
@@ -59,7 +59,7 @@ export default function WelcomePage() {
 
   return (
     <MarketingShell>
-      <main>
+      <div className="mk-page">
         <PageHero eyebrow="Get started · demo, no payment taken" lines={['Get', 'Murshid']}
           intro="One plan for every class, test, assignment and activity. How are you getting it? Family accounts and school accounts never share data." />
         <section className="px-[1.5rem] py-[5rem] text-[var(--text)] sm:px-[2.5rem]">
@@ -165,8 +165,7 @@ export default function WelcomePage() {
           )}
         </AnimatePresence>
         </section>
-      </main>
-      <Footer />
+      </div>
     </MarketingShell>
   );
 }

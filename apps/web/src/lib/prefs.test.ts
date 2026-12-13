@@ -9,19 +9,21 @@ const raw = (mascot: unknown) => serializePrefs({ ...parsePrefs(null), mascot } 
 describe('mascot prefs', () => {
   it('defaults to a flat ink orb with lime eyes, called Murshid', () => {
     expect(parsePrefs(null).mascot).toEqual(DEFAULT_MASCOT);
-    expect(DEFAULT_MASCOT).toEqual({ shape: 'orb', face: 'tall', color: 'graphite', glow: 'lime', v: 2 });
+    expect(DEFAULT_MASCOT).toEqual({ shape: 'orb', face: 'tall', color: 'graphite', glow: 'lime', aura: 'none', v: 2 });
     expect(MASCOT_NAME).toEqual({ en: 'Murshid', ar: 'مرشد' });
   });
   it('keeps every choice the bot still has', () => {
-    expect(parsePrefs(raw({ shape: 'capsule', face: 'mono', color: 'graphite', glow: 'lime' })).mascot).toEqual({ shape: 'capsule', face: 'mono', color: 'graphite', glow: 'lime', v: 2 });
-    expect(parsePrefs(raw({ shape: 'cube', face: 'tall', color: 'navy', glow: 'white', v: 2 })).mascot).toEqual({ shape: 'cube', face: 'tall', color: 'navy', glow: 'white', v: 2 });
+    expect(parsePrefs(raw({ shape: 'capsule', face: 'mono', color: 'graphite', glow: 'lime' })).mascot).toEqual({ shape: 'capsule', face: 'mono', color: 'graphite', glow: 'lime', aura: 'none', v: 2 });
+    expect(parsePrefs(raw({ shape: 'cube', face: 'tall', color: 'navy', glow: 'white', v: 2 })).mascot).toEqual({ shape: 'cube', face: 'tall', color: 'navy', glow: 'white', aura: 'none', v: 2 });
+    expect(parsePrefs(raw({ shape: 'orb', face: 'tall', color: 'teal', glow: 'sky', aura: 'neon', v: 2 })).mascot?.aura).toBe('neon');
+    expect(parsePrefs(raw({ shape: 'orb', face: 'tall', color: 'teal', glow: 'sky', aura: 'disco', v: 2 })).mascot?.aura).toBe('none');
   });
   it('moves bots saved with the old default white eyes to the new automatic eyes', () => {
-    expect(parsePrefs(raw({ shape: 'pebble', face: 'round', color: 'coral', glow: 'white' })).mascot).toEqual({ shape: 'pebble', face: 'round', color: 'coral', glow: 'auto', v: 2 });
+    expect(parsePrefs(raw({ shape: 'pebble', face: 'round', color: 'coral', glow: 'white' })).mascot).toEqual({ shape: 'pebble', face: 'round', color: 'coral', glow: 'auto', aura: 'none', v: 2 });
   });
   it('carries older looks over where they still exist, and drops the rest', () => {
     // star shape, mint eyes and accessories are gone; the colour stays
-    expect(parsePrefs(raw({ shape: 'star', face: 'round', color: 'teal', glow: 'mint', accessory: 'antenna' })).mascot).toEqual({ shape: 'orb', face: 'round', color: 'teal', glow: DEFAULT_MASCOT.glow, v: 2 });
+    expect(parsePrefs(raw({ shape: 'star', face: 'round', color: 'teal', glow: 'mint', accessory: 'antenna' })).mascot).toEqual({ shape: 'orb', face: 'round', color: 'teal', glow: DEFAULT_MASCOT.glow, aura: 'none', v: 2 });
     expect(parsePrefs(raw({ kind: 'guide', skin: 'deep', hair: 'curly', name: 'Rashid' })).mascot).toEqual(DEFAULT_MASCOT);
   });
 });

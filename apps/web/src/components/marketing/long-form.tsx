@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Footer, MarketingShell } from '@/components/marketing/chrome';
+import { MarketingShell } from '@/components/marketing/chrome';
 import { PageHero } from '@/components/marketing/page-hero';
 import { PrintButton, ShareButton } from '@/components/shared/actions';
 import { ReadingTime, Toc, useReadingTime } from '@/components/shared/page-aids';
@@ -13,7 +13,7 @@ export function LongForm({ eyebrow, lines, intro, sections, updated, after }: { 
   const minutes = useReadingTime('#article');
   return (
     <MarketingShell>
-      <main>
+      <div className="mk-page">
         <PageHero eyebrow={eyebrow} lines={lines} intro={intro}
           aside={<div className="flex flex-wrap items-center gap-[0.5rem] lg:justify-end">{minutes && <span className="me-[0.5rem] text-white/70 [&_*]:!text-white/70"><ReadingTime minutes={minutes} /></span>}<ShareButton tone="glass" /><PrintButton tone="glass" /></div>} />
         <div className="grid gap-[3rem] px-[1.5rem] py-[4rem] sm:px-[2.5rem] lg:grid-cols-[15rem_1fr]">
@@ -29,8 +29,7 @@ export function LongForm({ eyebrow, lines, intro, sections, updated, after }: { 
             {after}
           </article>
         </div>
-      </main>
-      <Footer />
+      </div>
     </MarketingShell>
   );
 }
