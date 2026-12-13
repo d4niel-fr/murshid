@@ -132,7 +132,7 @@ export function Reader({ text, title, onClose }: { text: string; title?: string;
               <p className="mb-1.5 mt-4 text-xs text-muted-foreground">{tx('Font', 'الخط')}</p>
               <div className="grid grid-cols-3 gap-1.5">{(Object.keys(FONTS) as ReaderPrefs['font'][]).map((f) => <button key={f} onClick={() => practice.setReader({ font: f })} aria-pressed={p.font === f} className={cn('h-10 rounded-[12px] text-xs', p.font === f ? 'bg-[var(--deep)] text-white' : 'bg-surface')} style={{ fontFamily: FONTS[f].family }}>{locale === 'ar' ? FONTS[f].ar : FONTS[f].en}</button>)}</div>
               <p className="mb-1.5 mt-4 text-xs text-muted-foreground">{tx('Colours', 'الألوان')}</p>
-              <div className="grid grid-cols-4 gap-1.5">{(Object.keys(THEMES) as ReaderPrefs['theme'][]).map((k) => <button key={k} onClick={() => practice.setReader({ theme: k })} aria-pressed={p.theme === k} className={cn('h-10 rounded-[12px] border text-xs', p.theme === k ? 'border-[var(--deep)] ring-2 ring-[var(--brand-light)]' : 'border-border')} style={{ background: THEMES[k].bg, color: THEMES[k].fg }}>{locale === 'ar' ? THEMES[k].ar : THEMES[k].en}</button>)}</div>
+              <div className="grid grid-cols-4 gap-1.5">{(Object.keys(THEMES) as ReaderPrefs['theme'][]).map((k) => <button key={k} onClick={() => practice.setReader({ theme: k })} aria-pressed={p.theme === k} className={cn('h-10 rounded-[12px] border text-xs', p.theme === k ? 'border-[var(--deep)] ring-2 ring-[var(--text)]' : 'border-border')} style={{ background: THEMES[k].bg, color: THEMES[k].fg }}>{locale === 'ar' ? THEMES[k].ar : THEMES[k].en}</button>)}</div>
               {voices.length > 1 && (
                 <label className="mt-4 block text-xs text-muted-foreground">{tx('Voice', 'الصوت')}
                   <select value={voice} onChange={(e) => setVoice(e.target.value)} className="mt-1 h-10 w-full rounded-full border border-border bg-transparent px-3 text-sm text-foreground">
@@ -150,7 +150,7 @@ export function Reader({ text, title, onClose }: { text: string; title?: string;
       <div ref={box} tabIndex={0} dir={rtl ? 'rtl' : 'ltr'} lang={rtl ? 'ar' : 'en'}
         onPointerMove={(e) => { if (p.focus && state !== 'playing') { const r = box.current!.getBoundingClientRect(); setRulerY(e.clientY - r.top); } }}
         onKeyDown={(e) => { if (!p.focus) return; if (e.key === 'ArrowDown') { e.preventDefault(); setRulerY((y) => y + lineH); } if (e.key === 'ArrowUp') { e.preventDefault(); setRulerY((y) => Math.max(0, y - lineH)); } }}
-        className="relative overflow-hidden rounded-[var(--radius-lg)] px-5 py-8 outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-light)] sm:px-10 sm:py-12"
+        className="relative overflow-hidden rounded-[var(--radius-lg)] px-5 py-8 outline-none focus-visible:ring-2 focus-visible:ring-[var(--text)] sm:px-10 sm:py-12"
         style={{ background: t.bg, color: t.fg, fontFamily: FONTS[p.font].family, fontSize: p.size, lineHeight: p.spacing, letterSpacing: `${p.letter}em`, wordSpacing: p.font === 'wide' ? '0.16em' : undefined }}>
         <div className="mx-auto max-w-[68ch]">
           {title && <h2 className="mb-[0.8em] font-semibold" style={{ fontSize: '1.25em', lineHeight: 1.3 }}>{title}</h2>}

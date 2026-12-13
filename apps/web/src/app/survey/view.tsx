@@ -48,7 +48,7 @@ function Question({ q, n, value, onChange }: { q: SurveyQuestion; n: number; val
       )}
       {q.kind === 'text' && (
         <textarea value={typeof value === 'string' ? value : ''} onChange={(e) => onChange(e.target.value)} maxLength={500} rows={3}
-          placeholder="Please don't include names or contact details." className="mt-4 w-full rounded-[1rem] border border-[var(--border)] bg-white p-4 text-[1rem] outline-none focus:border-[var(--brand-light)]" />
+          placeholder="Please don't include names or contact details." className="mt-4 w-full rounded-[1rem] border border-[var(--border)] bg-white p-4 text-[1rem] outline-none focus:border-[var(--text)]" />
       )}
       </div>
     </fieldset>

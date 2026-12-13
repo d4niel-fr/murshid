@@ -50,7 +50,7 @@ function Week({ d }: { d: Timetable }) {
       <div className="lg:hidden">
         <div role="tablist" aria-label={tx('Day', 'اليوم')} className="mb-3 grid grid-cols-5 gap-1.5">
           {[1, 2, 3, 4, 5].map((i) => (
-            <button key={i} role="tab" aria-selected={day === i} onClick={() => setDay(i)} className={cn('h-11 rounded-full text-sm font-medium', day === i ? 'bg-[var(--deep)] text-white' : 'bg-surface text-muted-foreground', i === d.today && day !== i && 'ring-1 ring-[var(--brand-light)]')}>{dn(i)}</button>
+            <button key={i} role="tab" aria-selected={day === i} onClick={() => setDay(i)} className={cn('h-11 rounded-full text-sm font-medium', day === i ? 'bg-[var(--deep)] text-white' : 'bg-surface text-muted-foreground', i === d.today && day !== i && 'ring-1 ring-[var(--text)]')}>{dn(i)}</button>
           ))}
         </div>
         <ul className="grid gap-2">

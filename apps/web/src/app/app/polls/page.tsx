@@ -56,7 +56,7 @@ function PollCard({ p, onChange }: { p: Poll; onChange: (p: Poll) => void }) {
       {p.kind === 'exit' ? (
         editing && p.open ? (
           <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="mt-4">
-            <textarea dir="auto" rows={3} maxLength={600} required value={text} onChange={(e) => setText(e.target.value)} placeholder={tx('Your answer…', 'إجابتك…')} className="w-full rounded-[18px] border border-border bg-transparent px-4 py-3 text-[0.9375rem] outline-none focus:border-[var(--brand-light)]" />
+            <textarea dir="auto" rows={3} maxLength={600} required value={text} onChange={(e) => setText(e.target.value)} placeholder={tx('Your answer…', 'إجابتك…')} className="w-full rounded-[18px] border border-border bg-transparent px-4 py-3 text-[0.9375rem] outline-none focus:border-[var(--text)]" />
             <Button type="submit" size="sm" className="mt-2" disabled={busy || !text.trim()}>{tx('Send', 'أرسل')}</Button>
           </form>
         ) : p.mine ? <p dir="auto" className="mt-3 flex gap-2 rounded-[18px] bg-surface px-4 py-3 text-sm"><MessageSquareText className="mt-0.5 size-4 shrink-0 text-muted-foreground" />{p.mine.text}</p> : null

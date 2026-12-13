@@ -418,8 +418,8 @@ export function NotebookEditor({ id }: { id: string }) {
         {editText && (
           <textarea autoFocus dir="auto" value={editText.text} onChange={(e) => setEditText({ ...editText, text: e.target.value })} onBlur={saveText}
             onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); saveText(); } }} aria-label={tx('Text box', 'مربع نص')} placeholder={tx('Type…', 'اكتب…')}
-            className="absolute z-10 resize-none overflow-hidden bg-transparent font-medium leading-[1.3] outline-none ring-2 ring-[var(--brand-light)]"
-            style={{ left: (editText.x - 4) * scale.current, top: (editText.y - editText.size) * scale.current, fontSize: editText.size * scale.current, color: editText.color, width: Math.max(220, (PAGE_W - editText.x - 20) * scale.current * 0.9), height: (editText.text.split('\n').length + 1) * editText.size * 1.3 * scale.current, fontFamily: 'Onest, system-ui, sans-serif' }} />
+            className="absolute z-10 resize-none overflow-hidden bg-transparent font-medium leading-[1.3] outline-none ring-2 ring-[var(--text)]"
+            style={{ left: (editText.x - 4) * scale.current, top: (editText.y - editText.size) * scale.current, fontSize: editText.size * scale.current, color: editText.color, width: Math.max(220, (PAGE_W - editText.x - 20) * scale.current * 0.9), height: (editText.text.split('\n').length + 1) * editText.size * 1.3 * scale.current, fontFamily: '"Mona Sans Variable", system-ui, sans-serif' }} />
         )}
         <canvas ref={live} className="absolute inset-0 select-none" style={{ touchAction: penOnly ? 'pan-x pan-y' : 'none', cursor: tool === 'eraser' ? 'cell' : tool === 'text' ? 'text' : tool === 'lasso' ? 'default' : 'crosshair' }}
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}

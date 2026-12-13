@@ -71,7 +71,7 @@ export function drawTexts(ctx: CanvasRenderingContext2D, texts: NoteText[] | und
   if (!texts?.length) return;
   ctx.save(); ctx.textBaseline = 'alphabetic';
   for (const t of texts) {
-    ctx.fillStyle = t.color; ctx.font = `500 ${t.size}px Onest, system-ui, sans-serif`;
+    ctx.fillStyle = t.color; ctx.font = `500 ${t.size}px "Mona Sans Variable", system-ui, sans-serif`;
     t.text.split('\n').forEach((line, i) => ctx.fillText(line, t.x, t.y + i * t.size * 1.3));
   }
   ctx.restore();
@@ -83,7 +83,7 @@ export function textBounds(t: NoteText): { x: number; y: number; w: number; h: n
   measurer ??= typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
   const lines = t.text.split('\n');
   let w = Math.max(...lines.map((l) => l.length), 1) * t.size * 0.56;
-  if (measurer) { measurer.font = `500 ${t.size}px Onest, system-ui, sans-serif`; w = Math.max(...lines.map((l) => measurer!.measureText(l).width), t.size); }
+  if (measurer) { measurer.font = `500 ${t.size}px "Mona Sans Variable", system-ui, sans-serif`; w = Math.max(...lines.map((l) => measurer!.measureText(l).width), t.size); }
   return { x: t.x, y: t.y - t.size, w, h: (lines.length - 1) * t.size * 1.3 + t.size * 1.3 };
 }
 

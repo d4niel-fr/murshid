@@ -34,7 +34,7 @@ export function ArrowIcon({ className = 'size-4', flip = false }: { className?: 
 }
 
 const PILL = {
-  light: 'bg-white text-[var(--deep)] hover:bg-[var(--brand-light)] hover:text-white',
+  light: 'bg-white text-[var(--deep)] hover:bg-[var(--spark)] hover:text-[#12110e]',
   solid: 'bg-[var(--text)] text-white hover:bg-[var(--deep)]',
   outline: 'border border-current text-[var(--text)] hover:bg-[var(--text)] hover:text-white hover:border-[var(--text)]',
   glass: 'border border-white/15 bg-white/10 text-white backdrop-blur hover:bg-white/20',
@@ -106,7 +106,7 @@ export function WeekColumns({ days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 
 export function Brand({ className = '' }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-[0.5rem] ${className}`}>
-      <MurshidStar className="size-[1.25rem]" strokeWidth={1.8} />
+      <MurshidStar className="size-[1.25rem]" cutout />
       <span className="text-[1rem] font-medium uppercase leading-none tracking-[0.2em]">Murshid</span>
     </span>
   );
@@ -363,7 +363,7 @@ function Loader({ onReady }: { onReady: () => void }) {
     <motion.div role="status" aria-label={phase === 'run' ? 'Loading Murshid' : 'Loaded'} className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-[2rem] bg-[var(--deep)] text-white"
       initial={{ y: '0%' }} animate={{ y: phase === 'lift' ? '-105%' : '0%' }} transition={{ duration: reduce ? 0 : EXIT_MS / 1000, ease: EASE.inOutCubic }}>
       <motion.div className="flex items-center gap-[0.75rem]" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={spring(200, 22)}>
-        <MurshidStar className="size-[1.75rem]" strokeWidth={1.8} />
+        <MurshidStar className="size-[1.75rem]" cutout />
         <span className="text-[1.5rem] font-medium uppercase tracking-[0.2em]">Murshid</span>
       </motion.div>
       <div className="h-px w-[10rem] overflow-hidden rounded-full bg-white/20">
@@ -396,7 +396,7 @@ export function Footer() {
       </div>
       <div className="grid gap-[2.5rem] py-[3.5rem] md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="max-w-[20rem]">
-          <span className="inline-flex items-center gap-[0.5rem]"><MurshidStar className="size-[1.25rem]" strokeWidth={1.8} /><span className="text-[1.125rem] font-medium uppercase tracking-[0.2em]">Murshid</span></span>
+          <span className="inline-flex items-center gap-[0.5rem]"><MurshidStar className="size-[1.25rem]" cutout /><span className="text-[1.125rem] font-medium uppercase tracking-[0.2em]">Murshid</span></span>
           <p className="mt-[1rem] text-[0.875rem] leading-relaxed text-white/65">{tx('An AI agent that plans a UAE student’s school week and tells teachers who needs support, and why.', 'وكيل ذكاء اصطناعي يخطط أسبوع الطالب الدراسي في الإمارات ويخبر المعلمين من يحتاج إلى دعم ولماذا.')} <span lang="ar" className="font-[family-name:var(--font-arabic)]">مرشد</span> {tx('means guide.', 'تعني الدليل.')}</p>
           <p className="mt-[1.5rem] text-[0.875rem] text-white/60">{tx('Dubai · 2026', 'دبي · 2026')}</p>
         </div>

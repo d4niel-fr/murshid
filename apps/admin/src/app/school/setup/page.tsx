@@ -17,7 +17,7 @@ interface Setup {
   subjects: { id: string; name: string }[];
 }
 
-const input = 'h-10 w-full rounded-full border border-[var(--border)] bg-white px-4 text-sm outline-none focus:border-[var(--brand-light)]';
+const input = 'h-10 w-full rounded-full border border-[var(--border)] bg-white px-4 text-sm outline-none focus:border-[var(--text)]';
 
 export default function SchoolSetupPage() {
   const setup = useData<Setup>('/school/setup', 'staff');
@@ -73,7 +73,7 @@ export default function SchoolSetupPage() {
           <Card title={<span className="flex items-center gap-2"><Users className="size-4" />Students ({d.students.length})</span>}>
             <label htmlFor="roster" className="text-sm font-medium">Add students</label>
             <p className="mb-2 text-xs text-[var(--text-muted)]">One per line: name, school email, grade, section. You can paste straight from a spreadsheet.</p>
-            <textarea id="roster" rows={5} value={rosterText} onChange={(e) => setRosterText(e.target.value)} placeholder={'Lina Haddad, lina@school.ae, 9, 9A\nYousef Ali, yousef@school.ae, 9, 9A'} className="w-full rounded-[var(--radius)] border border-[var(--border)] bg-white p-3 font-mono text-[13px] outline-none focus:border-[var(--brand-light)]" dir="ltr" />
+            <textarea id="roster" rows={5} value={rosterText} onChange={(e) => setRosterText(e.target.value)} placeholder={'Lina Haddad, lina@school.ae, 9, 9A\nYousef Ali, yousef@school.ae, 9, 9A'} className="w-full rounded-[var(--radius)] border border-[var(--border)] bg-white p-3 font-mono text-[13px] outline-none focus:border-[var(--text)]" dir="ltr" />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-[var(--text-muted)]">{parsed.rows.length} ready{parsed.bad.length ? ` · line ${parsed.bad.slice(0, 5).join(', ')} need a grade` : ''}</span>
               <Button size="sm" disabled={!parsed.rows.length || busy === 'roster'} onClick={() => void run('roster', async () => { const r = await api<{ added: number; skipped: string[] }>('/school/roster', { method: 'POST', body: { students: parsed.rows }, as: 'staff' }); setRosterText(''); if (r.skipped.length) setError(`${r.added} added; ${r.skipped.length} were already on the list.`); })}><Upload className="size-3.5" />Add {parsed.rows.length || ''} students</Button>

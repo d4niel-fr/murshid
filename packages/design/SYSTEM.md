@@ -1,38 +1,40 @@
-# Murshid Navy — design system
+# Murshid Paper — design system
 
-One visual language for the three surfaces: the landing site (`apps/web/src/app/judges` and the other marketing pages), the student app (`apps/web/src/app/(app)`) and the teacher portal (`apps/admin`). Tokens live in `tokens.css`; Tailwind aliases in `bridge.css`.
+One visual language for the three surfaces: the landing site (`apps/web/src/components/site` and the other marketing pages), the student app (`apps/web/src/app/app`) and the teacher portal (`apps/admin`). Tokens live in `tokens.css`; Tailwind aliases in `bridge.css`.
 
-The feel: a white page, deep-navy blocks with rounded corners, soft grey cards without borders, royal-blue actions, and one typeface set confidently. Calm, editorial, premium. Not gamified (no condensed display type, no brackets, no cut corners) and not plain (navy blocks, big type, real depth from a single 3D mark).
+The feel: a warm paper page, ink blocks with rounded corners, light cards without borders, lime highlights, and editorial type: Instrument Serif in capitals for titles (italic for the key word), Mona Sans for everything you read and tap, Readex Pro for Arabic. Calm, modern and sleek. Not gamified and not brutalist (no heavy condensed sans). The mark is the Murshid bot: a solid round head with two capsule eyes.
 
 ## Tokens
 
 ### Colour
 | Token | Light | Use |
 |---|---|---|
-| `--deep` | `#0f2f63` | Navy blocks: sidebar, hero cards, stats bands, footer, loader |
-| `--brand` | `#2563c9` | Royal blue: primary actions on white, flagship band accent |
-| `--brand-light` | `#5790e6` | Accents on navy, focus ring |
-| `--teal` | `#0b6e97` | Secondary accent, default band accent |
-| `--spark` | `#c2e029` | Lime, tiny doses only: live dots, avatar stacks |
-| `--bg` | `#ffffff` | Page |
-| `--surface` | `#f4f5f7` | Cards (flat: no border, no shadow) |
-| `--surface-2` / `--field` / `--popover` | `#ffffff` | Wells and chips inside cards, inputs, menus and dialogs |
-| `--border` | `#e6e8ec` | Hairlines between rows |
-| `--text` / `--text-muted` / `--ghost` | `#0a0a0a` / `#666c79` / `#d7dae1` | Ink, muted text (4.8:1 on cards), oversized ghost words (decorative only) |
-| Status | `#1b7a50` / `#946207` / `#b23a31` | Success / warning / danger, each ≥ 4.5:1 on white and cards. Reserved: never a chart series; always with a label |
+| `--deep` | `#12110e` | Ink blocks: sidebar, hero cards, stats bands, footer, loader |
+| `--brand` | `#12110e` | Ink: primary actions on paper |
+| `--brand-light` | `#d4e43a` | Lime: accents on ink (never text on paper) |
+| `--teal` | `#2f737a` | Secondary accent, default band accent |
+| `--spark` | `#d4e43a` | Lime: highlights, live dots, the bot's eyes |
+| `--gold` / `--royal` | `#cb9a56` / `#2563c9` | The two other logo squares |
+| `--bg` | `#f6f4ee` | Page (warm paper) |
+| `--surface` | `#fffcf8` | Cards (flat: no border, no shadow) |
+| `--surface-2` | `#f1eee6` | Wells and chips inside cards |
+| `--field` / `--popover` | `#fffcf8` | Inputs, menus and dialogs |
+| `--border` | `#e3dfd4` | Hairlines between rows |
+| `--text` / `--text-muted` / `--ghost` | `#12110e` / `#67645c` / `#dcd8cc` | Ink, muted text (5.8:1 on cards, 5.4:1 on paper), oversized ghost words (decorative only) |
+| Status | `#1b7a50` / `#8a5b06` / `#ac3a2c` | Success / warning / danger, each ≥ 4.5:1 on paper and cards. Reserved: never a chart series; always with a label |
 
-Inside any navy block add `.on-deep`: tokens flip to white-on-navy, glass surfaces become white @8–12% with a white @15% hairline. Text on navy is white at 60% or more (5.7:1); lower opacities are for decoration only.
+Inside any ink block add `.on-deep`: tokens flip to white-on-ink with lime as the accent, glass surfaces become white @8–12% with a white @15% hairline. Text on ink is white at 60% or more (5.7:1); lower opacities are for decoration only.
 
-Charts (validated with the dataviz validator against `#f4f5f7` light and `#0e1b31` dark): blue/accent, orange, aqua, yellow, magenta, violet, in that fixed order. Orange and yellow are under 3:1 on light, so charts always carry a legend and an insight line.
+Charts: the categorical hues were validated with the dataviz validator; on the new `#fffcf8` cards their contrast is the same or higher. Order: accent (ink on the Grade 11–12 band), orange, aqua, yellow, magenta, violet, in that fixed order. Orange and yellow are under 3:1 on light, so charts always carry a legend and an insight line.
 
 **No gradient glows.** Colour comes from flat fills; depth comes from the 3D mark and real content.
 
-### Type: Onest
+### Type: Mona Sans, Instrument Serif, Readex Pro
 | Role | Size / weight / tracking |
 |---|---|
-| Hero title (landing) | 12.5vw (fluid), 500, uppercase, −0.02em, line-height 0.85 |
-| Section title | 3rem (48px), 500, −0.025em, line-height 0.95, stacked lines |
-| Page title (app) | 30–34px, 500, −0.025em |
+| Hero title (landing) | Instrument Serif, fluid up to 230px, 400, uppercase, line-height 0.84, key word italic |
+| Section title | Instrument Serif, 3rem (48px)+, 400, uppercase, −0.01em, line-height 0.95 |
+| Page title (app) | Instrument Serif (`.display`), 36–44px, 400, uppercase. Arabic uses Readex Pro, no capitals |
 | Card title | 15px, 500 |
 | Body | 14–16px, 400, line-height 1.55 |
 | Eyebrow | 12px, 500, uppercase, +0.22em, led by a 6px dot |

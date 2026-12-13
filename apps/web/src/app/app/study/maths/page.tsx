@@ -117,7 +117,7 @@ function Round({ skill, start, onExit }: { skill: Skill; start: number; onExit: 
         {skill === 'equations' && <p className="mt-2 text-center text-sm text-muted-foreground">{tx('Find x', 'أوجد x')}</p>}
         <form onSubmit={(e) => { e.preventDefault(); if (checked === null) check(); else advance(); }} className="mt-6 flex gap-2">
           <input ref={input} value={answer} onChange={(e) => setAnswer(e.target.value)} disabled={checked !== null} inputMode={q.fraction ? 'text' : 'decimal'} autoComplete="off" dir="ltr" aria-label={tx('Your answer', 'إجابتك')} placeholder={q.fraction ? tx('e.g. 3/4', 'مثل 3/4') : '?'}
-            className={cn('h-14 min-w-0 flex-1 rounded-full border bg-transparent px-5 text-center text-2xl tabular-nums outline-none focus:border-[var(--brand-light)]', checked === true && 'border-[var(--success)]', checked === false && 'border-[var(--danger)]')} />
+            className={cn('h-14 min-w-0 flex-1 rounded-full border bg-transparent px-5 text-center text-2xl tabular-nums outline-none focus:border-[var(--text)]', checked === true && 'border-[var(--success)]', checked === false && 'border-[var(--danger)]')} />
           <Button type="submit" className="h-14 px-6" disabled={!answer.trim() && checked === null}>{checked === null ? tx('Check', 'تحقق') : n + 1 >= ROUND ? tx('Finish', 'إنهاء') : tx('Next', 'التالي')}</Button>
         </form>
         {checked !== null && (

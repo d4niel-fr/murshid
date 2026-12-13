@@ -42,14 +42,14 @@ const ElView = memo(function ElView({ e }: { e: El }) {
       </g>
     );
   }
-  if (e.type === 'text') return <text x={e.x} y={e.y} fill={e.color} fontSize={e.size} fontFamily="Onest, system-ui, sans-serif" fontWeight={500}>{e.text.split('\n').map((l, i) => <tspan key={i} x={e.x} dy={i ? e.size * 1.25 : 0}>{l || ' '}</tspan>)}</text>;
+  if (e.type === 'text') return <text x={e.x} y={e.y} fill={e.color} fontSize={e.size} fontFamily="'Mona Sans Variable', system-ui, sans-serif" fontWeight={500}>{e.text.split('\n').map((l, i) => <tspan key={i} x={e.x} dy={i ? e.size * 1.25 : 0}>{l || ' '}</tspan>)}</text>;
   if (e.type === 'sticky') {
     const size = 17; const ls = wrap(e.text, e.w - 28, size);
     return (
       <g>
         <rect x={e.x + 3} y={e.y + 5} width={e.w} height={e.h} rx={10} fill="#000" opacity={0.08} />
         <rect x={e.x} y={e.y} width={e.w} height={e.h} rx={10} fill={e.color} />
-        <text x={e.x + 14} y={e.y + 30} fill="#1f2937" fontSize={size} fontFamily="Onest, system-ui, sans-serif">{ls.slice(0, Math.floor((e.h - 20) / (size * 1.3))).map((l, i) => <tspan key={i} x={e.x + 14} dy={i ? size * 1.3 : 0}>{l || ' '}</tspan>)}</text>
+        <text x={e.x + 14} y={e.y + 30} fill="#1f2937" fontSize={size} fontFamily="'Mona Sans Variable', system-ui, sans-serif">{ls.slice(0, Math.floor((e.h - 20) / (size * 1.3))).map((l, i) => <tspan key={i} x={e.x + 14} dy={i ? size * 1.3 : 0}>{l || ' '}</tspan>)}</text>
       </g>
     );
   }
@@ -459,7 +459,7 @@ export function BoardEditor() {
               style={editEl.type === 'sticky'
                 ? { left: pos.left, top: pos.top, width: editEl.w * view.z, height: editEl.h * view.z, fontSize: 17 * view.z, background: editEl.color, padding: 14 * view.z, borderRadius: 10 * view.z }
                 : { left: pos.left, top: pos.top, minWidth: 160, width: Math.max(160, b.w * view.z + 40), height: Math.max(editEl.size * 1.6, b.h) * view.z + 16, fontSize: editEl.size * view.z, color: editEl.color, fontWeight: 500 }}
-              className={cn('absolute z-10 resize-none overflow-hidden border-0 text-left leading-[1.25] outline-none', editEl.type === 'sticky' ? 'text-[#1f2937] shadow-lg' : 'bg-transparent ring-2 ring-[var(--brand-light)]')} />
+              className={cn('absolute z-10 resize-none overflow-hidden border-0 text-left leading-[1.25] outline-none', editEl.type === 'sticky' ? 'text-[#1f2937] shadow-lg' : 'bg-transparent ring-2 ring-[var(--text)]')} />
           );
         })()}
 

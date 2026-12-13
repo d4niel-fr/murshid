@@ -56,11 +56,13 @@ export function useSession(): StaffSession | null {
   return s;
 }
 
-/** Murshid's mark: an eight-point star (two squares, one turned 45°). "Murshid" means guide. */
-export function MurshidStar({ className = 'size-5', strokeWidth = 1.8 }: { className?: string; strokeWidth?: number }) {
+/** Murshid's mark: the bot. A solid round head with two capsule eyes ("Murshid" means guide). Body takes currentColor. */
+export function MurshidStar({ className = 'size-5', eyes = 'var(--spark, #d4e43a)' }: { className?: string; strokeWidth?: number; eyes?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinejoin="round" aria-hidden>
-      <path d="M12.00 1.80 L13.76 7.75 L19.21 4.79 L16.25 10.24 L22.20 12.00 L16.25 13.76 L19.21 19.21 L13.76 16.25 L12.00 22.20 L10.24 16.25 L4.79 19.21 L7.75 13.76 L1.80 12.00 L7.75 10.24 L4.79 4.79 L10.24 7.75Z" />
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <circle cx="12" cy="12" r="11" fill="currentColor" />
+      <rect x="7.4" y="6.6" width="2.9" height="6.4" rx="1.45" fill={eyes} />
+      <rect x="13.7" y="6.6" width="2.9" height="6.4" rx="1.45" fill={eyes} />
     </svg>
   );
 }
@@ -172,7 +174,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const sidebar = (
     <>
       <Link href={teacher ? '/teacher' : '/'} className="mb-6 flex h-10 items-center gap-2.5 px-2.5">
-        <span className="grid size-8 place-items-center rounded-[28%] bg-white text-[var(--deep)]"><MurshidStar className="size-5" strokeWidth={1.9} /></span>
+        <span className="grid size-8 place-items-center text-[var(--spark)]"><MurshidStar className="size-8" eyes="#12110e" /></span>
         <span className="leading-tight"><span className="block text-[14px] font-medium uppercase tracking-[0.2em]">Murshid</span><span className="mt-0.5 block text-[10px] uppercase tracking-[0.2em] text-white/60">for Schools</span></span>
       </Link>
       <nav className="flex flex-col gap-6" aria-label="Portal">
@@ -195,12 +197,12 @@ export function Shell({ children }: { children: ReactNode }) {
         <p className="mb-3 px-3.5 text-[11.5px] leading-snug text-white/60">All students are synthetic demo data.</p>
         {session ? (
           <div className="flex items-center gap-2.5 border-t border-white/15 px-1 pt-3">
-            <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-[var(--brand-light)] text-[11.5px] font-medium text-white">{initials}<span className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-white"><MicrosoftMark className="size-2.5" /></span></span>
+            <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-[var(--spark)] text-[11.5px] font-medium text-[#12110e]">{initials}<span className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-white"><MicrosoftMark className="size-2.5" /></span></span>
             <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-medium">{session.name}</span><span className="block truncate text-xs text-white/60">{session.orgName}</span></span>
             <button onClick={() => { setSession(null); setAdminPasscode(null); window.location.href = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/login`; }} aria-label="Sign out" title="Sign out" className="grid size-10 shrink-0 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/[0.1] hover:text-white"><LogOut className="size-4" /></button>
           </div>
         ) : (
-          <Link href="/login" className="flex h-11 items-center gap-2.5 rounded-full bg-white px-4 text-[13px] font-medium text-[var(--deep)] hover:bg-[var(--brand-light)] hover:text-white"><LogIn className="size-4" />Staff sign-in</Link>
+          <Link href="/login" className="flex h-11 items-center gap-2.5 rounded-full bg-white px-4 text-[13px] font-medium text-[var(--deep)] hover:bg-[var(--spark)] hover:text-[#12110e]"><LogIn className="size-4" />Staff sign-in</Link>
         )}
       </div>
     </>

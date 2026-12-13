@@ -8,7 +8,7 @@ import { api } from '@/lib/api';
 import { useData } from '@/lib/use-data';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const input = 'h-10 w-full rounded-full border border-[var(--border)] bg-white px-4 text-sm outline-none focus:border-[var(--brand-light)]';
+const input = 'h-10 w-full rounded-full border border-[var(--border)] bg-white px-4 text-sm outline-none focus:border-[var(--text)]';
 
 /** Murshid admins: every school, and adding a new one with its first school admin. */
 export default function SchoolsPage() {

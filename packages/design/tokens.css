@@ -1,7 +1,8 @@
 /*
  * @murshid/design — tokens.css
  * Contract: docs/V1-WEB-CONTRACT.md ("Design tokens contract"). Full spec: packages/design/SYSTEM.md.
- * Theme name: "Navy" — white page, deep-navy brand blocks, soft grey cards, royal-blue actions, Onest type.
+ * Theme name: "Paper" — warm paper page, ink brand blocks, light cards, lime highlights.
+ * Type: Mona Sans for interface text, Instrument Serif for display titles, Readex Pro for Arabic.
  * One system for the landing site, the student app and the teacher portal.
  *
  * Usage:
@@ -15,36 +16,38 @@
 /* ───────────────────────── Light (default) ───────────────────────── */
 :root {
   /* Surfaces: a white page, soft grey cards, white wells and fields inside them */
-  --canvas: #ffffff;      /* the page frame behind everything */
-  --bg: #ffffff;          /* page */
-  --surface: #f4f5f7;     /* cards (no border, no shadow) */
-  --surface-2: #ffffff;   /* wells, chips and hovers inside a card */
-  --field: #ffffff;       /* inputs */
-  --popover: #ffffff;     /* menus, dialogs, toasts */
-  --border: #e6e8ec;      /* hairlines */
+  --canvas: #f6f4ee;      /* the page frame behind everything */
+  --bg: #f6f4ee;          /* page: warm paper */
+  --surface: #fffcf8;     /* cards (no border, no shadow) */
+  --surface-2: #f1eee6;   /* wells, chips and hovers inside a card */
+  --field: #fffcf8;       /* inputs */
+  --popover: #fffcf8;     /* menus, dialogs, toasts */
+  --border: #e3dfd4;      /* hairlines */
 
   /* Text */
-  --text: #0a0a0a;        /* ink */
-  --text-muted: #666c79;  /* 5.3:1 on white, 4.8:1 on cards */
-  --ghost: #d7dae1;       /* oversized ghost type */
+  --text: #12110e;        /* ink */
+  --text-muted: #67645c;  /* 5.6:1 on cards, 5.2:1 on paper */
+  --ghost: #dcd8cc;       /* oversized ghost type */
 
   /* Accent (default band g9-10 = teal) */
-  --accent: #0b6e97;
+  --accent: #2f737a;
   --accent-fg: #ffffff;
-  --accent-soft: #e4f1f6;
+  --accent-soft: #e2eeec;
 
   /* Brand constants (the same in every band) */
-  --deep: #0f2f63;        /* navy: sidebar, hero cards, stats bands, footer */
-  --deep-2: #163b78;
-  --brand: #2563c9;       /* royal blue */
-  --brand-light: #5790e6; /* light blue: accents on navy, focus ring */
-  --spark: #c2e029;       /* lime: tiny highlights only (dots, live marks) */
-  --teal: #0b6e97;
+  --deep: #12110e;        /* ink: sidebar, hero cards, stats bands, footer */
+  --deep-2: #1f1e1a;
+  --brand: #12110e;       /* ink: primary actions */
+  --brand-light: #d4e43a; /* lime: accents on ink */
+  --spark: #d4e43a;       /* lime: highlights, live marks, the mascot's eyes */
+  --teal: #2f737a;
+  --gold: #cb9a56;
+  --royal: #2563c9;
 
   /* Status (reserved: never used as a chart series) */
-  --success: #1b7a50;   /* all three pass 4.5:1 on white and on cards */
-  --warning: #946207;
-  --danger: #b23a31;
+  --success: #1b7a50;   /* all three pass 4.5:1 on paper and on cards */
+  --warning: #8a5b06;
+  --danger: #ac3a2c;
   --info: #2563c9;
 
   /* Charts: validated with the dataviz validator (light, on #f4f5f7). chart-1 always = accent. */
@@ -64,38 +67,40 @@
 
   /* Elevation: cards are flat; only floating things cast a shadow */
   --shadow-1: none;
-  --shadow-2: 0 24px 60px -20px rgb(15 47 99 / 0.35), 0 0 0 1px rgb(15 47 99 / 0.06);
+  --shadow-2: 0 24px 60px -24px rgb(18 17 14 / 0.4), 0 0 0 1px rgb(18 17 14 / 0.06);
 
-  /* Type: Onest everywhere (400 body, 500 headings and labels) */
-  --font-sans: var(--font-onest, "Onest Variable"), "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-sans);
+  /* Type: Mona Sans for text and numbers, Instrument Serif for display titles */
+  --font-sans: "Mona Sans Variable", "Mona Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", "Times New Roman", serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
-  --font-arabic: var(--font-plex-arabic, "IBM Plex Sans Arabic"), "Noto Kufi Arabic", "Geeza Pro", Tahoma, sans-serif;
+  --font-arabic: "Readex Pro Variable", var(--font-plex-arabic, "IBM Plex Sans Arabic"), "Noto Kufi Arabic", "Geeza Pro", Tahoma, sans-serif;
   --scale: 1;
 
   color-scheme: light;
 }
 
-/* ───────────────────────── Dark (night navy) ───────────────────────── */
+/* ───────────────────────── Dark (warm night) ───────────────────────── */
 .dark {
-  --canvas: #060d1a;
-  --bg: #060d1a;
-  --surface: #0e1b31;
-  --surface-2: #14243f;
-  --field: #0a1527;
-  --popover: #0f1d35;
-  --border: #1d2d4a;
+  --canvas: #0d0c0a;
+  --bg: #0d0c0a;
+  --surface: #191814;
+  --surface-2: #23211c;
+  --field: #14130f;
+  --popover: #1c1b17;
+  --border: #2d2b25;
 
-  --text: #eef2f8;
-  --text-muted: #94a1b8;
-  --ghost: #1b2a45;
+  --text: #f3f0e8;
+  --text-muted: #a8a397;
+  --ghost: #2a2822;
 
-  --accent: #3fa7cf;
-  --accent-fg: #06101f;
-  --accent-soft: #0c2b3b;
+  --accent: #5fb0b6;
+  --accent-fg: #0d0c0a;
+  --accent-soft: #15302f;
 
-  --deep: #0f2f63;
-  --deep-2: #163b78;
+  --deep: #1d1c18;
+  --deep-2: #2a2924;
+  --brand: #d4e43a;
+  --brand-light: #d4e43a;
 
   --success: #5fb38a;
   --warning: #e0a94a;
@@ -124,7 +129,7 @@
 
 /* ───────────────────────── Grade bands ─────────────────────────
  * Each band sets: accent trio, radii, --band-scale (and --scale). The navy frame never changes.
- * g5-6 "Sunrise" (orange), g7-8 "Coral", g9-10 "Teal" (default), g11-12 "Royal" (brand blue).
+ * g5-6 "Sunrise" (orange), g7-8 "Coral", g9-10 "Teal" (default), g11-12 "Ink" (ink with lime).
  */
 [data-band="g5-6"] {
   --accent: #e8833a; --accent-fg: #0a0a0a; --accent-soft: #fdefe2;
@@ -139,21 +144,21 @@
   --band-scale: 1.03; --scale: 1.03;
 }
 [data-band="g9-10"] {
-  --accent: #0b6e97; --accent-fg: #ffffff; --accent-soft: #e4f1f6;
+  --accent: #2f737a; --accent-fg: #ffffff; --accent-soft: #e2eeec;
   --chart-3: #2563c9;
   --radius-sm: 12px; --radius: 16px; --radius-lg: 24px;
   --band-scale: 1; --scale: 1;
 }
 [data-band="g11-12"] {
-  --accent: #2563c9; --accent-fg: #ffffff; --accent-soft: #e9f0fb;
+  --accent: #12110e; --accent-fg: #fffcf8; --accent-soft: #eef2cc;
   --radius-sm: 12px; --radius: 16px; --radius-lg: 24px;
   --band-scale: 0.985; --scale: 0.985;
 }
 
 .dark[data-band="g5-6"],  .dark [data-band="g5-6"]  { --accent: #ee8e4e; --accent-fg: #0a0a0a; --accent-soft: #33220f; --chart-2: #4a86e0; }
 .dark[data-band="g7-8"],  .dark [data-band="g7-8"]  { --accent: #e36f57; --accent-fg: #0a0a0a; --accent-soft: #331c16; --chart-2: #4a86e0; }
-.dark[data-band="g9-10"], .dark [data-band="g9-10"] { --accent: #3fa7cf; --accent-fg: #06101f; --accent-soft: #0c2b3b; --chart-3: #4a86e0; }
-.dark[data-band="g11-12"], .dark [data-band="g11-12"] { --accent: #5790e6; --accent-fg: #06101f; --accent-soft: #13284d; }
+.dark[data-band="g9-10"], .dark [data-band="g9-10"] { --accent: #5fb0b6; --accent-fg: #0d0c0a; --accent-soft: #15302f; --chart-3: #4a86e0; }
+.dark[data-band="g11-12"], .dark [data-band="g11-12"] { --accent: #d4e43a; --accent-fg: #12110e; --accent-soft: #2b2f12; }
 
 [dir="rtl"] [data-band], [dir="rtl"][data-band], [data-band] [dir="rtl"] {
   --scale: calc(1.04 * var(--band-scale, 1));
@@ -172,9 +177,9 @@
   --text: #ffffff;
   --text-muted: rgb(255 255 255 / 0.68);
   --ghost: rgb(255 255 255 / 0.14);
-  --accent: #ffffff;
-  --accent-fg: var(--deep);
-  --accent-soft: rgb(255 255 255 / 0.14);
+  --accent: var(--spark);
+  --accent-fg: #12110e;
+  --accent-soft: rgb(212 228 58 / 0.16);
   background: var(--deep);
   color: #ffffff;
 }

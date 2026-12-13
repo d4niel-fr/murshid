@@ -244,7 +244,7 @@ function Composer({ runtime, docked }: { runtime: AssistantRuntime; docked: bool
       <ComposerPrimitive.Root
         data-empty={empty} data-running={running}
         className={cn(
-          'flex w-full items-end gap-2 rounded-[28px] bg-surface py-2 ps-5 pe-2 ring-1 ring-transparent transition-[box-shadow] focus-within:ring-[var(--brand-light)] focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand-light)_18%,transparent)]',
+          'flex w-full items-end gap-2 rounded-[28px] bg-surface py-2 ps-5 pe-2 ring-1 ring-transparent transition-[box-shadow] focus-within:ring-[var(--text)] focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand-light)_18%,transparent)]',
           band === 'g5-6' ? 'min-h-[60px]' : 'min-h-[56px]',
         )}
       >

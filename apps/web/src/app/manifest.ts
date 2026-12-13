@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/app', name: 'Murshid', short_name: 'Murshid', description: 'The AI study planner for UAE students and schools.',
     start_url: '/app?source=pwa', scope: '/', display: 'standalone', display_override: ['standalone', 'minimal-ui'], orientation: 'any',
-    background_color: '#ffffff', theme_color: '#0f2f63', lang: 'en', dir: 'auto',
+    background_color: '#f6f4ee', theme_color: '#12110e', lang: 'en', dir: 'auto',
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
