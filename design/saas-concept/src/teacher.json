@@ -1,0 +1,120 @@
+{
+ "overview": {
+  "students": 5,
+  "byGrade": {
+   "5": 1,
+   "7": 1,
+   "9": 1,
+   "11": 2
+  },
+  "overdueTasks": 3,
+  "upcomingAssessments7d": 9,
+  "catalog": {
+   "published": 0,
+   "total": 0
+  },
+  "editsToday": 0,
+  "recentAudit": []
+ },
+ "students": [
+  {
+   "name": "Layla Haddad",
+   "preferredName": "Layla",
+   "grade": 5,
+   "classLabel": "Year 6 (Grade 5)",
+   "average": 79.5,
+   "goalsProgress": 53,
+   "openTasksWeek": 22,
+   "overdue": 0,
+   "lastSession": "2026-10-10",
+   "initials": "LH",
+   "activities": [
+    "athletics",
+    "music"
+   ],
+   "projects": [
+    "Class Animal Newsletter"
+   ]
+  },
+  {
+   "name": "Omar Siddiqui",
+   "preferredName": "Omar",
+   "grade": 7,
+   "classLabel": "Grade 7",
+   "average": 83.9,
+   "goalsProgress": 75,
+   "openTasksWeek": 15,
+   "overdue": 0,
+   "lastSession": "2026-10-10",
+   "initials": "OS",
+   "activities": [
+    "athletics",
+    "robotics",
+    "music"
+   ],
+   "projects": [
+    "Cardboard Robot Arm"
+   ]
+  },
+  {
+   "name": "Priya Menon",
+   "preferredName": "Priya",
+   "grade": 9,
+   "classLabel": "Class 9",
+   "average": 82.8,
+   "goalsProgress": 80,
+   "openTasksWeek": 14,
+   "overdue": 1,
+   "lastSession": "2026-10-11",
+   "initials": "PM",
+   "activities": [
+    "gym",
+    "robotics",
+    "hackathon"
+   ],
+   "projects": [
+    "StudyBuddy Bot"
+   ]
+  },
+  {
+   "name": "Zayed Al Mansoori",
+   "preferredName": "Zayed",
+   "grade": 11,
+   "classLabel": "Year 12 (Grade 11)",
+   "average": 83.5,
+   "goalsProgress": 78,
+   "openTasksWeek": 17,
+   "overdue": 1,
+   "lastSession": "2026-10-11",
+   "initials": "ZA",
+   "activities": [
+    "athletics",
+    "gym",
+    "hackathon",
+    "robotics"
+   ],
+   "projects": [
+    "Campus Energy Dashboard"
+   ]
+  },
+  {
+   "name": "Ahamed Mehta",
+   "preferredName": "Ahamed",
+   "grade": 11,
+   "classLabel": "Grade 11 (11B)",
+   "average": 87.1,
+   "goalsProgress": 75,
+   "openTasksWeek": 18,
+   "overdue": 1,
+   "lastSession": "2026-10-11",
+   "initials": "AM",
+   "activities": [
+    "football",
+    "swimming"
+   ],
+   "projects": [
+    "Tideline"
+   ]
+  }
+ ]
+}
