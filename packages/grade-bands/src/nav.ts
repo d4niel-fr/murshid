@@ -13,7 +13,7 @@ export const NAV_CATALOG: Record<NavId, NavDef> = {
   clubs: { href: '/clubs', icon: 'Users', label: { en: 'Clubs', ar: 'النوادي' }, requires: 'clubs' },
   competitions: { href: '/competitions', icon: 'Trophy', label: { en: 'Competitions', ar: 'المسابقات' }, requires: 'schoolCompetitions' },
   planner: { href: '/planner', icon: 'CalendarRange', label: { en: 'Study planner', ar: 'مخطط الدراسة' }, requires: 'studyPlanner' },
-  opportunities: { href: '/opportunities', icon: 'Sparkles', label: { en: 'Opportunities', ar: 'الفرص' }, requires: 'externalOpportunities' },
+  opportunities: { href: '/opportunities', icon: 'Megaphone', label: { en: 'Opportunities', ar: 'الفرص' }, requires: 'externalOpportunities' },
   subjects: { href: '/subjects', icon: 'ListChecks', label: { en: 'Subject choices', ar: 'اختيار المواد' }, requires: 'subjectChoices' },
   careers: { href: '/careers', icon: 'Compass', label: { en: 'Career explorer', ar: 'استكشاف المهن' }, requires: 'careerExplorer' },
   portfolio: { href: '/portfolio', icon: 'FolderOpen', label: { en: 'Portfolio', ar: 'ملف الإنجازات' }, requires: 'portfolio' },

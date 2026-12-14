@@ -52,7 +52,7 @@ export default function PollsPage() {
             {kind === 'choice' && options.map((o, i) => (
               <div key={i} className="flex gap-2">
                 <input value={o} onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))} maxLength={80} placeholder={`Option ${i + 1}`} className="h-10 min-w-0 flex-1 rounded-full border border-[var(--border)] bg-transparent px-4 text-sm" />
-                {options.length > 2 && <button type="button" aria-label="Remove option" onClick={() => setOptions(options.filter((_, j) => j !== i))} className="grid size-10 place-items-center rounded-full hover:bg-[var(--surface)]"><X className="size-4" /></button>}
+                {options.length > 2 && <button type="button" aria-label="Remove option" onClick={() => setOptions(options.filter((_, j) => j !== i))} className="grid size-10 place-items-center rounded-full hover:bg-[var(--surface-2)]"><X className="size-4" /></button>}
               </div>
             ))}
             {kind === 'choice' && options.length < 6 && <Button type="button" size="sm" variant="ghost" className="justify-self-start" onClick={() => setOptions([...options, ''])}><Plus />Add option</Button>}

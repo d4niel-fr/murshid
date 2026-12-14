@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
-import { ArrowLeft, Bold, BookOpenCheck, CheckSquare, Download, Heading2, Italic, Layers, Link2, List, ListCollapse, Mic, MicOff, Pin, PinOff, Plus, Quote, Search, Table2, Trash2, Wand2, BookOpenText } from 'lucide-react';
+import { ArrowLeft, Bold, BookOpenCheck, CheckSquare, Download, Heading2, Italic, Layers, Link2, List, ListCollapse, Mic, MicOff, Pin, PinOff, Plus, Quote, Search, Table2, Trash2, BookOpenText } from 'lucide-react';
 import { generateCards, summarise } from '@murshid/study';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '@/components/providers/app-provider';
@@ -248,7 +248,7 @@ export function NoteEditor() {
           </div>
           <div className="flex flex-col gap-2 rounded-[var(--radius)] bg-surface p-4">
             <p className="text-sm font-medium">{tx('Study this note', 'ادرس هذه الملاحظة')}</p>
-            <Button size="sm" asChild><Link href={`/app/study/create?note=${note.id}`}><Wand2 />{tx('Make cards with Murshid', 'أنشئ بطاقات مع مرشد')}</Link></Button>
+            <Button size="sm" asChild><Link href={`/app/study/create?note=${note.id}`}><Layers />{tx('Make cards with Murshid', 'أنشئ بطاقات مع مرشد')}</Link></Button>
             <Button size="sm" variant="secondary" onClick={quizMe}><BookOpenCheck />{tx('Quiz me on it', 'اختبرني فيها')}</Button>
             <Button size="sm" variant="secondary" onClick={addSummary}><ListCollapse />{tx('Add a summary', 'أضف ملخصاً')}</Button>
             <Button size="sm" variant={listening ? 'danger' : 'secondary'} onClick={dictate} aria-pressed={listening}>{listening ? <MicOff /> : <Mic />}{listening ? tx('Stop dictating', 'أوقف الإملاء') : tx('Dictate a lecture', 'أملِ محاضرة')}</Button>

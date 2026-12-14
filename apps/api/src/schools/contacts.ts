@@ -123,5 +123,5 @@ export function registerContacts(api: Api, schools: SchoolStore, store: DemoStor
       return c.json(card(st));
     });
 
-  return { contactOf };
+  return { contactOf, studentFor };
 }

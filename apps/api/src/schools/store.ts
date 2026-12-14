@@ -46,6 +46,8 @@ export class SchoolStore {
   contacts: Record<string, import('./contacts').StudentContact> = {};
   /** each class's marks book: curriculum columns, weights and typed marks (see marks.ts) */
   markbook = new MarkBook();
+  /** roster student id -> calls, emails and meetings with home (see contact-log.ts) */
+  contactLog: Record<string, import('./contact-log').ContactLogEntry[]> = {};
   private seq = 0;
 
   constructor() {

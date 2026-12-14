@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
 import {
   Activity as ActivityIcon, ArrowRight, ArrowUp, Award, BookOpen, CalendarClock, Code, Dumbbell, FileText, Flame, Footprints,
-  Globe, Medal, Mic, Music, Plus, Send, Sparkles, Target, TrendingDown, TrendingUp, Trophy, Users,
+  Globe, Medal, Megaphone, MessageCircle, Mic, Music, Palette, Plus, Send, Target, TrendingDown, TrendingUp, Trophy, Users,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useApp } from '@/components/providers/app-provider';
@@ -37,7 +37,7 @@ const seeAll = (href: string, label: string) => (
 );
 
 export const ACTIVITY_ICON: Record<string, typeof Dumbbell> = {
-  gym: Dumbbell, athletics: Footprints, swimming: Footprints, football: Trophy, hackathon: Code, coding: Code, piano: Music, debate: Users, art: Sparkles, club: Users,
+  gym: Dumbbell, athletics: Footprints, swimming: Footprints, football: Trophy, hackathon: Code, coding: Code, piano: Music, debate: Users, art: Palette, club: Users,
 };
 
 // ───────────────────────── Today ─────────────────────────
@@ -250,7 +250,7 @@ export function AskWidget() {
   const ph = bt('chat.placeholder');
   return (
     <Card className="col-span-12">
-      <CardHeader title={t('dash.ask')} icon={<Sparkles />} />
+      <CardHeader title={t('dash.ask')} icon={<MessageCircle />} />
       <form onSubmit={(e) => { e.preventDefault(); if (q.trim()) go(q.trim()); else router.push('/app/chat'); }}>
         <motion.div layoutId="composer" className="flex items-center gap-2 rounded-full bg-surface-2 py-1.5 ps-5 pe-1.5 ring-1 ring-transparent transition-shadow focus-within:ring-[var(--text)] focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand-light)_18%,transparent)]">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ph !== 'chat.placeholder' ? ph : t('dash.askPh')} className="h-9 min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none placeholder:text-muted-foreground" aria-label={t('dash.ask')} />
@@ -303,7 +303,7 @@ export function OpportunitiesWidget() {
   const { t, world } = useApp();
   return (
     <Card className="col-span-12">
-      <CardHeader title={t('dash.opps')} icon={<Sparkles />} action={seeAll('/app/opportunities', t('dash.viewAll'))} />
+      <CardHeader title={t('dash.opps')} icon={<Megaphone />} action={seeAll('/app/opportunities', t('dash.viewAll'))} />
       <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
         {world.opportunities.slice(0, 2).map((o) => <OpportunityCard key={o.id} o={o} compact />)}
       </div>

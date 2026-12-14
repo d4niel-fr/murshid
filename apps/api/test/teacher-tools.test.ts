@@ -145,6 +145,13 @@ describe('marks book', () => {
     expect(student.status).toBe(200);
     const eng = student.body.classes.find((c: any) => c.id === CLASS);
     expect(eng.values.project).toBe(9);
+    // what the student needs to work out a target: weights, the assignments share and the grade bands
+    expect(eng.columns.find((c: any) => c.id === 'project').weight).toBe(20);
+    expect(eng.assignments.include).toBe(true);
+    expect(eng.assignments.weight).toBe(10);
+    expect(eng.bands).toEqual([]); // percent scale has no bands
+    const other = student.body.classes.find((c: any) => c.id !== CLASS && c.scale === 'cbse');
+    if (other) expect(other.bands[0]).toEqual([91, 'A1']);
 
     // hide from students
     await req('PUT', `/teacher/classes/${CLASS}/marks/scheme`, THOMAS, { curriculum: 'custom', scale: 'percent', columns: cols, shared: false });

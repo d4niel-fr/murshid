@@ -71,7 +71,7 @@ export function TaskList({ tasks, max, allowAdd = true, onOpen }: { tasks: Task[
   const toggle = (t: Task, done: boolean) => {
     update((u) => ({ ...u, taskDone: { ...u.taskDone, [t.id]: done } }));
     const remaining = tasks.filter((x) => (x.id === t.id ? !done : !x.done)).length;
-    if (done && remaining === 0) toast({ title: tx('Everything done for today 🎉', 'أنجزت كل مهام اليوم 🎉'), description: bandMotion[band].celebrate ? tx('Streak kept alive. Enjoy your evening!', 'حافظت على سلسلتك. استمتع بمسائك!') : undefined });
+    if (done && remaining === 0) toast({ title: tx('Everything done for today', 'أنجزت كل مهام اليوم'), description: bandMotion[band].celebrate ? tx('Streak kept alive. Enjoy your evening!', 'حافظت على سلسلتك. استمتع بمسائك!') : undefined });
   };
   const add = () => {
     const v = title.trim();

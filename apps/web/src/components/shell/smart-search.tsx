@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BookAudio, BookOpen, BookOpenText, Bookmark, Calculator, CalendarClock, CalendarOff, ClipboardList, Clock, CornerDownLeft, FileText, HelpCircle, Languages, Layers, MessageCircle, Mic, Moon, PenLine, Plus, Presentation, Radio, Search, Sparkles, Timer, Type, Vote, WandSparkles } from 'lucide-react';
+import { BookAudio, BookOpen, BookOpenText, Bookmark, Calculator, CalendarClock, CalendarOff, ClipboardList, Clock, CornerDownLeft, FileText, Gauge, HelpCircle, Languages, Layers, MessageCircle, Mic, Moon, PenLine, Plus, Presentation, Radio, Search, Timer, Type, Vote } from 'lucide-react';
 import { Dialog as D } from 'radix-ui';
 import { useApp } from '@/components/providers/app-provider';
 import { DialogContent } from '@/components/ui/dialog';
@@ -85,7 +85,7 @@ export function SmartSearch({ open, onOpenChange }: { open: boolean; onOpenChang
     }
     const extra: [string, string, string, ReactNode][] = [
       ['/app/study', tx('Study tools', 'أدوات الدراسة'), 'study hub flashcards notes focus timer quiz topics', <BookOpen key="i" className="size-4" />],
-      ['/app/study/create', tx('Create with Murshid', 'أنشئ مع مرشد'), 'make generate ai flashcards notes from slides pdf powerpoint lecture quizlet anki upload paste اصنع بطاقات ملاحظات', <WandSparkles key="i" className="size-4" />],
+      ['/app/study/create', tx('Create with Murshid', 'أنشئ مع مرشد'), 'make generate ai flashcards notes from slides pdf powerpoint lecture quizlet anki upload paste اصنع بطاقات ملاحظات', <Layers key="i" className="size-4" />],
       ['/app/study/flashcards', tx('Flashcards', 'البطاقات التعليمية'), 'cards spaced repetition decks revise learn write match test challenge', <Layers key="i" className="size-4" />],
       ['/app/study/whiteboard', tx('Whiteboard', 'السبورة'), 'whiteboard board draw diagram mind map sketch canvas sticky سبورة رسم', <Presentation key="i" className="size-4" />],
       ['/app/study/live', tx('Join a live quiz', 'انضم إلى اختبار مباشر'), 'live quiz game code join kahoot class multiplayer اختبار مباشر رمز', <Radio key="i" className="size-4" />],
@@ -96,7 +96,7 @@ export function SmartSearch({ open, onOpenChange }: { open: boolean; onOpenChang
       ['/app/study/reading', tx('Reading coach', 'مدرّب القراءة'), 'reading progress fluency read aloud words per minute wcpm accuracy practise passage طلاقة قراءة', <BookAudio key="i" className="size-4" />],
       ['/app/study/speaking', tx('Speaking coach', 'مدرّب التحدث'), 'speaker coach presentation pace filler um speech practise talk oral عرض تحدث', <Mic key="i" className="size-4" />],
       ['/app/study/maths', tx('Maths practice', 'تدريب الرياضيات'), 'math maths practice times tables fractions percent equations arithmetic رياضيات ضرب كسور معادلات', <Calculator key="i" className="size-4" />],
-      ['/app/study/topics', tx('Topic tracker', 'متتبع المواضيع'), 'topics confidence exam revision', <Sparkles key="i" className="size-4" />],
+      ['/app/study/topics', tx('Topic tracker', 'متتبع المواضيع'), 'topics confidence exam revision', <Gauge key="i" className="size-4" />],
       ['/app/health', tx('Health & fitness', 'الصحة واللياقة'), 'health fitness apple health watch garmin fitbit strava huawei samsung google fit oura polar coros steps sleep workout activity tracker صحة لياقة خطوات نوم ساعة', I('HeartPulse')],
       ['/app/feelings', tx('Check-in: how I feel', 'كيف حالك؟ تسجيل الشعور'), 'feelings mood emotion wellbeing reflect check in talk teacher breathing calm مشاعر شعور', I('Heart')],
       ['/app/timetable', tx('Timetable', 'الجدول الدراسي'), 'timetable schedule lessons periods now next room join teams class جدول حصص', <CalendarClock key="i" className="size-4" />],
@@ -126,7 +126,7 @@ export function SmartSearch({ open, onOpenChange }: { open: boolean; onOpenChang
       ...wb.boards.map((b) => ({ id: `b:${b.id}`, group: 'boards' as const, label: b.title, hint: tx('Whiteboard', 'سبورة'), icon: <Presentation className="size-4" />, run: go(`/app/study/whiteboard/${b.id}`), text: `${b.title} ${b.subject} ${subjectName(b.subject, locale)} whiteboard board ${b.elements.flatMap((e) => (e.type === 'text' || e.type === 'sticky' ? [e.text] : [])).join(' ').slice(0, 400)}` })),
       ...nbs.notebooks.map((n) => ({ id: `k:${n.id}`, group: 'boards' as const, label: n.title, hint: tx('Notebook', 'دفتر'), icon: <PenLine className="size-4" />, run: go(`/app/study/notebook/${n.id}`), text: `${n.title} ${n.subject} ${subjectName(n.subject, locale)} notebook handwriting ${n.pages.flatMap((p) => (p.texts ?? []).map((t) => t.text)).join(' ').slice(0, 400)}` })),
     ];
-    const opps: Item[] = world.opportunities.map((o) => ({ id: `o:${o.id}`, group: 'opportunities', label: o.title, hint: o.org, icon: I('Sparkles'), run: go(`/app/opportunities?q=${encodeURIComponent(o.title)}`), text: `${o.title} ${o.org} ${o.kind} ${o.tags.join(' ')} ${o.location}` }));
+    const opps: Item[] = world.opportunities.map((o) => ({ id: `o:${o.id}`, group: 'opportunities', label: o.title, hint: o.org, icon: I('Megaphone'), run: go(`/app/opportunities?q=${encodeURIComponent(o.title)}`), text: `${o.title} ${o.org} ${o.kind} ${o.tags.join(' ')} ${o.location}` }));
     const help: Item[] = FAQS.map((f) => ({ id: `f:${f.id}`, group: 'help', label: f.q[locale], icon: <HelpCircle className="size-4" />, run: go(`/faq#${f.id}`), text: `${f.q[locale]} ${f.a[locale]}` }));
     const ti = TEXT_SIZES.indexOf(prefs.textSize ?? 'md');
     const actions: Item[] = [
@@ -136,7 +136,7 @@ export function SmartSearch({ open, onOpenChange }: { open: boolean; onOpenChang
       { id: 'a:smaller', group: 'actions', label: tx('Smaller text', 'نص أصغر'), hint: '−', icon: <Type className="size-3" />, run: () => setPrefs({ textSize: TEXT_SIZES[Math.max(0, ti - 1)] }), text: 'text size smaller font' },
       { id: 'a:note', group: 'actions', label: tx('New note', 'ملاحظة جديدة'), hint: 'Shift N', icon: <Plus className="size-4" />, run: () => { const id = study.addNote(); router.push(`/app/study/notes/${id}`); }, text: 'create note write' },
       { id: 'a:deck', group: 'actions', label: tx('New flashcard deck', 'مجموعة بطاقات جديدة'), icon: <Plus className="size-4" />, run: () => { const id = study.addDeck(tx('New deck', 'مجموعة جديدة'), 'Other'); router.push(`/app/study/flashcards/${id}`); toast({ title: tx('Deck created', 'أُنشئت المجموعة') }); }, text: 'create deck flashcards' },
-      { id: 'a:make', group: 'actions', label: tx('Make flashcards from my material', 'اصنع بطاقات من موادي'), icon: <WandSparkles className="size-4" />, run: go('/app/study/create'), text: 'create make generate flashcards notes quiz from slides pdf upload' },
+      { id: 'a:make', group: 'actions', label: tx('Make flashcards from my material', 'اصنع بطاقات من موادي'), icon: <Layers className="size-4" />, run: go('/app/study/create'), text: 'create make generate flashcards notes quiz from slides pdf upload' },
       { id: 'a:board', group: 'actions', label: tx('New whiteboard', 'سبورة جديدة'), icon: <Plus className="size-4" />, run: () => { const id = boardsApi.create(tx('Untitled board', 'سبورة بلا عنوان'), 'Other'); router.push(`/app/study/whiteboard/${id}`); }, text: 'create new whiteboard board draw diagram' },
       { id: 'a:focus', group: 'actions', label: tx('Start a 25-minute focus', 'ابدأ تركيزاً لمدة 25 دقيقة'), icon: <Timer className="size-4" />, run: () => router.push('/app/study/focus?start=25'), text: 'pomodoro timer focus start' },
     ];

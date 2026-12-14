@@ -106,7 +106,7 @@ const NAV: Record<NavId, Omit<NavItem, 'id' | 'primary'>> = {
   clubs: { href: '/app/clubs', icon: 'Users', label: { en: 'Clubs', ar: 'النوادي' } },
   competitions: { href: '/app/competitions', icon: 'Trophy', label: { en: 'Competitions', ar: 'المسابقات' } },
   planner: { href: '/app/planner', icon: 'CalendarRange', label: { en: 'Study planner', ar: 'مخطط الدراسة' } },
-  opportunities: { href: '/app/opportunities', icon: 'Sparkles', label: { en: 'Opportunities', ar: 'الفرص' } },
+  opportunities: { href: '/app/opportunities', icon: 'Megaphone', label: { en: 'Opportunities', ar: 'الفرص' } },
   subjects: { href: '/app/subjects', icon: 'ListChecks', label: { en: 'Subject choices', ar: 'اختيار المواد' } },
   careers: { href: '/app/careers', icon: 'Compass', label: { en: 'Career explorer', ar: 'استكشاف المهن' } },
   portfolio: { href: '/app/portfolio', icon: 'FolderOpen', label: { en: 'Portfolio', ar: 'ملف الإنجازات' } },

@@ -66,6 +66,16 @@
   .seg-opt:has(input:checked) { border-color: var(--deep); background: color-mix(in oklab, var(--brand-light) 7%, transparent); box-shadow: inset 0 0 0 1px var(--deep); }
   .seg-opt:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+  /* Chart bars and points you can tab to: SVG groups draw no outline, so ring their invisible hit shape instead. */
+  .chart-hit:focus-visible > :first-child { stroke: var(--text); stroke-width: 2; rx: 8px; }
+  /* Touch screens: every button (and anything marked .hit) gets an invisible hit area of at least 44 × 44px, without
+     changing how it looks; many icon buttons here are drawn at 32 to 36px. (100% − 44px) / 2 is negative only for a
+     side shorter than 44px, so it grows small controls to exactly 44px and leaves bigger ones alone. A button placed
+     with the `absolute` utility keeps it: utilities win over this layer. */
+  @media (pointer: coarse) {
+    button, .hit { position: relative; }
+    button::after, .hit::after { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
+  }
 }
 
 /* Phones zoom into any field smaller than 16px; unlayered, so it wins over text-sm on inputs. */

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { ArrowRight, Award, BookAudio, BookOpenText, Calculator, Mic, FileText, FileUp, Flame, Layers, ListChecks, ListPlus, Lock, PenLine, Play, Presentation, Radio, Sparkles, Timer, Trophy, Video, Wand2, Zap } from 'lucide-react';
+import { ArrowRight, Award, BookAudio, BookOpenText, Calculator, Mic, FileText, FileUp, Flame, Layers, ListChecks, ListPlus, Lock, PenLine, Play, Presentation, Radio, Repeat, Timer, Trophy, Video, Zap } from 'lucide-react';
 import { levelOf } from '@murshid/study';
 import { useApp } from '@/components/providers/app-provider';
 import { MyMascot, useMascotName } from '@/components/mascot/my-mascot';
@@ -65,7 +65,7 @@ export function StudyHub() {
     <Page>
       <PageHeader eyebrow={tx('Study tools', 'أدوات الدراسة')} title={tx('Study', 'الدراسة')}
         subtitle={tx('Flashcards, notes, a focus timer and quizzes, all in one place. Everything is saved on this device.', 'بطاقات وملاحظات ومؤقت تركيز واختبارات في مكان واحد. يُحفظ كل شيء على هذا الجهاز.')}
-        actions={<><Button variant="secondary" asChild><Link href="/app/study/focus?start=25"><Play />{tx('25-min focus', 'تركيز 25 دقيقة')}</Link></Button><Button asChild><Link href="/app/study/create"><Wand2 />{tx('Create with Murshid', 'أنشئ مع مرشد')}</Link></Button></>} />
+        actions={<><Button variant="secondary" asChild><Link href="/app/study/focus?start=25"><Play />{tx('25-min focus', 'تركيز 25 دقيقة')}</Link></Button><Button asChild><Link href="/app/study/create"><Layers />{tx('Create with Murshid', 'أنشئ مع مرشد')}</Link></Button></>} />
 
       <motion.section initial="hidden" animate="show" variants={stagger} className="on-deep relative mb-6 overflow-hidden rounded-[var(--radius-band)] bg-[var(--deep)] p-6 text-white md:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
@@ -93,7 +93,7 @@ export function StudyHub() {
       <motion.div initial="hidden" animate="show" variants={stagger} className="grid grid-cols-12 gap-4">
         <motion.section variants={fadeUp} className="card col-span-12 flex flex-col gap-4 p-5 lg:flex-row lg:items-center">
           <div className="flex items-center gap-4 lg:w-[38%]">
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--deep)] text-white"><Wand2 className="size-5" /></span>
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--deep)] text-white"><Layers className="size-5" /></span>
             <div><h2 className="card-title">{tx('Create with Murshid', 'أنشئ مع مرشد')}</h2><p className="mt-1 text-sm text-muted-foreground">{tx('Slides, PDFs, notes or a lecture become flashcards and clean notes in seconds.', 'تتحول الشرائح وملفات PDF والملاحظات والمحاضرات إلى بطاقات وملاحظات مرتبة في ثوانٍ.')}</p></div>
           </div>
           <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">
@@ -172,7 +172,7 @@ export function StudyHub() {
 
         {shaky.length > 0 && (
           <motion.section variants={fadeUp} className="card col-span-12 p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="card-title flex items-center gap-2"><Sparkles className="size-4" />{tx('Revise next', 'راجع التالي')}</h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="card-title flex items-center gap-2"><Repeat className="size-4" />{tx('Revise next', 'راجع التالي')}</h2>
               <Button size="sm" variant="secondary" asChild><Link href={`/app/chat?q=${encodeURIComponent(`Make me a revision plan for ${shaky.slice(0, 3).map((t) => t.name).join(', ')}`)}`}>{tx('Ask Murshid for a plan', 'اطلب خطة من مرشد')}</Link></Button></div>
             <div className="flex flex-wrap gap-2">{shaky.map((t) => <span key={t.id} className={cn('rounded-full px-3 py-1.5 text-[0.8125rem]', t.confidence === 0 ? 'tint-danger' : 'tint-warning')}><Subject name={t.subject} />: {t.name}</span>)}</div>
           </motion.section>

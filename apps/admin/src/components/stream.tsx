@@ -3,7 +3,7 @@
 import { Megaphone, Paperclip, Pin, PinOff, Send, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Files } from './files';
-import { Badge, Button, Card, cn, EmptyState, ErrorBox, SkeletonRows } from './ui';
+import { Badge, Bar, Button, Card, cn, EmptyState, ErrorBox, SkeletonRows } from './ui';
 import { api, newIdempotencyKey } from '@/lib/api';
 import { uploadAs, ACCEPT_ATTACH, type FileRef } from '@/lib/classroom';
 import { useData } from '@/lib/use-data';
@@ -76,8 +76,8 @@ function Announcement({ a, onChange }: { a: any; onChange: () => Promise<void> |
         {open > 0 && <Badge tone="warning">{open} unanswered</Badge>}
         <span>{a.authorName} · {when(a.at)}</span>
         <span className="ms-auto flex gap-1">
-          <button type="button" disabled={busy} onClick={() => void act(() => api(`/teacher/announcements/${a.id}`, { method: 'PATCH', as: 'staff', body: { pinned: !a.pinned } }))} aria-label={a.pinned ? 'Unpin' : 'Pin to the top'} className="grid size-9 place-items-center rounded-full hover:bg-[var(--surface)]">{a.pinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}</button>
-          <button type="button" disabled={busy} onClick={() => { if (window.confirm('Delete this announcement for everyone?')) void act(() => api(`/teacher/announcements/${a.id}`, { method: 'DELETE', as: 'staff' })); }} aria-label="Delete announcement" className="grid size-9 place-items-center rounded-full text-[var(--danger)] hover:bg-[var(--surface)]"><Trash2 className="size-4" /></button>
+          <button type="button" disabled={busy} onClick={() => void act(() => api(`/teacher/announcements/${a.id}`, { method: 'PATCH', as: 'staff', body: { pinned: !a.pinned } }))} aria-label={a.pinned ? 'Unpin' : 'Pin to the top'} className="grid size-9 place-items-center rounded-full hover:bg-[var(--surface-2)]">{a.pinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}</button>
+          <button type="button" disabled={busy} onClick={() => { if (window.confirm('Delete this announcement for everyone?')) void act(() => api(`/teacher/announcements/${a.id}`, { method: 'DELETE', as: 'staff' })); }} aria-label="Delete announcement" className="grid size-9 place-items-center rounded-full text-[var(--danger)] hover:bg-[var(--surface-2)]"><Trash2 className="size-4" /></button>
         </span>
       </div>
       <p className="whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">{a.text}</p>
@@ -87,6 +87,18 @@ function Announcement({ a, onChange }: { a: any; onChange: () => Promise<void> |
         <ul className="mt-3 flex flex-col gap-2 border-s-2 border-[var(--border)] ps-3">
           {a.replies.map((r: any) => <li key={r.id} className="text-sm"><span className={cn('font-medium', r.from === 'teacher' && 'text-[var(--accent)]')}>{r.name}</span> <span className="[overflow-wrap:anywhere]">{r.text}</span></li>)}
         </ul>
+      )}
+      {typeof a.readCount === 'number' && a.students > 0 && (
+        <div className="mt-4" data-testid="read-receipts">
+          <p className="mb-1.5 flex justify-between text-xs"><span className="font-medium">Seen by {a.readCount} of {a.students}</span><span className="tabular-nums text-[var(--text-muted)]">{Math.round((a.readCount / a.students) * 100)}%</span></p>
+          <Bar value={a.readCount} max={a.students} tone={a.readCount === a.students ? 'success' : 'accent'} />
+          {a.unread.length > 0 && (
+            <details className="mt-1.5 text-sm">
+              <summary className="cursor-pointer py-1.5 text-[var(--text-muted)] hover:text-[var(--text)]">Not seen yet ({a.unread.length})</summary>
+              <p className="mt-1 text-[var(--text-muted)]">{a.unread.join(', ')}</p>
+            </details>
+          )}
+        </div>
       )}
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (reply.trim()) void act(async () => { await api(`/teacher/announcements/${a.id}/replies`, { method: 'POST', as: 'staff', body: { text: reply.trim() } }); setReply(''); }); }}>
         <input aria-label="Reply" className="input h-10 flex-1 text-sm" value={reply} maxLength={1000} onChange={(e) => setReply(e.target.value)} placeholder={open ? 'Answer the question…' : 'Reply…'} />

@@ -15,7 +15,7 @@ export function Button({ variant = 'primary', size = 'md', className, ...p }: Bu
         size === 'sm' ? 'h-8 px-3.5 text-[13px]' : 'h-10 px-5 text-sm',
         variant === 'primary' && 'bg-[var(--text)] text-[var(--bg)] hover:bg-[var(--deep)]',
         variant === 'outline' && 'border border-[var(--border)] bg-transparent hover:border-[var(--text)]',
-        variant === 'ghost' && 'text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]',
+        variant === 'ghost' && 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]',
         variant === 'danger' && 'text-[var(--danger)] hover:bg-[color-mix(in_oklab,var(--danger)_10%,transparent)]',
         className,
       )}
@@ -183,7 +183,7 @@ export function PasswordInput({ className, ...p }: Omit<InputHTMLAttributes<HTML
     <div className={cn('relative min-w-0', className)}>
       <input {...p} type={shown ? 'text' : 'password'} className="input w-full pe-12 text-sm" />
       <button type="button" onClick={() => setShown((v) => !v)} aria-label={shown ? 'Hide passcode' : 'Show passcode'} aria-pressed={shown}
-        className="absolute inset-y-0 end-1 my-auto grid size-9 place-items-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--text)]">
+        className="absolute inset-y-0 end-1 my-auto grid size-9 place-items-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)]">
         {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
     </div>

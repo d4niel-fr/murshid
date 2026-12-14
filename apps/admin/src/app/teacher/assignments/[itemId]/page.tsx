@@ -69,7 +69,7 @@ function Review() {
             action={<div className="flex flex-wrap gap-2">{a.posted && <Button variant="ghost" onClick={() => setCopy(true)}><Copy />Copy to class</Button>}<Button variant="outline" onClick={() => setRemind(true)} disabled={!k.notStarted && !k.returned}><BellRing />Remind {k.notStarted + k.returned}</Button></div>} />
           <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
             {[['To review', k.toReview, 'to_review'], ['Handed in', k.handedIn + k.marked + k.returned, 'all'], ['Not handed in', k.notStarted, 'not_started'], ['Late', k.late, 'late'], ['Marked', k.marked, 'marked'], ['Average', list.data.average === null ? '–' : `${list.data.average}%`, 'marked']].map(([l, v, f]) => (
-              <button key={l as string} type="button" onClick={() => setFilter(f as Filter)} className="card px-4 py-3 text-start transition-colors hover:bg-[var(--surface)]">
+              <button key={l as string} type="button" onClick={() => setFilter(f as Filter)} className="card px-4 py-3 text-start transition-colors hover:bg-[var(--surface-2)]">
                 <span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]">{l as string}</span>
                 <span className="mt-1 block text-2xl font-semibold tabular-nums">{v as string}</span>
               </button>
@@ -99,7 +99,7 @@ function Review() {
                     {shown.map((r) => (
                       <li key={r.studentId}>
                         <button type="button" onClick={() => pick(r.studentId)} aria-current={selected === r.studentId || undefined}
-                          className={cn('flex w-full items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-[var(--surface)]', selected === r.studentId && 'bg-[var(--surface)]')}>
+                          className={cn('flex w-full items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-[var(--surface-2)]', selected === r.studentId && 'bg-[var(--surface)]')}>
                           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--surface-2)] text-[11px] font-medium">{r.initials}</span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-medium">{r.name}</span>

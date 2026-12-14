@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { Building2, CalendarClock, Camera, CheckCircle2, ChevronRight, ClipboardList, FileText, Home, MessageCircle, Paperclip, Sparkles } from 'lucide-react';
+import { Building2, CalendarClock, Camera, CheckCircle2, ChevronRight, ClipboardList, FileText, Home, MessageCircle, Paperclip } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useApp } from '@/components/providers/app-provider';
 import { MicrosoftMark } from '@/components/shell/icons';
@@ -132,7 +132,7 @@ export default function SchoolPage() {
             {wr.upcomingTests.map((t: any) => <li key={t.title + t.date} className="flex justify-between gap-3"><span>{t.title}</span><span className="shrink-0 text-xs text-muted-foreground">{shortDate(t.date, locale)}</span></li>)}
             {!wr.upcomingTests.length && <Muted>{tx('No tests this week.', 'لا اختبارات هذا الأسبوع.')}</Muted>}
           </ul>
-          <Link href="/app/chat?q=Plan%20my%20week%20around%20my%20tests%20and%20training" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary"><Sparkles className="size-4" />{tx('Plan my week around these', 'خطط أسبوعي حولها')}</Link>
+          <Link href="/app/chat?q=Plan%20my%20week%20around%20my%20tests%20and%20training" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary"><MessageCircle className="size-4" />{tx('Plan my week around these', 'خطط أسبوعي حولها')}</Link>
         </Card>
         <Card className="col-span-12">
           <CardHeader title={tx('Your classes', 'صفوفك')} icon={<Building2 />} />

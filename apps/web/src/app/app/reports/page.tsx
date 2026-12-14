@@ -8,6 +8,7 @@ import { useApp } from '@/components/providers/app-provider';
 import { Button } from '@/components/ui/button';
 import { Card, Muted } from '@/components/ui/card';
 import { getMarks, getReports, type SharedMarks } from '@/lib/life-api';
+import { firstTarget, need, targets } from '@/lib/target';
 import { cn } from '@/lib/utils';
 
 const EFFORT_AR = ['', 'يحتاج إلى بذل جهد أكبر', 'جهد مقبول', 'جهد جيد', 'جهد ممتاز'];
@@ -113,6 +114,40 @@ function ClassMarks({ k }: { k: SharedMarks['classes'][number] }) {
           })}
         </ul>
       ) : <Muted>{tx('No tests set up yet.', 'لا اختبارات بعد.')}</Muted>}
+      <WhatDoINeed k={k} />
     </Card>
+  );
+}
+
+/** Pick a target grade and see the score needed in the tests still to come (hidden once everything is marked). */
+function WhatDoINeed({ k }: { k: SharedMarks['classes'][number] }) {
+  const { tx } = useApp();
+  const options = targets(k);
+  const [target, setTarget] = useState(() => firstTarget(k));
+  const r = need(k, target);
+  if (r.kind === 'done' || !options.length) return null;
+  const label = options.find((o) => o.pct === target)?.label ?? `${target}%`;
+  const id = `target-${k.id}`;
+  return (
+    <div className="mt-4 rounded-xl border border-border p-3 print:hidden" data-testid="what-do-i-need">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="me-auto text-sm font-medium">{tx('What do I need?', 'ماذا أحتاج؟')}</p>
+        <label htmlFor={id} className="text-sm text-muted-foreground">{tx('Aim for', 'هدفي')}</label>
+        <select id={id} value={target} onChange={(e) => setTarget(Number(e.target.value))} className="h-11 rounded-full border border-border bg-background px-3 text-sm">
+          {options.map((o) => <option key={o.pct} value={o.pct}>{k.bands.length ? `${o.label} (${o.pct}%+)` : o.label}</option>)}
+        </select>
+      </div>
+      <p className="mt-2 text-sm" role="status">
+        {r.kind === 'secured' && tx(`You have ${label} already, whatever happens in the tests still to come.`, `حصلت على ${label} مهما كانت نتائج الاختبارات القادمة.`)}
+        {r.kind === 'out_of_reach' && tx(`${label} is out of reach this term: full marks in everything left would give you ${r.best}%. Pick a lower target to plan for.`, `${label} غير ممكن هذا الفصل: الدرجة الكاملة في كل ما تبقى تعطيك ${r.best}%.`)}
+        {r.kind === 'need' && tx(`Score about ${r.pct}% in each test still to come:`, `احصل على نحو ${r.pct}% في كل اختبار متبقٍ:`)}
+      </p>
+      {r.kind === 'need' && (
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {r.columns.map((c) => <li key={c.id} className="rounded-full bg-surface px-3 py-1 text-xs"><span className="text-muted-foreground">{c.label}</span> <b className="font-medium tabular-nums">{c.marks} / {c.max}</b></li>)}
+        </ul>
+      )}
+      <p className="mt-2 text-xs text-muted-foreground">{tx('Worked out from your marks so far and how your teacher weights each test. Absent and exempt tests are left out.', 'محسوبة من درجاتك حتى الآن ومن أوزان معلمك لكل اختبار. الاختبارات التي غبت عنها أو أُعفيت منها لا تُحسب.')}</p>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { Check, Eye, EyeOff, Wand2 } from 'lucide-react';
+import { Check, Eye, EyeOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ClassPicker, useClassPick } from '@/components/class-picker';
 import { PageHeader } from '@/components/shell';
@@ -73,7 +73,7 @@ function Row({ r, term, classId, effort, open, onOpen, onSaved }: { r: any; term
             {err && <p className="mt-2 text-sm text-[var(--danger)]">{err}</p>}
           </div>
           <div>
-            <p className="mb-2 flex items-center gap-1.5 text-xs text-[var(--text-muted)]"><Wand2 className="size-3.5" />Suggestions from their record (tap to add)</p>
+            <p className="mb-2 text-xs text-[var(--text-muted)]">Suggestions from their record (tap to add)</p>
             <ul className="grid gap-1.5">{r.suggestions.map((s: string, i: number) => <li key={i}><button onClick={() => setComment((c: string) => (c ? `${c.trim()} ${s}` : s))} className="w-full rounded-xl bg-[var(--surface)] px-3 py-2 text-start text-xs leading-relaxed hover:bg-[var(--surface-2)]">{s}</button></li>)}</ul>
           </div>
         </div>

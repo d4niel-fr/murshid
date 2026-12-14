@@ -6,6 +6,7 @@ import { Check, Copy, Download, Mail, Pencil, Phone, Plus, Trash2 } from 'lucide
 import { useState } from 'react';
 import { API_BASE, api, authFetchHeaders } from '@/lib/api';
 import { useData } from '@/lib/use-data';
+import { ContactLog, FollowUps } from './contact-log';
 import { Badge, Button, Card, cn, ErrorBox, Modal, SkeletonRows } from './ui';
 
 /**
@@ -29,7 +30,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   const copy = async () => { try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1400); } catch { /* clipboard blocked */ } };
   return (
     <button type="button" onClick={() => void copy()} aria-label={done ? 'Copied' : `Copy ${label}`} title={done ? 'Copied' : `Copy ${label}`}
-      className="grid size-8 shrink-0 place-items-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--text)]">
+      className="grid size-8 shrink-0 place-items-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)]">
       {done ? <Check className="size-3.5 text-[var(--success)]" /> : <Copy className="size-3.5" />}
     </button>
   );
@@ -53,12 +54,13 @@ export function ContactCard({ studentId, first }: { studentId: string; first: st
   const [editing, setEditing] = useState(false);
   const d = c.data;
   return (
+    <>
     <Card title="Contact" action={d && <Button size="sm" variant="ghost" onClick={() => setEditing(true)} data-testid="contact-edit"><Pencil className="size-3.5" />Edit</Button>}>
       <ErrorBox error={c.error} />
       {!d ? <SkeletonRows rows={3} /> : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" data-testid="contact-card">
           <div className="min-w-0">
-            <p className="eyebrow mb-2">{first}</p>
+            <p className="eyebrow eyebrow-plain mb-2">{first}</p>
             <Line icon="mail" value={d.email} href={`mailto:${d.email}`} label="student email" />
             <Line icon="phone" value={d.phone} href={telHref(d.phone)} label="student phone" />
             <p className="mt-2 text-xs text-[var(--text-muted)]">Home language: {LANGUAGE[d.language] ?? d.language}</p>
@@ -79,6 +81,9 @@ export function ContactCard({ studentId, first }: { studentId: string; first: st
         {d && <ContactForm initial={d} onDone={() => { setEditing(false); void c.reload(); }} onCancel={() => setEditing(false)} />}
       </Modal>
     </Card>
+    {/* the log offers this student's parents as "with", so it waits for the contact details */}
+    {d && <div className="mt-4"><ContactLog studentId={studentId} first={first} guardians={d.guardians} /></div>}
+    </>
   );
 }
 
@@ -118,7 +123,7 @@ export function ContactForm({ initial, onDone, onCancel }: { initial: Contact; o
             <label><span className={field}>Phone</span><input className="input" type="tel" value={g.phone} onChange={(e) => setG(i, { phone: e.target.value })} /></label>
             <div className="flex items-center gap-1 sm:pb-1.5">
               <label className="flex items-center gap-1.5 whitespace-nowrap text-xs"><input type="radio" name="primary" checked={g.primary} onChange={() => setG(i, { primary: true })} />Call first</label>
-              <button type="button" aria-label={`Remove ${g.name || 'this contact'}`} onClick={() => setF((x) => ({ ...x, guardians: x.guardians.filter((_, j) => j !== i) }))} className="grid size-9 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--danger)]"><Trash2 className="size-4" /></button>
+              <button type="button" aria-label={`Remove ${g.name || 'this contact'}`} onClick={() => setF((x) => ({ ...x, guardians: x.guardians.filter((_, j) => j !== i) }))} className="grid size-9 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--danger)]"><Trash2 className="size-4" /></button>
             </div>
           </div>
         ))}
@@ -151,10 +156,11 @@ export function ClassContacts({ classId }: { classId: string }) {
   };
   return (
     <>
+      <FollowUps />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a student or parent" aria-label="Find a student or parent" className="input min-w-[12rem] flex-1 sm:max-w-xs" />
         <a href={bccMail(parentEmails, c.data ? `${c.data.class.name}` : '')} className={cn('inline-flex h-10 items-center gap-2 rounded-full bg-[var(--deep)] px-4 text-sm font-medium text-white', !parentEmails.length && 'pointer-events-none opacity-50')} data-testid="email-parents"><Mail className="size-4" />Email all parents ({parentEmails.length})</a>
-        <a href={bccMail(studentEmails, c.data ? `${c.data.class.name}` : '')} className={cn('inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border)] px-4 text-sm font-medium hover:bg-[var(--surface)]', !studentEmails.length && 'pointer-events-none opacity-50')}><Mail className="size-4" />Email the class</a>
+        <a href={bccMail(studentEmails, c.data ? `${c.data.class.name}` : '')} className={cn('inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border)] px-4 text-sm font-medium hover:bg-[var(--surface-2)]', !studentEmails.length && 'pointer-events-none opacity-50')}><Mail className="size-4" />Email the class</a>
         <Button variant="outline" onClick={() => void download()} disabled={busy}><Download />{busy ? 'Downloading…' : 'Download contacts'}</Button>
       </div>
       <ErrorBox error={err ?? c.error} />
@@ -179,7 +185,7 @@ export function ClassContacts({ classId }: { classId: string }) {
                         </span>
                       )) : <span className="text-[var(--text-muted)]">None added</span>}
                     </td>
-                    <td className="align-top"><button type="button" onClick={() => setEditing(s)} aria-label={`Edit contact details for ${s.name}`} className="grid size-9 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]"><Pencil className="size-4" /></button></td>
+                    <td className="align-top"><button type="button" onClick={() => setEditing(s)} aria-label={`Edit contact details for ${s.name}`} className="grid size-9 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"><Pencil className="size-4" /></button></td>
                   </tr>
                 ))}
               </tbody>

@@ -43,14 +43,17 @@ export const duration = {
 /** Card / block entry: rises a few px with a soft spring as it fades in. */
 export const fadeUp = {
   hidden: { opacity: 0, y: 14, scale: 0.985 },
-  show: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 260, damping: 28, mass: 0.9 } },
+  // near-critically damped (ζ ≈ 0.94): settles in about 0.4s with no visible bounce, so a dozen cards finish under 1s
+  show: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 320, damping: 32, mass: 0.9 } },
   exit: { opacity: 0, transition: { duration: duration.instant, ease: ease.outSoft } },
 } as const;
 
-/** Parent of fadeUp children (bento grid, list of tasks): children follow each other in a short cascade. */
+/** Parent of fadeUp children (bento grid, list of tasks): children follow each other in a short cascade.
+ *  Purpose: shows the order to read a page in. 35ms per card (the Grade 11 to 12 pace in bandMotion) keeps a
+ *  twelve-card page under one second, so nobody waits for the layout. */
 export const stagger = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.055, delayChildren: 0.04 } },
+  show: { transition: { staggerChildren: 0.035, delayChildren: 0.04 } },
 } as const;
 
 /** Spread onto any tappable motion element: <motion.button {...pressable} />. Press feedback only, no hover lift. */

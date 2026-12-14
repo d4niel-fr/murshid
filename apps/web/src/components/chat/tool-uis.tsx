@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { CalendarDays, Download, FileText, ListChecks, Sparkles } from 'lucide-react';
+import { CalendarDays, Download, FileText, ListChecks } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useApp } from '@/components/providers/app-provider';
 import { copyText } from '@/components/shared/actions';
@@ -74,7 +74,7 @@ export function ShowOpportunitiesTool({ args }: ToolProps) {
   const list = ((args as { opportunities?: Opportunity[] } | null)?.opportunities ?? []).filter((o) => o && o.id);
   return (
     <motion.div {...messageIn} className="card p-5">
-      <p className="eyebrow mb-3 flex items-center gap-2"><Sparkles className="size-4" />{tx('Opportunities for you', 'فرص مناسبة لك')}</p>
+      <p className="eyebrow mb-3">{tx('Opportunities for you', 'فرص مناسبة لك')}</p>
       <div className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-1">
         {list.map((o) => (
           <div key={o.id} className="w-[260px] shrink-0 snap-start"><OpportunityCard o={o} /></div>

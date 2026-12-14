@@ -61,7 +61,7 @@ export default function PointsPage() {
             <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
               {d.students.map((s: any) => (
                 <li key={s.id}>
-                  <button onClick={() => toggle(s.id)} aria-pressed={sel.has(s.id)} className={cn('flex w-full items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-start transition-colors', sel.has(s.id) ? 'border-[var(--deep)] bg-[var(--deep)] text-white' : 'border-[var(--border)] hover:bg-[var(--surface)]')}>
+                  <button onClick={() => toggle(s.id)} aria-pressed={sel.has(s.id)} className={cn('flex w-full items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-start transition-colors', sel.has(s.id) ? 'border-[var(--deep)] bg-[var(--deep)] text-white' : 'border-[var(--border)] hover:bg-[var(--surface-2)]')}>
                     <span className={cn('grid size-9 shrink-0 place-items-center rounded-full text-xs font-semibold', sel.has(s.id) ? 'bg-white/15' : 'bg-[var(--surface-2)]')}>{s.initials}</span>
                     <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{s.name.split(' ')[0]}</span><span className={cn('block text-xs tabular-nums', sel.has(s.id) ? 'text-white/70' : 'text-[var(--text-muted)]')}>{s.total} pts</span></span>
                   </button>
@@ -99,7 +99,7 @@ export default function PointsPage() {
                   <li key={x.id} className={cn('flex items-center gap-3 px-4 py-2.5 text-sm sm:px-6', x.counts === false && 'opacity-55')}>
                     <span className={cn('w-9 text-center font-semibold tabular-nums', x.points < 0 ? 'text-[var(--warning)]' : 'text-[var(--brand)]')}>{x.points > 0 ? `+${x.points}` : x.points}</span>
                     <span className="min-w-0 flex-1"><span className="block truncate">{x.name}</span><span className="block text-xs text-[var(--text-muted)]">{d.reasons.find((y: any) => y.id === x.reason)?.label} · {x.at.slice(0, 10)}{x.counts === false ? ' · before a reset' : ''}</span></span>
-                    {!x.demo && <button onClick={() => void undo(x.id)} aria-label="Undo" className="grid size-8 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface)]"><Undo2 className="size-4" /></button>}
+                    {!x.demo && <button onClick={() => void undo(x.id)} aria-label="Undo" className="grid size-8 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)]"><Undo2 className="size-4" /></button>}
                   </li>
                 ))}
               </ul>

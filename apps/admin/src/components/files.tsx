@@ -35,8 +35,8 @@ export function Files({ files, onRemove, compact, className }: { files: FileRef[
           <div key={f.id} className="flex items-center gap-3 rounded-xl border border-[var(--border)] px-3 py-2">
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[color-mix(in_oklab,var(--deep)_9%,transparent)] text-[var(--deep)]"><Icon className="size-4" /></span>
             <a href={fileUrl(f)} target="_blank" rel="noreferrer" className="min-w-0 flex-1"><span className="block truncate text-sm font-medium hover:underline">{f.name}</span><span className="block text-xs text-[var(--text-muted)]">{LABEL[f.kind]} · {sizeLabel(f.size)}</span></a>
-            <a href={fileUrl(f)} download={f.name} aria-label={`Download ${f.name}`} className="grid size-9 shrink-0 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface)]"><Download className="size-4" /></a>
-            {onRemove && <button type="button" onClick={() => onRemove(f.id)} aria-label={`Remove ${f.name}`} className="grid size-9 shrink-0 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface)]"><X className="size-4" /></button>}
+            <a href={fileUrl(f)} download={f.name} aria-label={`Download ${f.name}`} className="grid size-9 shrink-0 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)]"><Download className="size-4" /></a>
+            {onRemove && <button type="button" onClick={() => onRemove(f.id)} aria-label={`Remove ${f.name}`} className="grid size-9 shrink-0 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)]"><X className="size-4" /></button>}
           </div>
         );
       })}
