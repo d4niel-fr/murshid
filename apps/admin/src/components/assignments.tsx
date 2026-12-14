@@ -229,7 +229,7 @@ export function PostAssignmentForm({ classId, initial, minutes, best, onDone, st
         <legend className="mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--text-muted)]">Slides, files and links <span className="normal-case tracking-normal">(optional)</span></legend>
         <Files files={attachments} onRemove={(id) => setAttachments((a) => a.filter((x) => x.id !== id))} compact />
         {links.length > 0 && (
-          <ul className="mt-2 flex flex-col gap-1.5">{links.map((l) => <li key={l.url} className="flex items-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2 text-sm"><Link2 className="size-4 shrink-0 text-[var(--text-muted)]" /><span className="min-w-0 flex-1 truncate">{l.url}</span><button type="button" aria-label={`Remove ${l.url}`} onClick={() => setLinks((x) => x.filter((y) => y.url !== l.url))} className="grid size-8 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface)]"><X className="size-4" /></button></li>)}</ul>
+          <ul className="mt-2 flex flex-col gap-1.5">{links.map((l) => <li key={l.url} className="flex items-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2 text-sm"><Link2 className="size-4 shrink-0 text-[var(--text-muted)]" /><span className="min-w-0 flex-1 truncate">{l.url}</span><button type="button" aria-label={`Remove ${l.url}`} onClick={() => setLinks((x) => x.filter((y) => y.url !== l.url))} className="grid size-8 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)]"><X className="size-4" /></button></li>)}</ul>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <input ref={fileInput} type="file" multiple accept={ACCEPT_ATTACH} hidden onChange={(e) => { void attach([...(e.target.files ?? [])]); e.target.value = ''; }} />
@@ -260,7 +260,7 @@ export function PostAssignmentForm({ classId, initial, minutes, best, onDone, st
                   <input aria-label={`Rubric row ${i + 1} name`} className="input h-9 flex-1 text-sm" value={r.label} maxLength={80} onChange={(e) => setRubric((x) => x.map((y, j) => (j === i ? { ...y, label: e.target.value } : y)))} />
                   <input aria-label={`Rubric row ${i + 1} points`} type="number" min={1} max={100} className="input h-9 w-20 text-sm" value={r.points} onChange={(e) => setRubric((x) => x.map((y, j) => (j === i ? { ...y, points: Number(e.target.value) } : y)))} />
                   <span className="text-xs text-[var(--text-muted)]">pts</span>
-                  <button type="button" aria-label={`Remove rubric row ${i + 1}`} disabled={rubric.length === 1} onClick={() => setRubric((x) => x.filter((_, j) => j !== i))} className="grid size-8 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface)] disabled:opacity-30"><X className="size-4" /></button>
+                  <button type="button" aria-label={`Remove rubric row ${i + 1}`} disabled={rubric.length === 1} onClick={() => setRubric((x) => x.filter((_, j) => j !== i))} className="grid size-8 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)] disabled:opacity-30"><X className="size-4" /></button>
                 </div>
               ))}
               {rubric.length < 8 && <button type="button" onClick={() => setRubric((x) => [...x, { label: '', points: 2 }])} className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"><Plus className="size-3.5" />Add a row</button>}
@@ -282,8 +282,8 @@ export function PostAssignmentForm({ classId, initial, minutes, best, onDone, st
                   {(Object.keys(Q_LABEL) as QType[]).map((t) => <option key={t} value={t}>{Q_LABEL[t]}</option>)}
                 </select>
                 <label className="ms-auto flex items-center gap-1.5 text-xs text-[var(--text-muted)]"><input type="checkbox" checked={q.required} onChange={(e) => updateQ(i, { required: e.target.checked })} className="size-4 accent-[var(--deep)]" />Required</label>
-                <button type="button" aria-label={`Move question ${i + 1} up`} disabled={i === 0} onClick={() => moveQ(i, -1)} className="grid size-8 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface)] disabled:opacity-30"><ArrowUp className="size-3.5" /></button>
-                <button type="button" aria-label={`Move question ${i + 1} down`} disabled={i === questions.length - 1} onClick={() => moveQ(i, 1)} className="grid size-8 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface)] disabled:opacity-30"><ArrowDown className="size-3.5" /></button>
+                <button type="button" aria-label={`Move question ${i + 1} up`} disabled={i === 0} onClick={() => moveQ(i, -1)} className="grid size-8 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)] disabled:opacity-30"><ArrowUp className="size-3.5" /></button>
+                <button type="button" aria-label={`Move question ${i + 1} down`} disabled={i === questions.length - 1} onClick={() => moveQ(i, 1)} className="grid size-8 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)] disabled:opacity-30"><ArrowDown className="size-3.5" /></button>
                 <button type="button" aria-label={`Remove question ${i + 1}`} disabled={questions.length === 1} onClick={() => setQuestions((qs) => qs.filter((_, j) => j !== i))} className="grid size-8 place-items-center rounded-full text-[var(--danger)] hover:bg-[color-mix(in_oklab,var(--danger)_10%,transparent)] disabled:opacity-30"><Trash2 className="size-3.5" /></button>
               </div>
               <input aria-label={`Question ${i + 1}`} className="input mt-3" value={q.prompt} maxLength={300} onChange={(e) => updateQ(i, { prompt: e.target.value })} placeholder={q.type === 'choice' ? 'e.g. What is the tone of the poem?' : q.type === 'long' ? 'e.g. Explain the central metaphor in 3 to 4 sentences.' : 'e.g. Who is the narrator?'} />
@@ -293,7 +293,7 @@ export function PostAssignmentForm({ classId, initial, minutes, best, onDone, st
                     <div key={k} className="flex items-center gap-2">
                       <span className="size-3.5 shrink-0 rounded-full border border-[var(--border)]" aria-hidden />
                       <input aria-label={`Question ${i + 1} option ${k + 1}`} className="input h-9 text-sm" value={o} maxLength={120} placeholder={`Option ${k + 1}`} onChange={(e) => updateQ(i, { options: q.options.map((x, m) => (m === k ? e.target.value : x)) })} />
-                      <button type="button" aria-label={`Remove option ${k + 1}`} disabled={q.options.length <= 2} onClick={() => updateQ(i, { options: q.options.filter((_, m) => m !== k) })} className="grid size-8 shrink-0 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface)] disabled:opacity-30"><Trash2 className="size-3.5" /></button>
+                      <button type="button" aria-label={`Remove option ${k + 1}`} disabled={q.options.length <= 2} onClick={() => updateQ(i, { options: q.options.filter((_, m) => m !== k) })} className="grid size-8 shrink-0 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)] disabled:opacity-30"><Trash2 className="size-3.5" /></button>
                     </div>
                   ))}
                   {q.options.length < 6 && <button type="button" onClick={() => updateQ(i, { options: [...q.options, ''] })} className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"><Plus className="size-3.5" />Add option</button>}
@@ -464,7 +464,7 @@ function StudentPicker({ students, chosen, setChosen, find, setFind }: { student
       <ul className="mt-2 max-h-56 overflow-y-auto" aria-label="Students">
         {shown.map((s) => (
           <li key={s.id}>
-            <label className="flex min-h-10 cursor-pointer items-center gap-3 rounded-[10px] px-2 py-1.5 hover:bg-[var(--surface)]">
+            <label className="flex min-h-10 cursor-pointer items-center gap-3 rounded-[10px] px-2 py-1.5 hover:bg-[var(--surface-2)]">
               <input type="checkbox" checked={chosen.includes(s.id)} onChange={() => toggle(s.id)} className="size-4 accent-[var(--deep)]" />
               <span className="min-w-0 flex-1 truncate text-sm">{s.name}</span>
               {s.statusLabel && s.status !== 'on_track' && <Badge tone={s.status === 'at_risk' ? 'danger' : s.status === 'watch' ? 'warning' : 'success'}>{s.statusLabel}</Badge>}

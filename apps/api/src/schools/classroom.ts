@@ -63,7 +63,9 @@ export interface Message { id: string; from: 'student' | 'teacher'; authorId: st
 /** read state is a position (messages read so far), so it stays right even when two messages share a timestamp */
 export interface Thread { messages: Message[]; seenByStudent: number; seenByTeacher: number }
 export interface Reply { id: string; from: 'student' | 'teacher'; authorId: string; name: string; text: string; at: string }
-export interface Announcement { id: string; streamId: string; authorId: string; authorName: string; text: string; files: FileRef[]; links: LinkRef[]; pinned: boolean; at: string; replies: Reply[] }
+export interface Announcement { id: string; streamId: string; authorId: string; authorName: string; text: string; files: FileRef[]; links: LinkRef[]; pinned: boolean; at: string; replies: Reply[];
+  /** roster student id -> when they first saw it; only the class's teachers see who (students get their own `read`) */
+  reads?: Record<string, string> }
 export interface Reminder { id: string; itemId: string; title: string; subject: string; teacherName: string; note: string | null; dueDate: string; at: string; dismissed: boolean }
 
 export class ClassroomStore {

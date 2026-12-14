@@ -1,11 +1,11 @@
 import {
   Activity, Award, BookOpen, Building2, CalendarCheck, CalendarRange, ChartLine, Compass, FileText, FolderOpen, GraduationCap, House,
-  Bookmark, Heart, HeartPulse, Info, Layers, Link as LinkIcon, ListChecks, MessageCircle, Send, Settings, Shield, Sparkles, Target, Trophy, Users, Wallet, type LucideIcon,
+  Bookmark, Heart, HeartPulse, Info, Layers, Link as LinkIcon, ListChecks, Megaphone, MessageCircle, Send, Settings, Shield, Target, Trophy, Users, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { useId, type SVGProps } from 'react';
 
 export const NAV_ICONS: Record<string, LucideIcon> = {
-  House, CalendarCheck, BookOpen, Activity, Target, Award, Users, Trophy, CalendarRange, Sparkles, ListChecks, Compass,
+  House, CalendarCheck, BookOpen, Activity, Target, Award, Users, Trophy, CalendarRange, Megaphone, ListChecks, Compass,
   FolderOpen, Send, GraduationCap, FileText, Link: LinkIcon, MessageCircle, Settings, ChartLine, Building2, Bookmark, Heart, HeartPulse, Info, Layers, Shield, Wallet,
 };
 

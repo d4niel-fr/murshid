@@ -264,7 +264,8 @@ export function registerClassroom(api: Api, schools: SchoolStore, store: DemoSto
       const { r } = await student(c);
       const school = schools.school(r.orgId);
       const classes = streamsOf(school, r.id);
-      const posts = classes.flatMap((st) => (room.announcements[st.id] ?? []).map((a) => ({ ...a, className: st.name, subject: SUBJECT_NAMES[st.subject] })))
+      // who else has read it stays with the teacher; the student only learns whether they have
+      const posts = classes.flatMap((st) => (room.announcements[st.id] ?? []).map(({ reads, ...a }) => ({ ...a, read: Boolean(reads?.[r.id]), className: st.name, subject: SUBJECT_NAMES[st.subject] })))
         .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.at.localeCompare(a.at)).slice(0, 40);
       return c.json({ announcements: posts, reminders: (room.reminders[r.id] ?? []).filter((x) => !x.dismissed).slice(-20).reverse() });
     });
@@ -277,6 +278,15 @@ export function registerClassroom(api: Api, schools: SchoolStore, store: DemoSto
       const reply = { id: room.id('rep'), from: 'student' as const, authorId: r.id, name: r.name, text: (body as { text: string }).text, at: v.now.toISOString() };
       a.replies.push(reply);
       return c.json(reply, 201);
+    });
+
+  api.route({ method: 'post', path: '/student/announcements/:id/read', tag: 'classroom', auth: 'custom', summary: 'Tell the teacher I have seen an announcement' },
+    async (c) => {
+      const { v, r } = await student(c);
+      const a = findAnnouncement(c.req.param('id')!);
+      if (!(schools.members[a.streamId] ?? []).includes(r.id)) throw new HTTPException(404, { message: 'announcement not found' });
+      (a.reads ??= {})[r.id] ??= v.now.toISOString();
+      return c.json({ id: a.id, read: true });
     });
 
   api.route({ method: 'post', path: '/student/reminders/:id/dismiss', tag: 'classroom', auth: 'custom', summary: 'Dismiss a reminder from a teacher' },
@@ -458,7 +468,13 @@ export function registerClassroom(api: Api, schools: SchoolStore, store: DemoSto
     async (c) => {
       const s = await h.staff(c); const st = h.classOf(s, c.req.param('id')!);
       const list = [...(room.announcements[st.id] ?? [])].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.at.localeCompare(a.at));
-      return c.json({ class: h.classCard(st), announcements: list });
+      const members = (schools.members[st.id] ?? []).map((id) => schools.roster.find((x) => x.id === id)).filter((x): x is RosterStudent => Boolean(x));
+      // read receipts: how many have seen it, and who to remind in person
+      const withReads = list.map(({ reads, ...a }) => {
+        const unread = members.filter((m) => !reads?.[m.id]).map((m) => m.name).sort((x, y) => x.localeCompare(y));
+        return { ...a, readCount: members.length - unread.length, students: members.length, unread };
+      });
+      return c.json({ class: h.classCard(st), announcements: withReads });
     });
 
   api.route({ method: 'post', path: '/teacher/classes/:id/announcements', tag: 'classroom', auth: 'custom', body: ClassroomSchemas.Announce, summary: 'Post an announcement to the class (text, files, links; optionally pinned)' },

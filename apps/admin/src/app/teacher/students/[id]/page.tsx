@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, CalendarClock, CheckCircle2, Info, Lightbulb, Plus, Sparkles, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, CalendarClock, CheckCircle2, Info, Lightbulb, Plus, TrendingUp, TriangleAlert } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
 import { PostAssignmentForm, type PostPreset } from '@/components/assignments';
 import { ContactCard } from '@/components/contacts';
@@ -18,7 +18,7 @@ import { useData } from '@/lib/use-data';
 const SUB_LABEL: Record<string, [string, 'success' | 'warning' | 'danger' | 'info' | 'neutral']> = {
   on_time: ['On time', 'success'], late: ['Late', 'warning'], missing: ['Missing', 'danger'], submitted: ['Handed in', 'success'], pending: ['Open', 'info'], not_set: ['Not set', 'neutral'],
 };
-const KIND_ICON = { catch_up: TriangleAlert, practice: Lightbulb, stretch: Sparkles, check_in: CheckCircle2 } as const;
+const KIND_ICON = { catch_up: TriangleAlert, practice: Lightbulb, stretch: TrendingUp, check_in: CheckCircle2 } as const;
 
 function StudentPage() {
   const router = useRouter();

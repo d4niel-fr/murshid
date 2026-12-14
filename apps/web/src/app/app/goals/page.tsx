@@ -70,7 +70,7 @@ export default function GoalsPage() {
   const toggle = (g: Goal, mId: string, done: boolean) => {
     update((u) => ({ ...u, milestones: { ...u.milestones, [mId]: done } }));
     const after = g.milestones.map((m) => (m.id === mId ? done : m.done));
-    if (done && after.every(Boolean)) toast({ title: tx('Goal complete! 🎉', 'اكتمل الهدف! 🎉'), description: g.title });
+    if (done && after.every(Boolean)) toast({ title: tx('Goal complete', 'اكتمل الهدف'), description: g.title });
   };
   /** Only goals the student added can be removed (with undo). */
   const removeGoal = (g: Goal) => {

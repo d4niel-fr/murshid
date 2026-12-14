@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Bookmark, Clock, FileText, HelpCircle, Layers, Sparkles, Trash2, X } from 'lucide-react';
+import { Bookmark, Clock, FileText, HelpCircle, Layers, Megaphone, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '@/components/providers/app-provider';
 import { Page, PageHeader } from '@/components/shared/page';
@@ -11,7 +11,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { library, useLibrary, type SavedKind } from '@/lib/library';
 import { Ago } from '@/components/shared/ago';
 
-const ICON: Record<SavedKind, typeof Bookmark> = { page: Bookmark, opportunity: Sparkles, note: FileText, deck: Layers, faq: HelpCircle };
+const ICON: Record<SavedKind, typeof Bookmark> = { page: Bookmark, opportunity: Megaphone, note: FileText, deck: Layers, faq: HelpCircle };
 
 export function SavedView() {
   const { tx, locale, toast } = useApp();

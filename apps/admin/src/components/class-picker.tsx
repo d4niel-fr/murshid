@@ -28,7 +28,7 @@ export function ClassPicker({ classes, id, pick }: { classes: { id: string; name
   return (
     <div className="tabs-scroll -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Class">
       {classes.map((c) => (
-        <button key={c.id} role="tab" aria-selected={c.id === id} onClick={() => pick(c.id)} className={cn('shrink-0 rounded-2xl border px-4 py-2 text-start', c.id === id ? 'border-[var(--deep)] bg-[var(--deep)] text-white' : 'border-[var(--border)] hover:bg-[var(--surface)]')}>
+        <button key={c.id} role="tab" aria-selected={c.id === id} onClick={() => pick(c.id)} className={cn('shrink-0 rounded-2xl border px-4 py-2 text-start', c.id === id ? 'border-[var(--deep)] bg-[var(--deep)] text-white' : 'border-[var(--border)] hover:bg-[var(--surface-2)]')}>
           <span className="block text-sm font-medium">{c.name}</span><span className={cn('block text-xs', c.id === id ? 'text-white/70' : 'text-[var(--text-muted)]')}>{c.students} students</span>
         </button>
       ))}

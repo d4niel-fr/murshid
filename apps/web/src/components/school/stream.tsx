@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { BellRing, Megaphone, MessageSquare, Pin, Send, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/components/providers/app-provider';
 import { Ago } from '@/components/shared/ago';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, Muted } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { newIdempotencyKey } from '@/lib/http';
-import { dismissReminder, replyToAnnouncement, type Announcement, type Reminder } from '@/lib/school-api';
+import { dismissReminder, markAnnouncementRead, replyToAnnouncement, type Announcement, type Reminder } from '@/lib/school-api';
 import { cn } from '@/lib/utils';
 import { Files } from './files';
 
@@ -53,15 +53,30 @@ function Post({ a, onReply }: { a: Announcement; onReply: (r: Announcement['repl
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // the read receipt goes once at least half the post has been on screen, not merely because the page loaded
+  const box = useRef<HTMLLIElement>(null);
+  // fixed for this visit: the New badge stays so the student can still tell what was new after it is marked seen
+  const [unseen] = useState(a.read === false);
+  useEffect(() => {
+    if (!unseen || !box.current || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return;
+      io.disconnect();
+      markAnnouncementRead(client.devUser, a.id).catch(() => {});
+    }, { threshold: 0.5 });
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, [unseen, a.id, client.devUser]);
   const send = async () => {
     if (!text.trim()) return;
     setBusy(true); setErr(null);
     try { onReply(await replyToAnnouncement(client.devUser, a.id, text.trim(), newIdempotencyKey())); setText(''); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return (
-    <li className={cn('rounded-2xl border p-4', a.pinned ? 'border-[color-mix(in_oklab,var(--deep)_30%,transparent)] bg-[color-mix(in_oklab,var(--deep)_4%,transparent)]' : 'border-border')}>
+    <li ref={box} data-testid="announcement" className={cn('rounded-2xl border p-4', a.pinned ? 'border-[color-mix(in_oklab,var(--deep)_30%,transparent)] bg-[color-mix(in_oklab,var(--deep)_4%,transparent)]' : 'border-border')}>
       <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
         {a.pinned && <span className="inline-flex items-center gap-1 font-medium text-foreground"><Pin className="size-3" />{tx('Pinned', 'مثبّت')}</span>}
+        {unseen && <span className="rounded-full bg-foreground px-2 py-0.5 text-2xs font-medium text-background">{tx('New', 'جديد')}</span>}
         <span className="font-medium text-foreground">{a.authorName}</span>
         {a.subject && <span>· {a.subject}</span>}
         <span>· <Ago ts={Date.parse(a.at)} locale={locale} /></span>

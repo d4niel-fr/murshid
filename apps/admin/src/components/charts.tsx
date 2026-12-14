@@ -49,7 +49,7 @@ export function StudyBars({ weeks, height = 190 }: { weeks: StudyWeek[]; height?
           {weeks.map((wk, i) => {
             const h = hours[i]!; const x = padL + i * slot + (slot - bw) / 2; const yTop = y(h); const last = i === weeks.length - 1;
             return (
-              <g key={wk.label} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} onClick={() => setHover(i)} tabIndex={0} role="button" aria-label={`Week of ${wk.label}: ${h.toFixed(1)} hours`} className="cursor-pointer outline-none">
+              <g key={wk.label} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} onClick={() => setHover(i)} tabIndex={0} role="button" aria-label={`Week of ${wk.label}: ${h.toFixed(1)} hours`} className="chart-hit cursor-pointer outline-none">
                 <rect x={padL + i * slot} y={padT} width={slot} height={H - padT - padB} fill="transparent" />
                 <path d={`M${x},${y(0)} V${yTop + 4} Q${x},${yTop} ${x + 4},${yTop} H${x + bw - 4} Q${x + bw},${yTop} ${x + bw},${yTop + 4} V${y(0)} Z`}
                   fill={last ? 'var(--deep)' : 'var(--accent)'} opacity={hover === null || hover === i ? 1 : 0.45} />
@@ -99,7 +99,7 @@ export function GradeLine({ points, height = 190 }: { points: GradePoint[]; heig
         ))}
         <path d={d} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {points.map((pt, i) => (
-          <g key={`${pt.label}-${i}`} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} onClick={() => setHover(i)} tabIndex={0} role="button" aria-label={`${pt.label}: ${pt.title}, ${pt.grade}%`} className="cursor-pointer outline-none">
+          <g key={`${pt.label}-${i}`} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} onClick={() => setHover(i)} tabIndex={0} role="button" aria-label={`${pt.label}: ${pt.title}, ${pt.grade}%`} className="chart-hit cursor-pointer outline-none">
             <circle cx={x(i)} cy={y(pt.grade)} r={14} fill="transparent" />
             <circle cx={x(i)} cy={y(pt.grade)} r={hover === i ? 5.5 : 4} fill={i === points.length - 1 ? 'var(--deep)' : 'var(--accent)'} stroke="var(--bg)" strokeWidth={2} />
             {(i % every === 0 || i === points.length - 1) && <text x={x(i)} y={H - 6} textAnchor="middle" fontSize={11} fill="var(--text-muted)">{pt.label.replace(/^\w+ /, '')}</text>}

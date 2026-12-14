@@ -99,17 +99,19 @@ export const PRESETS: Record<Curriculum, { name: string; scale: Scale; columns: 
   custom: { name: 'Custom', scale: 'percent', columns: [] },
 };
 
+/** Lowest whole percentage for each grade, best grade first. Students see these too, to pick a target. */
+export const BANDS: Record<Exclude<Scale, 'percent'>, [number, string][]> = {
+  cbse: [[91, 'A1'], [81, 'A2'], [71, 'B1'], [61, 'B2'], [51, 'C1'], [41, 'C2'], [33, 'D'], [0, 'E']],
+  ib: [[80, '7'], [70, '6'], [60, '5'], [50, '4'], [40, '3'], [25, '2'], [0, '1']],
+  gcse: [[90, '9'], [80, '8'], [70, '7'], [60, '6'], [50, '5'], [40, '4'], [30, '3'], [20, '2'], [0, '1']],
+  letter: [[93, 'A'], [90, 'A-'], [87, 'B+'], [83, 'B'], [80, 'B-'], [77, 'C+'], [73, 'C'], [70, 'C-'], [60, 'D'], [0, 'F']],
+};
+
 /** The grade for a percentage on each scale. */
 export function gradeFor(pct: number, scale: Scale): string {
   const p = Math.round(pct);
-  const pick = (bands: [number, string][]) => bands.find(([min]) => p >= min)![1];
-  switch (scale) {
-    case 'cbse': return pick([[91, 'A1'], [81, 'A2'], [71, 'B1'], [61, 'B2'], [51, 'C1'], [41, 'C2'], [33, 'D'], [0, 'E']]);
-    case 'ib': return pick([[80, '7'], [70, '6'], [60, '5'], [50, '4'], [40, '3'], [25, '2'], [0, '1']]);
-    case 'gcse': return pick([[90, '9'], [80, '8'], [70, '7'], [60, '6'], [50, '5'], [40, '4'], [30, '3'], [20, '2'], [0, '1']]);
-    case 'letter': return pick([[93, 'A'], [90, 'A-'], [87, 'B+'], [83, 'B'], [80, 'B-'], [77, 'C+'], [73, 'C'], [70, 'C-'], [60, 'D'], [0, 'F']]);
-    default: return `${p}%`;
-  }
+  if (scale === 'percent') return `${p}%`;
+  return BANDS[scale].find(([min]) => p >= min)![1];
 }
 
 /** Weighted result over the columns that have a number; null when nothing is marked yet. */
@@ -239,7 +241,15 @@ export function registerMarks(api: Api, schools: SchoolStore, h: Helpers) {
         const scheme = schemeOf(st);
         if (!scheme?.shared) return [];
         const me = sheet(st, day).students.find((x) => x.id === r.id);
-        return me ? [{ id: st.id, name: st.name, scale: scheme.scale, columns: scheme.columns.map((x) => ({ id: x.id, label: x.label, max: x.max, group: x.group })), values: me.values, result: me.result, grade: me.grade }] : [];
+        if (!me) return [];
+        return [{
+          id: st.id, name: st.name, scale: scheme.scale,
+          // weights and bands let the student work out what they need in the marks still to come
+          columns: scheme.columns.map((x) => ({ id: x.id, label: x.label, max: x.max, group: x.group, weight: x.weight })),
+          assignments: { include: scheme.assignments.include, weight: scheme.assignments.weight, pct: me.assignments },
+          bands: scheme.scale === 'percent' ? [] : BANDS[scheme.scale],
+          values: me.values, result: me.result, grade: me.grade,
+        }];
       });
       return c.json({ classes });
     });

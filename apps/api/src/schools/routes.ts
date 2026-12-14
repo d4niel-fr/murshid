@@ -31,6 +31,7 @@ import { registerClassroom } from './classroom-routes';
 import { registerSetup } from './setup';
 import { registerLife } from './life-routes';
 import { registerContacts } from './contacts';
+import { registerContactLog } from './contact-log';
 import { registerMarks } from './marks';
 import { GraphConnector, graphFromEnv } from './microsoft-graph';
 import { studentInsight, teacherStudents } from './insights';
@@ -556,6 +557,7 @@ export function registerSchools(api: Api, schools: SchoolStore, store: DemoStore
   // ---------- the marks book: curriculum columns, weights, grades ----------
   registerMarks(api, schools, { staff, classOf, today, averages: room.averages, pupil: life.pupil });
   // ---------- contact details for students and their parents ----------
-  registerContacts(api, schools, store, { staff, classOf });
+  const contacts = registerContacts(api, schools, store, { staff, classOf });
+  registerContactLog(api, schools, store, { staff, studentFor: contacts.studentFor, today });
   return { averages: room.averages };
 }

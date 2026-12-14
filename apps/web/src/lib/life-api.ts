@@ -51,7 +51,15 @@ export const getReports = (u: string) => get<Reports>(u, '/student/reports');
 
 export interface MarkValue { [columnId: string]: number | 'AB' | 'EX' | null }
 export interface SharedMarks {
-  classes: { id: string; name: string; scale: string; columns: { id: string; label: string; max: number; group: string }[]; values: MarkValue; result: number | null; grade: string | null }[];
+  classes: {
+    id: string; name: string; scale: string;
+    columns: { id: string; label: string; max: number; group: string; weight: number }[];
+    /** classroom assignments as one more column, when the teacher counts them */
+    assignments: { include: boolean; weight: number; pct: number | null };
+    /** lowest percentage for each grade, best first (empty for a plain percentage) */
+    bands: [number, string][];
+    values: MarkValue; result: number | null; grade: string | null;
+  }[];
 }
 export const getMarks = (u: string) => get<SharedMarks>(u, '/student/marks');
 

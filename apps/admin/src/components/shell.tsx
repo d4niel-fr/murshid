@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowLeft, Award, BarChart3, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarOff, ClipboardList, FileText, GraduationCap, Heart, HeartPulse, Inbox, KeyRound, LogIn, LogOut, Megaphone, Menu, Plug, ScrollText, Settings2, Sheet, Users, Vote, WifiOff, X } from 'lucide-react';
+import { ArrowLeft, Award, BarChart3, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarOff, ClipboardList, FileText, GraduationCap, Heart, HeartPulse, Inbox, KeyRound, LogIn, LogOut, Megaphone, Menu, Plug, ScrollText, Settings2, Sheet, Timer, Users, Vote, WifiOff, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { adminAccess, api, API_BASE, checkAdminPasscode, getAdminPasscode, getSession, setAdminPasscode, setSession, type StaffSession } from '@/lib/api';
 import { cn, PasswordInput } from './ui';
@@ -12,6 +12,7 @@ type NavGroup = { section: string; items: { href: string; label: string; icon: t
 /** Teachers see their own classes and students; the school sections are for school admins only. */
 const CLASS_LIFE: NavGroup = { section: 'Class life', items: [
   { href: '/teacher/register', label: 'Register', icon: CalendarCheck },
+  { href: '/teacher/tools', label: 'Class tools', icon: Timer },
   { href: '/teacher/points', label: 'Points', icon: Award },
   { href: '/teacher/polls', label: 'Polls and exit tickets', icon: Vote },
   { href: '/teacher/wellbeing', label: 'Wellbeing', icon: Heart },

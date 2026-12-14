@@ -306,9 +306,9 @@ function SchemeEditor({ scheme, presets, busy, onSave, onCancel }: { scheme: Sch
               <input className="input" aria-label={`${c.label} term`} value={c.group} maxLength={30} placeholder="e.g. Term 1" onChange={(e) => set(i, { group: e.target.value })} />
               <select className="input" aria-label={`${c.label} type`} value={c.kind} onChange={(e) => set(i, { kind: e.target.value })}>{Object.entries(KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
               <span className="col-span-2 flex justify-end gap-1 sm:col-span-1">
-                <button type="button" aria-label={`Move ${c.label} up`} onClick={() => move(i, -1)} disabled={i === 0} className="grid size-10 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface)] disabled:opacity-30"><ArrowUp className="size-4" /></button>
-                <button type="button" aria-label={`Move ${c.label} down`} onClick={() => move(i, 1)} disabled={i === f.columns.length - 1} className="grid size-10 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface)] disabled:opacity-30"><ArrowDown className="size-4" /></button>
-                <button type="button" aria-label={`Remove ${c.label}`} onClick={() => setF((x) => ({ ...x, columns: x.columns.filter((_, j) => j !== i) }))} className="grid size-10 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--danger)]"><Trash2 className="size-4" /></button>
+                <button type="button" aria-label={`Move ${c.label} up`} onClick={() => move(i, -1)} disabled={i === 0} className="grid size-10 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)] disabled:opacity-30"><ArrowUp className="size-4" /></button>
+                <button type="button" aria-label={`Move ${c.label} down`} onClick={() => move(i, 1)} disabled={i === f.columns.length - 1} className="grid size-10 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)] disabled:opacity-30"><ArrowDown className="size-4" /></button>
+                <button type="button" aria-label={`Remove ${c.label}`} onClick={() => setF((x) => ({ ...x, columns: x.columns.filter((_, j) => j !== i) }))} className="grid size-10 place-items-center rounded-full text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--danger)]"><Trash2 className="size-4" /></button>
               </span>
             </li>
           ))}

@@ -57,7 +57,7 @@ export interface AssignmentCard {
 export interface AssignmentDetail { assignment: AssignmentCard; handIn: HandIn | null; status: 'assigned' | 'overdue' | 'handed_in' | 'returned' | 'marked'; overdue: boolean; response: FormResponse | null; messages: Message[]; unread: number; reminders: Reminder[] }
 export interface Reminder { id: string; itemId: string; title: string; subject: string; teacherName: string; note: string | null; dueDate: string; at: string; dismissed: boolean }
 export interface Reply { id: string; from: 'student' | 'teacher'; authorId: string; name: string; text: string; at: string }
-export interface Announcement { id: string; streamId: string; authorName: string; text: string; files: FileRef[]; links: { url: string; label: string }[]; pinned: boolean; at: string; replies: Reply[]; className?: string; subject?: string }
+export interface Announcement { id: string; streamId: string; authorName: string; text: string; files: FileRef[]; links: { url: string; label: string }[]; pinned: boolean; at: string; replies: Reply[]; className?: string; subject?: string; read?: boolean }
 
 /** A file's address in the browser (the API sits behind /api). */
 export const fileUrl = (f: Pick<FileRef, 'url'>) => `${API_BASE}${f.url}`;
@@ -72,4 +72,6 @@ export const sendMessage = (devUser: string, id: string, body: { text: string; f
 export const getStream = (devUser: string) => req<{ announcements: Announcement[]; reminders: Reminder[] }>('/student/stream', { devUser });
 export const replyToAnnouncement = (devUser: string, id: string, text: string, idempotencyKey: string) =>
   req<Reply>(`/student/announcements/${sid(id)}/replies`, { method: 'POST', body: { text }, devUser, idempotencyKey });
+/** Tells the teacher this student has seen the announcement (their read receipt). */
+export const markAnnouncementRead = (devUser: string, id: string) => req<{ read: true }>(`/student/announcements/${sid(id)}/read`, { method: 'POST', body: {}, devUser });
 export const dismissReminder = (devUser: string, id: string) => req<{ dismissed: true }>(`/student/reminders/${sid(id)}/dismiss`, { method: 'POST', body: {}, devUser });

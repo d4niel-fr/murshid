@@ -60,7 +60,7 @@ function Section({ icon, title, count, empty, children }: { icon: ReactNode; tit
 function Row({ href, title, sub, meta }: { href: string; title: ReactNode; sub: string; meta: ReactNode }) {
   return (
     <li>
-      <Link href={href} className="flex flex-col gap-1 px-5 py-3.5 transition-colors hover:bg-[var(--surface)]">
+      <Link href={href} className="flex flex-col gap-1 px-5 py-3.5 transition-colors hover:bg-[var(--surface-2)]">
         <span className="text-sm font-medium [overflow-wrap:anywhere]">{title}</span>
         <span className="line-clamp-2 text-xs text-[var(--text-muted)]">{sub}</span>
         <span className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">{meta}</span>

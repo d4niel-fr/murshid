@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Cpu, FileText, FileUp, Layers, ListPlus, Loader2, NotebookText, Plus, Sparkles, Trash2, Video, Wand2 } from 'lucide-react';
+import { ArrowLeft, Cpu, FileText, FileUp, Layers, ListPlus, Loader2, NotebookText, Play, Plus, Trash2, Video } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/components/providers/app-provider';
 import { Page, PageHeader } from '@/components/shared/page';
@@ -128,7 +128,7 @@ export function CreateView() {
           subtitle={<span className="inline-flex flex-wrap items-center gap-2"><EngineBadge engine={result.engine} model={result.model} />{tx('Edit anything before you save. Nothing is saved yet.', 'عدّل ما تريد قبل الحفظ. لم يُحفظ شيء بعد.')}</span>}
           actions={<>
             <Button variant="secondary" onClick={() => save(false)} disabled={make !== 'notes' && !cards.some((c) => c.front.trim() && c.back.trim())}>{tx('Save', 'حفظ')}</Button>
-            {make !== 'notes' && <Button onClick={() => save(true)} disabled={!cards.some((c) => c.front.trim() && c.back.trim())}><Sparkles />{tx('Save and start learning', 'احفظ وابدأ التعلم')}</Button>}
+            {make !== 'notes' && <Button onClick={() => save(true)} disabled={!cards.some((c) => c.front.trim() && c.back.trim())}><Play />{tx('Save and start learning', 'احفظ وابدأ التعلم')}</Button>}
           </>} />
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {make !== 'notes' && (
@@ -219,7 +219,7 @@ export function CreateView() {
               <Segmented stretch size="sm" ariaLabel={tx('How many cards', 'عدد البطاقات')} value={String(howMany)} onChange={(v) => setHowMany(Number(v))} options={['10', '20', '30', '50'].map((n) => ({ value: n, label: n }))} />
             </div>
           )}
-          <Button size="lg" onClick={() => void run()} disabled={busy || reading || !enough}>{busy ? <Loader2 className="animate-spin" /> : <Wand2 />}{busy ? tx('Making…', 'جارٍ الصنع…') : tx('Make it', 'اصنع')}</Button>
+          <Button size="lg" onClick={() => void run()} disabled={busy || reading || !enough}>{busy ? <Loader2 className="animate-spin" /> : <Layers />}{busy ? tx('Making…', 'جارٍ الصنع…') : tx('Make it', 'اصنع')}</Button>
           <ul className="flex flex-col gap-2 text-xs text-muted-foreground">
             <li className="flex gap-2"><Layers className="size-4 shrink-0" />{tx('Definitions, formulas, lists and fill-in-the-blank cards, from your material only.', 'تعريفات ومعادلات وقوائم وبطاقات ملء الفراغ، من مادتك فقط.')}</li>
             <li className="flex gap-2"><Cpu className="size-4 shrink-0" />{tx('With AI models when they are on; otherwise Murshid’s own rules, even offline.', 'بنماذج الذكاء الاصطناعي عند تشغيلها؛ وإلا بقواعد مرشد، حتى دون اتصال.')}</li>
