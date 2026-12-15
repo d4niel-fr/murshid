@@ -23,7 +23,7 @@ function Avatar({ initials, app }: { initials: string; app?: boolean }) {
 export function TodayStrip({ s, best, inbox, onHelp, onPost, onWeekly }: { s: any; best?: any; inbox?: number | null; onHelp: () => void; onPost: (set?: string, due?: string) => void; onWeekly: () => void }) {
   const items: { key: string; icon: typeof Users; label: string; value: ReactNode; sub: ReactNode; tone?: string; onClick?: () => void; href?: string }[] = [
     { key: 'help', icon: LifeBuoy, label: 'Who needs help', value: s.atRisk, sub: s.atRisk === 1 ? 'student needs support this week' : 'students need support this week', tone: s.atRisk ? 'danger' : undefined, onClick: onHelp },
-    { key: 'post', icon: CalendarCheck2, label: 'Set homework', value: best ? `${best.setLabel.split(' ')[0]} → ${best.dueLabel.split(' ')[0]}` : '…', sub: best ? `best days · ${best.likelihood}% likely on time` : 'finding the best day', onClick: () => onPost(best?.set, best?.due) },
+    { key: 'post', icon: CalendarCheck2, label: 'Plan ahead', value: best ? `${best.setLabel.split(' ')[0]} → ${best.dueLabel.split(' ')[0]}` : '…', sub: best ? `set date → due date · ${best.likelihood}% likely on time` : 'finding the best day', onClick: () => onPost(best?.set, best?.due) },
     { key: 'inbox', icon: Inbox, label: 'Inbox', value: inbox ?? '…', sub: inbox === 0 ? 'all caught up' : 'hand-ins and messages waiting', href: '/teacher/inbox' },
     { key: 'weekly', icon: FileText, label: 'Friday report', value: 'Ready', sub: 'one summary per student, sends itself', onClick: onWeekly },
   ];

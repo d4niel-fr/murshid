@@ -371,10 +371,13 @@ export function likelihoodFor(w: StudentWork, load: Record<string, { minutes: nu
   return atRiskReason(load, set, due, minutes) ? Math.min(p, ON_TIME_THRESHOLD - 0.1) : p;
 }
 
-export function homeworkTiming(school: School, stream: Stream, today: string, opts: { minutes?: number; nowMinutes?: number } = {}) {
+export function homeworkTiming(school: School, stream: Stream, today: string, opts: { minutes?: number; nowMinutes?: number; workFor?: (student: RosterStudent) => StudentWork } = {}) {
   const minutes = opts.minutes ?? stream.minutes;
   const ids = school.members[stream.id] ?? [];
-  const works = ids.map((id) => studentWork(school, school.roster.find((s) => s.id === id)!, today));
+  const works = ids.map((id) => {
+    const student = school.roster.find((s) => s.id === id)!;
+    return opts.workFor?.(student) ?? studentWork(school, student, today);
+  });
   const horizon = 21;
   // the teacher is choosing when to set this class's next task, so leave out its own not-yet-set generated homework
   const loads = works.map((w) => loadByDay(w, today, horizon, (it) => it.streamId === stream.id && !it.posted && it.setDate > today));

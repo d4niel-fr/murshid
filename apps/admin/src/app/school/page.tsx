@@ -3,6 +3,7 @@
 import { Building2, CheckCircle2, Home, Link2, RefreshCw, Users } from 'lucide-react';
 import { useState } from 'react';
 import { MicrosoftMark, PageHeader } from '@/components/shell';
+import { WorkloadBoard } from '@/components/school-workload';
 import { Badge, Button, Card, Empty, ErrorBox } from '@/components/ui';
 import { api, getSession } from '@/lib/api';
 import { useData } from '@/lib/use-data';
@@ -30,7 +31,9 @@ export default function SchoolPage() {
   const ms = o?.microsoft;
   return (
     <>
-      <PageHeader title="School & licence" sub="How your school gets Murshid, and how it connects to Microsoft 365." />
+      <PageHeader title="School overview" sub={o?.name??'Your school this week'} />
+      <WorkloadBoard key={ORG} org={ORG}/>
+      <h2 className="mb-4 text-xl font-medium">School &amp; licence</h2>
       <ErrorBox error={org.error ?? lic.error ?? error} />
       {!o ? <Empty>Loading…</Empty> : (
         <div className="space-y-4">

@@ -24,6 +24,7 @@ const TEACHER_NAV: NavGroup[] = [
   CLASS_LIFE,
 ];
 const ADMIN_NAV: NavGroup[] = [
+  { section: 'Overview', items: [{ href: '/school', label: 'School overview', icon: Building2 }] },
   { section: 'Teaching', items: [{ href: '/teacher', label: 'All classes', icon: ClipboardList }, { href: '/teacher/students', label: 'Student progress', icon: GraduationCap }, { href: '/teacher/gradebook', label: 'Gradebook', icon: Sheet }] },
   CLASS_LIFE,
   { section: 'School life', items: [
@@ -33,7 +34,6 @@ const ADMIN_NAV: NavGroup[] = [
   ] },
   { section: 'School', items: [
     { href: '/', label: 'Students', icon: Users },
-    { href: '/school', label: 'School & licence', icon: Building2 },
     { href: '/school/setup', label: 'School setup', icon: Settings2 },
     { href: '/opportunities', label: 'Opportunities', icon: Megaphone },
     { href: '/audit', label: 'Audit log', icon: ScrollText },

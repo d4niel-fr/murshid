@@ -61,6 +61,7 @@ export interface Dashboard {
   student: StudentSummary;
   band: BandId;
   today: Task[];
+  tomorrow?: Task[];
   upcoming: UpcomingItem[];
   progress: { academics: number; extracurriculars: number; goals: number };
   streaks: { current: number; best: number };

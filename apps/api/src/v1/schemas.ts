@@ -78,7 +78,7 @@ const Goal = z.object({
 });
 export const Dashboard = z.object({
   student: StudentCard, band: z.string(), generatedAt: z.string(), date: isoDate, isSchoolDay: z.boolean(),
-  today: z.array(Task), upcoming: z.array(Upcoming),
+  today: z.array(Task), tomorrow: z.array(Task), upcoming: z.array(Upcoming),
   progress: z.object({
     academics: z.object({ average: z.number(), target: z.number(), delta12w: z.number(), trend: z.string(), subjects: z.array(SubjectSummary) }),
     extracurriculars: z.object({

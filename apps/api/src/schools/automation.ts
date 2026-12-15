@@ -24,9 +24,8 @@ export interface ReplanResult {
   trace: WorkTrace;
 }
 
-export function replanForPost(school: School, st: RosterStudent, item: WorkItem, today: string): ReplanResult {
+export function replanForPost(school: School, st: RosterStudent, item: WorkItem, today: string, work = studentWork(school, st, today)): ReplanResult {
   const t0 = Date.now();
-  const work = studentWork(school, st, today);
   const start = item.setDate > today ? item.setDate : today;
   // load from everything else, computed exactly as the best-day model does (from today; this post and the class's own
   // not-yet-set homework excluded, since the post takes the place of that homework)

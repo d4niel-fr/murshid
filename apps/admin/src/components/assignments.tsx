@@ -1,5 +1,6 @@
 'use client';
 
+import { DeadlineCompare } from './deadline-compare';
 import { Files } from './files';
 import { ACCEPT_ATTACH, uploadAs, type FileRef } from '@/lib/classroom';
 import { ArrowDown, ArrowUp, ClipboardList, Copy, Download, ExternalLink, FileText, Link2, ListChecks, Paperclip, Plus, Search, Send, Trash2, X } from 'lucide-react';
@@ -162,7 +163,7 @@ export function PostAssignmentForm({ classId, initial, minutes, best, onDone, st
   };
   const updateQ = (i: number, patch: Partial<Question>) => setQuestions((qs) => qs.map((q, j) => (j === i ? { ...q, ...patch } : q)));
   const moveQ = (i: number, d: -1 | 1) => setQuestions((qs) => { const n = [...qs]; const j = i + d; if (j < 0 || j >= n.length) return qs; [n[i], n[j]] = [n[j]!, n[i]!]; return n; });
-  const isBest = best && best.set === setDate && best.due === dueDate;
+
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5" aria-describedby="post-status">
@@ -316,7 +317,8 @@ export function PostAssignmentForm({ classId, initial, minutes, best, onDone, st
         <label className="field"><span>Minutes</span><input aria-label="Minutes" type="number" min={10} max={240} className="input" value={mins} onChange={(e) => setMins(Number(e.target.value))} /></label>
       </div>
       {show('dueDate') && <p className="-mt-3 text-xs text-[var(--danger)]">{show('dueDate')}</p>}
-      {best && <p className="text-xs text-[var(--text-muted)]">{isBest ? <span className="font-medium text-[var(--success)]">Recommended window: {best.likelihood}% likely on time.</span> : <>Recommended: set {best.setLabel}, due {best.dueLabel} ({best.likelihood}% likely on time).</>} It appears in each student&rsquo;s Murshid plan as soon as you post.</p>}
+      {who==='class' && <DeadlineCompare classId={classId} start={setDate} minutes={mins} due={dueDate} onDue={setDueDate}/>}
+
 
       <div className="flex items-center justify-between gap-3">
         <span id="post-status" className="text-xs text-[var(--text-muted)]" aria-live="polite">{saved === 'saving' ? 'Saving draft…' : saved === 'saved' ? 'Draft saved on this device' : ''}</span>

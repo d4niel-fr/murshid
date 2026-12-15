@@ -19,7 +19,8 @@ import { z } from 'zod';
 import { authMiddleware } from '../lib/auth';
 import type { Ctx } from '../lib/context';
 import type { Api } from '../lib/router';
-import { dubaiDate } from '../lib/time';
+import { compareDeadlines, outstanding, schoolWorkload } from './workload';
+import { addDays, dubaiDate } from '../lib/time';
 import { findBySecret } from '../lib/security';
 import type { DemoStore, DemoView } from '../v1/store';
 import { DEMO_SCHOOL, PLANS, SUBJECT_NAMES, type Stream, type Teacher } from './catalog';
@@ -227,10 +228,29 @@ export function registerSchools(api: Api, schools: SchoolStore, store: DemoStore
   api.route({ method: 'get', path: '/teacher/classes/:id/recommendations', tag: 'schools', auth: 'custom', summary: 'How to delegate the next task: support / more time / core / extension groups, peer partners, mixed groups' },
     async (c) => { const s = await staff(c); const st = classOf(s, c.req.param('id')!); return c.json({ class: classCard(st), ...delegation(schools.school(s.orgId), st, today(c)) }); });
 
+  api.route({ method: 'get', path: '/teacher/classes/:id/deadlines', tag: 'schools', auth: 'custom',
+    query: z.object({ minutes: z.coerce.number().int().min(10).max(240), start: isoDate.optional(), due: isoDate.optional() }),
+    summary: 'Class totals for possible homework deadlines. No student calendars.' },
+    async (c, { query }) => {
+      const s = await staff(c);
+      const st = classOf(s, c.req.param('id')!);
+      const day = today(c);
+      const { minutes, start = day, due } = query as { minutes: number; start?: string; due?: string };
+      if (start < day || start > addDays(day, 28) || (due && (due <= start || due > addDays(start, 28)))) {
+        throw new HTTPException(400, { message: 'Compare a start within four weeks and a deadline within four weeks of the start.' });
+      }
+      return c.json(compareDeadlines(schools, st, day, start, minutes, due));
+    });
+
   api.route({ method: 'get', path: '/teacher/classes/:id/homework-timing', tag: 'schools', auth: 'custom', query: SchoolSchemas.Timing, summary: 'Best day to set homework and best due date, with the class on-time likelihood for every option' },
     async (c, { query }) => {
       const s = await staff(c); const st = classOf(s, c.req.param('id')!);
-      return c.json({ class: classCard(st), ...homeworkTiming(schools.school(s.orgId), st, today(c), { minutes: (query as { minutes?: number }).minutes, nowMinutes: nowMinutes(c.get('deps').now()) }) });
+      const school = schools.school(s.orgId);
+      const day = today(c);
+      return c.json({ class: classCard(st), ...homeworkTiming(school, st, day, {
+        minutes: (query as { minutes?: number }).minutes, nowMinutes: nowMinutes(c.get('deps').now()),
+        workFor: (student) => outstanding(schools, school, student, day),
+      }) });
     });
 
   api.route({ method: 'get', path: '/teacher/classes/:id/weekly-reports', tag: 'schools', auth: 'custom', query: SchoolSchemas.Weekly, summary: 'Weekly reports every student submits automatically (Fri 16:00), rolled up for the teacher' },
@@ -307,7 +327,7 @@ export function registerSchools(api: Api, schools: SchoolStore, store: DemoStore
       for (const rid of targets) {
         const r = school.roster.find((x) => x.id === rid);
         if (!r) continue;
-        const run = replanForPost(school, r, item, day);
+        const run = replanForPost(school, r, item, day, outstanding(schools, school, r, day));
         runs[r.id] = run;
         if (!r.appId || !store.has(r.appId)) continue;
         const rec = store.record(r.appId, now);
@@ -385,6 +405,13 @@ export function registerSchools(api: Api, schools: SchoolStore, store: DemoStore
     if (id !== s.orgId) throw new HTTPException(403, { message: 'not your school' });
     return { s, id };
   };
+  api.route({ method: 'get', path: '/orgs/:id/workload', tag: 'schools', auth: 'custom', summary: 'School administrator workload by grade over the next seven days' },
+    async (c) => {
+      const { s, id } = await orgAccess(c);
+      if (s.role !== 'school_admin') throw new HTTPException(403, { message: 'school admin role required' });
+      return c.json(schoolWorkload(schools, id, today(c)));
+    });
+
   api.route({ method: 'get', path: '/orgs/:id', tag: 'schools', auth: 'custom', summary: 'School tenant: licence, seats, Microsoft 365 connection' },
     async (c) => { const { id } = await orgAccess(c); return c.json({ ...orgCard(id), classes: schools.streams.filter((x) => x.orgId === id).map(classCard) }); });
 
