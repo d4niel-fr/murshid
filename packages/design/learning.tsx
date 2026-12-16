@@ -20,7 +20,7 @@ export function Clay({
     function sync() {
       window.clearInterval(timer);
       if (!visible || motion.matches || document.hidden) {
-        el.style.backgroundImage = '';
+        el.style.backgroundImage = 'url(/classroom/' + name + '.webp)';
         el.style.backgroundPosition = '';
         el.style.backgroundSize = '';
         return;
