@@ -8,7 +8,7 @@ import { useApp } from '@/components/providers/app-provider';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Select } from '@/components/ui/input';
 import { getAccount, setupAccount } from '@/lib/account-api';
-import { authEnabled, getSession, JUDGE_DEMO_KEY, onAuthChange, signOut } from '@/lib/auth';
+import { authEnabled, getSession, onAuthChange, signOut } from '@/lib/auth';
 import { bandForGrade } from '@/lib/bands';
 import { ApiError } from '@/lib/http';
 import { cn } from '@/lib/utils';
@@ -22,10 +22,10 @@ import { boardStore } from '@/lib/whiteboard';
 
 /**
  * Live product only (sign-in on): signed-out visitors go to /sign-in, a first sign-in chooses student or parent,
- * then the app opens on the person's own data. In the demo build this renders the app as before.
+ * then the app opens on the person's own data. Guests without auth use the local demo.
  */
 export function AccountGate({ children }: { children: ReactNode }) {
-  const { setAccount, account, setPrefs, prefs, user, update } = useApp();
+  const { setAccount, account, setPrefs, prefs, user, update, tx } = useApp();
   const router = useRouter();
   const [state, setState] = useState<'loading' | 'setup' | 'ready' | 'error'>('loading');
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +42,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
       setError((e as Error).message); setState('error');
     }
   };
-  // the judge demo: the fictional demo student, no account (the API only opens demo data for it)
+  // Legacy demo links must never enter a signed-in workspace.
   const judge = authEnabled && Boolean(prefs.persona);
   useEffect(() => {
     if (!authEnabled || judge) { window.location.replace('/demo/student'); return; }
@@ -78,7 +78,15 @@ export function AccountGate({ children }: { children: ReactNode }) {
   if (state === 'ready') return <>{children}</>;
   return (
     <div className="grid min-h-dvh place-items-center bg-background px-4 py-10">
-      {state === 'loading' && <div className="flex flex-col items-center gap-4 text-muted-foreground"><span className="text-[var(--deep)]"><MyMascot size={88} mood="thinking" /></span><Loader2 className="size-5 animate-spin" aria-label="Loading" /></div>}
+      {state === 'loading' && (
+        <div role="status" className="flex flex-col items-center gap-4 text-muted-foreground">
+          <MyMascot size={88} mood="thinking" />
+          <h1 className="text-xl font-medium">{tx('Opening Murshid…', 'جارٍ فتح مرشد…')}</h1>
+          {(!authEnabled || judge)
+            ? <a href="/demo/student" className="underline">{tx('Go to the student demo', 'افتح تجربة الطالب')}</a>
+            : <Loader2 className="size-5 animate-spin" aria-hidden />}
+        </div>
+      )}
       {state === 'error' && <ErrorCard message={error} onRetry={() => { setState('loading'); void load(); }} />}
       {state === 'setup' && <SetupCard onDone={(a) => { setAccount(a); setState('ready'); }} />}
     </div>

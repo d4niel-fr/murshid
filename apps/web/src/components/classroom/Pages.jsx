@@ -9,7 +9,6 @@ import {
   Play,
 } from "lucide-react";
 import { useApp, CompassLogo } from "./ui";
-import { GUIDE_KEY } from "@murshid/design/learning";
 import { PRICES } from "@/lib/site";
 const pic = (n) => "/classroom/" + n + ".webp";
 export function Motion({ name }) {
@@ -171,37 +170,8 @@ Preferred time and time zone — ${fields.get("time") || "Flexible"}`,
     </form>
   );
 }
-export function Demo({ enter }) {
+export function Demo({ view }) {
   const { l } = useApp();
-  const [view, choose] = useState("");
-  const started = useRef(false);
-  const start = (i) => {
-    try {
-      sessionStorage.setItem(GUIDE_KEY, roles[i]);
-    } catch {}
-    enter(i);
-  };
-  useEffect(() => {
-    function sync() {
-      const query = new URLSearchParams(location.search);
-      const view = query.get("view");
-      choose(view === "self" || view === "call" ? view : "");
-      const i = roles.indexOf(query.get("role"));
-      if (i !== -1 && view === "self" && !started.current) {
-        started.current = true;
-        history.replaceState(null, "", "/demo?view=self");
-        start(i);
-      }
-    }
-    sync();
-    window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
-  }, []);
-  function navigate(to) {
-    history.pushState(null, "", to ? "/demo?view=" + to : "/demo");
-    choose(to);
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }
   if (!view)
     return (
       <section className="publicPage demos">
@@ -213,7 +183,7 @@ export function Demo({ enter }) {
           )}
         </p>
         <div className="tiers demo-choice">
-          <button className="pick wash1" onClick={() => navigate("call")}>
+          <a className="pick wash1" href="/demo?view=call">
             <Motion name="dates" />
             <strong>
               {l("Request a call", "اطلب مكالمة")}
@@ -225,8 +195,8 @@ export function Demo({ enter }) {
                 "عرّفنا بمدرستك والوقت الذي يناسبك.",
               )}
             </p>
-          </button>
-          <button className="pick wash0" onClick={() => navigate("self")}>
+          </a>
+          <a className="pick wash0" href="/demo?view=self">
             <Motion name="bot" />
             <strong>
               {l("View it myself", "أستكشف بنفسي")}
@@ -238,15 +208,15 @@ export function Demo({ enter }) {
                 "دع مرشد يرافقك في لوحات الطالب والمعلم والمدرسة.",
               )}
             </p>
-          </button>
+          </a>
         </div>
       </section>
     );
   return (
     <section className="publicPage demos">
-      <button className="back-demo" onClick={() => navigate("")}>
+      <a className="back-demo" href="/demo">
         {l("← Both options", "الخياران ←")}
-      </button>
+      </a>
       <h1>
         {view === "call"
           ? l("Request a call", "اطلب مكالمة")
@@ -293,10 +263,10 @@ export function Demo({ enter }) {
               "run",
             ],
           ].map(([role, desc, obj], i) => (
-            <button
+            <a
               key={role}
               className={"pick wash" + i}
-              onClick={() => start(i)}
+              href={"/demo/" + roles[i] + "?tour=1"}
             >
               <Motion name={obj} />
               <strong>
@@ -304,7 +274,7 @@ export function Demo({ enter }) {
                 <ArrowRight />
               </strong>
               <p>{desc}</p>
-            </button>
+            </a>
           ))}
         </div>
       )}

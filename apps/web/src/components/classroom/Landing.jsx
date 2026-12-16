@@ -18,7 +18,7 @@ import Scene from "./Scene";
 import { End, Plans, Demo, ToggleMotion, Motion } from "./Pages";
 import { enter } from "./ui";
 import "./classroom.css";
-function Mast({ path, choose, night, toggleNight }) {
+function Mast({ path, night, toggleNight }) {
   const { a, l, update } = useApp(),
     [menu, set] = useState(false);
   useEffect(() => {
@@ -83,14 +83,14 @@ function Mast({ path, choose, night, toggleNight }) {
           <a href="/sign-in" className="accountLink">
             {l("Sign in", "تسجيل الدخول")}
           </a>{" "}
-          <button
+          <a
             className="mButton dark"
             data-testid="hero-demo"
-            onClick={choose}
+            href="/demo"
           >
             {l("Try the demo", "جرّب مرشد")}
             <ArrowRight />
-          </button>
+          </a>
           <button
             aria-label={l("Menu", "القائمة")}
             aria-expanded={menu}
@@ -123,14 +123,14 @@ function Hero({ enter, kick, K, night }) {
             )}
           </p>
           <div className="actions">
-            <button className="mButton white" onClick={() => location.assign("/demo")}>
+            <a className="mButton white" href="/demo">
               {l("Try the demo", "جرّب مرشد")}
               <ArrowRight />
-            </button>
-            <button className="mButton yellow" onClick={() => location.assign("#how")}>
+            </a>
+            <a className="mButton yellow" href="#how">
               {l("How it works", "كيف يعمل")}
               <ArrowRight />
-            </button>
+            </a>
           </div>
         </div>
       </div>
@@ -203,7 +203,7 @@ function FAQ() {
     </>
   );
 }
-export default function Landing({ path = "/" }) {
+export default function Landing({ path = "/", demoView = "" }) {
   const { l } = useApp();
   const [night, setNight] = useState(false),
     [kick, K] = useState(false),
@@ -251,10 +251,9 @@ export default function Landing({ path = "/" }) {
           path={path}
           night={night}
           toggleNight={() => setNight(!night)}
-          choose={() => window.location.assign("/demo")}
         />
         {path === "/demo" ? (
-          <Demo enter={enter} />
+          <Demo view={demoView} />
         ) : (
           <>
             {path === "/pricing" ? (

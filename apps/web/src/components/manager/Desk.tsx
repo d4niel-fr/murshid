@@ -16,7 +16,7 @@ import {
   House,
   Download,
 } from 'lucide-react';
-import { Clay, Compass, LearningTools, openAssistant, type Step } from '@murshid/design/learning';
+import { Clay, Compass, GUIDE_KEY, LearningTools, openAssistant, type Step } from '@murshid/design/learning';
 import { useApp } from '@/components/providers/app-provider';
 import Interview from './Interview';
 import { Editor, Assistant, Modal } from './Tools';
@@ -156,6 +156,14 @@ export default function Desk({ role }: { role: Role }) {
         if (!e.newValue || !JSON.parse(e.newValue).profiles?.[role]) open('');
       }
     }
+    const url = new URL(location.href);
+    if (url.searchParams.get('tour') === '1') {
+      try {
+        sessionStorage.setItem(GUIDE_KEY, role);
+        url.searchParams.delete('tour');
+        history.replaceState(history.state, '', url);
+      } catch {}
+    }
     load();
     const timer = setInterval(() => tick(new Date()), 60000);
     window.addEventListener('storage', sync);
@@ -206,7 +214,7 @@ export default function Desk({ role }: { role: Role }) {
     return (
       <main id="main" className="learning-app desk pending">
         <Clay size={70} />
-        {error || l('Opening your workspace…', 'جارٍ فتح المساحة…')}
+        <h1>{error || l('Opening your workspace…', 'جارٍ فتح المساحة…')}</h1>
       </main>
     );
   if (!p || dialog === 'setup')
