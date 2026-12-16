@@ -310,7 +310,7 @@ export function PersonaToggle({ onSwitch, compact }: { onSwitch?: () => void; co
           return (
             <button key={p} role="radio" aria-checked={on} aria-disabled={dis || undefined} title={dis ? why ?? undefined : undefined} onClick={() => set(p)}
               className={cn('h-8 whitespace-nowrap rounded-full font-medium transition-colors pointer-coarse:h-10', compact ? 'px-3 sm:px-4' : 'px-4', on ? 'bg-[var(--deep)] text-white' : 'text-muted-foreground hover:text-foreground', dis && 'cursor-not-allowed opacity-50')}>
-              {p === 'tutor' ? tx('Tutor', 'المعلّم') : compact ? <><span className="sm:hidden">{tx('Buddy', 'الرفيق')}</span><span className="hidden sm:inline">{tx('Study buddy', 'رفيق الدراسة')}</span></> : tx('Study buddy', 'رفيق الدراسة')}
+              {p === 'tutor' ? tx('Planner', 'المخطط') : compact ? <><span className="sm:hidden">{tx('Buddy', 'الرفيق')}</span><span className="hidden sm:inline">{tx('Study buddy', 'رفيق الدراسة')}</span></> : tx('Study buddy', 'رفيق الدراسة')}
             </button>
           );
         })}
@@ -405,7 +405,7 @@ function ChatInner({ runtime, panel }: { runtime: AssistantRuntime; panel: boole
           <motion.div initial="hidden" animate="show" variants={fadeUp} className="flex flex-col items-center gap-4 text-center">
             {prefs.companion && !panel ? <CompanionStage runtime={runtime} /> : <Clay size={116} />}
             <h1 className={cn('display text-[2rem] sm:text-[2.5rem]', prefs.companion && !panel && 'sr-only')}>{tx(`What should we work on, ${name}?`, `على ماذا نعمل اليوم يا ${name}؟`)}</h1>
-            {!prefs.companion && <p className="text-sm text-muted-foreground">{prefs.chatPersona === 'buddy' ? tx('Your AI study buddy: pep talks, study plans and bad puns.', 'رفيق دراستك بالذكاء الاصطناعي: تشجيع وخطط دراسة ونكات.') : tx('Ask about a lesson, a deadline or your next study session.', 'اسأل عن درس أو موعد تسليم أو جلسة مراجعة.')}</p>}
+            {!prefs.companion && <p className="text-sm text-muted-foreground">{prefs.chatPersona === 'buddy' ? tx('Your AI study buddy: pep talks, study plans and bad puns.', 'رفيق دراستك بالذكاء الاصطناعي: تشجيع وخطط دراسة ونكات.') : tx('Ask what’s due, what to work on next or when to take a break.', 'اسأل عن المواعيد أو فترات الراحة.')}</p>}
           </motion.div>
           <div className="flex flex-wrap items-center justify-center gap-2"><PersonaToggle />{!panel && <CompanionToggles />}</div>
           <Composer runtime={runtime} docked={false} />

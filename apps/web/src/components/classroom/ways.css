@@ -1,0 +1,616 @@
+.classroom-site .landing .ways {
+  position: relative;
+  background: #f9f8f4;
+  border-radius: clamp(24px, 4vw, 68px) clamp(24px, 4vw, 68px) 0 0;
+  margin-top: -52px;
+  z-index: 3;
+  --ease: cubic-bezier(0.2, 0.92, 0.25, 1.12);
+  padding: 0 max(5.6vw, (100vw - 1330px)/2);
+  isolation: isolate;
+}
+.classroom-site .landing .schoolWays {
+  margin: 30px auto;
+  background: #fff;
+  padding: 0;
+}
+.waysHeading {
+  padding: clamp(65px, 7.5vw, 116px) 0;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+}
+.classroom-site .landing .ways h2 {
+  font: 560 clamp(42px, 6.6vw, 98px)/0.99 var(--display);
+  letter-spacing: -0.07em;
+}
+.waysHeading button {
+  width: clamp(49px, 6vw, 84px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--lime);
+  flex: none;
+}
+.waysHeading button:hover {
+  transform: translateY(6px);
+}
+.waysHeading svg {
+  width: 42%;
+  height: auto;
+}
+.way {
+  display: grid;
+  grid-template-columns: 6% 39% minmax(0, 1fr);
+  align-items: center;
+  border-top: 1px solid #16261c29;
+  gap: 2%;
+  padding: clamp(46px, 5vw, 86px) 0;
+  position: relative;
+}
+.wayCount {
+  align-self: start;
+  font: 400 clamp(20px, 2.6vw, 42px)/1.1 Mono;
+  letter-spacing: -0.075em;
+}
+.wayCopy {
+  padding-inline-end: 7%;
+}
+.wayCopy small,
+.wayCaption,
+.jumpWay span {
+  font: 12px Mono;
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+}
+.classroom-site .landing .way h3 {
+  font: 565 clamp(36px, 3.55vw, 58px)/1.03 var(--display);
+  letter-spacing: -0.06em;
+  margin: 20px 0;
+  text-wrap: balance;
+}
+.classroom-site .landing .way p {
+  font-size: clamp(17px, 1.37vw, 22px);
+  line-height: 1.42;
+  font-weight: 440;
+  letter-spacing: -0.025em;
+}
+.classroom-site .landing .tryWay,
+.classroom-site .landing a.wayGo {
+  background: #131510;
+  color: white;
+  min-height: 50px;
+  font-weight: 570;
+  font-size: 16px;
+  border-radius: 14px;
+  padding: 13px 19px;
+  margin-top: 26px;
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+}
+.classroom-site .landing .tryWay[aria-pressed='true'] {
+  color: #1b1c17;
+  background: #e9e8e3;
+}
+.classroom-site .landing :is(.tryWay, .wayGo):hover {
+  transform: translateY(-3px);
+}
+.wayStage {
+  --wash: #bae1ff;
+  --tab: #ff9763;
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--wash);
+  aspect-ratio: 1.33;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  user-select: none;
+}
+.stage1,
+.stage6 {
+  --wash: #ffdcba;
+  --tab: #afc7ff;
+}
+.stage2,
+.stage7 {
+  --wash: #ddd6ff;
+  --tab: #ffec99;
+}
+.stage3,
+.stage8 {
+  --wash: #ffed94;
+  --tab: #9cd5fb;
+}
+.stage4,
+.stage9 {
+  --wash: #ccedce;
+  --tab: #ff9a79;
+}
+.stage5 {
+  --wash: #badeff;
+  --tab: #ebcdff;
+}
+.rings,
+.rings:before,
+.rings:after {
+  position: absolute;
+  width: 82%;
+  border: 1px solid #16191215;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+}
+.rings:before,
+.rings:after {
+  content: '';
+  inset: 10%;
+  width: 80%;
+}
+.rings:after {
+  inset: -13%;
+  width: 126%;
+}
+.wayStage:after {
+  position: absolute;
+  inset: 0;
+  background: url(/classroom/grain.png);
+  opacity: 0.065;
+  content: '';
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.wayStage a.wayGo {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 2;
+}
+.classroom-site .landing a.wayGo:hover {
+  transform: translate(-50%, -3px);
+}
+.wayObject {
+  position: absolute;
+  inset: 11% auto auto 26%;
+  width: 48%;
+  z-index: 2;
+  filter: drop-shadow(0 2.4cqw 1.4cqw #43160329);
+  pointer-events: none;
+  transition: transform 0.65s var(--ease);
+}
+.wayStage .wayTag {
+  position: absolute;
+  z-index: 3;
+  padding: 2.1cqw 3.6cqw;
+  border-radius: 2.8cqw;
+  background: white;
+  box-shadow: 0 0.7cqw 0 #1a160e0f;
+  font: 590 clamp(13px, 3.4cqw, 23px) var(--sans);
+  white-space: nowrap;
+  transition:
+    transform 0.62s var(--ease),
+    background 0.35s;
+}
+.wayStage .tagL {
+  top: 18%;
+  left: 7%;
+  transform: rotate(-7deg);
+}
+.wayStage .tagR {
+  bottom: 15%;
+  right: 7%;
+  transform: rotate(6deg);
+  background: var(--tab);
+}
+.wayCaption {
+  position: absolute;
+  bottom: 6%;
+  inset-inline-start: 5%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(10px, 2cqw, 12px);
+}
+.wayCaption svg {
+  transform: rotate(90deg);
+}
+.stage0 .wayCaption,
+.stage9 .wayCaption {
+  display: none;
+}
+.wayPaper {
+  position: absolute;
+  top: 22%;
+  left: 54%;
+  width: 35%;
+  padding: 4cqw 3cqw;
+  border-radius: 2.3cqw;
+  background: white;
+  box-shadow: 0 1cqw 0 #20240d13;
+  transform: rotate(8deg);
+  transition: transform 0.62s var(--ease);
+  font: 540 3.2cqw/1.2 DM;
+}
+.wayPaper div {
+  display: flex;
+  align-items: center;
+  gap: 1.5cqw;
+  margin-top: 2.7cqw;
+}
+.wayPaper i {
+  width: 3.4cqw;
+  aspect-ratio: 1;
+  border-radius: 1cqw;
+  background: var(--wash);
+  display: grid;
+  place-items: center;
+  transition: background 0.25s;
+}
+.wayPaper span {
+  width: 73%;
+  height: 1.4cqw;
+  border-radius: 8px;
+  background: #e8e9e6;
+}
+.wayPaper div:nth-child(3) span {
+  width: 55%;
+}
+.wayPaper svg {
+  width: 2.8cqw;
+  height: auto;
+}
+.stage0 .wayObject,
+.stage9 .wayObject {
+  width: 43%;
+  left: 26%;
+  top: 10%;
+}
+.stage0 .tagR,
+.stage9 .tagR {
+  bottom: 26%;
+}
+.stage0 .wayPaper,
+.stage9 .wayPaper {
+  top: 11%;
+}
+.engaged .wayPaper {
+  transform: translateY(-3cqw) rotate(0);
+}
+.engaged .wayPaper i {
+  background: #d8ed29;
+}
+.engaged .wayObject {
+  transform: translateX(-10cqw) rotate(-10deg);
+}
+.engaged .tagR {
+  transform: rotate(-4deg) translate(-4cqw, -2cqw);
+  background: #daed28;
+}
+.stage1 .wayPaper {
+  transform: translateX(-31cqw) rotate(-13deg);
+}
+.stage1.engaged .wayPaper {
+  transform: translateX(3cqw) rotate(7deg);
+}
+.stage1.engaged .wayObject {
+  transform: translateX(-14cqw) rotate(8deg);
+}
+.stage2 .wayPaper {
+  transform: rotate(-7deg) translateX(-17cqw);
+}
+.stage2 .wayObject {
+  left: 11%;
+}
+.stage2.engaged .wayPaper {
+  transform: translateX(-5cqw) rotate(5deg);
+}
+.stage2.engaged .tagL {
+  transform: translate(32cqw, -4cqw) rotate(6deg);
+}
+.stage2.engaged .tagR {
+  transform: translate(-17cqw, 2cqw) rotate(-4deg);
+}
+.stage3 .wayObject {
+  left: 15%;
+  top: 15%;
+  width: 70%;
+}
+.stage3 .wayPaper {
+  display: none;
+}
+.stage3 .tagL {
+  top: 20%;
+}
+.stage3 .tagR {
+  bottom: auto;
+  top: 27%;
+}
+.stage3.engaged .wayObject {
+  transform: rotate(-13deg);
+}
+.stage3.engaged .tagL {
+  transform: translateY(13cqw) rotate(6deg);
+}
+.stage3.engaged .tagR {
+  transform: translateY(-10cqw) rotate(-4deg);
+}
+.stage4 .wayPaper {
+  top: 55%;
+  transform: rotate(10deg);
+}
+.stage4.engaged .wayPaper {
+  transform: translateY(-30cqw) rotate(-4deg);
+}
+.stage5 .wayPaper {
+  display: none;
+}
+.stage5 .wayObject {
+  top: 15%;
+  left: 25%;
+  width: 50%;
+}
+.stage5 .tagL,
+.stage5 .tagR {
+  top: 40%;
+  bottom: auto;
+}
+.stage5.engaged .tagL {
+  transform: translate(50cqw, 11cqw) rotate(7deg);
+}
+.stage5.engaged .tagR {
+  transform: translate(-55cqw, -18cqw) rotate(-6deg);
+}
+.stage5.engaged .wayObject {
+  transform: rotate(12deg);
+}
+.stage6 .wayObject {
+  left: 14%;
+  transform: translateY(-6cqw);
+}
+.stage6.engaged .wayObject {
+  transform: translate(7cqw, 6cqw);
+}
+.stage6.engaged .wayPaper {
+  transform: translate(-9cqw, -6cqw);
+}
+.stage7 .wayPaper {
+  top: 19%;
+  transform: translateX(-3cqw) rotate(12deg);
+}
+.stage7.engaged .wayPaper {
+  transform: translateX(-31cqw) rotate(-7deg);
+}
+.stage7.engaged .wayObject {
+  transform: translateX(20cqw);
+}
+.stage7.engaged .tagR {
+  transform: translateX(-30cqw) rotate(-5deg);
+}
+.stage8.engaged .tagL {
+  transform: translate(3cqw, 4cqw);
+}
+.stage8.engaged .wayObject {
+  transform: translate(-12cqw, 7cqw) rotate(-14deg);
+}
+.classroom-site .jumpWay {
+  position: sticky;
+  top: 82px;
+  height: 0;
+  display: flex;
+  justify-content: end;
+  z-index: 6;
+  pointer-events: none;
+}
+.classroom-site .jumpWay button,
+.jumpWay nav {
+  pointer-events: auto;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 3px 22px #17203013;
+  border: 1px solid #16151415;
+}
+.classroom-site .landing .jumpWay button {
+  min-height: 44px;
+  padding: 7px 13px;
+  font-size: 14px;
+  gap: 14px;
+}
+.jumpWay nav {
+  position: absolute;
+  top: 52px;
+  inset-inline-end: 0;
+  width: min(88vw, 390px);
+  max-height: 64vh;
+  overflow: auto;
+  padding: 8px;
+}
+.classroom-site .landing .jumpWay a {
+  padding: 10px 12px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.jumpWay a:hover {
+  background: var(--paper);
+}
+.classroom-site .landing .wayStage .newObject {
+  background-size: 400% 400%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing:not(.halt) .way.appeared .wayStage {
+    animation: appearWay 0.6s var(--ease) both;
+  }
+  .landing:not(.halt) .way.appeared .wayCount {
+    animation: appearWay 0.36s ease-out both;
+  }
+  .wayStage:hover .rings {
+    transform: scale(1.08);
+  }
+  .rings {
+    transition: transform 0.5s;
+  }
+  .wayStage:hover .wayObject .kinetic {
+    transform: scale(1.06);
+  }
+  .wayStage .kinetic {
+    transition: transform 0.4s var(--ease);
+  }
+}
+@keyframes appearWay {
+  0% {
+    opacity: 0.4;
+    transform: translateY(26px) scale(0.968);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 830px) {
+  .classroom-site .landing .ways {
+    padding-inline: 5%;
+    margin-top: -18px;
+  }
+  .way {
+    grid-template-columns: 10% minmax(0, 1fr);
+    column-gap: 2%;
+    row-gap: 24px;
+    padding: 36px 0 42px;
+  }
+  .wayStage {
+    grid-column: 1/-1;
+    border-radius: 22px;
+    max-height: 430px;
+    aspect-ratio: 1.25;
+    width: 100%;
+  }
+  .wayCopy {
+    padding: 0;
+  }
+  .wayCount {
+    font-size: 22px;
+  }
+  .classroom-site .landing .way h3 {
+    font-size: 34px;
+    margin: 12px 0;
+  }
+  .waysHeading {
+    padding: 54px 0;
+  }
+  .classroom-site .landing .waysHeading h2 {
+    font-size: clamp(32px, 8.7vw, 54px);
+    max-width: 82%;
+  }
+  .classroom-site .jumpWay {
+    top: 69px;
+  }
+  .classroom-site .landing .jumpWay button {
+    font-size: 12px;
+    min-height: 37px;
+    padding: 4px 10px;
+    gap: 6px;
+  }
+  .classroom-site .wayStage .wayGo {
+    margin: 0 !important;
+    min-height: 42px !important;
+    font-size: 14px !important;
+    padding: 10px 15px !important;
+  }
+  .wayCaption svg {
+    transform: rotate(180deg);
+  }
+  .classroom-site .landing button.tryWay {
+    min-height: 44px;
+    margin-top: 16px;
+  }
+  .classroom-site .landing .way p {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wayStage * {
+    transition: none !important;
+  }
+  .classroom-site .landing .wayStage .newObject {
+    background-size: contain;
+  }
+}
+.landing.halt .wayStage .newObject {
+  background-size: contain;
+}
+.waySchedule {
+  position: absolute;
+  inset-inline-end: 6%;
+  top: 20%;
+  display: grid;
+  gap: 2cqw;
+  align-items: center;
+  width: 48%;
+  z-index: 2;
+}
+.waySchedule span {
+  padding: 3cqw 2cqw;
+  font-size: clamp(13px, 3.55cqw, 22px);
+  background: white;
+  box-shadow: 0 0.9cqw #11140b10;
+  border-radius: 2.8cqw;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  text-align: center;
+}
+.waySchedule span:nth-child(even) {
+  background: var(--tab);
+}
+.wayStage:has(.waySchedule) .wayObject {
+  left: 2%;
+  top: 15%;
+  width: 45%;
+}
+[dir='rtl'] .wayStage:has(.waySchedule) .wayObject {
+  left: auto;
+  right: 2%;
+}
+.wayStage:has(.waySchedule).engaged .wayObject {
+  transform: translateY(-3cqw) rotate(-5deg);
+}
+.wayStage.stage5.engaged .wayObject {
+  transform: translateY(1cqw) rotate(-13deg);
+}
+.wayStage.engaged .wayCaption svg {
+  transform: none;
+}
+.wayStage.stage1 .wayObject {
+  top: 27%;
+  width: 42%;
+  left: 38%;
+}
+.wayStage.stage1.engaged .wayObject {
+  transform: translate(-25cqw, 2cqw) rotate(-6deg);
+}
+.wayStage.stage1 .wayPaper {
+  top: 14%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing:not(.halt) .waySchedule span {
+    animation: appearWay 0.42s var(--ease) backwards;
+  }
+  .waySchedule span:nth-child(2) {
+    animation-delay: 90ms !important;
+  }
+  .waySchedule span:nth-child(3) {
+    animation-delay: 180ms !important;
+  }
+}
+@media (max-width: 830px) {
+  .classroom-site .landing .waysHeading h2 {
+    max-width: 100%;
+    font-size: clamp(30px, 8.5vw, 52px);
+  }
+  .waysHeading button {
+    display: none;
+  }
+}

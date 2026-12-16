@@ -123,6 +123,7 @@ export class DemoStore {
   private readonly seedProfiles: Record<string, DemoProfile>;
   constructor(seedProfiles: Record<string, DemoProfile> = DEMO_PROFILES) {
     this.seedProfiles = { ...seedProfiles };
+    if (!Object.keys(seedProfiles).length) this.order = [];
   }
 
   nextId(prefix: string): string {

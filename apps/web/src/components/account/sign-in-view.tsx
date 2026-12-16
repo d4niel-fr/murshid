@@ -86,8 +86,8 @@ export function SignInView() {
           <div className="mb-5 flex items-center gap-3"><span className="text-[var(--deep)]"><MyMascot size={44} mood={error ? 'thinking' : 'happy'} /></span><h1 className="text-[1.5rem] font-medium leading-tight">{title}</h1></div>
           {!authEnabled ? (
             <div className="flex flex-col gap-4 text-sm">
-              <p className="text-muted-foreground">{tx('This is the Murshid demo: it runs on made-up students, so there is no account to sign in to.', 'هذا عرض مرشد التجريبي: يعمل على طلاب افتراضيين، فلا يوجد حساب لتسجيل الدخول إليه.')}</p>
-              <Button asChild size="lg"><Link href="/app">{tx('Open the demo', 'افتح العرض التجريبي')}</Link></Button>
+              <p className="text-muted-foreground">{tx('The demo starts empty and saves work in this browser.', 'تبدأ التجربة فارغة ويتم حفظ العمل في المتصفح.')}</p>
+              <Button asChild size="lg"><Link href="/demo">{tx('Open the demo', 'افتح العرض التجريبي')}</Link></Button>
               <Button asChild variant="secondary"><Link href="/welcome">{tx('How to get Murshid', 'كيف تحصل على مرشد')}</Link></Button>
             </div>
           ) : sent ? (
@@ -136,10 +136,10 @@ export function SignInView() {
               </p>
             </>
           )}
-          {/* judges and visitors: the fictional demo student, no account needed */}
+          {/* judges and visitors: the local workspace, no account needed */}
           <div className="mt-6 border-t border-border pt-5 text-center">
             <p className="text-sm text-muted-foreground">{tx('Just looking?', 'تتصفّح فقط؟')}</p>
-            <a href="/#demo" data-testid="signin-demo" className="mt-2 inline-flex h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-medium hover:border-foreground">{tx('Try the demo, no sign-up', 'جرّب العرض بلا تسجيل')}</a>
+            <a href="/demo" data-testid="signin-demo" className="mt-2 inline-flex h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-medium hover:border-foreground">{tx('Try the demo, no sign-up', 'جرّب العرض بلا تسجيل')}</a>
             <p className="mt-2 text-xs text-muted-foreground"><Link href="/judges" className="underline underline-offset-2">{tx('What to try (for judges)', 'ماذا تجرّب (للحكّام)')}</Link></p>
           </div>
         </div>

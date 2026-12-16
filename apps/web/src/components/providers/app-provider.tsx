@@ -6,7 +6,7 @@ import { BANDS, t as bandT, type BandConfig, type BandId } from '@/lib/bands';
 import { createClient, type MurshidClient, type Result } from '@/lib/api';
 import { translate, type Locale, type MsgKey } from '@/lib/i18n';
 import { EMPTY_USER, mergeWorld, type UserState } from '@/lib/merge';
-import { emptyWorld, mockWorld, type MockWorld } from '@/lib/mock/data';
+import { emptyWorld, type MockWorld } from '@/lib/mock/data';
 import { authEnabled } from '@/lib/auth';
 import { spring } from '@/lib/motion';
 import { PREFS_COOKIE, serializePrefs, type Prefs } from '@/lib/prefs';
@@ -103,20 +103,10 @@ export function AppProvider({ initialPrefs, children }: { initialPrefs: Prefs; c
     });
   }, []);
 
-  // Persona override (e.g. the flagship demo-ideal student): the shell, greetings and chat use the persona's own
-  // identity from GET /dashboard instead of the band's bundled demo student.
-  const [personaStudent, setPersonaStudent] = useState<{ id: string; who: Pick<MockWorld['dashboard']['student'], 'firstName' | 'lastName' | 'nameAr' | 'classLabel' | 'school' | 'grade'> } | null>(null);
-  // signed-in product: the person's own world (their name, nothing invented) under whatever the API returns
+  // A clean base for signed-in accounts. Browser demos use their own workspace.
   const [account, setAccount] = useState<Account | null>(null);
-  // the judge demo (sign-in on, demo student picked) shows the demo world, not an empty account
   const liveAccount = authEnabled && !prefs.persona;
-  const baseWorld = useMemo(() => mergeWorld(liveAccount
-    ? emptyWorld(band, { name: account?.me.name, grade: account?.student?.grade ?? null, school: account?.licence?.orgName ?? null })
-    : mockWorld(band, undefined, prefs.persona), user), [band, user, prefs.persona, account, liveAccount]);
-  const world = useMemo<MockWorld>(() => {
-    if (!prefs.persona || personaStudent?.id !== prefs.persona) return baseWorld;
-    return { ...baseWorld, dashboard: { ...baseWorld.dashboard, student: { ...baseWorld.dashboard.student, ...personaStudent.who } } };
-  }, [baseWorld, prefs.persona, personaStudent]);
+  const world = useMemo(() => mergeWorld(emptyWorld(band, {name:account?.me.name,grade:account?.student?.grade ?? null,school:account?.licence?.orgName ?? null}),user),[band,user,account]);
   const worldRef = useRef(world);
   worldRef.current = world;
 
@@ -125,24 +115,11 @@ export function AppProvider({ initialPrefs, children }: { initialPrefs: Prefs; c
     [band, locale, prefs.dataMode, prefs.persona],
   );
 
-  useEffect(() => {
-    const persona = prefs.persona;
-    if (!persona || prefs.dataMode === 'mock') return;
-    let alive = true;
-    void client.getDashboard().then((r) => {
-      setApiStatus((cur) => (r.source === 'api' ? 'up' : cur));
-      if (!alive || r.source !== 'api') return;
-      const { firstName, lastName, nameAr, classLabel, school, grade } = r.data.student;
-      if (firstName) setPersonaStudent({ id: persona, who: { firstName, lastName, nameAr: nameAr || `${firstName} ${lastName}`, classLabel, school, grade } });
-    });
-    return () => { alive = false; };
-  }, [client, prefs.persona, prefs.dataMode]);
-
   // the student's own Murshid bot is saved on the server (see lib/mascot-sync.ts): load it once the person is known,
   // then save each change (after a short pause, so clicking through colours sends one save)
   const mascotSynced = useRef<string | null>(null);
   const prefsRef = useRef(prefs); prefsRef.current = prefs;
-  const mascotOwner = prefs.dataMode === 'mock' ? null : authEnabled && !prefs.persona ? (account?.me.role === 'student' ? account.me.authUserId : null) : client.devUser;
+  const mascotOwner = liveAccount && account?.me.role === 'student' ? account.me.authUserId : null;
   useEffect(() => {
     mascotSynced.current = null;
     if (!mascotOwner) return;

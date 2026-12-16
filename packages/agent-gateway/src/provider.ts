@@ -295,7 +295,8 @@ export class OpenAICompatibleProvider implements ChatProvider {
           ...(this.opts.apiKey ? { authorization: `Bearer ${this.opts.apiKey}` } : {}),
           ...this.opts.headers,
         },
-        body: JSON.stringify(req),
+        body: JSON.stringify(this.name === 'nvidia' && req.model.startsWith('nvidia/nemotron-3-')
+          ? { ...req, chat_template_kwargs: { enable_thinking: false } } : req),
       });
     } catch (e) {
       throw new ProviderError(`network error: ${(e as Error).message}`, true);
@@ -344,6 +345,15 @@ export const OPENROUTER_FREE_MODELS: string[] = [FREE_MODEL.lightning, FREE_MODE
 
 /** Build a provider from env: GATEWAY_MODE=openrouter uses OPENROUTER_API_KEY / OPENROUTER_MODELS. Returns undefined for rules. */
 export function providerFromEnv(env: Record<string, string | undefined> = process.env): ChatProvider | undefined {
+  if (env.GATEWAY_MODE === 'nvidia') {
+    const key = env.NVIDIA_API_KEY?.trim();
+    if (!key) return undefined;
+    return new OpenAICompatibleProvider({
+      name: 'nvidia', baseUrl: 'https://integrate.api.nvidia.com/v1', apiKey: key,
+      models: [env.NVIDIA_MODEL?.trim() || 'nvidia/nemotron-3-nano-30b-a3b'],
+      timeoutMs: 11_000,
+    });
+  }
   if (env.GATEWAY_MODE !== 'openrouter') return undefined;
   const models = (env.OPENROUTER_MODELS ?? '').split(',').map((m) => m.trim()).filter(Boolean);
   return new OpenAICompatibleProvider({

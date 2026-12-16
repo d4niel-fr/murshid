@@ -115,8 +115,8 @@ export function registerV1(api: Api, store: DemoStore = new DemoStore(), engine:
   }, async (c) => {
     const now = c.get('deps').now();
     return c.json({
-      default: DEFAULT_DEMO_STUDENT,
-      items: store.ids().map((id) => studentCard(store.view(id, now))),
+      default: store.has(DEFAULT_DEMO_STUDENT) ? DEFAULT_DEMO_STUDENT : null,
+      items: store.ids().filter((id) => !store.record(id, now).real).map((id) => studentCard(store.view(id, now))),
     });
   });
 

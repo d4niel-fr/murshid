@@ -14,6 +14,7 @@ import { PRICES } from "@/lib/site";
 const pic = (n) => "/classroom/" + n + ".webp";
 export function Motion({ name }) {
   const ref = useRef();
+  const fresh = ["bag","bell","pin","notes","print"].includes(name);
   useEffect(() => {
     const el = ref.current,
       media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -26,8 +27,8 @@ export function Motion({ name }) {
         return;
       timer = setInterval(() => {
         el.style.backgroundPosition =
-          ((i % 8) * 100) / 7 + "% " + Math.floor(i / 8) * 20 + "%";
-        i = (i + 1) % 48;
+          fresh ? ((i%4)*100/3)+"% "+(Math.floor(i/4)*100/3)+"%" : ((i % 8) * 100) / 7 + "% " + Math.floor(i / 8) * 20 + "%";
+        i = (i + 1) % (fresh ? 16 : 48);
       }, 100);
     }
     const eye = new IntersectionObserver(([e]) => {
@@ -52,11 +53,11 @@ export function Motion({ name }) {
   }, [name]);
   return (
     <div
-      className="kinetic"
+      className={fresh ? "kinetic newObject" : "kinetic"}
       aria-hidden="true"
       ref={ref}
       style={{
-        "--moving": "url(" + pic(name + "-motion") + ")",
+        "--moving": "url(" + pic(name + (fresh ? "-loop" : "-motion")) + ")",
         "--still": "url(" + pic(name) + ")",
       }}
     />
@@ -76,143 +77,6 @@ export function ToggleMotion({ paused, toggle }) {
     >
       {paused ? <Play /> : <Pause />}
     </button>
-  );
-}
-export function Stack({ children }) {
-  const box = useRef();
-  useEffect(() => {
-    const cards = [...box.current.children];
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    let frame;
-    const measure = () => {
-      for (const card of cards)
-        card.style.top =
-          Math.min(72, innerHeight - card.offsetHeight - 14) + "px";
-    };
-    function paint() {
-      frame = 0;
-      cards.slice(0, -1).forEach((card, i) => {
-        const cover = Math.min(
-          1,
-          Math.max(
-            0,
-            (innerHeight - cards[i + 1].getBoundingClientRect().top) /
-              (innerHeight - 72),
-          ),
-        );
-        card.style.transform = media.matches
-          ? "none"
-          : "scale(" + (1 - 0.032 * cover * cover) + ")";
-        card.inert = cover >= 0.998 && !media.matches;
-        card.style.opacity = media.matches
-          ? "1"
-          : Math.min(1, (1 - cover) * 10);
-      });
-    }
-    function load() {
-      if (!frame) frame = requestAnimationFrame(paint);
-    }
-    const obs = new ResizeObserver(() => {
-      measure();
-      load();
-    });
-    cards.forEach((c) => obs.observe(c));
-    window.addEventListener("scroll", load, { passive: true });
-    window.addEventListener("resize", measure);
-    media.addEventListener("change", load);
-    return () => {
-      obs.disconnect();
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", load);
-      window.removeEventListener("resize", measure);
-      media.removeEventListener("change", load);
-    };
-  }, []);
-  return (
-    <div ref={box} className="deck">
-      {children}
-    </div>
-  );
-}
-export function Story({ extra = false, enter }) {
-  const { l } = useApp(),
-    [back, turn] = useState(false);
-  return (
-    <section className={"feature " + (extra ? "extras" : "studyStory")}>
-      <div className="frame">
-        <div className="statement">
-          <span className="label">
-            {extra ? l("Opportunities", "الفرص") : l("Revision", "المراجعة")}
-          </span>
-          <h2>
-            {extra ? l("Beyond the", "خارج") : l("Ten minutes", "عشر دقائق")}{" "}
-            <em>
-              {extra
-                ? l("classroom.", "الفصل.")
-                : l("to practise.", "للتدريب.")}
-            </em>
-          </h2>
-          <p>
-            {extra
-              ? l(
-                  "Ahamed wants to pitch an idea at Friday’s student showcase. He can bookmark the event and add time to rehearse before the deadline.",
-                  "يريد أحمد عرض فكرته يوم الجمعة. يمكنه حفظ الفرصة وتخصيص وقت للتدريب قبل الموعد.",
-                )
-              : l(
-                  "There’s a gap before training. Ahamed opens his maths cards, tries a question from memory and checks the answer.",
-                  "قبل التمرين يفتح أحمد بطاقات الرياضيات ويحاول الحل من الذاكرة ثم يتحقق من إجابته.",
-                )}
-          </p>
-          <button
-            className="mButton dark"
-            onClick={() => enter(0, extra ? 4 : 2)}
-          >
-            {extra
-              ? l("Browse opportunities", "تصفح الفرص")
-              : l("Open study room", "افتح غرفة الدراسة")}
-            <ArrowRight />
-          </button>
-        </div>
-        <div className="exhibit">
-          <Motion name={extra ? "balance" : "study"} />
-          {extra ? (
-            <div className="showTicket">
-              <span>
-                {l("Fri", "الجمعة")}
-                <b>18</b>
-              </span>
-              <div>
-                {l("Student venture showcase", "معرض المشاريع الطلابية")}
-                <small>
-                  {l(
-                    "Rehearse a 90-second pitch",
-                    "تدرّب على عرض لمدة ٩٠ ثانية",
-                  )}
-                </small>
-              </div>
-            </div>
-          ) : (
-            <button
-              className="flip"
-              onClick={() => turn(!back)}
-              aria-pressed={back}
-            >
-              <span key={String(back)}>
-                {back
-                  ? "x² + C"
-                  : l("What is the integral of 2x?", "ما تكامل 2x؟")}
-              </span>
-              <small>
-                {back
-                  ? l("Show question", "عرض السؤال")
-                  : l("Reveal answer", "عرض الإجابة")}
-                <RotateCcw />
-              </small>
-            </button>
-          )}
-        </div>
-      </div>
-    </section>
   );
 }
 const roles = ["student", "teacher", "admin"];
@@ -395,8 +259,8 @@ export function Demo({ enter }) {
               "لفرق المدارس والزوار البالغين.",
             )
           : l(
-              "Pick a role. I’ll point out what you can do with a fictional class.",
-              "اختر دورك وسأشرح لك ما يمكنك فعله مع صف افتراضي.",
+              "Start with an empty workspace. Choose the same class in each role to see the work move between them.",
+              "ابدأ بمساحة فارغة واختر الصف نفسه في كل دور لمشاركة العمل.",
             )}
       </p>
       {view === "call" ? (
@@ -407,8 +271,8 @@ export function Demo({ enter }) {
             [
               l("Student", "طالب"),
               l(
-                "Plan Ahamed’s week around his midterm and training.",
-                "رتّب أسبوع أحمد حول اختباراته وتمارينه.",
+                "Tell me about your class and hobbies. I’ll make room for both.",
+                "عرّفني بصفّك وهواياتك لأنظّم وقتك.",
               ),
               "study",
             ],
@@ -423,8 +287,8 @@ export function Demo({ enter }) {
             [
               l("School admin", "إدارة المدرسة"),
               l(
-                "Spot a busy grade and find a lighter day for homework.",
-                "اكتشف الصفوف المثقلة بالواجبات واختر يومًا أخف.",
+                "Add exam dates and see the deadlines for each class.",
+                "أضف مواعيد الاختبارات وراجع مواعيد الصفوف.",
               ),
               "run",
             ],
@@ -499,7 +363,7 @@ export function Plans() {
       l("Free to explore", "تجربة مجانية"),
       l("Try the demo", "جرّب مرشد"),
       "/demo",
-      l("One sample school", "مدرسة افتراضية"),
+      l("One shared workspace", "مساحة مشتركة"),
       l("Try all three roles", "جرّب الأدوار الثلاثة"),
       l("Save on this device", "احفظ على هذا الجهاز"),
     ],
@@ -512,7 +376,7 @@ export function Plans() {
       "/checkout?plan=single&billing=" + (annual ? "yearly" : "monthly"),
       l("One student", "طالب واحد"),
       l("Personal weekly planner", "مخطط أسبوعي شخصي"),
-      l("Notes and revision cards", "ملاحظات وبطاقات مراجعة"),
+      l("Materials and deadlines", "مواد ومواعيد"),
       l("Focus sessions", "جلسات تركيز"),
     ],
     [
@@ -598,7 +462,7 @@ export function Plans() {
           <tbody>
             {[
               [l("Weekly planner", "المخطط الأسبوعي"), 1, 1, 1],
-              [l("Study room", "غرفة الدراسة"), 1, 1, 1],
+              [l("Deadline tracking", "متابعة المواعيد"), 1, 1, 1],
               [l("Saved to an account", "حفظ في حساب"), 0, 1, 1],
               [l("Teacher tools", "أدوات المعلم"), 2, 0, 1],
               [l("School administration", "إدارة المدرسة"), 2, 0, 1],
@@ -608,7 +472,7 @@ export function Plans() {
                 {row.map((v, i) => (
                   <td key={i}>
                     {v === 2 ? (
-                      l("Sample", "مثال")
+                      l("On device", "على الجهاز")
                     ) : v ? (
                       <Check aria-label={l("Included", "متاح")} />
                     ) : (
@@ -645,7 +509,7 @@ export function End() {
         <a href="/sign-in">{l("Sign in", "تسجيل الدخول")}</a>
       </div>
       <div className="moreLinks">
-        <a href="/features">{l("Study tools", "أدوات الدراسة")}</a>
+        <a href="/features">{l("Schoolwork", "المهام المدرسية")}</a>
         <a href="/how-it-works">{l("How it works", "كيف يعمل")}</a>
         <a href="/security">{l("Safety and security", "الأمان")}</a>
         <a href="/privacy">{l("Privacy", "الخصوصية")}</a>

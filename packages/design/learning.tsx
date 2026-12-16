@@ -67,7 +67,7 @@ export function Compass() {
     </span>
   );
 }
-type Step = [string, string, string, string?, string?];
+export type Step = [string, string, string, string?, string?];
 const guides: Record<GuideRole, Step[]> = {
   student: [
     [
@@ -188,12 +188,14 @@ export function LearningTools({
   children,
   home = true,
   canTour = true,
+  steps,
 }: {
   role: GuideRole;
   arabic?: boolean;
   children: ReactNode;
   home?: boolean;
   canTour?: boolean;
+  steps?: Step[];
 }) {
   const sheet = useRef<HTMLDialogElement>(null);
   const [opened, show] = useState(false);
@@ -274,18 +276,32 @@ export function LearningTools({
         <div className="sheet-heading">
           <Clay size={44} />
           <strong>{title}</strong>
-          <button type="button" aria-label={arabic ? 'إغلاق المحادثة' : 'Close chat'} onClick={() => show(false)}>
+          <button
+            type="button"
+            aria-label={arabic ? 'إغلاق المحادثة' : 'Close chat'}
+            onClick={() => show(false)}
+          >
             ×
           </button>
         </div>
         {mounted && children}
       </dialog>
-      {tour && home && <Walkthrough role={role} arabic={arabic} close={() => guide(false)} />}
+      {tour && home && <Walkthrough custom={steps} role={role} arabic={arabic} close={() => guide(false)} />}
     </>
   );
 }
-function Walkthrough({ role, arabic, close }: { role: GuideRole; arabic: boolean; close: () => void }) {
-  const steps = guides[role];
+function Walkthrough({
+  custom,
+  role,
+  arabic,
+  close,
+}: {
+  custom?: Step[];
+  role: GuideRole;
+  arabic: boolean;
+  close: () => void;
+}) {
+  const steps = custom ?? guides[role];
   const [index, go] = useState(0);
   const [key, title, copy, titleAr, copyAr] = steps[index]!;
   const modal = useRef<HTMLDialogElement>(null);
@@ -341,7 +357,11 @@ function Walkthrough({ role, arabic, close }: { role: GuideRole; arabic: boolean
         right = Math.min(width - 6, rect.right + 5);
       const top = Math.max(6, Math.min(height - 48, rect.top - 5));
       const above = height - top < h + 94 && top > h + 48;
-      const bottom = Math.min(height - 6, rect.bottom + 5, above ? height : Math.max(top + 36, height - h - 54));
+      const bottom = Math.min(
+        height - 6,
+        rect.bottom + 5,
+        above ? height : Math.max(top + 36, height - h - 54),
+      );
       spot.hidden = false;
       Object.assign(spot.style, {
         left: left + 'px',
@@ -385,7 +405,20 @@ function Walkthrough({ role, arabic, close }: { role: GuideRole; arabic: boolean
         if (e.key === 'ArrowLeft' && index) go(index - 1);
       }}
     >
-      <div ref={box} className="guide-spot" aria-hidden="true" />
+      <div ref={box} className="guide-spot">
+        {custom && (key === 'new' || key === 'ask') && (
+          <button
+            aria-label={title}
+            type="button"
+            className="guide-activate"
+            onClick={() => {
+              const target = document.querySelector<HTMLButtonElement>('[data-guide="' + key + '"]');
+              close();
+              requestAnimationFrame(() => target?.click());
+            }}
+          />
+        )}
+      </div>
       <div ref={note} className="guide-note">
         <svg
           aria-hidden="true"

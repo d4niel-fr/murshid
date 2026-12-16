@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Landing from '@/components/classroom/Landing';
 
-const title = 'Murshid · Assignments, study plans and teacher feedback';
-const description = 'Teachers post homework once. Murshid schedules study time around school and activities, reminds students and keeps feedback with their work. Try Murshid’s AI study guide for UAE schools in English or Arabic.';
+const title = 'Murshid · Schoolwork, schedules and teacher feedback';
+const description = 'Murshid manages schoolwork between students and teachers, keeps materials with assignments and fits deadlines around life after school.';
 export const metadata: Metadata = {
   title: { absolute: title },
   description,

@@ -49,7 +49,7 @@ const StudentCard = z.object({
   age: z.number(), classLabel: z.string(), school: z.string(), curriculum: z.string(), curriculumLabel: z.string(), emirate: z.string(),
   emirateLabel: z.string(), languages: z.array(z.string()), interests: z.array(z.string()), initials: z.string(), synthetic: z.literal(true),
 });
-export const DemoStudentList = z.object({ default: z.string(), items: z.array(StudentCard) });
+export const DemoStudentList = z.object({ default: z.string().nullable(), items: z.array(StudentCard) });
 export const AreaList = z.object({
   items: z.array(z.object({ kind: z.string(), id: z.string(), label: z.string() })), ranges: z.array(z.enum(PROGRESS_RANGES)),
 });

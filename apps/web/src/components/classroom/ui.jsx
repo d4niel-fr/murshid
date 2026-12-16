@@ -1,6 +1,4 @@
 import { useApp as useMurshid } from "@/components/providers/app-provider";
-import { openStudent, TEACHER_DEMO_URL, ADMIN_DEMO_URL } from "@/lib/demo";
-
 export function useApp() {
   const { locale, tx, setPrefs } = useMurshid();
   return {
@@ -10,13 +8,8 @@ export function useApp() {
   };
 }
 
-export function enter(role, section) {
-  if (role === 1) window.location.assign(TEACHER_DEMO_URL);
-  else if (role === 2) window.location.assign(ADMIN_DEMO_URL);
-  else
-    openStudent(
-      { 2: "/app/study", 4: "/app/opportunities" }[section] || "/app",
-    );
+export function enter(role) {
+  window.location.assign("/demo/" + ["student", "teacher", "admin"][role]);
 }
 export function CompassLogo() {
   return (

@@ -8,14 +8,14 @@ import {
   Minus,
   Menu,
   X,
-  RotateCcw,
+
 } from "lucide-react";
 import { useApp, CompassLogo } from "./ui";
 const bot = "/classroom/portrait.webp";
-import Classwork from "./Classwork";
+import Ways from "./Ways";
 import Scene from "./Scene";
 
-import { End, Plans, Demo, Story, Stack, ToggleMotion, Motion } from "./Pages";
+import { End, Plans, Demo, ToggleMotion, Motion } from "./Pages";
 import { enter } from "./ui";
 import "./classroom.css";
 function Mast({ path, choose, night, toggleNight }) {
@@ -118,8 +118,8 @@ function Hero({ enter, kick, K, night }) {
         <div className="pitch">
           <p>
             {l(
-              "Teachers post homework once. Murshid fits it around tests and training, reminds students when it’s due and keeps feedback with their work.",
-              "ينشر المعلّم الواجب مرة واحدة. يجد مرشد وقتًا له بين الاختبارات والتمارين، ويذكّر الطلاب بالتسليم ويعرض ملاحظات المعلّم.",
+              "Murshid manages schoolwork between students and teachers. Teachers post once. Students see what to do, when it fits and where to find the materials.",
+              "ينظّم مرشد العمل بين الطالب والمعلّم. ينشر المعلّم الواجب مرة واحدة ويعرف الطالب ماذا ينجز ومتى وأين يجد مواده.",
             )}
           </p>
           <div className="actions">
@@ -132,171 +132,6 @@ function Hero({ enter, kick, K, night }) {
               <ArrowRight />
             </button>
           </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-function HandsOn({ early, E }) {
-  const { l, a } = useApp();
-  return (
-    <section id="plan" className="feature darkFeature">
-      <div className="frame">
-        <div className="statement">
-          <span className="label">{l("Planning", "التخطيط")}</span>
-          <h2>
-            {l("Training moved.", "تغيّر التمرين.")}
-            <br />
-            <em>{l("Now what?", "ماذا الآن؟")}</em>
-          </h2>
-          <p>
-            {early
-              ? l(
-                  "Economics now fits between training and dinner. Switch back to compare both versions of Monday.",
-                  "أصبح واجب الاقتصاد بين التمرين والعشاء. استعد الجدول للمقارنة.",
-                )
-              : l(
-                  "Football starts an hour earlier. Move training to five and see where Murshid puts the worksheet.",
-                  "يبدأ تمرين كرة القدم قبل ساعة من موعده. انقله إلى الخامسة وشاهد كيف يعيد مرشد ترتيب الواجب.",
-                )}
-          </p>
-          <button className="mButton yellow" onClick={() => E(!early)}>
-            {early
-              ? l("Restore the schedule", "استعادة الجدول")
-              : l("Move training to 5 pm", "نقل التمرين إلى الخامسة")}
-            {early ? <RotateCcw /> : <ArrowRight />}
-          </button>
-        </div>
-        <div className={"agenda " + (early ? "earlier" : "")}>
-          <div className="dayHead">
-            <span>{l("Monday", "الاثنين")}</span>
-            <Motion name="dates" />
-          </div>
-          <div className="timesheet" aria-live="polite">
-            <div className="hours">
-              {[3, 4, 5, 6, 7, 8].map((n) => (
-                <span key={n}>
-                  {n} {l("pm", "م")}
-                </span>
-              ))}
-            </div>
-            <div className="calEntry maths">
-              <strong>{l("Maths revision", "مراجعة الرياضيات")}</strong>
-              <span dir="ltr">3:30 – 4:10</span>
-            </div>
-            <div className="calEntry econ">
-              <strong>{l("Economics worksheet", "واجب الاقتصاد")}</strong>
-              <span dir="ltr">{early ? "6:45 – 7:15" : "5:00 – 5:30"}</span>
-            </div>
-            <div className="calEntry footy">
-              <strong>{l("Football training", "تمرين كرة القدم")}</strong>
-              <span dir="ltr">{early ? "5:00 – 6:30" : "6:00 – 7:30"}</span>
-            </div>
-          </div>
-          <div className="agentNote">
-            <img src={bot} alt="" />
-            <p>
-              {early
-                ? l(
-                    "I moved economics to 6:45. You have 15 minutes after training.",
-                    "نقلت واجب الاقتصاد إلى ٦:٤٥. لديك ١٥ دقيقة بعد التمرين.",
-                  )
-                : l(
-                    "Your maths midterm is on Wednesday. I’ve kept revision before football.",
-                    "اختبار الرياضيات يوم الأربعاء. أبقيت المراجعة قبل التمرين.",
-                  )}
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-function Schools({ enter }) {
-  const { l } = useApp(),
-    [mins, M] = useState(45);
-  const names = [
-    l("Mon", "الاثنين"),
-    l("Tue", "الثلاثاء"),
-    l("Wed", "الأربعاء"),
-    l("Thu", "الخميس"),
-  ];
-  const sample = [
-    [40, 90, 50, 15],
-    [30, 65, 25, 15],
-    [55, 80, 65, 20],
-    [60, 60, 35, 30],
-    [20, 45, 40, 25],
-    [25, 55, 60, 70],
-    [15, 40, 20, 75],
-    [45, 55, 55, 80],
-    [45, 75, 50, 20],
-    [65, 90, 70, 45],
-    [10, 50, 60, 35],
-    [50, 75, 15, 20],
-  ];
-  const fit = names.map((_, i) => sample.filter((s) => s[i] >= mins).length),
-    best = fit.indexOf(Math.max(...fit));
-  return (
-    <section className="feature schoolFeature" id="schools">
-      <div className="frame">
-        <div className="statement">
-          <span className="label">{l("For schools", "للمدارس")}</span>
-          <h2>
-            {l("Before you set", "قبل تحديد")}
-            <br />
-            <em>{l("the deadline.", "موعد التسليم.")}</em>
-          </h2>
-          <p>
-            {l(
-              "See when your class has time for homework. Choose an assignment length to compare four days for a fictional class.",
-              "اعرف متى يتوفر وقت للواجبات. اختر مدة الواجب لمقارنة أربعة أيام لصف افتراضي.",
-            )}
-          </p>
-          <button className="mButton dark" onClick={() => location.assign("/demo")}>
-            {l("Try the demo", "جرّب مرشد")}
-            <ArrowRight />
-          </button>
-        </div>
-        <div className="teacherSample">
-          <div className="durationTabs">
-            {[30, 45, 60].map((n) => (
-              <button key={n} aria-pressed={n === mins} onClick={() => M(n)}>
-                {n} {l("min", "دقيقة")}
-              </button>
-            ))}
-          </div>
-          <div className="classBar">
-            {fit.map((x, i) => (
-              <div key={i}>
-                <div className="barSpace">
-                  <div
-                    className={i === best ? "best" : ""}
-                    style={{ height: (x / 12) * 100 + "%" }}
-                  >
-                    <span>{x}</span>
-                  </div>
-                </div>
-                <span>{names[i]}</span>
-              </div>
-            ))}
-          </div>
-          <p aria-live="polite">
-            {l(
-              fit[best] +
-                " of 12 students have " +
-                mins +
-                " minutes free on " +
-                ["Monday", "Tuesday", "Wednesday", "Thursday"][best] +
-                ".",
-              fit[best] +
-                " من 12 طالبًا لديهم " +
-                mins +
-                " دقيقة يوم " +
-                names[best] +
-                ".",
-            )}
-          </p>
         </div>
       </div>
     </section>
@@ -319,19 +154,19 @@ function FAQ() {
         "هل يمكنني استخدام مرشد إذا لم تنضم مدرستي؟",
       ),
       l(
-        "Yes. You can enter your own deadlines, plan revision and practise with flashcards. The teacher portal and class assignments come with the school plan.",
-        "نعم. يمكنك إدخال مواعيدك والتخطيط للمراجعة واستخدام البطاقات التعليمية. تتوفر بوابة المعلّم والواجبات الصفية مع خطة المدرسة.",
+        "Yes. Add your deadlines, select a time window and keep your regular activities free. The teacher portal and class assignments come with the school plan.",
+        "نعم. يمكنك إدخال مواعيدك والتخطيط للمراجعة وحجز وقت الهوايات. تتوفر بوابة المعلّم والواجبات الصفية مع خطة المدرسة.",
       ),
     ],
     [
-      l("How does AI help me study?", "كيف يساعدني الذكاء الاصطناعي؟"),
+      l("Does Murshid teach lessons?", "هل يشرح مرشد الدروس؟"),
       l(
-        "Ask Murshid to break a project into steps, explain a difficult concept or fit revision around a test. Check the suggested times and write your own answers.",
-        "اطلب من مرشد تقسيم مشروع إلى خطوات أو شرح فكرة صعبة أو تنظيم المراجعة حول اختبار. راجع الأوقات المقترحة واكتب إجاباتك بنفسك.",
+        "No. Your teacher teaches the lesson. Murshid organises the work around it, from the first deadline to the feedback you get back.",
+        "لا. يشرح المعلّم الدرس وينظّم مرشد مهامك ومواعيدك وملاحظات المعلّم.",
       ),
     ],
     [
-      l("Can I study in Arabic?", "هل يمكنني الدراسة بالعربية؟"),
+      l("Can I plan in Arabic?", "هل يمكنني التخطيط بالعربية؟"),
       l(
         "Yes. Use the language switch to move between Arabic and English. The reading direction changes with it.",
         "نعم. استخدم زر اللغة للتبديل بين العربية والإنجليزية. يتغيّر اتجاه القراءة تلقائيًا.",
@@ -340,7 +175,7 @@ function FAQ() {
     [
       l("Can I explore all three views?", "هل يمكنني تجربة الأدوار الثلاثة؟"),
       l(
-        "Choose “View it myself” for a guided tour as a student, teacher or school admin. You can switch roles at the end. Use fictional details in the demo.",
+        "Choose “View it myself” for a guided tour as a student, teacher or school admin. Start from scratch and choose the same class in each role. The demo saves your entries in this browser.",
         "اختر «أستكشف بنفسي» لجولة كطالب أو معلّم أو مدير مدرسة. يمكنك تغيير الدور في نهاية الجولة. استخدم بيانات افتراضية.",
       ),
     ],
@@ -434,11 +269,11 @@ export default function Landing({ path = "/" }) {
                 </h1>
                 <p className="schoolIntro">
                   {l(
-                    "Compare workload, assign work and return feedback from the teacher portal. Try a sample class below.",
-                    "قارن أعباء الصف وحدد الواجبات وأعد الملاحظات عبر بوابة المعلم. جرّب صفاً افتراضياً أدناه.",
+                    "Compare workload, assign work and return feedback from the teacher portal. Explore how it works below.",
+                    "قارن أعباء الصف وحدد الواجبات وأعد الملاحظات عبر بوابة المعلم. اكتشف كيف يعمل مرشد.",
                   )}
                 </p>
-                <Schools enter={enter} />
+                <Ways school />
                 <a className="mButton dark" href="/pricing">
                   {l("See school pricing", "أسعار المدارس")}
                   <ArrowRight />
@@ -451,14 +286,7 @@ export default function Landing({ path = "/" }) {
             ) : (
               <>
                 <Hero enter={enter} night={night} kick={kick} K={K} />
-                <Classwork />
-
-                <Stack>
-                  <HandsOn early={kick} E={K} />
-                  <Story enter={enter} />
-                  <Story enter={enter} extra />
-                  <Schools enter={enter} />
-                </Stack>
+                <Ways />
                 <div id="pricing" className="nextPlans">
                   <h2>
                     {l(
@@ -474,11 +302,11 @@ export default function Landing({ path = "/" }) {
               </>
             )}
             <aside id="safety">
-              <h2>{l("How does Murshid help?", "كيف يساعدك مرشد؟")}</h2>
+              <h2>{l("What’s left after school?", "ماذا يبقى بعد المدرسة؟")}</h2>
               <p>
                 {l(
-                  "Ask the AI study guide to explain a tricky step, quiz you on a chapter or find a gap for revision. You write the answer. Your teacher reviews it.",
-                  "اطلب من مرشد شرح خطوة صعبة أو اختبارك في فصل دراسي أو إيجاد وقت للمراجعة. أنت تكتب الإجابة ومعلّمك يراجعها.",
+                  "Time for practice, friends and family. Murshid keeps track of the schoolwork so kids can close the laptop and get on with their day.",
+                  "وقت للهوايات والأهل والأصدقاء. يرتّب مرشد العمل المدرسي ليتمكن الأطفال من الاستمتاع بيومهم.",
                 )}
               </p>
               <a href="/security">

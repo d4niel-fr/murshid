@@ -22,6 +22,7 @@ import { registerAccounts, signedIn } from './schools/accounts';
 import { SchoolStore } from './schools/store';
 import { DemoStore } from './v1/store';
 import { createChatEngine, type ChatEngine } from './v1/chat';
+import { registerManager } from './manager';
 import { registerStudy } from './v1/study';
 import { registerLive } from './v1/live';
 import { registerSync } from './v1/sync';
@@ -42,6 +43,7 @@ import { registerNotifications } from './notify/routes';
 import { registerIntegrations } from './admin/integrations';
 
 export interface CreateAppOptions {
+  seed?: boolean;
   repo?: Repository;
   config?: Partial<Config>;
   now?: () => Date;
@@ -158,8 +160,8 @@ export function buildApi(opts: CreateAppOptions = {}) {
   });
 
   const api = new Api(app);
-  const store = opts.store ?? new DemoStore();
-  const schools = opts.schools ?? new SchoolStore();
+  const store = opts.store ?? new DemoStore(opts.seed === false ? {} : undefined);
+  const schools = opts.schools ?? new SchoolStore(opts.seed);
   const billing = opts.billing ?? new BillingStore();
   // production sign-in: who is asking, resolved from their account (dev mode keeps the demo headers)
   if (deps.config.authMode === 'jwt') deps.whoami = (c) => signedIn(c, schools, store);
@@ -170,7 +172,7 @@ export function buildApi(opts: CreateAppOptions = {}) {
   const hub = new NotificationHub(notifyFromEnv(env), deps.now);
   const health = opts.health ?? new HealthStore();
   // example data in the demo (off under the test runner, where tests set up exactly what they check)
-  const demoExtras = opts.demoExtras ?? env.NODE_ENV !== 'test';
+  const demoExtras = opts.demoExtras ?? (opts.seed !== false && env.NODE_ENV !== 'test');
   // what else we keep about a student: in "download my data", and erased with the account
   deps.personalData = [
     { name: 'health', export: (id) => { const p = health.people[id]; return p ? { connections: Object.values(p.conns).map((x) => ({ provider: x!.provider, connectedAt: x!.connectedAt, lastSync: x!.lastSync })), days: p.days, workouts: p.workouts } : null; }, forget: (id) => health.forget(id) },
@@ -211,6 +213,7 @@ export function buildApi(opts: CreateAppOptions = {}) {
   registerPlanner(api);
   registerAgent(api);
   registerV1(api, store, engine);
+  registerManager(api, engine);
   registerStudy(api, store, engine);
   registerLive(api, persistent ? backend : null);
   registerSync(api, persistent ? backend : null);

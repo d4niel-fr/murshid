@@ -61,7 +61,7 @@ export default function Scene({ enter, kick, K, night }) {
         <canvas ref={canvas} aria-hidden="true" />
         <button
           className="spot studySpot"
-          aria-label={l("Open maths study room", "افتح غرفة الرياضيات")}
+          aria-label={l("Plan my schoolwork", "نظّم واجباتي")}
           onClick={() => enter(0, 2)}
         />
         <button
@@ -79,7 +79,8 @@ export default function Scene({ enter, kick, K, night }) {
           aria-label={l("Change training time", "تغيير موعد التمرين")}
           onClick={() => {
             K(!kick);
-            document.getElementById("plan")?.scrollIntoView();
+            document.getElementById("way-6")?.scrollIntoView();
+            document.querySelector("#way-6 .tryWay")?.click();
           }}
         />
       </div>

@@ -5024,7 +5024,10 @@
                   "type": "object",
                   "properties": {
                     "default": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "items": {
                       "type": "array",
@@ -16028,6 +16031,127 @@
                 "required": [
                   "message"
                 ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager": {
+      "post": {
+        "tags": [
+          "manager"
+        ],
+        "summary": "Suggest the next planning step without storing student records",
+        "operationId": "post_manager",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "student",
+                      "teacher",
+                      "admin"
+                    ]
+                  },
+                  "language": {
+                    "default": "en",
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "ar"
+                    ]
+                  },
+                  "topic": {
+                    "type": "string",
+                    "enum": [
+                      "name",
+                      "class",
+                      "subjects",
+                      "interests",
+                      "hours",
+                      "place",
+                      "commitment",
+                      "school",
+                      "teacher"
+                    ]
+                  },
+                  "message": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "schedule": {
+                    "default": [],
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 250
+                    }
+                  },
+                  "history": {
+                    "default": [],
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "who": {
+                          "type": "string",
+                          "enum": [
+                            "me",
+                            "bot"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "maxLength": 650
+                        }
+                      },
+                      "required": [
+                        "who",
+                        "text"
+                      ]
+                    }
+                  },
+                  "today": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  }
+                },
+                "required": [
+                  "role",
+                  "today"
+                ],
+                "additionalProperties": false
               }
             }
           }

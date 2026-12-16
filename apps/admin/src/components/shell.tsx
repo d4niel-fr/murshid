@@ -194,7 +194,6 @@ export function Shell({ children }: { children: ReactNode }) {
         ))}
       </nav>
       <div className="mt-auto pt-4">
-        <p className="mb-3 px-3.5 text-[11.5px] leading-snug text-white/60">All students are synthetic demo data.</p>
         {session ? (
           <div className="flex items-center gap-2.5 border-t border-white/15 px-1 pt-3">
             <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-[var(--spark)] text-[11.5px] font-medium text-[#12110e]">{initials}<span className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-white"><MicrosoftMark className="size-2.5" /></span></span>

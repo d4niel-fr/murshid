@@ -27,7 +27,7 @@ import { boardStore } from '@/lib/whiteboard';
 export function AccountGate({ children }: { children: ReactNode }) {
   const { setAccount, account, setPrefs, prefs, user, update } = useApp();
   const router = useRouter();
-  const [state, setState] = useState<'loading' | 'setup' | 'ready' | 'error'>(authEnabled ? 'loading' : 'ready');
+  const [state, setState] = useState<'loading' | 'setup' | 'ready' | 'error'>('loading');
   const [error, setError] = useState<string | null>(null);
 
   const load = async () => {
@@ -45,8 +45,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
   // the judge demo: the fictional demo student, no account (the API only opens demo data for it)
   const judge = authEnabled && Boolean(prefs.persona);
   useEffect(() => {
-    if (!authEnabled) return;
-    if (judge) { try { localStorage.setItem(JUDGE_DEMO_KEY, '1'); } catch { /* ignore */ } setState('ready'); return; }
+    if (!authEnabled || judge) { window.location.replace('/demo/student'); return; }
     void load();
     return onAuthChange((s) => { if (!s) { setAccount(null); router.replace('/sign-in'); } });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
