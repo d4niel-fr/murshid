@@ -219,7 +219,7 @@ export function buildApi(opts: CreateAppOptions = {}) {
   registerNotifications(api, hub, schools, store, env);
   registerIntegrations(api, env, () => ({ state: persistent ? backend.name : 'memory', files: schools.classroom.blobs.name, chat: engine.provider?.name ?? null, authMode: deps.config.authMode }));
   registerAdmin(api, store, (id) => schools.licenceOf(id), (c) => demoView(c, store));
-  const sch = registerSchools(api, schools, store, (c) => demoView(c, store));
+  const sch = registerSchools(api, schools, store, (c) => demoView(c, store), engine);
   // the demo school looks lived-in (posted work, hand-ins, announcements, reports...); real schools start empty
   if (demoExtras) seedDemoSchool(schools, hub, deps.now(), sch.averages);
   registerAccounts(api, schools, store);

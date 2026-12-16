@@ -35,7 +35,7 @@ function firstJson(text: string): unknown {
   try { return JSON.parse(text.slice(start, end + 1)); } catch { return null; }
 }
 
-async function ask(engine: ChatEngine, system: string, user: string, maxTokens: number): Promise<{ text: string; model: string } | null> {
+export async function ask(engine: ChatEngine, system: string, user: string, maxTokens: number): Promise<{ text: string; model: string } | null> {
   if (!engine.provider || (engine.guard && !engine.guard.available())) return null;
   try {
     const r = await engine.provider.chat({

@@ -9,8 +9,8 @@ import {
 import { ArrowDown, ArrowUp, Check, Copy, Mic, RotateCcw, Square, SquarePen, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useApp } from '@/components/providers/app-provider';
-import { suggestionChips } from '@/components/dashboard/widgets';
-import { MyMascot } from '@/components/mascot/my-mascot';
+import { suggestionChips, takePrompt } from '@/components/dashboard/widgets';
+import { Clay } from '@murshid/design/learning';
 import { Button } from '@/components/ui/button';
 import { iconSwap, messageIn, pressable, spring, stagger, fadeUp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -186,8 +186,8 @@ function UserMessage() {
 function AssistantMessage() {
   const { toast, tx } = useApp();
   return (
-    <MessagePrimitive.Root className="group/msg flex gap-3">
-      <MyMascot size={28} track={false} grounded={false} className="mt-0.5 shrink-0" />
+    <MessagePrimitive.Root className="group/msg flex items-start gap-3">
+      <Clay size={36} />
       <motion.div {...messageIn} className="flex min-w-0 flex-1 flex-col gap-3">
         <MessagePrimitive.Parts components={{ Text: TextPart, Empty: Thinking, tools }} unstable_showEmptyOnNonTextEnd={false} />
         <ActionBarPrimitive.Root hideWhenRunning autohide="not-last" className="-ms-1.5 flex gap-0.5 opacity-100 transition-opacity data-[floating]:opacity-0 group-hover/msg:data-[floating]:opacity-100">
@@ -232,12 +232,12 @@ function useDictation(onText: (t: string) => void) {
 interface SpeechRec { lang: string; interimResults: boolean; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; onerror: () => void; start: () => void; stop: () => void }
 
 function Composer({ runtime, docked }: { runtime: AssistantRuntime; docked: boolean }) {
-  const { bt, t, band } = useApp();
+  const { tx, t, band } = useApp();
   const text = useRuntimeValue(runtime, (r) => r.thread.composer.getState().text, 'composer');
   const running = useRuntimeValue(runtime, (r) => r.thread.getState().isRunning);
   const dict = useDictation((s) => runtime.thread.composer.setText(s));
   const empty = text.trim().length === 0;
-  const ph = bt('chat.placeholder');
+  const ph = tx('Message Murshid', 'راسل مرشد');
   const mode: 'stop' | 'send' | 'mic' = running ? 'stop' : !empty ? 'send' : 'mic';
   return (
     <motion.div layoutId="composer" transition={spring.layout} className={cn('w-full', docked ? '' : 'max-w-[680px]')}>
@@ -249,12 +249,12 @@ function Composer({ runtime, docked }: { runtime: AssistantRuntime; docked: bool
         )}
       >
         <ComposerPrimitive.Input
-          autoFocus
+          autoFocus={false}
           dir="auto"
           aria-label={t('chat.inputLabel')}
           rows={1}
           maxRows={8}
-          placeholder={ph !== 'chat.placeholder' ? ph : t('dash.askPh')}
+          placeholder={ph}
           className="min-h-10 flex-1 resize-none self-center bg-transparent py-2 text-[0.9375rem] outline-none placeholder:text-muted-foreground"
         />
         {dict.listening && <span className="mb-3.5 size-2 animate-pulse rounded-full bg-[var(--danger)]" aria-label="Listening" />}
@@ -328,7 +328,7 @@ function Chips({ runtime }: { runtime: AssistantRuntime }) {
   const tutorChips = useMemo(() => suggestionChips(world, tx, prefs.persona), [world, tx, prefs.persona]);
   const chips = prefs.chatPersona === 'buddy' ? BUDDY_CHIPS[locale === 'ar' ? 'ar' : 'en'] : tutorChips;
   return (
-    <motion.div initial="hidden" animate="show" variants={stagger} className="flex flex-wrap justify-center gap-2">
+    <motion.div initial="hidden" animate="show" variants={stagger} className="chat-chips flex flex-wrap justify-center gap-2">
       {chips.map((c) => (
         <motion.button key={c} variants={fadeUp} {...pressable} onClick={() => runtime.thread.append(c)}
           className="rounded-full bg-surface px-4 py-2 text-[0.8125rem] text-foreground transition-colors hover:bg-[var(--deep)] hover:text-white">
@@ -339,16 +339,35 @@ function Chips({ runtime }: { runtime: AssistantRuntime }) {
   );
 }
 
-function ChatInner({ runtime }: { runtime: AssistantRuntime }) {
+function ChatInner({ runtime, panel }: { runtime: AssistantRuntime; panel: boolean }) {
   const { tx, t, world, locale, prefs } = useApp();
   const count = useRuntimeValue(runtime, (r) => r.thread.getState().messages.length);
   const router = useRouter();
   const params = useSearchParams();
   const sentQ = useRef(false);
+  useEffect(()=>{
+    if(!panel)return;
+    const submit=()=>{
+      const message=takePrompt();
+      if(!message)return;
+      if(runtime.thread.getState().isRunning)runtime.thread.composer.setText(message);
+      else runtime.thread.append(message);
+    };
+    window.addEventListener('murshid:prompt',submit);
+    const id=window.setTimeout(submit,0);
+    return ()=>{window.removeEventListener('murshid:prompt',submit);window.clearTimeout(id)};
+  },[panel,runtime]);
+  useEffect(()=>{
+    const viewport=window.visualViewport;
+    if(!viewport||panel)return;
+    const fit=()=>document.documentElement.style.setProperty('--chat-height',viewport.height+'px');
+    fit();viewport.addEventListener('resize',fit);
+    return ()=>{viewport.removeEventListener('resize',fit);document.documentElement.style.removeProperty('--chat-height')};
+  },[panel]);
 
   useEffect(() => {
     const q = params.get('q');
-    if (!q || sentQ.current) return;
+    if (panel || !q || sentQ.current) return;
     // The runtime's main thread mounts a tick after the provider; retry briefly until it accepts the message.
     let tries = 0;
     const send = () => {
@@ -363,32 +382,32 @@ function ChatInner({ runtime }: { runtime: AssistantRuntime }) {
     };
     const id = setTimeout(send, 0);
     return () => clearTimeout(id);
-  }, [params, runtime, router]);
+  }, [panel, params, runtime, router]);
 
   const name = locale === 'ar' ? world.dashboard.student.nameAr.split(' ')[0] : world.dashboard.student.firstName;
 
   return (
-    <div className="fill-view relative flex flex-col">
+    <div className="chat-room fill-view relative flex flex-col" data-panel={panel}>
       {count > 0 && (
-        <div className="flex h-14 shrink-0 items-center justify-between gap-2 px-3 sm:px-4 md:px-8 [@media(max-height:560px)]:h-12">
-          <span className="flex shrink-0 items-center gap-2 text-sm font-medium"><MyMascot size={24} track={false} grounded={false} /><span className="hidden sm:inline">{t('chat.title')}</span></span>
-          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2"><PersonaToggle compact onSwitch={() => runtime.thread.reset()} /><CompanionToggles compact /></div>
+        <div className="thread-toolbar flex h-14 shrink-0 items-center justify-between gap-2 px-3 sm:px-4 md:px-8 [@media(max-height:560px)]:h-12">
+          <span className="flex shrink-0 items-center gap-2 text-sm font-medium"><Clay size={34} /><span className="hidden sm:inline">{t('chat.title')}</span></span>
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2"><PersonaToggle compact onSwitch={() => runtime.thread.reset()} />{!panel && <CompanionToggles compact />}</div>
           <Button variant="ghost" size="sm" onClick={() => runtime.thread.reset()}><SquarePen /><span className="hidden sm:inline">{t('chat.new')}</span><span className="sr-only sm:hidden">{t('chat.new')}</span></Button>
         </div>
       )}
-      {count > 0 && prefs.companion && (
+      {count > 0 && prefs.companion && !panel && (
         <div className="no-print shrink-0 border-b border-border px-4 py-4 md:px-8 [@media(max-height:560px)]:py-1.5">
           <div className="mx-auto max-w-[760px]"><CompanionStage runtime={runtime} compact /></div>
         </div>
       )}
       {count === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-6 px-4 pb-[12vh]">
+        <div className="chat-intro flex flex-1 flex-col items-center justify-center gap-6 px-4 pb-[12vh]">
           <motion.div initial="hidden" animate="show" variants={fadeUp} className="flex flex-col items-center gap-4 text-center">
-            {prefs.companion ? <CompanionStage runtime={runtime} /> : <MyMascot size={56} mood="happy" grounded={false} />}
-            <h1 className={cn('display text-[2rem] sm:text-[2.5rem]', prefs.companion && 'sr-only')}>{tx(`What should we work on, ${name}?`, `على ماذا نعمل اليوم يا ${name}؟`)}</h1>
-            {!prefs.companion && <p className="text-sm text-muted-foreground">{prefs.chatPersona === 'buddy' ? tx('Your AI study buddy: pep talks, study plans and bad puns.', 'رفيق دراستك بالذكاء الاصطناعي: تشجيع وخطط دراسة ونكات.') : t('chat.sub')}</p>}
+            {prefs.companion && !panel ? <CompanionStage runtime={runtime} /> : <Clay size={116} />}
+            <h1 className={cn('display text-[2rem] sm:text-[2.5rem]', prefs.companion && !panel && 'sr-only')}>{tx(`What should we work on, ${name}?`, `على ماذا نعمل اليوم يا ${name}؟`)}</h1>
+            {!prefs.companion && <p className="text-sm text-muted-foreground">{prefs.chatPersona === 'buddy' ? tx('Your AI study buddy: pep talks, study plans and bad puns.', 'رفيق دراستك بالذكاء الاصطناعي: تشجيع وخطط دراسة ونكات.') : tx('Ask about a lesson, a deadline or your next study session.', 'اسأل عن درس أو موعد تسليم أو جلسة مراجعة.')}</p>}
           </motion.div>
-          <div className="flex flex-wrap items-center justify-center gap-2"><PersonaToggle /><CompanionToggles /></div>
+          <div className="flex flex-wrap items-center justify-center gap-2"><PersonaToggle />{!panel && <CompanionToggles />}</div>
           <Composer runtime={runtime} docked={false} />
           <Chips runtime={runtime} />
         </div>
@@ -417,12 +436,12 @@ function ChatInner({ runtime }: { runtime: AssistantRuntime }) {
   );
 }
 
-export function ChatView() {
+export function ChatView({panel=false}:{panel?:boolean}={}) {
   const adapter = useMurshidAdapter();
   const runtime = useLocalRuntime(adapter);
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      <ChatInner runtime={runtime} />
+      <ChatInner runtime={runtime} panel={panel} />
     </AssistantRuntimeProvider>
   );
 }

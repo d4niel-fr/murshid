@@ -1,5 +1,6 @@
 'use client';
 
+import { Clay } from '@murshid/design/learning';
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarCheck2 } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -50,19 +51,16 @@ export function DeadlineCompare({ classId, start, minutes, due, onDue, onMinutes
   return (
     <section
       aria-label="Compare deadlines"
-      className={
-        dashboard
-          ? 'mb-5 rounded-[var(--radius-band)] bg-[var(--deep)] p-5 text-white sm:p-7'
-          : 'rounded-2xl bg-[var(--surface-2)] p-4'
-      }
+      className={dashboard ? 'teacher-summary mb-5' : 'rounded-2xl bg-[var(--surface-2)] p-4'}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {dashboard && <Clay name="dates" size={134} />}
+      <div className="deadline-title flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-base font-medium">
           <CalendarCheck2 className="size-5" />
           {dashboard ? 'If you assign today' : 'Compare deadlines'}
         </h2>
         {onMinutes && (
-          <div className="flex flex-wrap gap-1.5">
+          <div data-guide="minutes" className="flex flex-wrap gap-1.5">
             {[15, 30, 45, 60].map((n) => (
               <button
                 type="button"
@@ -71,7 +69,7 @@ export function DeadlineCompare({ classId, start, minutes, due, onDue, onMinutes
                 onClick={() => onMinutes(n)}
                 className={
                   'rounded-full px-3 py-2 text-xs font-medium ' +
-                  (n === minutes ? 'bg-[#e3ef55] text-[#15201b]' : 'bg-white/10 hover:bg-white/20')
+                  (n === minutes ? 'bg-[#253451] text-white' : 'bg-white/75 hover:bg-white')
                 }
               >
                 {n} min
@@ -92,7 +90,7 @@ export function DeadlineCompare({ classId, start, minutes, due, onDue, onMinutes
             aria-live="polite"
             className={
               dashboard
-                ? 'mt-4 max-w-3xl text-xl font-medium leading-tight tracking-tight sm:text-2xl'
+                ? 'deadline-copy mt-4 text-xl font-medium leading-tight tracking-tight sm:text-2xl'
                 : 'mt-3 text-sm'
             }
           >
@@ -108,8 +106,9 @@ export function DeadlineCompare({ classId, start, minutes, due, onDue, onMinutes
             {!selected && 'Choose a deadline to see how many students have room.'}
           </p>
           <div
+            data-guide={dashboard ? 'dates' : undefined}
             className={
-              'mt-5 grid grid-cols-2 gap-2 ' +
+              'date-row mt-5 grid grid-cols-2 gap-2 ' +
               (forecast.options.length === 6 ? 'sm:grid-cols-3 lg:grid-cols-6' : 'sm:grid-cols-5')
             }
           >
@@ -133,9 +132,9 @@ export function DeadlineCompare({ classId, start, minutes, due, onDue, onMinutes
                   className={
                     'group rounded-xl border px-3 py-3 text-start text-sm transition-colors ' +
                     (active
-                      ? 'border-[#c8d438] bg-[#e3ef55] text-[#172219]'
+                      ? 'border-[#293956] bg-[#293956] text-white'
                       : dashboard
-                        ? 'border-white/15 bg-white/[0.07] hover:bg-white/20'
+                        ? 'border-transparent bg-white hover:border-[#293956]'
                         : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--text)]')
                   }
                 >
@@ -148,7 +147,7 @@ export function DeadlineCompare({ classId, start, minutes, due, onDue, onMinutes
                     <span
                       className={
                         'block h-full rounded-full transition-all ' +
-                        (dashboard && !active ? 'bg-[#b9dbff]' : 'bg-current')
+                        (dashboard && !active ? 'bg-[#7c83d8]' : 'bg-current')
                       }
                       style={{ width: (100 * option.fit) / forecast.total + '%' }}
                     />
@@ -158,13 +157,11 @@ export function DeadlineCompare({ classId, start, minutes, due, onDue, onMinutes
             })}
           </div>
           <p
-            className={
-              'mt-3 text-xs leading-relaxed ' + (dashboard ? 'text-white/75' : 'text-[var(--text-muted)]')
-            }
+            className={'mt-3 text-xs leading-relaxed ' + (dashboard ? 'text-current' : 'text-[var(--text-muted)]')}
           >
             {dashboard ? 'Pick a date to open a draft. ' : 'Select a date to update the draft. '}
-            Estimates use daily workload and test dates. A student needs one day with enough time before the
-            deadline and fewer than two tests on the due date and two days before it combined.
+            We count students who have time on at least one day before the deadline and fewer than two tests across
+            the due date and the two preceding days.
           </p>
         </>
       )}

@@ -111,24 +111,24 @@ function Hero({ enter, kick, K, night }) {
       <Scene night={night} enter={enter} kick={kick} K={K} />
       <div className="bill">
         <h1>
-          {l("Students plan.", "الطالب يخطّط.")}
+          {l("Homework sorted.", "واجبات منظّمة.")}
           <br />
-          {l("Teachers guide.", "والمعلّم يوجّه.")}
+          {l("Time to be kids.", "ووقت للّعب.")}
         </h1>
         <div className="pitch">
           <p>
             {l(
-              "Murshid turns homework into a study plan. Students hand in their work and get feedback from their teachers.",
-              "يحوّل مرشد الواجبات إلى خطة للمذاكرة. يسلّم الطلاب أعمالهم ويتلقّون ملاحظات معلّميهم في مكان واحد.",
+              "Teachers post homework once. Murshid fits it around tests and training, reminds students when it’s due and keeps feedback with their work.",
+              "ينشر المعلّم الواجب مرة واحدة. يجد مرشد وقتًا له بين الاختبارات والتمارين، ويذكّر الطلاب بالتسليم ويعرض ملاحظات المعلّم.",
             )}
           </p>
           <div className="actions">
-            <button className="mButton white" onClick={() => enter(0)}>
-              {l("Student demo", "تجربة الطالب")}
+            <button className="mButton white" onClick={() => location.assign("/demo")}>
+              {l("Try the demo", "جرّب مرشد")}
               <ArrowRight />
             </button>
-            <button className="mButton yellow" onClick={() => enter(1)}>
-              {l("Teacher demo", "تجربة المعلّم")}
+            <button className="mButton yellow" onClick={() => location.assign("#how")}>
+              {l("How it works", "كيف يعمل")}
               <ArrowRight />
             </button>
           </div>
@@ -253,8 +253,8 @@ function Schools({ enter }) {
               "اعرف متى يتوفر وقت للواجبات. اختر مدة الواجب لمقارنة أربعة أيام لصف افتراضي.",
             )}
           </p>
-          <button className="mButton dark" onClick={() => enter(1)}>
-            {l("Open teacher demo", "جرّب حساب المعلم")}
+          <button className="mButton dark" onClick={() => location.assign("/demo")}>
+            {l("Try the demo", "جرّب مرشد")}
             <ArrowRight />
           </button>
         </div>
@@ -338,10 +338,10 @@ function FAQ() {
       ),
     ],
     [
-      l("Can I try both sides?", "هل يمكنني تجربة الدورين؟"),
+      l("Can I explore all three views?", "هل يمكنني تجربة الأدوار الثلاثة؟"),
       l(
-        "Choose Student demo to see a sample school week. Choose Teacher demo to explore a class, set work and review submissions. Please use fictional details.",
-        "اختر تجربة الطالب لرؤية أسبوع دراسي، أو تجربة المعلّم لاستكشاف الصف وتحديد الواجبات ومراجعة الإجابات. استخدم بيانات افتراضية.",
+        "Choose “View it myself” for a guided tour as a student, teacher or school admin. You can switch roles at the end. Use fictional details in the demo.",
+        "اختر «أستكشف بنفسي» لجولة كطالب أو معلّم أو مدير مدرسة. يمكنك تغيير الدور في نهاية الجولة. استخدم بيانات افتراضية.",
       ),
     ],
   ];

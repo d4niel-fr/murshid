@@ -1,5 +1,6 @@
 'use client';
 
+import { Clay, openAssistant } from '@murshid/design/learning';
 import { CalendarDays, ArrowUpRight, Check, Sun } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -67,81 +68,59 @@ export function DayBrief({ data, hello, ready }: { data: Dashboard; hello: strin
     if (saved) update((u) => ({ ...u, planner: u.planner.filter((b) => b.id !== saved.id) }));
   };
   return (
-    <section className="on-deep mb-4 overflow-hidden rounded-[var(--radius-band)] p-5 sm:p-7 xl:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="eyebrow">
-          {formatDate(world.today, locale, { weekday: 'long', day: 'numeric', month: 'long' })}
-        </p>
-        <div className="flex items-center gap-4 text-sm">
-          <Link className="inline-flex items-center gap-2 hover:underline" href="/app/planner">
-            <CalendarDays className="size-4" />
-            {tx('Planner', 'المخطط')}
-          </Link>
-          <Link
-            className="inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 font-medium text-[#171613]"
-            href="/app/chat"
-          >
-            {tx('Ask Murshid', 'اسأل مرشد')}
-            <ArrowUpRight className="size-4 rtl:-scale-x-100" />
-          </Link>
-        </div>
-      </div>
-      <div className="mt-6 grid items-center gap-6 md:grid-cols-[1fr_1.06fr] xl:gap-10">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h1 className="display min-w-0 max-w-[14ch] text-[2.5rem] [overflow-wrap:anywhere] xl:text-[3.5rem] rtl:leading-tight">
-              {hello}
-            </h1>
-            <img
-              src="/classroom/bot.webp"
-              alt=""
-              width="90"
-              height="90"
-              className="w-16 -rotate-12 transition-transform duration-300 motion-safe:hover:rotate-6 lg:w-20"
-            />
+    <section className="day-brief">
+      <div className="day-main">
+        <div className="day-intro" data-guide="day">
+          <div className="day-kicker">
+            <span>{formatDate(world.today, locale, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+            <Link data-guide="planner" href="/app/planner">
+              <CalendarDays size={16} />
+              {tx('Planner', 'المخطط')}
+            </Link>
           </div>
-          <div className="my-5 inline-flex rounded-full bg-white/10 p-1 text-sm">
+          <h1>{hello}</h1>
+          <div className="day-switch">
             {[today, tomorrow].map((name, i) => (
               <button
                 type="button"
                 key={i}
                 aria-pressed={offset === i}
                 disabled={i === 1 && !data.tomorrow}
-                className="rounded-full px-4 py-2 transition-colors aria-pressed:bg-white aria-pressed:text-black disabled:opacity-45"
                 onClick={() => setDay(i === 0 ? 0 : 1)}
               >
                 {name}
               </button>
             ))}
           </div>
-          {available && (
-            <div aria-live="polite">
-              <p className="text-lg font-medium leading-tight tracking-tight sm:text-xl">
-                {plan.minutes > 0
-                  ? tx(
-                      `About ${plan.minutes} min of tasks and activities`,
-                      `حوالي ${plan.minutes} دقيقة للمهام والأنشطة`,
-                    )
-                  : plan.work.length
-                    ? tx('Some tasks need a time estimate', 'بعض المهام تحتاج إلى تقدير الوقت')
-                    : tx('No more timed tasks', 'لا توجد مهام محددة الوقت')}
-              </p>
-              {next && (
-                <p className="mt-2 break-words text-sm text-white/75">
-                  {tx('Up next', 'التالي')} · {next.title}
+          <div className="day-info" key={label} aria-live="polite">
+            {available && (
+              <>
+                <p>
+                  {plan.minutes > 0
+                    ? tx(
+                        `About ${plan.minutes} min of tasks and activities`,
+                        `حوالي ${plan.minutes} دقيقة للمهام والأنشطة`,
+                      )
+                    : plan.work.length
+                      ? tx('Some tasks need a time estimate', 'بعض المهام تحتاج إلى تقدير الوقت')
+                      : tx('No more timed tasks', 'لا توجد مهام محددة الوقت')}
                 </p>
-              )}
-              <Link
-                className="mt-3 inline-flex items-center gap-1 text-sm text-[#e3ef55] hover:underline"
-                href="/app/school"
-              >
-                {tx('Check homework and feedback', 'الواجبات وملاحظات المعلم')}
-                <ArrowUpRight className="size-4 rtl:-scale-x-100" />
-              </Link>
-            </div>
-          )}
+                {next && (
+                  <span>
+                    {tx('Up next', 'التالي')} · {next.title}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
+          <button type="button" onClick={openAssistant} className="day-ask">
+            <Clay size={52} />
+            {tx('Ask Murshid', 'اسأل مرشد')}
+            <ArrowUpRight size={17} />
+          </button>
+          <Clay name="study" size={190} />
         </div>
-        <div className="min-w-0 rounded-[22px] bg-[#eff3dc] p-5 text-[#18241c] sm:p-6">
+        <div className="day-rest" data-guide="break">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="inline-flex items-center gap-2 text-base font-medium">
               <Sun className="size-5" />
@@ -155,7 +134,7 @@ export function DayBrief({ data, hello, ready }: { data: Dashboard; hello: strin
                     type="button"
                     aria-pressed={n === duration}
                     onClick={() => setDuration(n)}
-                    className="rounded-full border border-black/15 px-2.5 py-2 text-xs font-medium aria-pressed:bg-[#17231c] aria-pressed:text-white"
+                    className="rounded-xl border border-black/15 px-2.5 py-2 text-xs font-medium aria-pressed:bg-[#253451] aria-pressed:text-white"
                   >
                     {n} {tx('min', 'د')}
                   </button>
@@ -176,7 +155,7 @@ export function DayBrief({ data, hello, ready }: { data: Dashboard; hello: strin
                   {label} ·{' '}
                   {saved
                     ? tx('Saved in your planner', 'محفوظ في مخططك')
-                    : tx('Gap in your schedule', 'فترة متاحة في جدولك')}
+                    : tx('Free in your planner', 'فترة متاحة في جدولك')}
                 </p>
                 {slot !== null && end !== null ? (
                   <p
@@ -196,13 +175,13 @@ export function DayBrief({ data, hello, ready }: { data: Dashboard; hello: strin
                   {plan.occupied.map((block, i) => (
                     <span
                       key={i}
-                      className="absolute inset-y-0 bg-[#526b59]"
+                      className="absolute inset-y-0 bg-[#5685cf]"
                       style={{ left: pct(block.start) + '%', width: pct(block.end) - pct(block.start) + '%' }}
                     />
                   ))}
                   {slot !== null && end !== null && (
                     <span
-                      className="absolute inset-y-0 rounded-sm border border-black/30 bg-[#d9ea3e] motion-safe:transition-all"
+                      className="absolute inset-y-0 rounded-sm border border-black/30 bg-[#ffac6f] motion-safe:transition-all"
                       style={{ left: pct(slot) + '%', width: pct(end) - pct(slot) + '%' }}
                     />
                   )}
@@ -241,7 +220,7 @@ export function DayBrief({ data, hello, ready }: { data: Dashboard; hello: strin
                 <button
                   type="button"
                   onClick={save}
-                  className="rounded-full bg-[#18241c] px-5 py-3 text-sm font-medium text-white hover:bg-[#334639]"
+                  className="rounded-xl bg-[#253451] px-5 py-3 text-sm font-medium text-white hover:bg-[#355892]"
                 >
                   {tx('Keep this time free', 'احجز هذا الوقت لي')}
                 </button>
@@ -254,26 +233,29 @@ export function DayBrief({ data, hello, ready }: { data: Dashboard; hello: strin
           )}
         </div>
       </div>
-      {available && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4 text-sm">
-          <p className="min-w-0 break-words text-white/75">
-            {reminder ? (
+      <div className="day-links">
+        <Link href="/app/school" data-guide="work">
+          <Clay name="dates" size={50} />
+          {tx('Homework & feedback', 'الواجبات والملاحظات')} <ArrowUpRight size={18} />
+        </Link>
+        <Link href="/app/timetable">
+          <Clay name="balance" size={54} />
+          {tx('Class timetable', 'جدول الحصص')} <ArrowUpRight size={18} />
+        </Link>
+        <Link href="/app/planner">
+          <Clay name="run" size={45} />
+          <span>
+            {reminder && available ? (
               <>
-                <span className="font-medium text-white">
-                  {formatDate(reminder.date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}
-                </span>{' '}
-                · {reminder.title}
+                {formatDate(reminder.date, locale, { day: 'numeric', month: 'short' })} · {reminder.title}
               </>
             ) : (
-              tx('No upcoming deadlines or events listed.', 'لا توجد مواعيد أو فعاليات قادمة.')
+              tx('See the week', 'شاهد الأسبوع')
             )}
-          </p>
-          <Link className="inline-flex items-center gap-1 hover:underline" href="/app/timetable">
-            {tx('Class timetable', 'جدول الحصص')}
-            <ArrowUpRight className="size-4 rtl:-scale-x-100" />
-          </Link>
-        </div>
-      )}
+          </span>
+          <ArrowUpRight size={18} />
+        </Link>
+      </div>
     </section>
   );
 }

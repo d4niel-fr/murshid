@@ -67,11 +67,11 @@ function TeacherPortal() {
       <PageHeader
         title={t ? <span>{t.name} <span className="font-normal text-[var(--text-muted)]">&middot; {c?.name ?? ''}</span></span> : 'My classes'}
         sub={me.data ? <span className="inline-flex flex-wrap items-center gap-x-2">{me.data.org.name} &middot; {c?.students ?? 0} students{me.data.org.microsoft?.connected && <> &middot; <span className="inline-flex items-center gap-1"><MicrosoftMark className="size-3" />Teams classes sync</span></>}</span> : null}
-        action={<Button onClick={() => openPost()} disabled={!cls || !c || !today}><Plus className="size-4" />Post assignment</Button>} />
+        action={<Button data-guide="post" onClick={() => openPost()} disabled={!cls || !c || !today}><Plus className="size-4" />Post assignment</Button>} />
       {(me.data?.classes?.length ?? 0) > 1 && (
-        <div role="tablist" aria-label="Your classes" className="tabs-scroll -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div data-guide="classes" role="tablist" aria-label="Your classes" className="tabs-scroll -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           {me.data.classes.map((x: any) => (
-            <button key={x.id} role="tab" aria-selected={x.id === cls} onClick={() => pickClass(x.id)}
+            <button data-class={x.id} key={x.id} role="tab" aria-selected={x.id === cls} onClick={() => pickClass(x.id)}
               className={cn('flex shrink-0 flex-col items-start rounded-[18px] border px-4 py-2.5 text-start transition-colors duration-150 active:scale-[0.98]',
                 x.id === cls ? 'border-[var(--deep)] bg-[var(--deep)] text-white' : 'border-[var(--border)] hover:border-[var(--text)]')}>
               <span className="text-[13.5px] font-medium">{x.name}</span>
@@ -100,7 +100,7 @@ function TeacherPortal() {
       {!report.data && !report.error && <div aria-hidden><div className="skeleton mb-5 h-[314px] rounded-[var(--radius)] lg:h-[147px]" /><div className="skeleton mb-6 h-[463px] rounded-[var(--radius-band)] lg:h-[235px]" /></div>}
       {report.data && <TodayStrip s={report.data.summary} best={timing.data?.best} inbox={inbox.data ? inbox.data.total : null} onHelp={() => goTab('delegate')} onPost={(s, d) => openPost(s, d)} onWeekly={() => goTab('weekly')} />}
       {report.data && <details className="mb-5"><summary className="mb-2 cursor-pointer text-sm font-medium">Weekly class statistics</summary><SummaryStats s={report.data.summary} /></details>}
-      <div id="class-tabs" className="mb-4 scroll-mt-24"><Tabs tabs={TABS} active={tab} onChange={switchTab} /></div>
+      <div data-guide="class-tools" id="class-tabs" className="mb-4 scroll-mt-24"><Tabs tabs={TABS} active={tab} onChange={switchTab} /></div>
       <div key={`${tab}-${cls}`} className="enter">
 
       {tab === 'progress' && (report.data ? <ProgressTable report={report.data} subjectName={c?.subjectName ?? ''} classId={cls ?? undefined} /> : <Empty>Loading the class picture…</Empty>)}

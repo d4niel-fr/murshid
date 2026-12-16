@@ -2543,3 +2543,28 @@ body:has(.classroom-site) .cookie-banner > div a {
   display: flex;
   align-items: start;
 }
+.classroom-site .demo-choice{grid-template-columns:repeat(2,minmax(0,1fr));max-width:870px}
+.classroom-site .demo-choice .pick{padding:6% 9% 10%}
+.classroom-site .demo-choice .kinetic{width:60%}
+.classroom-site button.back-demo{padding:11px 15px;background:#fff;border-radius:11px;margin-bottom:18px;font-size:15px}
+.classroom-site .call-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;width:min(100%,690px);margin:0 auto;padding:32px;border-radius:26px;background:#c3e5ff;color:#161d30;text-align:start}
+.classroom-site .call-form label{display:grid;gap:8px;font-size:15px}
+.classroom-site .call-form input{border:none;width:100%;min-width:0;border-radius:10px;height:48px;background:white;padding:0 14px;font-size:16px}
+.classroom-site .call-form p{font-size:14px;grid-column:1/-1}
+.classroom-site .call-form .mButton{grid-column:1/-1;justify-self:start}
+.classroom-site .demos .pick{color:#151923}
+.classroom-site .demos .wash2{background:#dfd9ff}
+.classroom-site .bill h1{font-size:min(5.1vw,78px)}
+.classroom-site .bill .pitch p{line-height:1.26}
+@media (max-width:760px){
+ .classroom-site .bill h1{font-size:min(10.1vw,62px)}
+ .classroom-site .demos .tiers{display:grid;grid-template-columns:1fr;gap:12px}
+ .classroom-site .demos .pick{display:grid;grid-template-columns:28% 1fr;align-items:center;text-align:start;padding:20px 17px;gap:6px 12px;border-radius:22px}
+ .classroom-site .demos .pick .kinetic{grid-row:1/3;width:100%;margin:0}
+ .classroom-site .demos .pick strong{font-size:22px;align-self:end}
+ .classroom-site .demos .pick p{font-size:15px;line-height:1.3;align-self:start}
+ .classroom-site .call-form{padding:20px;gap:13px;grid-template-columns:1fr}
+ .classroom-site .demos.publicPage{padding-top:96px}
+ .classroom-site .demos>p{font-size:17px;margin-block:15px 24px}
+ .classroom-site .demos.publicPage h1{font-size:clamp(38px,10vw,55px)}
+}

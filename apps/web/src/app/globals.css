@@ -11,6 +11,7 @@
 /* Design team: contract tokens (light/dark, bands, RTL) + Tailwind/shadcn bridge. Spec: packages/design/SYSTEM.md */
 @import "@murshid/design/tokens.css";
 @import "@murshid/design/bridge.css";
+@import "@murshid/design/learning.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -151,3 +152,105 @@
    page sideways on phones. Give those grids a column that can shrink. In the base layer, so every grid-cols-* utility
    wins, responsive ones (sm:, lg:) included: unlayered, this rule used to beat them and kept those grids single-column. */
 @layer base { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+.day-brief{margin-bottom:18px}
+.day-main,.day-links{display:grid;gap:15px;grid-template-columns:1.21fr 1fr}
+.day-intro,.day-rest{position:relative;border-radius:25px;padding:clamp(22px,2.1vw,34px);background:var(--sky);color:var(--ink);min-width:0}
+.day-intro{display:flex;flex-direction:column;align-items:start;isolation:isolate;overflow:hidden}
+.day-kicker{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.day-kicker span{font:12px var(--font-mono);text-transform:uppercase;letter-spacing:.02em}
+.day-kicker a,.day-ask,.day-switch{display:inline-flex;align-items:center;padding:9px 14px;gap:8px;background:#ffffffbf;border-radius:12px;font-size:14px;font-weight:570}
+.day-intro h1{font-size:clamp(30px,3.24vw,53px);font-weight:590;letter-spacing:-.052em;line-height:1.04;margin:20px 0 16px;text-wrap:balance;max-width:75%;overflow-wrap:anywhere}
+.day-intro>.clay-object{position:absolute;inset-inline-end:-2%;bottom:4%;width:38%!important;z-index:-1;transition:transform .4s var(--roll)}
+.day-intro:hover>.clay-object{transform:rotate(4deg) translateY(-4px)}
+.day-switch{padding:4px;gap:2px;background:#fff7}
+.day-switch button{padding:7px 14px;border-radius:9px}
+.day-switch button[aria-pressed=true]{background:white;box-shadow:0 2px 4px #263c5b0f}
+.day-switch button:disabled{opacity:.48}
+.day-info{margin:16px 0 20px;width:66%;animation:clay-in .35s var(--roll);line-height:1.25;overflow-wrap:anywhere}
+.day-info p{font-size:18px;letter-spacing:-.03em;font-weight:600}
+.day-info span{display:block;font-size:14px;margin-top:6px}
+.day-ask{background:#fff;margin-top:auto;min-height:45px;gap:6px;padding:0 14px 0 4px;font-size:15px}
+.day-ask svg,.day-links svg{transition:transform .24s var(--roll);flex:none}
+.day-ask:hover svg,.day-links a:hover svg{transform:translate(2px,-2px)}
+.day-rest{display:flex;flex-direction:column;justify-content:center;background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.day-rest h2{font-size:19px;font-weight:610;letter-spacing:-.04em}
+.day-rest h2 svg{color:#ec8527;transition:transform .6s var(--roll)}
+.day-rest:hover h2 svg{transform:rotate(120deg)}
+.day-rest button{min-height:38px}
+.day-rest button[aria-pressed=false]{background:var(--surface-2);border-color:transparent}
+.day-rest>button{align-self:start;min-height:46px}
+.day-links{margin-top:15px;grid-template-columns:1fr 1fr 1.1fr}
+.day-links a{min-width:0;display:flex;align-items:center;gap:8px;padding:9px 18px 9px 12px;background:var(--peach);color:var(--ink);border-radius:18px;font-size:15px;font-weight:580;line-height:1.2;transition:transform .26s var(--roll)}
+.day-links a:nth-child(2){background:var(--lilac)}
+.day-links a:nth-child(3){background:var(--sunny)}
+.day-links a span:not(.clay-object){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day-links a svg{margin-inline-start:auto}
+@media(hover:hover){.day-links a:hover{transform:translateY(-3px) rotate(-.6deg)}.day-ask:hover,.day-rest>button:hover{box-shadow:0 4px 0 #19203424;transform:translateY(-2px)}}
+.learning-app .tab-bar{background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(16px)}
+.learning-app .tab-bar a[aria-current=page]>span{background:var(--sky);color:var(--ink)}
+.chat-room{container-type:inline-size}
+.chat-room[data-panel=false]{height:calc(var(--chat-height,100dvh) - var(--topbar-h) - env(safe-area-inset-top))}
+.chat-room [data-empty]{border:1px solid var(--border);box-shadow:0 4px 18px #23294d0b;border-radius:21px}
+.chat-room textarea{font-size:16px;min-width:0;max-height:28dvh}
+.chat-room .chat-chips button{background:var(--surface-2);border-radius:13px;font-size:14px;text-align:start;padding:12px 16px}
+.chat-room .chat-chips button:hover{background:var(--sky);color:var(--ink)}
+.chat-room .chat-intro{overflow:auto;min-height:0;justify-content:safe center;padding-bottom:5vh}
+.chat-room .chat-intro .display{font-size:clamp(28px,6cqw,44px);max-width:18ch}
+.chat-intro .clay-object{margin-bottom:-12px}
+@container (max-width:540px){
+ .chat-room .chat-intro{gap:16px;justify-content:start;padding:14px 16px max(16px,env(safe-area-inset-bottom))}
+ .chat-intro>div:first-child{margin-top:auto;gap:10px}
+ .chat-intro>div:first-child p{font-size:13px;max-width:32ch}
+ .chat-intro .chat-chips{flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:100%}
+ .chat-intro .chat-chips button:nth-child(n+4){display:none}
+ .chat-intro .chat-chips button:nth-child(1){background:#dcedff;color:var(--ink)}
+ .chat-intro .chat-chips button:nth-child(2){background:#fce5d0;color:var(--ink)}
+ .chat-intro .chat-chips button:nth-child(3){background:#e9e5ff;color:var(--ink)}
+ .chat-intro>div:has(>[data-empty]){order:6;margin-top:auto;position:sticky;bottom:0;z-index:1}
+ .chat-intro [data-empty]{background:var(--surface)}
+ .thread-toolbar>span:first-child{display:none}
+ .thread-toolbar button span:not(.sr-only){display:none}
+ .thread-toolbar button[role=radio] span:not(.sr-only){display:revert-layer}
+ .thread-toolbar{padding-inline:12px}
+ .chat-room [data-empty]{padding-inline-start:14px}
+}
+@media(max-width:760px){
+ :root:has(.learning-app){--topbar-h:60px}
+ .day-main{grid-template-columns:1fr;gap:12px}
+ .day-intro,.day-rest{padding:18px;border-radius:21px}
+ .day-intro h1{font-size:31px;max-width:88%;margin:12px 0}
+ .day-kicker span{font-size:10px}
+ .day-info{margin:14px 0;width:68%}
+ .day-info p{font-size:16px}
+ .day-ask .clay-object{width:44px!important}
+ .day-links{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:9px;margin-top:12px}
+ .day-links a{flex:none;max-width:89%;scroll-snap-align:start;padding:6px 13px;border-radius:15px;font-size:14px}
+ .day-links .clay-object{width:39px!important}
+ .day-rest h2{font-size:17px}
+ .day-rest button[aria-pressed]{padding-inline:9px}
+ .day-rest>button{width:100%}
+ .day-rest>div.mt-5{margin-top:12px}
+ .learning-app .shell-main main>div>.mx-auto{padding-top:8px}
+ .learning-app .shell-main header[data-chrome]>button:first-child{background:var(--surface);color:var(--text)}
+ .learning-app .card-title{font-size:16px}
+}
+@media(max-width:380px){.day-info{width:69%}.day-rest button[aria-pressed]{padding-inline:8px}.day-intro h1{max-width:100%}}
+[dir=rtl] .day-intro h1,[dir=rtl] .chat-intro h1{letter-spacing:normal;line-height:1.3}
+.chat-room{container-type:size}
+.chat-room .group\/msg>.clay-object{align-self:flex-start}
+@container(max-height:540px){
+ .chat-room .chat-intro{justify-content:start;gap:9px}
+ .chat-intro .chat-chips,.chat-intro>div:first-child p{display:none}
+ .chat-intro .clay-object{width:65px!important}
+ .chat-intro .display{font-size:23px!important}
+}
+@media(max-width:639px){
+ .learning-app header[data-chrome]>button:nth-child(2){display:none}
+ .learning-app .phone-brand{font-size:19px;letter-spacing:-.06em;font-weight:670}
+ .learning-app header[data-chrome] button[aria-label="Switch demo student"],.learning-app header[data-chrome] button[aria-label="تبديل الطالب التجريبي"]{padding:4px}
+ .learning-app header[data-chrome] button[aria-label="Switch demo student"] svg,.learning-app header[data-chrome] button[aria-label="تبديل الطالب التجريبي"] svg{display:none}
+ .day-switch button,.day-rest button[aria-pressed]{min-height:42px}
+ .learning-app header[data-chrome]>div:last-child{gap:4px}
+}
+@media(max-width:355px){.learning-app .phone-brand{font-size:16px}.learning-app header[data-chrome]>div:last-child{gap:1px}}

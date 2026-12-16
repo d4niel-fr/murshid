@@ -1,6 +1,8 @@
 'use client';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { LearningTools, Compass } from '@murshid/design/learning';
+import { StaffChat } from './staff-chat';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowLeft, Award, BarChart3, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarOff, ClipboardList, FileText, GraduationCap, Heart, HeartPulse, Inbox, KeyRound, LogIn, LogOut, Megaphone, Menu, Plug, ScrollText, Settings2, Sheet, Timer, Users, Vote, WifiOff, X } from 'lucide-react';
@@ -174,10 +176,7 @@ export function Shell({ children }: { children: ReactNode }) {
     : access === 'offline' ? <ApiOffline /> : null;
   const sidebar = (
     <>
-      <Link href={teacher ? '/teacher' : '/'} className="mb-6 flex h-10 items-center gap-2.5 px-2.5">
-        <span className="grid size-8 place-items-center text-[var(--spark)]"><MurshidStar className="size-8" eyes="#12110e" /></span>
-        <span className="leading-tight"><span className="block text-[14px] font-medium uppercase tracking-[0.2em]">Murshid</span><span className="mt-0.5 block text-[10px] uppercase tracking-[0.2em] text-white/60">for Schools</span></span>
-      </Link>
+      <Link href={teacher ? '/teacher' : '/school'} className="brand-row mb-6 flex h-10 items-center gap-2.5 px-2.5"><Compass/>Murshid</Link>
       <nav className="flex flex-col gap-6" aria-label="Portal">
         {nav.map((g) => (
           <div key={g.section} className="flex flex-col gap-1">
@@ -209,17 +208,17 @@ export function Shell({ children }: { children: ReactNode }) {
     </>
   );
   return (
-    <div className="min-h-dvh bg-[var(--bg)]">
+    <div className="learning-app staff-app min-h-dvh bg-[var(--bg)]">
       {/* desktop: fixed sidebar */}
-      <aside className="on-deep fixed inset-y-[var(--inset)] start-[var(--inset)] z-40 hidden w-[var(--side)] flex-col overflow-y-auto rounded-[var(--radius-band)] px-3 pb-3 pt-5 lg:flex">{sidebar}</aside>
+      <aside className="learn-side fixed inset-y-[var(--inset)] start-[var(--inset)] z-40 hidden w-[var(--side)] flex-col overflow-y-auto rounded-[var(--radius-band)] px-3 pb-3 pt-5 lg:flex">{sidebar}</aside>
       {/* phones and tablets: the same menu slides in */}
       {menu && <div className="fixed inset-0 z-50 bg-[rgb(18_17_14/0.45)] lg:hidden" onClick={() => setMenu(false)} aria-hidden />}
-      <aside id="portal-menu" aria-label="Menu" className={cn('on-deep fixed inset-y-2 start-2 z-50 flex w-[min(84vw,18rem)] flex-col overflow-y-auto rounded-[var(--radius-band)] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4 transition-transform duration-200 ease-[var(--ease-out)] lg:hidden', menu ? 'translate-x-0' : '-translate-x-[110%] rtl:translate-x-[110%]')} inert={!menu}>
+      <aside id="portal-menu" aria-label="Menu" className={cn('learn-side fixed inset-y-2 start-2 z-50 flex w-[min(84vw,18rem)] flex-col overflow-y-auto rounded-[var(--radius-band)] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4 transition-transform duration-200 ease-[var(--ease-out)] lg:hidden', menu ? 'translate-x-0' : '-translate-x-[110%] rtl:translate-x-[110%]')} inert={!menu}>
         <button onClick={() => setMenu(false)} aria-label="Close menu" className="absolute end-3 top-3 grid size-10 place-items-center rounded-full text-white/70 hover:bg-white/[0.1] hover:text-white"><X className="size-4" /></button>
         {sidebar}
       </aside>
       <div className="min-w-0 lg:ps-[calc(var(--side)+var(--inset))]">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:px-6 lg:h-[4.25rem] lg:px-8 lg:pt-[var(--inset)] xl:px-10">
+        <header className="staff-bar sticky top-0 z-30 flex h-14 items-center gap-3 bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:px-6 lg:h-[4.25rem] lg:px-8 lg:pt-[var(--inset)] xl:px-10">
           <button onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu} aria-controls="portal-menu" className="-ms-1 grid size-10 place-items-center rounded-full bg-[var(--deep)] text-white lg:hidden"><Menu className="size-4" /></button>
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em]">
             <span className="hidden text-[var(--text-muted)] sm:inline">{here?.section ?? 'Portal'}</span>
@@ -227,8 +226,11 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="truncate">{here?.label ?? ''}</span>
           </nav>
           <div className="ms-auto flex items-center gap-2">
+            {session && (teacher || access==='ok' || teacherPage) && <LearningTools key={session.email+path} role={teacherPage?'teacher':'admin'} home={path==='/teacher'||path==='/school'} canTour={!!session.demo}>
+              <StaffChat teacher={teacherPage} org={session.orgId}/>
+            </LearningTools>}
             {!teacher && access === 'ok' && <AiStatus />}
-            <span className="hidden h-10 items-center gap-2 rounded-full bg-[var(--surface)] px-4 text-xs font-medium text-[var(--text-muted)] md:inline-flex"><MicrosoftMark className="size-3.5" />Simulated Microsoft 365</span>
+            <span className="hidden h-10 items-center gap-2 rounded-full bg-[var(--surface)] px-4 text-xs font-medium text-[var(--text-muted)] xl:inline-flex"><MicrosoftMark className="size-3.5" />Simulated Microsoft 365</span>
           </div>
         </header>
         <main className="min-w-0 px-4 pb-[max(3rem,env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-8 lg:pt-6 xl:px-10">{body}</main>
@@ -239,7 +241,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
 export function PageHeader({ title, sub, action }: { title: ReactNode; sub?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="staff-title mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         <h1 className="display text-[2rem] sm:text-[2.75rem]">{typeof title === 'string' ? <span className="rise">{title}</span> : title}</h1>
         {sub && <p className="mt-3 text-[15px] text-[var(--text-muted)]">{sub}</p>}

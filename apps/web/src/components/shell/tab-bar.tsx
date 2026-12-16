@@ -1,5 +1,6 @@
 'use client';
 
+import { Clay, openAssistant } from '@murshid/design/learning';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CalendarCheck, House, Layers, Menu, MessageCircle } from 'lucide-react';
@@ -52,9 +53,9 @@ export function TabBar({ onMore }: { onMore: () => void }) {
           const active = isActive(pathname, href);
           return (
             <li key={href} className="flex flex-1">
-              <Link href={href} aria-current={active ? 'page' : undefined}
+              <Link href={href} onClick={href==='/app/chat'?e=>{e.preventDefault();openAssistant()}:undefined} aria-current={active ? 'page' : undefined}
                 className={cn('flex flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium transition-colors active:scale-[0.96]', active ? 'text-[var(--deep)] dark:text-[var(--brand-light)]' : 'text-muted-foreground')}>
-                <span className={cn('grid h-7 w-12 place-items-center rounded-full transition-colors', active && 'bg-[color-mix(in_oklab,var(--deep)_10%,transparent)]')}><Icon className="size-[18px]" strokeWidth={active ? 2.2 : 1.8} /></span>
+                <span className={cn('grid h-7 w-12 place-items-center rounded-full transition-colors', active && 'bg-[color-mix(in_oklab,var(--deep)_10%,transparent)]')}>{href==='/app/chat'? <Clay size={37}/>:<Icon className="size-[18px]" strokeWidth={active ? 2.2 : 1.8} />}</span>
                 {label}
               </Link>
             </li>

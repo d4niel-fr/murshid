@@ -11,7 +11,7 @@ import { spring } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { NAV_ICONS } from './icons';
-import { MyMascot } from '@/components/mascot/my-mascot';
+import { Compass } from '@murshid/design/learning';
 import { appNav, isActive, navSection, SECTION_LABEL, type AppNavItem, type NavSection } from './nav';
 
 function useActive() {
@@ -99,9 +99,9 @@ export function Sidebar({ overlayOpen, setOverlayOpen }: { overlayOpen: boolean;
   const rail = !overlayOpen && !(wide && prefs.sidebar !== 'collapsed');
   const collapsedLabel = rail ? t('nav.expand') : t('nav.collapse');
   return (
-    <aside className="sidebar on-deep fixed inset-y-0 start-0 z-40 hidden flex-col px-3 pb-3 pt-5 transition-[width,box-shadow] duration-200 ease-[cubic-bezier(.22,1,.36,1)] lg:flex">
-      <div className="mb-6 flex h-10 items-center gap-2.5 px-2.5">
-        <MyMascot size={32} track={false} grounded={false} className="shrink-0" />
+    <aside className="sidebar learn-side fixed inset-y-0 start-0 z-40 hidden flex-col px-3 pb-3 pt-5 transition-[width,box-shadow] duration-200 ease-[cubic-bezier(.22,1,.36,1)] lg:flex">
+      <div className="brand-row mb-6 flex h-10 items-center gap-2.5 px-2.5">
+        <Compass />
         <span className="nav-label text-[0.9375rem] font-medium uppercase tracking-[0.2em]">{t('app.name')}</span>
       </div>
       <NavList labels="responsive" tooltips={rail} onNavigate={() => setOverlayOpen(false)} />

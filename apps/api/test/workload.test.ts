@@ -75,3 +75,24 @@ describe('workload forecasts', () => {
     expect(JSON.stringify(after)).not.toMatch(/studentId|Private title|calendar|appId/);
   });
 });
+
+describe('staff assistant', () => {
+  it('uses authorised aggregates, honours duration, and falls back without a model', async () => {
+    const { call } = await setup();
+    const body = { message: 'Compare deadlines for 30 minutes' };
+    const answer = await call('POST', classroom + '/assistant', { ...teacher, body });
+    expect(answer.body.source).toBe('rules');
+    expect(answer.body.text).toMatch(/30 minutes/);
+    expect(answer.body.text).not.toMatch(/Ahamed|studentId/);
+    expect((await call('POST', classroom + '/assistant', { ...teacher, as: 't-desai', body })).status).toBe(403);
+    expect((await call('POST', '/orgs/demo-school/assistant', { ...teacher, body })).status).toBe(403);
+    expect((await call('POST', '/orgs/demo-british/assistant', { ...admin, body })).status).toBe(403);
+    expect(
+      (await call('POST', '/orgs/demo-school/assistant', { ...admin, body: { message: 'Busiest grade?' } })).body
+        .text,
+    ).toMatch(/Grade/);
+    expect((await call('POST', classroom + '/assistant', { ...teacher, body: { message: '   ' } })).status).toBe(
+      400,
+    );
+  });
+});

@@ -19,6 +19,8 @@ import { z } from 'zod';
 import { authMiddleware } from '../lib/auth';
 import type { Ctx } from '../lib/context';
 import type { Api } from '../lib/router';
+import type { ChatEngine } from '../v1/chat';
+import { Question, classAnswer, schoolAnswer } from './assistant';
 import { compareDeadlines, outstanding, schoolWorkload } from './workload';
 import { addDays, dubaiDate } from '../lib/time';
 import { findBySecret } from '../lib/security';
@@ -92,7 +94,7 @@ export type Staff = { role: 'teacher'; teacher: Teacher; orgId: string; actor: s
 
 const nowMinutes = (d: Date) => Math.floor(((d.getTime() + 4 * 3_600_000) % 86_400_000) / 60_000);
 
-export function registerSchools(api: Api, schools: SchoolStore, store: DemoStore, view: (c: Ctx) => Promise<DemoView>) {
+export function registerSchools(api: Api, schools: SchoolStore, store: DemoStore, view: (c: Ctx) => Promise<DemoView>, engine: ChatEngine) {
   async function staff(c: Ctx): Promise<Staff> {
     const { config } = c.get('deps');
     let role: string | undefined; let userId: string | undefined; let orgId: string | undefined;
@@ -405,6 +407,23 @@ export function registerSchools(api: Api, schools: SchoolStore, store: DemoStore
     if (id !== s.orgId) throw new HTTPException(403, { message: 'not your school' });
     return { s, id };
   };
+  api.route({ method: 'post', path: '/teacher/classes/:id/assistant', tag: 'schools', auth: 'custom', durable: 'none', body: Question, summary: 'Ask about workload in one of your classes' },
+    async (c, { body }) => {
+      const s = await staff(c);
+      const st = classOf(s, c.req.param('id')!);
+      const day = today(c);
+      const question = body as z.output<typeof Question>;
+      const minutes = Number(question.message.match(/\b(\d{2,3})[ -]?(?:minutes?|mins?|m)\b/i)?.[1]);
+      const forecast = compareDeadlines(schools, st, day, day, minutes >= 10 && minutes <= 240 ? minutes : question.minutes);
+      return c.json(await classAnswer(engine, question, forecast));
+    });
+  api.route({ method: 'post', path: '/orgs/:id/assistant', tag: 'schools', auth: 'custom', durable: 'none', body: Question, summary: 'Ask about aggregate workload at your school' },
+    async (c, { body }) => {
+      const { s, id } = await orgAccess(c);
+      if (s.role !== 'school_admin') throw new HTTPException(403, { message: 'school admin role required' });
+      return c.json(await schoolAnswer(engine, body as z.output<typeof Question>, schoolWorkload(schools, id, today(c))));
+    });
+
   api.route({ method: 'get', path: '/orgs/:id/workload', tag: 'schools', auth: 'custom', summary: 'School administrator workload by grade over the next seven days' },
     async (c) => {
       const { s, id } = await orgAccess(c);

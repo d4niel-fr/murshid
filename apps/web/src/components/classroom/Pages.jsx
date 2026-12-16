@@ -9,6 +9,7 @@ import {
   Play,
 } from "lucide-react";
 import { useApp, CompassLogo } from "./ui";
+import { GUIDE_KEY } from "@murshid/design/learning";
 import { PRICES } from "@/lib/site";
 const pic = (n) => "/classroom/" + n + ".webp";
 export function Motion({ name }) {
@@ -214,58 +215,235 @@ export function Story({ extra = false, enter }) {
     </section>
   );
 }
+const roles = ["student", "teacher", "admin"];
+const callAddress =
+  process.env.NEXT_PUBLIC_CALL_EMAIL || "hello@murshid.example";
+
+function CallRequest() {
+  const { l } = useApp();
+  const [draft, setDraft] = useState("");
+  function prepare(event) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const body = l(
+      `Hello Murshid,
+
+I'd like to arrange a walkthrough for ${fields.get("school")}.
+Please contact ${fields.get("name")} at ${fields.get("email")}.
+Preferred time and time zone — ${fields.get("time") || "Flexible"}`,
+      `مرحبًا مرشد،
+أرغب في جولة تعريفية لمدرسة ${fields.get("school")}.
+الاسم ${fields.get("name")}
+البريد ${fields.get("email")}
+الوقت ${fields.get("time") || "مرن"}`,
+    );
+    setDraft(
+      "mailto:" +
+        callAddress +
+        "?subject=" +
+        encodeURIComponent(
+          l("Murshid school walkthrough", "جولة تعريفية بمرشد"),
+        ) +
+        "&body=" +
+        encodeURIComponent(body),
+    );
+  }
+  return (
+    <form
+      className="call-form"
+      onSubmit={prepare}
+      onChange={() => setDraft("")}
+    >
+      <label>
+        {l("Your name", "اسمك")}
+        <input required maxLength={80} name="name" autoComplete="name" />
+      </label>
+      <label>
+        {l("Work email", "بريد العمل")}
+        <input
+          type="email"
+          required
+          maxLength={140}
+          name="email"
+          autoComplete="email"
+        />
+      </label>
+      <label>
+        {l("School or organisation", "المدرسة أو المؤسسة")}
+        <input
+          required
+          maxLength={120}
+          name="school"
+          autoComplete="organization"
+        />
+      </label>
+      <label>
+        {l(
+          "Best time and time zone (optional)",
+          "الوقت والمنطقة الزمنية (اختياري)",
+        )}
+        <input maxLength={100} name="time" />
+      </label>
+      <p>
+        {callAddress.endsWith(".example")
+          ? l(
+              "Preview only. This temporary address cannot receive email. Use sample details.",
+              "للتجربة فقط. العنوان المؤقت لا يستقبل البريد. استخدم بيانات افتراضية.",
+            )
+          : l(
+              "Send the draft from your email app. The team will confirm a time by email.",
+              "أرسل المسودة من تطبيق البريد لتحديد وقت المكالمة.",
+            )}
+      </p>
+      {draft ? (
+        <a className="mButton dark" href={draft}>
+          {l("Open email draft", "افتح مسودة البريد")} <ArrowRight />
+        </a>
+      ) : (
+        <button type="submit" className="mButton dark">
+          {l("Prepare request", "جهز الطلب")} <ArrowRight />
+        </button>
+      )}
+    </form>
+  );
+}
 export function Demo({ enter }) {
   const { l } = useApp();
-  return (
-    <section className="publicPage demos">
-      <h1>{l("Choose your view.", "اختر دورك.")}</h1>
-      <p>
-        {l(
-          "Explore Murshid with sample students and classes. No sign-up needed.",
-          "استكشف مرشد مع طلاب وفصول افتراضية دون تسجيل.",
-        )}
-      </p>
-      <div className="tiers">
-        {[
-          [
-            l("Student", "طالب"),
-            l(
-              "Plan Ahamed’s week around his midterm and training.",
-              "رتّب أسبوع أحمد حول اختباراته وتمارينه.",
-            ),
-            "study",
-          ],
-          [
-            l("Teacher", "معلم"),
-            l(
-              "Find a deadline that works for your class and post an assignment.",
-              "اختر موعدًا مناسبًا للصف وانشر واجبًا.",
-            ),
-            "dates",
-          ],
-          [
-            l("School admin", "إدارة المدرسة"),
-            l(
-              "Review a leave request and check attendance.",
-              "راجع طلب إجازة وتحقق من الحضور.",
-            ),
-            "run",
-          ],
-        ].map(([role, desc, obj], i) => (
-          <button
-            key={role}
-            className={"pick wash" + i}
-            onClick={() => enter(i)}
-          >
-            <Motion name={obj} />
+  const [view, choose] = useState("");
+  const started = useRef(false);
+  const start = (i) => {
+    try {
+      sessionStorage.setItem(GUIDE_KEY, roles[i]);
+    } catch {}
+    enter(i);
+  };
+  useEffect(() => {
+    function sync() {
+      const query = new URLSearchParams(location.search);
+      const view = query.get("view");
+      choose(view === "self" || view === "call" ? view : "");
+      const i = roles.indexOf(query.get("role"));
+      if (i !== -1 && view === "self" && !started.current) {
+        started.current = true;
+        history.replaceState(null, "", "/demo?view=self");
+        start(i);
+      }
+    }
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+  function navigate(to) {
+    history.pushState(null, "", to ? "/demo?view=" + to : "/demo");
+    choose(to);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  if (!view)
+    return (
+      <section className="publicPage demos">
+        <h1>{l("Meet Murshid.", "تعرّف إلى مرشد.")}</h1>
+        <p>
+          {l(
+            "Walk through a school day with Murshid, or arrange a conversation with our team.",
+            "استكشف يومًا دراسيًا مع مرشد أو تحدث إلى فريقنا.",
+          )}
+        </p>
+        <div className="tiers demo-choice">
+          <button className="pick wash1" onClick={() => navigate("call")}>
+            <Motion name="dates" />
             <strong>
-              {role}
+              {l("Request a call", "اطلب مكالمة")}
               <ArrowRight />
             </strong>
-            <p>{desc}</p>
+            <p>
+              {l(
+                "Tell us about your school and when you’d like to talk.",
+                "عرّفنا بمدرستك والوقت الذي يناسبك.",
+              )}
+            </p>
           </button>
-        ))}
-      </div>
+          <button className="pick wash0" onClick={() => navigate("self")}>
+            <Motion name="bot" />
+            <strong>
+              {l("View it myself", "أستكشف بنفسي")}
+              <ArrowRight />
+            </strong>
+            <p>
+              {l(
+                "Follow Murshid through the student, teacher and school dashboards.",
+                "دع مرشد يرافقك في لوحات الطالب والمعلم والمدرسة.",
+              )}
+            </p>
+          </button>
+        </div>
+      </section>
+    );
+  return (
+    <section className="publicPage demos">
+      <button className="back-demo" onClick={() => navigate("")}>
+        {l("← Both options", "الخياران ←")}
+      </button>
+      <h1>
+        {view === "call"
+          ? l("Request a call", "اطلب مكالمة")
+          : l("Where shall we start?", "من أين نبدأ؟")}
+      </h1>
+      <p>
+        {view === "call"
+          ? l(
+              "For school teams and adult visitors.",
+              "لفرق المدارس والزوار البالغين.",
+            )
+          : l(
+              "Pick a role. I’ll point out what you can do with a fictional class.",
+              "اختر دورك وسأشرح لك ما يمكنك فعله مع صف افتراضي.",
+            )}
+      </p>
+      {view === "call" ? (
+        <CallRequest />
+      ) : (
+        <div className="tiers">
+          {[
+            [
+              l("Student", "طالب"),
+              l(
+                "Plan Ahamed’s week around his midterm and training.",
+                "رتّب أسبوع أحمد حول اختباراته وتمارينه.",
+              ),
+              "study",
+            ],
+            [
+              l("Teacher", "معلم"),
+              l(
+                "Find a deadline that works for your class and post an assignment.",
+                "اختر موعدًا مناسبًا للصف وانشر واجبًا.",
+              ),
+              "dates",
+            ],
+            [
+              l("School admin", "إدارة المدرسة"),
+              l(
+                "Spot a busy grade and find a lighter day for homework.",
+                "اكتشف الصفوف المثقلة بالواجبات واختر يومًا أخف.",
+              ),
+              "run",
+            ],
+          ].map(([role, desc, obj], i) => (
+            <button
+              key={role}
+              className={"pick wash" + i}
+              onClick={() => start(i)}
+            >
+              <Motion name={obj} />
+              <strong>
+                {role}
+                <ArrowRight />
+              </strong>
+              <p>{desc}</p>
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -452,9 +630,7 @@ export function End() {
   return (
     <footer className="closeOut">
       <Motion name="bot" />
-      <h2>
-        {l("Try both sides of the classroom.", "جرّب دور الطالب والمعلّم.")}
-      </h2>
+      <h2>{l("Take a tour of your school day.", "استكشف يومك الدراسي.")}</h2>
       <a className="mButton yellow" href="/demo">
         {l("Try the demo", "جرّب مرشد")}
         <ArrowRight />

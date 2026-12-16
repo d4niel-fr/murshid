@@ -7,6 +7,7 @@
 /* Same tokens as the student app and the landing site. Spec: packages/design/SYSTEM.md */
 @import "@murshid/design/tokens.css";
 @import "@murshid/design/bridge.css";
+@import "@murshid/design/learning.css";
 
 :root { --font-plex-arabic: "IBM Plex Sans Arabic"; --inset: 0.75rem; --side: 16rem;
   /* motion curves: strong ease-out for UI, ease-in-out for on-screen movement (never ease-in) */
@@ -123,3 +124,81 @@
 @keyframes fill-x { from { transform: scaleX(0); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+
+.staff-app main{max-width:1420px;margin-inline:auto}
+.staff-app .staff-title h1{font-size:clamp(26px,2.45vw,38px)}
+.staff-app .staff-title h1 span.font-normal{letter-spacing:-.038em;font-weight:450}
+.staff-title button[data-guide=post]{background:#273552;color:white;border-radius:13px;min-height:46px}
+.staff-title button[data-guide=post]:hover{background:#3d517b;transform:translateY(-2px);box-shadow:0 4px 0 #16284716}
+.staff-app [data-guide=classes] button{border-radius:14px;background:var(--surface);color:var(--text);border-color:var(--border);min-height:56px}
+.staff-app [data-guide=classes] button[aria-selected=true]{background:var(--peach);border-color:transparent}
+.staff-app [data-guide=classes] button[aria-selected=true] span:last-child{color:#68492f}
+.staff-app [data-guide=classes] button:hover{transform:translateY(-2px)}
+.teacher-summary,.school-summary{position:relative;background:var(--sky);padding:clamp(20px,2.2vw,32px);border-radius:25px;color:var(--ink);isolation:isolate}
+.teacher-summary>.clay-object,.school-summary>.clay-object{position:absolute;top:0;inset-inline-end:3%;transition:transform .35s var(--roll);z-index:-1}
+.teacher-summary>.clay-object{width:min(18%,160px)!important;top:4px}
+.teacher-summary:hover>.clay-object,.school-summary:hover>.clay-object{transform:scale(1.06) rotate(3deg)}
+.teacher-summary .deadline-title{justify-content:start;gap:22px;max-width:82%}
+.deadline-title h2{font-weight:610;letter-spacing:-.028em}
+.deadline-title button{min-height:40px;border-radius:10px}
+.deadline-copy{font-size:clamp(24px,2.2vw,35px);max-width:min(77%,34ch);letter-spacing:-.04em;line-height:1.1;min-height:2.2em;text-wrap:balance}
+.date-row button{animation:clay-in .42s var(--roll) backwards;animation-delay:calc(var(--i,0)*50ms);min-width:0}
+.date-row button:nth-child(2){--i:1}.date-row button:nth-child(3){--i:2}.date-row button:nth-child(4){--i:3}.date-row button:nth-child(5){--i:4}
+.date-row button>span:nth-child(2){font-size:18px;letter-spacing:-.045em;font-weight:600}
+.date-row button:hover{transform:translateY(-4px);box-shadow:0 6px 10px #24365312}
+.teacher-summary p:last-child{max-width:85ch;opacity:.87}
+.school-summary{background:var(--lilac)}
+.school-summary h2{max-width:min(73%,23ch);font-size:clamp(28px,2.55vw,42px);font-weight:580;margin-top:20px;letter-spacing:-.05em}
+.school-summary>p{max-width:70%}
+.school-summary>.clay-object{inset-inline-end:4%;top:17px;width:min(24%,230px)!important}
+.school-counts a{transition:transform .32s var(--roll);font-weight:550}
+.school-counts a:hover{transform:translateY(-4px) rotate(-1deg)}
+.school-counts a:nth-child(2){background:#fff3dc}
+.school-counts a:nth-child(3){background:#ffe1cb}
+.school-counts a:nth-child(4){background:#d4ecff}
+.school-counts a>span:first-child{font-size:26px;letter-spacing:-.045em}
+.staff-app #load-map td button:hover{transform:scale(1.04)}
+.staff-app .today-card{border-radius:18px;background:white}
+.staff-app .today-card svg{color:#465992}
+.staff-chat{display:flex;flex:1;min-height:0;flex-direction:column;gap:10px;padding:8px 16px max(env(safe-area-inset-bottom),16px)}
+.staff-chat .new-thread{align-self:end;display:flex;align-items:center;gap:6px;padding:8px;background:var(--surface-2);border-radius:10px;font-size:14px}
+.staff-messages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:17px;padding:8px}
+.staff-welcome{margin-block:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.staff-welcome h2{font-size:30px;font-weight:590;letter-spacing:-.053em;line-height:1.06;max-width:16ch;text-wrap:balance}
+.staff-welcome p{font-size:15px;color:var(--text-muted);margin-bottom:20px}
+.staff-welcome button{padding:14px 16px;background:#e0efff;border-radius:14px;width:100%;font-size:15px;text-align:start;font-weight:540;letter-spacing:-.02em}
+.staff-welcome button:nth-last-child(2){background:#fff0e2}
+.staff-welcome button:last-child{background:#eee9ff}
+.staff-welcome button:hover{transform:translateX(3px)}
+.staff-bubble{display:flex;align-items:start;gap:8px;line-height:1.54;overflow-wrap:anywhere;white-space:pre-wrap;animation:clay-in .3s var(--roll)}
+.staff-bubble.user{align-self:end;max-width:88%;background:#eeeaff;border-radius:17px 17px 5px 17px;padding:11px 16px}
+.staff-chat small{color:var(--text-muted);font-size:12px;text-align:center}
+.staff-chat form{display:flex;align-items:end;gap:7px;flex:none;background:white;padding:8px 9px 8px 16px;border:1px solid var(--border);box-shadow:0 3px 16px #1e2b430a;border-radius:22px}
+.staff-chat form:focus-within{border-color:#879be9}
+.staff-chat form textarea{flex:1;font-size:16px;resize:none;padding:10px 0;outline:none;field-sizing:content;max-height:140px;min-width:0}
+.staff-chat form button{border-radius:50%;color:white;background:#243554;display:grid;place-items:center;width:44px;height:44px}
+.staff-chat form button:disabled{opacity:.4}
+@media(max-width:800px){
+ .staff-title{margin-bottom:16px;gap:12px}
+ .staff-app .staff-title h1{font-size:25px}
+ .staff-app .staff-title p{font-size:14px;margin-top:6px}
+ .staff-title button[data-guide=post]{min-height:42px}
+ .school-summary,.teacher-summary{padding:18px;border-radius:21px}
+ .teacher-summary .deadline-title{gap:14px;max-width:none}
+ .teacher-summary .deadline-title h2{margin-inline-end:44px;font-size:16px}
+ .teacher-summary>.clay-object{top:1px;width:62px!important}
+ .deadline-copy{font-size:22px;max-width:100%;min-height:0}
+ .deadline-title button{padding-inline:9px}
+ .date-row{display:flex;overflow:auto;scroll-snap-type:x mandatory;padding:6px 2px;margin-top:10px;scrollbar-width:thin}
+ .date-row button{flex:0 0 min(38%,128px);scroll-snap-align:start;padding:11px}
+ .date-row button>span:nth-child(2){font-size:16px}
+ .school-summary>.clay-object{top:45px;inset-inline-end:1%;width:32%!important}
+ .school-summary h2{font-size:25px;max-width:75%;margin-top:14px}
+ .school-summary>p{max-width:100%}
+ .school-summary>div:first-of-type p{max-width:56%;font-size:11px}
+ .school-counts a{padding:12px}
+ #load-map table th:first-child{position:sticky;left:0;z-index:1;background:white;box-shadow:4px 0 5px white}
+ .staff-app main{padding-top:8px}
+ .staff-bar button[aria-label="Open menu"]{background:white;color:var(--ink)}
+}
+@media(prefers-reduced-motion:reduce){.date-row button,.staff-bubble{animation:none}}

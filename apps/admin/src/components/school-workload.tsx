@@ -1,5 +1,6 @@
 'use client';
 
+import { Clay } from '@murshid/design/learning';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowUpRight, RefreshCw } from 'lucide-react';
@@ -33,7 +34,7 @@ interface Overview {
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { ...options, timeZone: 'Asia/Dubai' });
 const label = (date: string) => format(date, { weekday: 'short', day: 'numeric', month: 'short' });
-const tint = (n: number) => (n >= 100 ? '#ffae91' : n >= 85 ? '#ffdb9a' : n >= 60 ? '#d0e4ff' : '#d7efce');
+const tint = (n: number) => (n >= 100 ? '#ffae91' : n >= 85 ? '#ffdb9a' : n >= 60 ? '#d0e4ff' : '#ece7fe');
 const year = (n: number) => (n ? 'Grade ' + n : 'Ungraded');
 
 export function WorkloadBoard({ org }: { org: string }) {
@@ -67,9 +68,10 @@ export function WorkloadBoard({ org }: { org: string }) {
     .sort((a, b) => a.percent - b.percent)[0];
   return (
     <div className="mb-6 space-y-5">
-      <section className="rounded-[var(--radius-band)] bg-[var(--deep)] p-6 text-white sm:p-8">
+      <section className="school-summary">
+        <Clay name="balance" size={210} />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs font-medium uppercase tracking-widest text-white/70">
+          <p className="text-xs font-medium uppercase tracking-widest text-current">
             {data.demo ? 'Demo school · ' : ''}
             {data.students} students · {data.teachers} teachers · {data.classes} classes
           </p>
@@ -80,27 +82,30 @@ export function WorkloadBoard({ org }: { org: string }) {
               void leave.reload();
             }}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-sm hover:bg-white/20"
+            className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3 py-2 text-sm hover:bg-white"
           >
             <RefreshCw className={'size-4 ' + (loading ? 'animate-spin' : '')} />
             Refresh
           </button>
         </div>
-        <h2 className="mt-7 max-w-3xl text-2xl font-medium leading-tight tracking-tight sm:text-4xl">
+        <h2
+          data-guide="peak"
+          className="mt-7 max-w-3xl text-2xl font-medium leading-tight tracking-tight sm:text-4xl"
+        >
           {peak.day.percent ? (
             <>
               {year(peak.row.grade)} has the busiest day on{' '}
-              <span className="text-[#e3ef55]">{label(peak.day.date)}.</span>
+              <span className="text-[#51409b]">{label(peak.day.date)}.</span>
             </>
           ) : (
             'No workload recorded this week.'
           )}
         </h2>
-        <p className="mt-3 text-sm text-white/75">
+        <p className="mt-3 text-sm text-current">
           {peak.day.heavy} of {peak.row.students} students in this grade have at least 85% of their estimated time
           booked that day.
         </p>
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div data-guide="counts" className="school-counts mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
             [data.sessions, 'Study sessions planned', '/teacher?tab=assignments'],
             [data.reminders, 'Reminders scheduled', '/teacher?tab=assignments'],
@@ -111,16 +116,12 @@ export function WorkloadBoard({ org }: { org: string }) {
             ],
             [ranked.filter((x) => x.day.percent >= 85).length, 'Heavy grade days', '#load-map'],
           ].map(([n, title, url]) => (
-            <Link
-              key={title}
-              href={String(url)}
-              className="rounded-2xl bg-white/[.09] p-4 transition hover:bg-white/15"
-            >
+            <Link key={title} href={String(url)} className="rounded-2xl bg-white p-4">
               <span className="flex items-center justify-between text-xl tabular-nums">
                 {n}
                 <ArrowUpRight className="size-4" />
               </span>
-              <span className="mt-2 block text-xs text-white/80">{title}</span>
+              <span className="mt-2 block text-xs text-current">{title}</span>
             </Link>
           ))}
         </div>
@@ -129,7 +130,7 @@ export function WorkloadBoard({ org }: { org: string }) {
         <Card
           title="Workload by grade"
           action={
-            <Link className="text-sm underline underline-offset-4" href="/school/events">
+            <Link className="text-sm underline underline-offset-4" data-guide="events" href="/school/events">
               School dates
             </Link>
           }
@@ -138,7 +139,7 @@ export function WorkloadBoard({ org }: { org: string }) {
             Select a day to see what is due. Each percentage is the average share of available after-school time
             already committed.
           </p>
-          <div className="my-5 overflow-x-auto pb-2">
+          <div data-guide="map" className="my-5 overflow-x-auto pb-2">
             <table className="w-full min-w-[560px] table-fixed border-separate border-spacing-1 text-center text-sm">
               <thead>
                 <tr>
@@ -199,7 +200,7 @@ export function WorkloadBoard({ org }: { org: string }) {
               </span>
             ))}
           </div>
-          <div className="mt-6 rounded-2xl bg-[var(--surface-2)] p-5" aria-live="polite">
+          <div data-guide="detail" className="mt-6 rounded-2xl bg-[var(--surface-2)] p-5" aria-live="polite">
             <h3 className="font-medium">
               {year(row.grade)} · {label(day.date)}
             </h3>

@@ -1,5 +1,7 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+import { LearningTools } from '@murshid/design/learning';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import { DropdownMenu } from 'radix-ui';
@@ -73,7 +75,7 @@ function IconButton({ label, onClick, children, className }: { label: string; on
 }
 
 /** Page actions: save for later, share, copy link, print, text size and the shortcuts list. */
-function PageMenu({ onShortcuts }: { onShortcuts: () => void }) {
+function PageMenu({ onShortcuts, onSearch }: { onShortcuts: () => void; onSearch: () => void }) {
   const { tx, t, toast, prefs, setPrefs } = useApp();
   const router = useRouter();
   const pathname = usePathname();
@@ -98,6 +100,7 @@ function PageMenu({ onShortcuts }: { onShortcuts: () => void }) {
         <DropdownMenu.Content align="end" sideOffset={8} className="z-50 w-64 rounded-[22px] bg-popover p-2 shadow-lift data-[state=open]:animate-in data-[state=open]:fade-in-0">
           {/* phones: the language and theme buttons live here instead of the top bar */}
           <div className="sm:hidden">
+            <DropdownMenu.Item className={item} onSelect={onSearch}><Search className="size-4" />{t('top.search')}</DropdownMenu.Item>
             <DropdownMenu.Item className={item} onSelect={() => { setPrefs({ locale: prefs.locale === 'ar' ? 'en' : 'ar' }); router.refresh(); }}><Languages className="size-4" />{t('top.language')}<span className="ms-auto text-xs text-muted-foreground">{prefs.locale === 'ar' ? 'English' : 'العربية'}</span></DropdownMenu.Item>
             <DropdownMenu.Item className={item} onSelect={() => setPrefs({ theme: prefs.theme === 'dark' ? 'light' : 'dark' })}>{prefs.theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}{prefs.theme === 'dark' ? tx('Light mode', 'الوضع الفاتح') : tx('Dark mode', 'الوضع الداكن')}</DropdownMenu.Item>
             <DropdownMenu.Separator className="my-1.5 h-px bg-border" />
@@ -126,23 +129,28 @@ function PageMenu({ onShortcuts }: { onShortcuts: () => void }) {
   );
 }
 
+const ChatPanel = dynamic(() => import('@/components/chat/chat-view').then(m => m.ChatView), {ssr:false});
+
 export function TopBar({ onMenu, onSearch, onShortcuts }: { onMenu: () => void; onSearch: () => void; onShortcuts: () => void }) {
   const { prefs, setPrefs, t, tx, apiStatus, live } = useApp();
   const router = useRouter();
   const dark = prefs.theme === 'dark';
+  const path = usePathname();
   return (
     <header data-chrome className="sticky top-0 z-30 flex h-[var(--topbar-h)] shrink-0 items-center gap-2.5 bg-[var(--bg)] px-4 pt-[var(--inset)] md:bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] md:px-8 md:backdrop-blur-xl">
       <button onClick={onMenu} aria-label="Menu" className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--deep)] text-white lg:hidden">
         <Menu className="size-[18px]" />
       </button>
-      <button onClick={onSearch} className="group flex h-10 min-w-0 max-w-[380px] flex-1 items-center gap-2.5 rounded-full bg-surface px-4 text-[0.8438rem] text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--surface)_80%,var(--text)_6%)] hover:text-foreground">
+      <button aria-label={t('top.search')} onClick={onSearch} className="group flex h-10 min-w-0 max-w-[380px] flex-1 items-center gap-2.5 rounded-full bg-surface px-4 text-[0.8438rem] text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--surface)_80%,var(--text)_6%)] hover:text-foreground">
         <Search className="size-4 shrink-0" />
         <span className="truncate">{t('top.search')}</span>
         <kbd className="ms-auto hidden rounded-full bg-surface-2 px-2 py-0.5 font-sans text-[0.6875rem] leading-4 text-muted-foreground sm:inline">⌘K</kbd>
       </button>
+      <span className="phone-brand sm:hidden">{tx('Murshid','مرشد')}</span>
       <div className="ms-auto flex items-center gap-1.5">
+        {path !== '/app/chat' && <LearningTools key={prefs.persona ?? prefs.band} role="student" home={path==='/app'} canTour={!!prefs.persona || !live} arabic={prefs.locale==='ar'}><ChatPanel panel /></LearningTools>}
         <Tip label={apiStatus === 'up' ? tx('Connected to the Murshid API', 'متصل بواجهة مرشد') : tx('Using bundled demo data (API offline or disabled)', 'بيانات تجريبية مدمجة (الواجهة غير متاحة)')} side="bottom">
-          <button onClick={() => router.push('/app/settings#data')} className="me-0.5 hidden h-10 items-center gap-2 rounded-full bg-surface px-4 text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground md:inline-flex rtl:tracking-normal">
+          <button onClick={() => router.push('/app/settings#data')} className="api-chip me-0.5 hidden h-10 items-center gap-2 rounded-full bg-surface px-4 text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground 2xl:inline-flex rtl:tracking-normal">
             <span className="relative flex size-2">
               <span className={cn('relative size-2 rounded-full', apiStatus === 'up' ? 'bg-[var(--spark)] ring-2 ring-[color-mix(in_oklab,var(--spark)_35%,transparent)]' : 'bg-[var(--text-muted)]')} />
             </span>
@@ -160,7 +168,7 @@ export function TopBar({ onMenu, onSearch, onShortcuts }: { onMenu: () => void; 
           </AnimatePresence>
         </IconButton>
         <NotificationBell />
-        <PageMenu onShortcuts={onShortcuts} />
+        <PageMenu onSearch={onSearch} onShortcuts={onShortcuts} />
         <span className="mx-1 hidden h-6 w-px bg-border sm:block" />
         {live ? <AccountMenu /> : <BandSwitcher />}
       </div>

@@ -84,7 +84,7 @@ export function DashboardView() {
   );
 }
 
-function Slot({ children, side }: { w: WidgetId; side?: boolean; children: ReactNode }) {
+function Slot({ children, side, w }: { w: WidgetId; side?: boolean; children: ReactNode }) {
   if (!children) return null;
-  return <div className={cn('col-span-12 grid min-w-0', side && 'md:col-span-6 lg:col-span-12')}>{children}</div>;
+  return <div data-guide={w==='today'?'tasks':undefined} className={cn('col-span-12 grid min-w-0', side && 'md:col-span-6 lg:col-span-12')}>{children}</div>;
 }
