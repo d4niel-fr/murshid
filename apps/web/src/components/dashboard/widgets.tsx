@@ -264,9 +264,14 @@ export function AskWidget() {
   return (
     <Card className="col-span-12">
       <CardHeader title={t('dash.ask')} icon={<MessageCircle />} />
-      <form onSubmit={(e) => { e.preventDefault(); go(q.trim()); }}>
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        // Return focus to Send when the sheet closes so iOS keeps the keyboard dismissed.
+        e.currentTarget.querySelector('button')?.focus({ preventScroll: true });
+        go(q.trim());
+      }}>
         <motion.div layoutId="dashboard-composer" className="flex items-center gap-2 rounded-full bg-surface-2 py-1.5 ps-5 pe-1.5 ring-1 ring-transparent transition-shadow focus-within:ring-[var(--text)] focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand-light)_18%,transparent)]">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ph} className="h-9 min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none placeholder:text-muted-foreground" aria-label={t('dash.ask')} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ph} className="h-9 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" aria-label={t('dash.ask')} />
           <button type="submit" aria-label={q ? t('chat.send') : t('chat.mic')} className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--deep)] text-white transition-transform active:scale-95">
             {q ? <ArrowUp className="size-4" /> : <Mic className="size-4" />}
           </button>
