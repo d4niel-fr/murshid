@@ -1057,3 +1057,9 @@ html:has(.mw dialog[open]) {
     background: var(--still) center/contain no-repeat;
   }
 }
+
+.mw .entry h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}

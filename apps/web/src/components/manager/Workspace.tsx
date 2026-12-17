@@ -234,7 +234,7 @@ export default function Workspace({ role }: { role?: Seat }) {
             <CompassLogo />
           </a>
           <Art />
-          <h2>{error || l('Checking your day…', 'أراجع يومك…')}</h2>
+          <h1>{error || l('Checking your day…', 'أراجع يومك…')}</h1>
           {error && (
             <div className="row">
               {!demo && (
