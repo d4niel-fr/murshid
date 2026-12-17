@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
       microphone: true, camera: true,
     }) }];
   },
-  transpilePackages: ['@murshid/design', '@murshid/grade-bands', '@murshid/survey', '@murshid/study'],
+  transpilePackages: ['@murshid/core', '@murshid/design', '@murshid/grade-bands', '@murshid/survey', '@murshid/study'],
   ...(siteUrl ? { env: { NEXT_PUBLIC_SITE_URL: siteUrl } } : {}),
   async rewrites() {
     if (onVercel) return []; // Vercel routes /api and /admin to their own services before this app sees them
@@ -43,7 +43,9 @@ const nextConfig: NextConfig = {
     const app = ['chat', 'planner', 'academics', 'extracurriculars', 'goals', 'opportunities', 'profile', 'settings', 'insights', 'school', 'study', 'saved'];
     return [
       // the landing page moved from /judges to /, the student app from / to /app
-      { source: '/dashboard', destination: '/app', permanent: true },
+      { source: '/dashboard', destination: '/workspace', permanent: false },
+      { source: '/app', destination: '/workspace', permanent: false },
+      { source: '/app/school/:path*', destination: '/workspace', permanent: false },
       ...app.map((r) => ({ source: `/${r}/:path*`, destination: `/app/${r}/:path*`, permanent: true })),
       // nav hrefs from @murshid/grade-bands (NAV_CATALOG) never dead-end
       ...[['activities', 'extracurriculars'], ['clubs', 'extracurriculars'], ['today', 'planner'], ['profile/links', 'profile'], ['cv', 'profile'], ['portfolio', 'profile'],

@@ -4,7 +4,7 @@ import { breadcrumbLd, jsonLd } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Privacy and cookies',
-  description: 'How Murshid uses student data: consent per purpose, separate school and family data, human approval before anything is sent, an audit log, and essential-only storage.',
+  description: 'What your school sees, what stays private and how to clear the browser demo.',
   alternates: { canonical: '/privacy' },
 };
 

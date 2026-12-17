@@ -32,6 +32,8 @@ export const capacity = (d: string) => (isSchoolDay(d) ? 240 : 330);
 
 // ---------- work items ----------
 export interface WorkItem {
+  teamsUrl?: string;
+  audienceChecked?: boolean;
   id: string;
   streamId: string;
   subject: SubjectId;

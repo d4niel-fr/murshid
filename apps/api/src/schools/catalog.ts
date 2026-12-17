@@ -182,6 +182,9 @@ export interface Teacher {
 
 /** A teaching group: one teacher, one subject, a list of roster students. */
 export interface Stream {
+  supervisorAssigned?: boolean;
+  graphManaged?: boolean;
+  graphInactive?: boolean;
   id: string;
   orgId: string;
   subject: SubjectId;

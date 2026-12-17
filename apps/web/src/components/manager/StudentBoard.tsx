@@ -1,0 +1,689 @@
+import { useState, useEffect } from 'react';
+import {
+  ArrowUpRight,
+  Check,
+  ChevronRight,
+  Clock3,
+  FileDown,
+  Flame,
+  Plus,
+  SlidersHorizontal,
+  LockKeyhole,
+  CalendarPlus,
+  X,
+} from 'lucide-react';
+import { arrange, plusDay, clock, minute, type Student, type Work, type Signal } from '@murshid/core/compass';
+import { Art, Sheet, form, val, stamp, Source, Submit, useDesk } from './workspace-kit';
+import type { Work as FileWork } from './plan';
+
+export async function output(v: Student, ar: boolean, kind: 'pdf' | 'calendar') {
+  const files = await import('./files');
+  const { blocks, conflicts, open } = arrange(v.journal, v.jobs, v.now);
+  const map = (w: Work): FileWork => ({
+    id: w.id,
+    owner: 'student',
+    title: w.title,
+    subject: w.subject,
+    date: w.due,
+    resource: w.url,
+    minutes: w.minutes,
+    group: '',
+  });
+  const plan = {
+    blocks: blocks.map((b) => ({ ...b, task: map(b.task) })),
+    conflicts: conflicts.map((b) => ({ ...b, task: map(b.task) })),
+    closed: [],
+  };
+  if (kind === 'pdf') await files.pdf(plan, open.map(map), v.journal.prefs.place, ar, false);
+  else files.calendar(plan, open.map(map), v.journal.prefs.place);
+}
+export function StudentBoard({ v }: { v: Student }) {
+  const { l, ar, ask, open, close, tab, dialog, draft, send, notice, demo, go } = useDesk();
+  const { journal: j, now, jobs, score } = v,
+    p = j.prefs;
+  const { blocks, conflicts, open: pending } = arrange(j, jobs, now);
+  const [offset, day] = useState(0),
+    [page, week] = useState(0);
+  const [timer, start] = useState<{ until: number; task: Work; n: number } | null>(null);
+  const [left, setLeft] = useState(0);
+  useEffect(() => {
+    if (!timer) return;
+    const run = () => setLeft(Math.max(0, Math.ceil((timer.until - Date.now()) / 1000)));
+    run();
+    const id = setInterval(run, 1000);
+    return () => clearInterval(id);
+  }, [timer]);
+  const next = blocks[0],
+    today = blocks.filter((b) => b.date === now.day),
+    finish = today.at(-1)?.end;
+  const dayLabel = (date: string) =>
+    date === now.day
+      ? l('Today', 'اليوم')
+      : date === plusDay(now.day, 1)
+        ? l('Tomorrow', 'غدًا')
+        : stamp(date, ar);
+  const min = l('min', 'د');
+  const date = plusDay(now.day, offset + page * 7);
+  const sessions = blocks.filter((b) => b.date === date);
+  const holds = j.holds.filter(
+    (h) =>
+      h.date === date || (h.weekly && h.date < date && new Date(date).getDay() === new Date(h.date).getDay()),
+  );
+  const list = [...sessions, ...holds.map((h) => ({ ...h, at: h.start }))].sort((a, b) => a.at - b.at);
+  const busy = j.holds.filter((h) => h.date >= now.day || h.weekly);
+  const signal = j.signalDate === now.day ? j.signal : 'off';
+  async function done(task: Work, n?: number) {
+    const result = await send(
+      n ? { kind: 'focus', id: task.id, minutes: n } : { kind: 'complete', id: task.id },
+    );
+    if (result?.role === 'student') {
+      const finished = result.journal.finishes.find((f) => f.id === task.id);
+      notice(
+        finished?.earned
+          ? l('+10 XP · Remember to submit in Teams.', '+10 نقاط · تذكّر التسليم في تيمز.')
+          : finished
+            ? l('+5 XP · Personal task complete.', '+5 نقاط · تمت المهمة الشخصية.')
+            : l('Session saved. I adjusted the rest.', 'حفظت الجلسة وعدّلت بقية الخطة.'),
+      );
+      if (timer?.task.id === task.id) start(null);
+    }
+  }
+  async function saveFile(kind: 'pdf' | 'calendar') {
+    try {
+      await output(v, ar, kind);
+    } catch {
+      notice(l('Could not export your plan.', 'تعذّر تصدير الخطة.'));
+    }
+  }
+  const exports = (
+    <div className="row">
+      <button onClick={() => saveFile('pdf')}>
+        <FileDown />
+        PDF
+      </button>
+      <button onClick={() => saveFile('calendar')}>
+        <CalendarPlus />
+        {l('Calendar', 'التقويم')}
+      </button>
+    </div>
+  );
+  const status = (
+    <section className="paper stack">
+      <div className="row">
+        <h2>{l('How’s the load?', 'كيف تشعر اليوم؟')}</h2>
+        <LockKeyhole />
+      </div>
+      <p>
+        {l(
+          'Only the status you choose is shared with your teachers and supervisor until midnight GST.',
+          'تتم مشاركة حالتك المختارة فقط مع معلميك والمشرف حتى منتصف الليل بتوقيت الإمارات.',
+        )}
+      </p>
+      <div className="choices">
+        {(['off', 'okay', 'busy', 'support'] as Signal[]).map((x, i) => (
+          <button
+            key={x}
+            aria-pressed={signal === x}
+            onClick={() => send({ kind: 'status', signal: x }, l('Status updated', 'تم تحديث الحالة'))}
+          >
+            {
+              [
+                l('Private', 'خاص'),
+                l('I’m okay', 'بخير'),
+                l('Overwhelmed', 'مرهق'),
+                l('Please check in', 'أحتاج دعمًا'),
+              ][i]
+            }
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+  const points = (
+    <section className="paper score">
+      <div>
+        <small>{l('YOUR STREAK', 'سلسلتك')}</small>
+        <h2>
+          <Flame /> {score.streak} {l(score.streak === 1 ? 'day' : 'days', 'أيام')} · {score.xp} XP
+        </h2>
+        <p>
+          {v.race
+            ? l('This week', 'هذا الأسبوع') +
+              ' · ' +
+              score.week +
+              ' XP · ' +
+              (v.race.count > 1
+                ? '#' + v.race.rank + ' / ' + v.race.count
+                : l('Waiting for classmates', 'بانتظار زملاء الصف'))
+            : l(
+                '+5 XP for personal tasks. +10 for Teams. Only Teams XP counts in the weekly race.',
+                '٥ نقاط للمهمة الشخصية و١٠ لتيمز. نقاط تيمز فقط للسباق الأسبوعي.',
+              )}
+        </p>
+      </div>
+      <Art name="run" />
+    </section>
+  );
+  const rhythm = (
+    <form
+      onSubmit={form(async (f) => {
+        const prefs = {
+          start: minute(val(f, 'start')),
+          end: minute(val(f, 'end')),
+          focus: +val(f, 'focus'),
+          place: val(f, 'place'),
+          share: f.has('share'),
+          race: f.has('race'),
+        };
+        if (prefs.end - prefs.start < 15)
+          return notice(
+            l('Choose at least 15 minutes on the same day.', 'اختر ١٥ دقيقة على الأقل في اليوم نفسه.'),
+          );
+        if (await send({ kind: 'settings', prefs }, l('I rebuilt your plan.', 'عدّلت خطتك.'))) go('home');
+      })}
+    >
+      <div className="pair">
+        <label>
+          {l('Start after', 'ابدأ بعد')}
+          <input name="start" type="time" required defaultValue={clock(p.start)} />
+        </label>
+        <label>
+          {l('Finish by', 'انتهِ قبل')}
+          <input name="end" type="time" required defaultValue={clock(p.end)} />
+        </label>
+      </div>
+      <div className="pair">
+        <label>
+          {l('Focus minutes', 'دقائق التركيز')}
+          <input type="number" min={10} max={90} required name="focus" defaultValue={p.focus} />
+        </label>
+        <label>
+          {l('Study spot', 'مكان الدراسة')}
+          <input name="place" placeholder={l('Optional', 'اختياري')} defaultValue={p.place} maxLength={60} />
+        </label>
+      </div>
+      <label className="check">
+        <input type="checkbox" name="share" defaultChecked={p.share} />
+        {l('Share workload estimates with staff', 'شارك تقديرات العبء مع المدرسة')}
+      </label>
+      <p>
+        {l(
+          'Assigned teachers and supervisors can see daily capacity estimates, school workload and planned tasks. Your personal events, location and hours stay private. School completion counts are always visible.',
+          'يرى المعلم والمشرف تقديرات الوقت والعبء الدراسي والمهام المجدولة. تظل مناسباتك ومكانك وساعاتك خاصة. تظهر أعداد المهام المدرسية المنجزة دائمًا.',
+        )}
+      </p>
+      <label className="check">
+        <input type="checkbox" name="race" defaultChecked={p.race} />
+        {l(
+          'Join the weekly XP race. Only your own rank is shown.',
+          'شارك في سباق النقاط الأسبوعي. يظهر لك ترتيبك فقط.',
+        )}
+      </label>
+      <Submit>{l('Save my rhythm', 'احفظ إعداداتي')}</Submit>
+    </form>
+  );
+  const weekView = (
+    <section className="paper stack" data-point="plan">
+      <header>
+        <h2>{l('Your week', 'أسبوعك')}</h2>
+        <div className="row">
+          <button
+            disabled={!page}
+            onClick={() => week(page - 1)}
+            aria-label={l('Previous week', 'الأسبوع السابق')}
+          >
+            −
+          </button>
+          <button
+            onClick={() => {
+              week(0);
+              day(0);
+            }}
+          >
+            {l('Today', 'اليوم')}
+          </button>
+          <button
+            disabled={page >= 3}
+            onClick={() => week(page + 1)}
+            aria-label={l('Next week', 'الأسبوع التالي')}
+          >
+            +
+          </button>
+        </div>
+      </header>
+      <div className="days">
+        {Array.from({ length: 7 }, (_, i) => {
+          const d = plusDay(now.day, page * 7 + i);
+          return (
+            <button key={d} aria-pressed={i === offset} onClick={() => day(i)}>
+              <small>
+                {new Date(d + 'T12:00').toLocaleDateString(ar ? 'ar-AE' : 'en-GB', { weekday: 'short' })}
+              </small>
+              {+d.slice(-2)}
+              <i className={blocks.some((b) => b.date === d) ? 'dot' : ''} />
+            </button>
+          );
+        })}
+      </div>
+      {list.length ? (
+        list.map((b) => (
+          <div className="line" key={b.at + ('task' in b ? b.task.id : b.id)}>
+            <time dir="ltr">
+              {clock(b.at)} – {clock(b.end)}
+            </time>
+            {'task' in b ? (
+              <>
+                <div>
+                  <strong>{b.task.title}</strong>
+                  <p>
+                    {b.task.subject} {p.place}
+                  </p>
+                </div>
+                <Source task={b.task} />
+              </>
+            ) : (
+              <>
+                <div>
+                  <strong>{b.label}</strong>
+                  <p>{l('Protected · Only you', 'محجوز · خاص بك')}</p>
+                </div>
+                <button
+                  aria-label={l('Remove event', 'حذف الموعد')}
+                  className="icon"
+                  onClick={() =>
+                    send({ kind: 'release', id: b.id }, l('Your plan has been updated.', 'تم تحديث خطتك.'))
+                  }
+                >
+                  <X />
+                </button>
+              </>
+            )}
+          </div>
+        ))
+      ) : (
+        <p>{l('No work scheduled. Enjoy the time.', 'لا مهام مجدولة. استمتع بوقتك.')}</p>
+      )}
+      <footer>
+        <button onClick={() => open('hold', { date, label: '', start: 1080, end: 1140, weekly: false })}>
+          <Plus />
+          {l('Protect time', 'احجز وقتًا')}
+        </button>
+        {exports}
+      </footer>
+    </section>
+  );
+  const workList = (
+    <section className="paper stack">
+      <header>
+        <h2>{l('Your work', 'مهامك')}</h2>
+        <button onClick={() => open('own')}>
+          <Plus />
+          {l('Personal task', 'مهمة شخصية')}
+        </button>
+      </header>
+      {demo && (
+        <button className="tint" onClick={() => open('source')}>
+          {l('Try a Teams notice', 'جرّب إشعار تيمز')}
+          <ArrowUpRight />
+        </button>
+      )}
+      <p>
+        {l(
+          'Teams is where you submit. Marking done updates your plan here.',
+          'سلّم في تيمز. الإتمام هنا يحدّث خطتك فقط.',
+        )}
+      </p>
+      {pending.map((w) => (
+        <details key={w.id}>
+          <summary>
+            {w.title}
+            <span>
+              {dayLabel(w.due)} · {clock(w.by)}
+            </span>
+          </summary>
+          <p>
+            {w.subject} · {w.minutes - (j.progress[w.id] || 0)} {min}
+          </p>
+          <div className="row">
+            <Source task={w} />
+            <button onClick={() => done(w)}>
+              <Check />
+              {l('Done', 'تم')}
+            </button>
+            {j.personal.some((k) => k.id === w.id) && (
+              <button onClick={() => send({ kind: 'remove', id: w.id })}>{l('Remove', 'حذف')}</button>
+            )}
+          </div>
+          <form
+            className="row"
+            onSubmit={form((f) =>
+              send(
+                { kind: 'effort', id: w.id, minutes: +val(f, 'n') },
+                l('Estimate updated', 'تم تعديل الوقت'),
+              ),
+            )}
+          >
+            <input
+              aria-label={l('Total minutes', 'مجموع الدقائق')}
+              type="number"
+              min={Math.max(5, (j.progress[w.id] || 0) + 1)}
+              max={600}
+              defaultValue={w.minutes}
+              name="n"
+              required
+            />
+            <button>{l('Change minutes', 'تعديل الدقائق')}</button>
+          </form>
+        </details>
+      ))}
+      {jobs
+        .filter((t) => !pending.includes(t))
+        .map((t) => (
+          <div className="line" key={t.id}>
+            <Check />
+            <s>{t.title}</s>
+            <Source task={t} />
+          </div>
+        ))}
+    </section>
+  );
+  const name = v.actor.name && v.actor.name !== 'Me' ? ' ' + v.actor.name.split(' ')[0] : '';
+  return (
+    <>
+      {tab === 'home' && (
+        <>
+          <div data-point="main" className="brief">
+            <div className="welcome">
+              <div>
+                <small>{stamp(now.day, ar)} · GST</small>
+                <h1>
+                  {l('Hey', 'مرحبًا')}
+                  {name}.<br />
+                  {conflicts.length
+                    ? l('Let’s make room.', 'لنجد وقتًا.')
+                    : finish
+                      ? l('Free by ', 'وقتك لك بعد ') + clock(finish) + '.'
+                      : l('Your evening is free.', 'مساؤك لك.')}
+                </h1>
+              </div>
+              <Art name={today.length ? 'study' : 'balance'} />
+            </div>
+            <section className="next">
+              {timer ? (
+                <>
+                  <small>
+                    {l('FOCUS', 'تركيز')} · {timer.task.title}
+                  </small>
+                  <h2 dir="ltr">
+                    {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
+                  </h2>
+                  <p>
+                    {left
+                      ? l('I’ll keep the rest in order.', 'سأرتّب بقية يومك.')
+                      : l('Time for a break.', 'حان وقت الراحة.')}
+                  </p>
+                  <div className="row">
+                    <button className="primary" onClick={() => done(timer.task, timer.n)}>
+                      {l('Finish session', 'إنهاء الجلسة')}
+                    </button>
+                    <button onClick={() => start(null)}>{l('Stop', 'توقف')}</button>
+                  </div>
+                </>
+              ) : next ? (
+                <>
+                  <small>
+                    {l('UP NEXT', 'التالي')} · {dayLabel(next.date)} · {clock(next.at)}
+                  </small>
+                  <h2>{next.task.title}</h2>
+                  <p>
+                    {[next.task.subject, next.end - next.at + ' ' + min, p.place].filter(Boolean).join(' · ')}
+                  </p>
+                  <div className="row">
+                    <button
+                      className="primary"
+                      onClick={() =>
+                        start({
+                          task: next.task,
+                          until: Date.now() + (next.end - next.at) * 60000,
+                          n: next.end - next.at,
+                        })
+                      }
+                    >
+                      {l('Start focus', 'ابدأ التركيز')}
+                      <ChevronRight />
+                    </button>
+                    <Source task={next.task} />
+                    <button onClick={() => done(next.task)}>
+                      <Check />
+                      {l('Done', 'تم')}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <small>{l('YOUR BRIEFING', 'ملخصك')}</small>
+                  <h2>
+                    {pending.length
+                      ? l('Check the deadlines below.', 'راجع المواعيد أدناه.')
+                      : j.finishes.length
+                        ? l('You’re all caught up.', 'أتممت مهامك.')
+                        : l('Nothing due yet.', 'لا واجبات بعد.')}
+                  </h2>
+                  <p>
+                    {j.finishes.length && !pending.length
+                      ? l(
+                          'Enjoy the time. Open Teams to check your submissions.',
+                          'استمتع بوقتك. افتح تيمز لمراجعة تسليمك.',
+                        )
+                      : demo
+                        ? l(
+                            'Try one task, then tell me when you’re going out. Watch the schedule change.',
+                            'جرّب مهمة ثم أخبرني بوقت خروجك وشاهد تغيّر الجدول.',
+                          )
+                        : l(
+                            'I’ll fit new Teams assignments around the time you protect.',
+                            'سأرتب واجبات تيمز حول وقتك الخاص.',
+                          )}
+                  </p>
+                  <div className="row">
+                    <button className="primary" onClick={() => open('own')}>
+                      <Plus />
+                      {l('Personal task', 'مهمة شخصية')}
+                    </button>
+                    {demo && (
+                      <button onClick={() => open('source')}>
+                        {l('Try a Teams notice', 'جرّب إشعار تيمز')}
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+            </section>
+          </div>
+          <button className="prompt" data-point="ask" onClick={ask}>
+            <Art />
+            {l('Plans changed? Tell Murshid', 'تغيّرت خططك؟ أخبر مرشد')}
+            <ArrowUpRight />
+          </button>
+          {conflicts.map((c) => (
+            <div className="warning" key={c.task.id}>
+              {c.task.title} · {c.minutes}{' '}
+              {l(
+                'minutes don’t fit before the deadline in this 31-day plan.',
+                'دقيقة لا تتّسع قبل موعد التسليم خلال ٣١ يومًا.',
+              )}{' '}
+              <button onClick={() => go('settings')}>{l('Adjust hours', 'عدّل الوقت')}</button>
+            </div>
+          ))}
+        </>
+      )}
+      <div className="columns">
+        <div className="stack">
+          {tab === 'settings' ? (
+            <section className="paper stack">
+              <h2>{l('My rhythm', 'إعداداتي')}</h2>
+              {rhythm}
+            </section>
+          ) : tab === 'work' ? (
+            workList
+          ) : (
+            weekView
+          )}
+          {tab === 'week' && workList}
+        </div>
+        <div className="stack">
+          {tab !== 'settings' && (
+            <section className="paper stack" data-point="privacy">
+              <header>
+                <h2>{l('Time for you', 'وقتك الخاص')}</h2>
+                <button
+                  className="icon"
+                  aria-label={l('My rhythm', 'إعداداتي')}
+                  onClick={() => go('settings')}
+                >
+                  <SlidersHorizontal />
+                </button>
+              </header>
+              <p>
+                <Clock3 /> {clock(p.start)} – {clock(p.end)} · {p.focus} {min}
+              </p>
+              {busy.map((h) => (
+                <div className="line" key={h.id}>
+                  <div>
+                    <strong>{h.label}</strong>
+                    <p>
+                      {dayLabel(h.date)} · {clock(h.start)}–{clock(h.end)} {h.weekly ? '↻' : ''}
+                    </p>
+                  </div>
+                  <button
+                    className="icon"
+                    aria-label={l('Release', 'إلغاء')}
+                    onClick={() => send({ kind: 'release', id: h.id })}
+                  >
+                    <X />
+                  </button>
+                </div>
+              ))}
+              <button onClick={() => open('hold')}>
+                <Plus />
+                {l('Protect time', 'احجز وقتًا')}
+              </button>
+            </section>
+          )}
+          {points}
+          {status}
+        </div>
+      </div>
+      {dialog === 'hold' && (
+        <Sheet title={l('Keep this time free', 'احجز هذا الوقت')}>
+          <form
+            onSubmit={form(async (d) => {
+              const value = {
+                label: val(d, 'label'),
+                date: val(d, 'date'),
+                start: minute(val(d, 'start')),
+                end: minute(val(d, 'end')),
+                weekly: d.has('weekly'),
+              };
+              if (!value.label || value.start >= value.end)
+                return notice(l('Check the name and end time.', 'تحقق من الاسم ووقت الانتهاء.'));
+              if (
+                await send(
+                  { kind: 'hold', value },
+                  l('Time protected. Your plan is up to date.', 'حجزت الوقت وعدّلت الخطة.'),
+                )
+              ) {
+                close();
+                go('home');
+              }
+            })}
+          >
+            <p>{l('Only you see these details.', 'أنت وحدك ترى هذه التفاصيل.')}</p>
+            <label>
+              {l('What’s happening?', 'المناسبة')}
+              <input required name="label" defaultValue={draft?.label} maxLength={100} />
+            </label>
+            <label>
+              {l('Date', 'التاريخ')}
+              <input type="date" name="date" min={now.day} required defaultValue={draft?.date || now.day} />
+            </label>
+            <div className="pair">
+              {['start', 'end'].map((x, i) => (
+                <label key={x}>
+                  {i ? l('Until', 'حتى') : l('From', 'من')}
+                  <input
+                    type="time"
+                    name={x}
+                    required
+                    defaultValue={clock(i ? (draft?.end ?? 1140) : (draft?.start ?? 1080))}
+                  />
+                </label>
+              ))}
+            </div>
+            <label className="check">
+              <input type="checkbox" name="weekly" defaultChecked={draft?.weekly} />
+              {l('Repeat weekly', 'كرّر أسبوعيًا')}
+            </label>
+            <Submit>{l('Protect and replan', 'احجز وأعد الترتيب')}</Submit>
+          </form>
+        </Sheet>
+      )}
+      {dialog === 'own' && (
+        <Sheet title={l('Personal task', 'مهمة شخصية')}>
+          <form
+            onSubmit={form(async (f) => {
+              const value = {
+                title: val(f, 'title'),
+                subject: val(f, 'subject'),
+                due: val(f, 'due'),
+                by: minute(val(f, 'by')),
+                minutes: +val(f, 'minutes'),
+                url: val(f, 'url'),
+              };
+              if (!value.title || (value.url && !/^https:\/\//i.test(value.url)))
+                return notice(
+                  l('Use a title and an optional HTTPS link.', 'أضف عنوانًا ورابطًا آمنًا اختياريًا.'),
+                );
+              if (
+                await send({ kind: 'own', value }, l('I checked your free time.', 'تحقّقت من وقتك المتاح.'))
+              ) {
+                close();
+                go('home');
+              }
+            })}
+          >
+            <label>
+              {l('What needs doing?', 'ما المهمة؟')}
+              <input name="title" required maxLength={100} />
+            </label>
+            <div className="pair">
+              <label>
+                {l('By', 'تاريخ الإنجاز')}
+                <input name="due" required type="date" min={now.day} defaultValue={plusDay(now.day, 2)} />
+              </label>
+              <label>
+                {l('Time', 'الوقت')}
+                <input name="by" type="time" required defaultValue="20:00" />
+              </label>
+            </div>
+            <div className="pair">
+              <label>
+                {l('Minutes', 'الدقائق')}
+                <input name="minutes" type="number" required min={5} max={600} defaultValue={45} />
+              </label>
+              <label>
+                {l('Subject', 'المادة')}
+                <input name="subject" maxLength={60} />
+              </label>
+            </div>
+            <label>
+              {l('Material link (optional)', 'رابط المواد (اختياري)')}
+              <input name="url" type="url" maxLength={1200} />
+            </label>
+            <Submit>{l('Find time', 'ابحث عن وقت')}</Submit>
+          </form>
+        </Sheet>
+      )}
+    </>
+  );
+}

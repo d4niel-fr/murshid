@@ -454,7 +454,7 @@ export function registerSchools(api: Api, schools: SchoolStore, store: DemoStore
     });
   api.route({ method: 'get', path: '/auth/microsoft/consent-callback', tag: 'schools', auth: 'none', durable: 'tx', summary: 'Microsoft sends the school IT admin back here after approving Murshid' },
     async (c) => {
-      const back = (q: string) => c.redirect(`${webUrl}/admin/school?${q}`, 302);
+      const back = (q: string) => c.redirect(`${webUrl}/workspace?${q}`, 302);
       if (!graph) return back('microsoft=off');
       const orgId = graph.readState(c.req.query('state') ?? '');
       const tenant = c.req.query('tenant') ?? '';

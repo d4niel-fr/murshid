@@ -40,7 +40,7 @@ export function SignInView() {
   const { tx } = useApp();
   const router = useRouter();
   const params = useSearchParams();
-  const next = safeNext(params.get('next'));
+  const next = safeNext(params.get('next'),'/workspace');
   const [mode, setMode] = useState<Mode>(params.get('reset') ? 'reset' : params.get('mode') === 'signup' ? 'signup' : 'signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -168,7 +168,7 @@ export function AuthCallback() {
         if ('error' in r && r.error && !(await getSession())) { setError(r.error.message); return; }
       }
       const s = await getSession();
-      if (!done) { if (s) router.replace(safeNext(params.get('next'))); else setError(tx('That link has expired or was already used. Sign in again.', 'انتهت صلاحية الرابط أو استُخدم من قبل. سجّل الدخول مرة أخرى.')); }
+      if (!done) { if (s) router.replace(safeNext(params.get('next'),'/workspace')); else setError(tx('That link has expired or was already used. Sign in again.', 'انتهت صلاحية الرابط أو استُخدم من قبل. سجّل الدخول مرة أخرى.')); }
     })();
     return () => { done = true; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

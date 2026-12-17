@@ -8,31 +8,31 @@ const stories = [
   [
     'bot',
     'student',
-    'Your week starts with you.',
-    'Tell Murshid your class, subjects and favourite things to do after school. It finds time for homework around the parts of your day you want to keep.',
-    'Meet Murshid',
-    'يبدأ الأسبوع بك.',
-    'أخبر مرشد عن صفّك وموادك وهواياتك ليرتّب الواجبات حول ما تحب.',
-    'تعرّف على مرشد',
+    '“We’re going out for dinner.”',
+    'Tell Murshid once. It protects dinner, moves the work that clashes and checks your deadlines again. All you have to do is show up.',
+    'Move my homework',
+    '«سنخرج للعشاء اليوم».',
+    'أخبر مرشد مرة واحدة. يحجز وقت العشاء ويعيد ترتيب واجباتك ويراجع مواعيد التسليم.',
+    'انقل واجبي',
   ],
   [
     'bag',
     'teacher',
-    'One post reaches both sides.',
-    'A teacher adds the assignment, the time it needs and the material link. Students see it in their plan without copying anything across.',
-    'Send it across',
-    'واجب واحد يصل للجميع.',
-    'يضيف المعلم الواجب ومدته ورابط المادة، ويظهر في خطة الطالب دون نسخ.',
-    'أرسل الواجب',
+    'It starts in Teams.',
+    'Teachers publish where they already work. At connected schools, Murshid pulls in assignments and due dates. Students open Teams to submit.',
+    'Pull from Teams',
+    'البداية من تيمز.',
+    'يجلب مرشد الواجبات والمواعيد من تيمز. ينشر المعلّم ويسلّم الطالب في تيمز.',
+    'اجلب من تيمز',
   ],
   [
     'study',
     'student',
     'A long task gets a short first step.',
-    'Murshid looks at what’s due first and divides the work into sessions of up to 45 minutes. You can see where to start and when to stop.',
+    'Murshid looks at what’s due first and divides the work into sessions of a length you choose. You can see where to start and when to stop.',
     'Split 60 minutes',
     'بداية سهلة للمهمة الطويلة.',
-    'يرتّب مرشد الأولويات ويقسّم العمل إلى جلسات لا تتجاوز ٤٥ دقيقة.',
+    'يرتّب مرشد الأولويات ويقسّم العمل إلى جلسات تناسبك.',
     'قسّم ٦٠ دقيقة',
   ],
   [
@@ -48,12 +48,12 @@ const stories = [
   [
     'dates',
     'admin',
-    'Make room for exams early.',
-    'When the school adds an exam, Murshid schedules preparation before exam day. If the work won’t fit, students can spot the problem early.',
-    'Add prep time',
-    'استعد قبل الاختبار.',
-    'عند إضافة اختبار يرتب مرشد وقت الاستعداد وينبّهك إن لم يكف الوقت.',
-    'أضف وقتًا للاستعداد',
+    'See who needs a hand.',
+    'Supervisors connect teachers to classes, check progress and follow up when a student shares that the load feels heavy.',
+    'Check progress',
+    'اعرف من يحتاج للدعم.',
+    'يربط المشرف المعلمين بالصفوف ويتابع التقدّم وطلبات المساعدة دون كشف الحياة الخاصة.',
+    'تابع التقدّم',
   ],
   [
     'run',
@@ -69,7 +69,7 @@ const stories = [
     'pin',
     'student',
     'Know where to pick up.',
-    'Keep your preferred study spot and the teacher’s material link beside the task. When it’s time to start, there’s no hunt through messages.',
+    'Keep your preferred study spot and the original Teams link beside the task. When it’s time to start, there’s no hunt through messages.',
     'Put them together',
     'كل شيء بجوار المهمة.',
     'اجمع مكان الدراسة ورابط المادة بجانب المهمة لتبدأ دون البحث في الرسائل.',
@@ -78,12 +78,12 @@ const stories = [
   [
     'notes',
     'teacher',
-    'Keep the conversation with the work.',
-    'A student hands in a link or a written response. The teacher returns feedback in the same place. Everyone knows what changed.',
-    'Return feedback',
-    'الملاحظات بجوار العمل.',
-    'يسلّم الطالب إجابته أو رابطها ويعيد المعلم ملاحظاته في المكان نفسه.',
-    'أعد الملاحظات',
+    'Different teams, different dates.',
+    'Pick a class, make a smaller room or check one student. Compare the load from other subjects before preparing a brief for Teams.',
+    'Check a team',
+    'لكل فريق موعد يناسبه.',
+    'اختر صفًا أو مجموعة أو طالبًا وقارن عبء المواد قبل إعداد التكليف لتيمز.',
+    'تحقق من الفريق',
   ],
   [
     'bell',
@@ -110,22 +110,23 @@ function Play({ i, active, role }) {
   const { l } = useApp();
   const options = [
     [l('My class', 'صفّي'), l('My week', 'أسبوعي'), l('My hobbies', 'هواياتي')],
-    [l('Teacher', 'المعلّم'), l('Assignment', 'واجب'), l('Student', 'الطالب')],
+    ['Teams', l('Assignment', 'واجب'), l('My plan', 'خطتي')],
     ['45 min', '60 min', '15 min'],
     [l('Tight', 'مزدحم'), l('Due date', 'التسليم'), l('More time', 'وقت إضافي')],
     [l('Prepare', 'استعد'), l('Exam day', 'الاختبار'), l('Ready', 'جاهز')],
     [l('Homework', 'الواجب'), l('After school', 'بعد المدرسة'), l('Practice', 'التدريب')],
     [l('Materials', 'المواد'), l('Next task', 'المهمة'), l('Study spot', 'المكان')],
-    [l('Hand in', 'تسليم'), l('Teacher', 'المعلّم'), l('Feedback', 'الملاحظات')],
+    [l('Class', 'الصف'), l('Room', 'مجموعة'), l('Date', 'الموعد')],
     [l('Deadlines', 'المواعيد'), l('Calendar', 'التقويم'), l('Sessions', 'الجلسات')],
     [l('Week', 'الأسبوع'), l('Plan', 'الخطة'), 'PDF'],
   ][i];
   const scenes = {
+    0: [[l('History · 18:00','التاريخ · 18:00'),l('Dinner · 18:00','العشاء · 18:00')],[l('History · 17:00','التاريخ · 17:00'),l('Dinner · 18:00','العشاء · 18:00')]],
     2: [
       [l('One hour', 'ساعة واحدة'), '60 min'],
       ['45 min', l('5 min break', 'استراحة ٥ د'), '15 min'],
     ],
-    4: [[l('Exam day', 'يوم الاختبار')], [l('Prep time', 'وقت للمراجعة'), l('Exam day', 'يوم الاختبار')]],
+    4: [[l('Support requested', 'طلب مساعدة')], [l('Progress checked', 'تمت المتابعة')]],
     5: [
       [l('Homework', 'واجب') + ' · 16:00', l('Practice', 'تدريب') + ' · 17:00'],
       [l('Practice', 'تدريب') + ' · 16:00', l('Homework', 'واجب') + ' · 17:00'],
@@ -140,10 +141,10 @@ function Play({ i, active, role }) {
     l('Added to the plan', 'تمت الإضافة'),
     l('Two sessions', 'جلستان'),
     l('A better fit', 'وقت أنسب'),
-    l('Prep comes first', 'المراجعة أولًا'),
+    l('Reviewed', 'تمت المراجعة'),
     l('No clash', 'دون تعارض'),
     l('All in one place', 'كل شيء معًا'),
-    l('Sent back', 'تمت الإعادة'),
+    l('Team selected', 'اختيار الفريق'),
     l('Ready to import', 'جاهز للاستيراد'),
   ][i];
   return (
@@ -187,7 +188,7 @@ function Play({ i, active, role }) {
       </span>
       {i === 0 || i === 9 ? (
         <a className="wayGo" href={'/demo?view=self&role=' + role}>
-          {i === 0 ? l('Start my interview', 'ابدأ المقابلة') : l('Open my plan', 'افتح الخطة')}
+          {i === 0 ? l('Try it yourself', 'جرّب بنفسك') : l('Open my plan', 'افتح الخطة')}
           <ArrowRight size={17} />
         </a>
       ) : null}
@@ -211,7 +212,7 @@ function Way({ i, story }) {
         </small>
         <h3>{l(heading, ar)}</h3>
         <p>{l(copy, arCopy)}</p>
-        {i !== 0 && i !== 9 && (
+        {i !== 9 && (
           <button className="tryWay" aria-pressed={active} onClick={() => change(!active)}>
             {active ? (
               <>

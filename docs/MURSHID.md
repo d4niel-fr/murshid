@@ -1,0 +1,45 @@
+# Murshid | Student manager
+
+## Product contract
+
+Give students their attention back. Start with the next piece of work, the original link, a short focus period and when the student can stop. A change of plans should take one sentence. A teacher should be able to avoid an unrealistic deadline without learning why a student is busy.
+
+- Microsoft Teams owns publishing and submission. The teacher chooses the actual recipients there. A Murshid room helps scope a brief and compare dates. Copying a brief does not send anything.
+- The student's time window, focus duration, study location, private commitments and personal task names belong to the student view. The agent adapts to saved preferences and actual progress. It is not a tutor. There is no compulsory interview.
+- A teacher sees assigned classes. A supervisor assigns teachers, reviews school progress and follows up on requests. Neither receives the private calendar.
+- Workload sharing, the daily check-in and the weekly race are separate choices. No sentiment inference. Status expires from staff views at midnight in the UAE. Competition reveals only the participant's rank and field size. No rewards or redemption.
+- The demo starts empty. It is for sample information. Never use real pupil records in a browser shared between demo roles.
+
+## Rehearsal using the website
+
+1. In /demo/admin choose Set up a class. Provide a class name and a teacher alias. Include your demo student. For a one-person rehearsal leave the other aliases empty.
+2. Switch to Student. In My rhythm choose a future window, a 30-minute focus period and opt into estimates. Choose Try a Teams notice and supply a 90-minute sample task due in two days. In school accounts these records come from Graph.
+3. Open Ask Murshid. Select the suggested commitment at the start of the next session and press Send. Compare old and new times. Undo, then repeat with a different commitment. Check that the original due date stays fixed. If time runs out, show the shortfall.
+4. In Teacher, compare 30 and 90 minutes. Select a class, a team room or a student. Prepare a Teams brief. The original commitment and calendar hours must be absent. A missing estimate counts as unknown.
+5. A student can request a check-in, finish work and open Teams to submit. The supervisor can review progress, record a review and reassign the class. A review is a record of a check, not evidence that support has been provided. Clear the browser demo after the rehearsal.
+
+## Implementation map
+
+| Area | Code and boundary |
+| --- | --- |
+| Public site | apps/web/src/components/classroom/Landing.jsx, Ways.jsx, Pages.jsx. Use the existing Blender sprites, DM Sans, Space Mono, English and Arabic. |
+| Workspace | apps/web/src/components/manager/Workspace.tsx, StudentBoard, StaffBoard, ManagerChat, Sandbox and workspace-kit. /demo/[role] uses a local sandbox. /workspace uses the signed-in account. |
+| Planner | packages/core/src/compass.ts. Earliest deadlines first, rolling 31-day horizon, UAE civil time, 5-minute gaps between focus periods. Schedule is computed from inputs and refreshed on activity. |
+| Staff estimates | Seven end-of-day alternatives, rounded down in 15-minute increments, capped at 180 minutes. Fit counts depend on declared hours, imported estimates and existing blocks. Earliest majority requires more than half of the whole target group. It is conservative and does not promise completion. |
+| Service | apps/api/src/schools/compass.ts. Verified session, tenant and role derived on the server. Strict action schemas, transactional persistence, scoped responses. Local calendars and exports omit private events in shared files. |
+| School data | apps/api/src/schools/microsoft-graph.ts. School consent, class roster and published assignments. Unknown audiences are skipped. Class access is allocated by the supervisor. Manual refresh plus /api/cron/teams at 11:00 UTC. |
+| Agent | Recognised changes are parsed on device in events.ts and checked by the deterministic scheduler. A school account saves the change through the API. Cloud help is optional for unmatched messages. It never receives automatic calendar context or executes a database mutation. |
+| Completion | Students mark tasks complete. +5 personal XP, +10 Teams XP, one streak day per UAE date. Only Teams XP counts for the Monday-based weekly race. Completion is self-reported. |
+
+## Release gates before a school pilot
+
+1. **Infrastructure owner** confirms the production Vercel team and the correct database, reviews the migration history, backup and restore, access policies, residency, data retention and school approval. Keep real data out until these checks pass. The document store is a pilot architecture. Split by tenant and load-test before wider rollout.
+2. **Authentication** configures NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, server SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_JWT_ISSUER and STATE_BACKEND=supabase with the server-only state table. Set AUTH_MODE=jwt, PUBLIC_DEMO=off and SEED_DATA=false. Keep secrets out of client variables and source control. Verify signed-out denial, enrollment, guardian controls, role revocation, export, deletion and access logs.
+3. **School IT** provisions a real school and supervisor, configures MS_CLIENT_ID, MS_CLIENT_SECRET, MS_STATE_SECRET, MS_CONSENT_REDIRECT_URI and CRON_SECRET. Use read-only Microsoft school permissions. Verify tenant binding and school consent, refresh, course removal, delayed and individual work, moved deadlines and correct deep links with approved test accounts. Monitor job failures and latency. Schedule more frequent refreshes only after checking platform limits.
+4. **Privacy and safety** review school and guardian consent, processor terms, retention and deletion, incident reporting, and whether individual capacity should be subject to additional school policy. Use a verified contact domain. No student data in support tickets or model evaluation. Configure a fresh server-side provider credential and budget only after approval. Keep the test key local.
+5. **Acceptance** run the core, API and web tests, Next production build and API bundle. Repeat the rehearsal in Chrome and WebKit and verify on a physical iPhone. Re-run with three separate signed-in accounts. Confirm staff JSON excludes events, precise hours, personal names of tasks and private locations. Verify no cross-school access, no duplicate completion credit and no legacy submission endpoint.
+6. **Rollout** start with a consented small cohort. Track the time from a changed plan to the next action, unresolved conflicts, teacher adoption and false capacity predictions. Allow withdrawal. Roll back the release if records leak, completion totals drift or an integration delivers work to the wrong audience.
+
+## Future work
+
+Improve recurring schedules, school timetable feeds, event edits, changed-estimate explanations, sync freshness and optional nudges. Test an intervention queue and richer longitudinal progress checks with counsellors. Keep weekly competition optional. Any tangible rewards require independent verification of completion, equitable access, abuse controls and school approval.

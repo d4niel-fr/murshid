@@ -229,8 +229,8 @@ export function Demo({ view }) {
               "لفرق المدارس والزوار البالغين.",
             )
           : l(
-              "Start with an empty workspace. Choose the same class in each role to see the work move between them.",
-              "ابدأ بمساحة فارغة واختر الصف نفسه في كل دور لمشاركة العمل.",
+              "Start with an empty demo on this device. Try a change of plans, then switch roles to see what stays private. Use sample details only.",
+              "ابدأ بتجربة فارغة على هذا الجهاز وغيّر خططك ثم بدّل الدور لترى ما يبقى خاصاً. استخدم معلومات تجريبية فقط.",
             )}
       </p>
       {view === "call" ? (
@@ -241,24 +241,24 @@ export function Demo({ view }) {
             [
               l("Student", "طالب"),
               l(
-                "Tell me about your class and hobbies. I’ll make room for both.",
-                "عرّفني بصفّك وهواياتك لأنظّم وقتك.",
+                "Dinner plans changed? Watch your work move around them.",
+                "تغيّر موعد العشاء؟ شاهد كيف تتغير خطتك.",
               ),
               "study",
             ],
             [
               l("Teacher", "معلم"),
               l(
-                "Find a deadline that works for your class and post an assignment.",
-                "اختر موعدًا مناسبًا للصف وانشر واجبًا.",
+                "Compare due dates for a class, a team or one student before posting in Teams.",
+                "قارن مواعيد الصف أو المجموعة أو الطالب قبل النشر في تيمز.",
               ),
               "dates",
             ],
             [
               l("School admin", "إدارة المدرسة"),
               l(
-                "Add exam dates and see the deadlines for each class.",
-                "أضف مواعيد الاختبارات وراجع مواعيد الصفوف.",
+                "Assign teachers, check progress and follow up on requests for help.",
+                "أسند الصفوف للمعلمين وراجع التقدم وتابع طلبات الدعم.",
               ),
               "run",
             ],
@@ -345,7 +345,7 @@ export function Plans() {
       l("Get Single", "اختر الخطة الفردية"),
       "/checkout?plan=single&billing=" + (annual ? "yearly" : "monthly"),
       l("One student", "طالب واحد"),
-      l("Personal weekly planner", "مخطط أسبوعي شخصي"),
+      l("Personal AI manager", "مدير شخصي ذكي"),
       l("Materials and deadlines", "مواد ومواعيد"),
       l("Focus sessions", "جلسات تركيز"),
     ],
@@ -476,7 +476,7 @@ export function End() {
         <a href="/schools">{l("For schools", "للمدارس")}</a>
         <a href="/pricing">{l("Pricing", "الأسعار")}</a>
         <a href="/faq">{l("FAQ", "أسئلة شائعة")}</a>
-        <a href="/sign-in">{l("Sign in", "تسجيل الدخول")}</a>
+        <a href="/sign-in?next=/workspace">{l("Sign in", "تسجيل الدخول")}</a>
       </div>
       <div className="moreLinks">
         <a href="/features">{l("Schoolwork", "المهام المدرسية")}</a>

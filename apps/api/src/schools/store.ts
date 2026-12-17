@@ -22,6 +22,7 @@ export interface StudentLicence {
 }
 
 export class SchoolStore {
+  readonly compass: Record<string,import('@murshid/core/compass').Compass> = {};
   readonly orgs: Org[];
   readonly accounts: Account[];
   readonly tenant: Record<string, string>;

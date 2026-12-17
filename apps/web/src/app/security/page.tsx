@@ -4,7 +4,7 @@ import { breadcrumbLd, jsonLd } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Security and privacy',
-  description: 'How Murshid protects student data: encryption in transit, row-level security, rate limits, file checks, least-privilege keys, data kept in one region, export and delete, and how to report a problem.',
+  description: 'How Murshid separates the shared demo from school accounts and limits access to student information.',
   alternates: { canonical: '/security' },
 };
 

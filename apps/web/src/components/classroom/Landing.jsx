@@ -50,7 +50,7 @@ function Mast({ path, night, toggleNight }) {
               {l(en, ar)}
             </a>
           ))}
-          <a href="/sign-in" className="accountLink">
+          <a href="/sign-in?next=/workspace" className="accountLink">
             {l("Sign in", "تسجيل الدخول")}
           </a>{" "}
           <button
@@ -80,7 +80,7 @@ function Mast({ path, night, toggleNight }) {
           <button className="switchLang" onClick={() => update({ arabic: !a })}>
             {a ? "English" : "العربية"}
           </button>
-          <a href="/sign-in" className="accountLink">
+          <a href="/sign-in?next=/workspace" className="accountLink">
             {l("Sign in", "تسجيل الدخول")}
           </a>{" "}
           <a
@@ -111,15 +111,15 @@ function Hero({ enter, kick, K, night }) {
       <Scene night={night} enter={enter} kick={kick} K={K} />
       <div className="bill">
         <h1>
-          {l("Homework sorted.", "واجبات منظّمة.")}
+          {l("A manager for", "مدير شخصي")}
           <br />
-          {l("Time to be kids.", "ووقت للّعب.")}
+          {l("every student.", "لكل طالب.")}
         </h1>
         <div className="pitch">
           <p>
             {l(
-              "Murshid manages schoolwork between students and teachers. Teachers post once. Students see what to do, when it fits and where to find the materials.",
-              "ينظّم مرشد العمل بين الطالب والمعلّم. ينشر المعلّم الواجب مرة واحدة ويعرف الطالب ماذا ينجز ومتى وأين يجد مواده.",
+              "Murshid is your AI agent for school and life. It pulls work from Teams, plans around you and reshuffles your evening when plans change.",
+              "مرشد وكيلك الذكي للمدرسة والحياة. يجلب الواجبات من تيمز وينظّم وقتك ويعدّل خطتك كلما تغيّر يومك.",
             )}
           </p>
           <div className="actions">
@@ -142,10 +142,14 @@ function FAQ() {
 
   const questions = [
     [
+      l("Can my teachers see my plans?", "هل يرى معلّمي خططي؟"),
+      l("Your events and study hours stay private. Teachers see school progress. You can share an estimate of how much work fits and, separately, tell staff if you’d like a check-in.", "تظل مناسباتك وساعات دراستك خاصة. يرى المعلم التقدم الدراسي ويمكنك مشاركة تقدير الوقت أو طلب المتابعة بشكل منفصل."),
+    ],
+    [
       l("How does a teacher’s assignment reach me?", "كيف يصلني واجب المعلّم؟"),
       l(
-        "At a connected school, your teacher posts the task once. You’ll find it in School and in your plan. Open the assignment to hand in your work and read the feedback.",
-        "في المدرسة المرتبطة بمرشد، ينشر المعلّم الواجب مرة واحدة. يظهر في صفحة المدرسة وفي خطتك. افتحه لتسليم العمل وقراءة الملاحظات.",
+        "At a connected school, Murshid reads published Microsoft Teams assignments and finds time for them. Open the original in Teams to submit. Marking something done here only updates your plan.",
+        "يجلب مرشد الواجبات المنشورة من تيمز ويخصص لها وقتًا. التسليم في تيمز فقط، وإتمام المهمة هنا يحدّث خطتك.",
       ),
     ],
     [
@@ -161,7 +165,7 @@ function FAQ() {
     [
       l("Does Murshid teach lessons?", "هل يشرح مرشد الدروس؟"),
       l(
-        "No. Your teacher teaches the lesson. Murshid organises the work around it, from the first deadline to the feedback you get back.",
+        "No. Your teacher teaches the lesson. Murshid organises the work around it, so you know what to start, when to stop and where to find the material.",
         "لا. يشرح المعلّم الدرس وينظّم مرشد مهامك ومواعيدك وملاحظات المعلّم.",
       ),
     ],
@@ -175,7 +179,7 @@ function FAQ() {
     [
       l("Can I explore all three views?", "هل يمكنني تجربة الأدوار الثلاثة؟"),
       l(
-        "Choose “View it myself” for a guided tour as a student, teacher or school admin. Start from scratch and choose the same class in each role. The demo saves your entries in this browser.",
+        "Choose “View it myself” for a guided tour as a student, teacher or school admin. The roles share an empty sandbox on this device. The demo saves your entries in this browser.",
         "اختر «أستكشف بنفسي» لجولة كطالب أو معلّم أو مدير مدرسة. يمكنك تغيير الدور في نهاية الجولة. استخدم بيانات افتراضية.",
       ),
     ],
@@ -268,8 +272,8 @@ export default function Landing({ path = "/", demoView = "" }) {
                 </h1>
                 <p className="schoolIntro">
                   {l(
-                    "Compare workload, assign work and return feedback from the teacher portal. Explore how it works below.",
-                    "قارن أعباء الصف وحدد الواجبات وأعد الملاحظات عبر بوابة المعلم. اكتشف كيف يعمل مرشد.",
+                    "See how many students have time, what other subjects have due and who has asked for support. Publish in Teams. Personal calendars stay private.",
+                    "اطّلع على عدد الطلاب المتفرغين وواجبات المواد الأخرى وطلبات الدعم. انشر في تيمز دون الاطلاع على الجداول الخاصة.",
                   )}
                 </p>
                 <Ways school />
