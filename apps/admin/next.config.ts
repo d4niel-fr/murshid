@@ -5,6 +5,7 @@ import { securityHeaders } from './src/lib/security-headers';
 // student app at / and the API at /api. Locally, /api is proxied to the API dev server.
 const basePath = '/admin';
 const API_DEV = process.env.MURSHID_API_DEV_ORIGIN ?? 'http://localhost:8787';
+const WEB_DEV = process.env.MURSHID_WEB_DEV_ORIGIN ?? 'http://localhost:3000';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -26,6 +27,10 @@ const nextConfig: NextConfig = {
     return [
       { source: '/api', destination: `${API_DEV}/`, basePath: false },
       { source: '/api/:path*', destination: `${API_DEV}/:path*`, basePath: false },
+      // shared art and fonts live in the student app (same domain on Vercel); opened on its own port, fetch them there
+      { source: '/classroom/:path*', destination: `${WEB_DEV}/classroom/:path*`, basePath: false },
+      { source: '/demo', destination: `${WEB_DEV}/demo`, basePath: false },
+      { source: '/demo/:path*', destination: `${WEB_DEV}/demo/:path*`, basePath: false },
     ];
   },
   webpack: (config) => {

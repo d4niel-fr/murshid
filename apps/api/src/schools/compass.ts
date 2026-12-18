@@ -207,11 +207,18 @@ export function registerCompass(
         throw new HTTPException(401, { message: 'Cron authorization required.' });
       if (!api.durable || !graph) throw new HTTPException(503, { message: 'School sync is offline.' });
       let refreshed = 0;
+      const failed: string[] = [];
+      // One school's revoked consent or Graph outage must not stop the others from refreshing.
       for (const org of schools.orgs.filter((o) => o.real && o.kind === 'school' && o.microsoft?.connected)) {
-        await pull(org, c.get('deps').now());
-        refreshed++;
+        try {
+          await pull(org, c.get('deps').now());
+          refreshed++;
+        } catch (e) {
+          failed.push(org.id);
+          console.warn(`[cron/teams] ${org.id}: ${(e as Error).message}`);
+        }
       }
-      return c.json({ refreshed });
+      return c.json({ refreshed, failed });
     },
   );
 }

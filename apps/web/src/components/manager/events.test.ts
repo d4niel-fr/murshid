@@ -41,6 +41,15 @@ it('recognises UAE times and asks for missing details instead of inventing a slo
     exact: true,
   });
 });
+it('reads ranges that borrow am/pm from the end or run past midnight', () => {
+  expect(readEvent('Party tonight 11 to 1am', now)).toMatchObject({
+    draft: { date: '2026-12-18', start: 1380, end: 1439 },
+    exact: true,
+  });
+  expect(readEvent('Party tonight 11pm to 1am', now)).toMatchObject({ draft: { start: 1380, end: 1439 }, exact: true });
+  expect(readEvent('Football tomorrow 10 to 2pm', now)).toMatchObject({ draft: { start: 600, end: 840 }, exact: true });
+  expect(readEvent('Dinner tomorrow from 4 to 6 pm', now)).toMatchObject({ draft: { start: 960, end: 1080 } });
+});
 it('protects events, reflows across days, obeys due times, and preserves focus breaks', () => {
   const j = newJournal();
   j.prefs.end = 1080;

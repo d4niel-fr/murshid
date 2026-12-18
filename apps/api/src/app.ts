@@ -230,7 +230,7 @@ export function buildApi(opts: CreateAppOptions = {}) {
   registerPlanner(api);
   registerAgent(api);
   registerV1(api, store, engine);
-  registerManager(api, engine);
+  registerManager(api, engine, env);
   registerStudy(api, store, engine);
   registerLive(api, persistent ? backend : null);
   registerSync(api, persistent ? backend : null);

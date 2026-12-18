@@ -36,3 +36,18 @@ it('accepts only valid proposed actions and fails into the planner on malformed 
   expect((await (await post(app, { message: 'add work' })).json()).draft.minutes).toBe(45);
   expect((await (await post(app, { message: 'broken' })).json()).source).toBe('rules');
 });
+it('caps anonymous model calls so one visitor cannot spend the shared daily budget', async () => {
+  const provider = new MockProvider([{ reply: '{"action":"plan","text":"Here is your week."}' }]);
+  const keep = process.env.MANAGER_IP_DAILY_LIMIT;
+  process.env.MANAGER_IP_DAILY_LIMIT = '2';
+  try {
+    const { app } = buildApi({ seed: false, chatProvider: provider, rateLimit: false });
+    const sources = [];
+    for (let i = 0; i < 3; i++) sources.push((await (await post(app, { message: 'show my week' })).json()).source);
+    expect(sources).toEqual(['model', 'model', 'rules']);
+    expect(provider.calls.length).toBe(2);
+  } finally {
+    if (keep === undefined) delete process.env.MANAGER_IP_DAILY_LIMIT;
+    else process.env.MANAGER_IP_DAILY_LIMIT = keep;
+  }
+});

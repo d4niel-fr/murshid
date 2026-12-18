@@ -185,3 +185,32 @@ describe('role and data boundaries', () => {
     expect((await req('studenteast')).status).toBe(503);
   });
 });
+describe('daily Teams refresh', () => {
+  it('keeps going when one school fails and reports which ones did', async () => {
+    const keep = { ...process.env };
+    Object.assign(process.env, { MS_CLIENT_ID: 'id', MS_CLIENT_SECRET: 'secret', CRON_SECRET: 'cron-test' });
+    const fetchBefore = globalThis.fetch;
+    globalThis.fetch = (async () => {
+      throw new Error('graph unreachable');
+    }) as typeof fetch;
+    try {
+      const { s, app } = await setup();
+      for (const o of s.orgs)
+        o.microsoft = {
+          connected: true,
+          tenantId: 'tenant-' + o.id,
+          domain: o.id + '.example',
+          connectedAt: null,
+          connectedBy: null,
+          lastSyncAt: null,
+          synced: null,
+        };
+      const r = await app.request('/cron/teams', { headers: { authorization: 'Bearer cron-test' } });
+      expect(r.status).toBe(200);
+      expect(await r.json()).toEqual({ refreshed: 0, failed: ['east', 'west'] });
+    } finally {
+      globalThis.fetch = fetchBefore;
+      process.env = keep;
+    }
+  });
+});

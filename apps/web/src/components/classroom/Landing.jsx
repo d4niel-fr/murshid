@@ -207,7 +207,25 @@ function FAQ() {
     </>
   );
 }
-export default function Landing({ path = "/", demoView = "" }) {
+/** A long-form page (privacy, security) in the site's own layout: title, intro and sections, then the footer. */
+function Article({ doc }) {
+  return (
+    <article className="docPage">
+      <p className="docEyebrow">{doc.eyebrow}</p>
+      <h1>{doc.title}</h1>
+      <p className="docIntro">{doc.intro}</p>
+      {doc.sections.map((s) => (
+        <section key={s.id} id={s.id} aria-labelledby={s.id + "-h"}>
+          <h2 id={s.id + "-h"}>{s.title}</h2>
+          {s.body}
+        </section>
+      ))}
+      {doc.after && <p className="docAfter">{doc.after}</p>}
+    </article>
+  );
+}
+/** @param {{ path?: string, demoView?: string, doc?: { eyebrow: string, title: string, intro: any, sections: { id: string, title: string, body: any }[], after?: any } }} props */
+export default function Landing({ path = "/", demoView = "", doc = undefined }) {
   const { l } = useApp();
   const [night, setNight] = useState(false),
     [kick, K] = useState(false),
@@ -258,6 +276,11 @@ export default function Landing({ path = "/", demoView = "" }) {
         />
         {path === "/demo" ? (
           <Demo view={demoView} />
+        ) : doc ? (
+          <>
+            <Article doc={doc} />
+            <End />
+          </>
         ) : (
           <>
             {path === "/pricing" ? (
