@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { arrange, plusDay, clock, minute, type Student, type Work, type Signal } from '@murshid/core/compass';
 import { Art, Sheet, form, val, stamp, Source, Submit, useDesk } from './workspace-kit';
+import { Explore, Suggestion } from './Explore';
 import type { Work as FileWork } from './plan';
 
 export async function output(v: Student, ar: boolean, kind: 'pdf' | 'calendar') {
@@ -387,6 +388,7 @@ export function StudentBoard({ v }: { v: Student }) {
         ))}
     </section>
   );
+  if (tab === 'explore') return <Explore v={v} />;
   const name = v.actor.name && v.actor.name !== 'Me' ? ' ' + v.actor.name.split(' ')[0] : '';
   return (
     <>
@@ -505,6 +507,7 @@ export function StudentBoard({ v }: { v: Student }) {
             {l('Plans changed? Tell Murshid', 'تغيّرت خططك؟ أخبر مرشد')}
             <ArrowUpRight />
           </button>
+          {!timer && <Suggestion v={v} />}
           {conflicts.map((c) => (
             <div className="warning" key={c.task.id}>
               {c.task.title} · {c.minutes}{' '}

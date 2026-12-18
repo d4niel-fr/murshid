@@ -146,6 +146,13 @@ function FAQ() {
       l("Your events and study hours stay private. Teachers see school progress. You can share an estimate of how much work fits and, separately, tell staff if you’d like a check-in.", "تظل مناسباتك وساعات دراستك خاصة. يرى المعلم التقدم الدراسي ويمكنك مشاركة تقدير الوقت أو طلب المتابعة بشكل منفصل."),
     ],
     [
+      l("Can Murshid sign me up for a competition?", "هل يسجّلني مرشد في المسابقات؟"),
+      l(
+        "If your school collects registrations in Murshid, you can confirm your place and protect the time in your week. For outside events, Murshid takes you to the organizer. If a team needs a teacher or coach, you’ll see that before you apply.",
+        "إذا فتحت مدرستك التسجيل في مرشد، أكّد مشاركتك واحجز الوقت في أسبوعك. للفعاليات الخارجية ينقلك مرشد إلى المنظّم ويخبرك إن كانت المشاركة تتطلّب معلّمًا أو مدرّبًا.",
+      ),
+    ],
+    [
       l("How does a teacher’s assignment reach me?", "كيف يصلني واجب المعلّم؟"),
       l(
         "At a connected school, Murshid reads published Microsoft Teams assignments and finds time for them. Open the original in Teams to submit. Marking something done here only updates your plan.",

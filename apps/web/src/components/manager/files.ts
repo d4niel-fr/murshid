@@ -47,10 +47,10 @@ export function calendar(plan: Schedule, work: Work[], place: string) {
   save(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }), 'Murshid.ics');
 }
 
-export async function pdf(plan: Schedule, work: Work[], place: string, ar: boolean, staff: boolean) {
+async function documentRows(ar: boolean, cv?: { name: string; intro: string }) {
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
   const doc = await PDFDocument.create();
-  doc.setTitle('Murshid · ' + dayKey());
+  doc.setTitle(cv ? 'Murshid · CV' : 'Murshid · ' + dayKey());
   doc.setCreator('Murshid');
   const bold = await doc.embedFont(StandardFonts.HelveticaBold),
     regular = await doc.embedFont(StandardFonts.Helvetica);
@@ -69,6 +69,37 @@ export async function pdf(plan: Schedule, work: Work[], place: string, ar: boole
       page.drawText(str, { x: ar ? 595 - x - w : x, y: top, font, size, color: strong ? ink : muted });
       return size + 6;
     } catch {
+      // Keep wrapped Latin experience descriptions selectable in the PDF.
+      if (cv && /^[\x20-\x7e\u00a0-\u00ff\u2013\u2014\u2018-\u201d\u2022]+$/.test(str)) {
+        const lines: string[] = [];
+        let buffer = '';
+        for (const word of str.split(' ')) {
+          if (buffer && font.widthOfTextAtSize(buffer + ' ' + word, size) > width) {
+            lines.push(buffer);
+            buffer = '';
+          }
+          if (buffer) buffer += ' ';
+          for (const ch of word) {
+            if (buffer && font.widthOfTextAtSize(buffer + ch, size) > width) {
+              lines.push(buffer);
+              buffer = '';
+            }
+            buffer += ch;
+          }
+        }
+        if (buffer) lines.push(buffer);
+        lines.forEach((line, i) => {
+          const w = font.widthOfTextAtSize(line, size);
+          page.drawText(line, {
+            x: ar ? 595 - x - w : x,
+            y: top - i * (size + 6),
+            font,
+            size,
+            color: strong ? ink : muted,
+          });
+        });
+        return lines.length * (size + 6);
+      }
       const canvas = document.createElement('canvas');
       canvas.width = width * 3;
       canvas.height = 1200;
@@ -104,6 +135,31 @@ export async function pdf(plan: Schedule, work: Work[], place: string, ar: boole
     }
   }
   async function header() {
+    if (cv) {
+      const first = doc.getPageCount() === 1;
+      page.drawRectangle({ x: 0, y: 833, width: 595, height: 9, color: rgb(0.19, 0.43, 0.8) });
+      page.drawText('Murshid      /      ' + doc.getPageCount(), {
+        x: ar ? 51 : 482,
+        y: 31,
+        font: regular,
+        size: 9,
+        color: muted,
+      });
+      const name = cv.name || l('Activities & experience', 'الأنشطة والخبرات');
+      y = first ? 769 : 786;
+      y -= await write(name, y, first ? 28 : 17, true);
+      if (first && cv.intro) y -= 4 + (await write(cv.intro, y - 4, 12));
+      y -= 16;
+      if (cv.name) y -= await write(l('Activities & experience', 'الأنشطة والخبرات'), y, 13, true);
+      page.drawLine({
+        start: { x: 51, y: y + 2 },
+        end: { x: 544, y: y + 2 },
+        color: rgb(0.19, 0.43, 0.8),
+        thickness: 1.5,
+      });
+      y -= 24;
+      return;
+    }
     page.drawRectangle({ x: 0, y: 747, width: 595, height: 95, color: rgb(0.75, 0.89, 1) });
     page.drawText('Murshid', { x: 49, y: 791, size: 24, font: bold, color: ink });
     page.drawText(dayKey() + '    /    ' + doc.getPageCount(), {
@@ -115,13 +171,14 @@ export async function pdf(plan: Schedule, work: Work[], place: string, ar: boole
     });
     y = 711;
   }
-  async function row(a: string, b: string) {
-    if (y < 147) {
+  async function row(a: string, b: string, detail?: string) {
+    if (y < (detail ? 300 : 147)) {
       page = doc.addPage([595, 842]);
       await header();
     }
     y -= await write(a, y, 14, true);
     if (b) y -= await write(b, y, 11);
+    if (detail) y -= (await write(detail, y - 4, 12)) + 4;
     y -= 14;
     page.drawLine({
       start: { x: 51, y: y + 9 },
@@ -132,6 +189,34 @@ export async function pdf(plan: Schedule, work: Work[], place: string, ar: boole
     y -= 13;
   }
   await header();
+  return { l, doc, row };
+}
+
+export async function experiencePdf(
+  name: string,
+  history: import('@murshid/core/compass').RecordItem[],
+  ar: boolean,
+  intro = '',
+) {
+  const { doc, row, l } = await documentRows(ar, {
+    name: name === 'Me' ? '' : name.trim().slice(0, 70),
+    intro: intro.trim().slice(0, 200),
+  });
+  const entries = history.filter((r) => r.status === 'attended' && r.note && r.attendedOn);
+  if (!entries.length) throw Error('No entries');
+  for (const { item, note, attendedOn } of entries) {
+    await row(
+      l(item.title, item.titleAr || item.title),
+      [attendedOn, item.publisher, l(item.place, item.placeAr || item.place)].filter(Boolean).join(' · '),
+      note,
+    );
+  }
+  const data = await doc.save();
+  save(new Blob([new Uint8Array(data)], { type: 'application/pdf' }), 'Murshid-CV-' + dayKey() + '.pdf');
+}
+
+export async function pdf(plan: Schedule, work: Work[], place: string, ar: boolean, staff: boolean) {
+  const { doc, l, row } = await documentRows(ar);
   if (!staff) {
     await row(l('Your plan', 'خطتك'), place);
     for (const b of plan.blocks)

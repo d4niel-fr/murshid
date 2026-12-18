@@ -1,4 +1,14 @@
 /** Shared deterministic scheduler. All civil dates and minutes are Gulf Standard Time. */
+import {
+  updateDiscovery,
+  staffEvents,
+  studentEvents,
+  type Discovery,
+  type DiscoveryCommand,
+  type Posting,
+  type Profile,
+} from './opportunities';
+export * from './opportunities';
 export type Seat = 'student' | 'teacher' | 'admin';
 export type Actor = { role: Seat; id: string; name: string };
 export type Person = { id: string; name: string };
@@ -26,6 +36,7 @@ export type Settings = {
 };
 export type Signal = 'okay' | 'busy' | 'support' | 'off';
 export type Journal = {
+  discovery?: Discovery;
   prefs: Settings;
   holds: Hold[];
   personal: Work[];
@@ -36,6 +47,7 @@ export type Journal = {
   progress: Record<string, number>;
 };
 export type Compass = {
+  postings?: Posting[];
   journals: Record<string, Journal>;
   rooms: Room[];
   reviews: { student: string; date: string; admin: string }[];
@@ -182,7 +194,7 @@ function progress(c: Campus, p: Person, now: Moment) {
     risk: plan.conflicts.filter((x) => school.includes(x.task)).length,
   };
 }
-export function projection(c: Campus, a: Actor, now: Moment) {
+export function projection(c: Campus, a: Actor, now: Moment, profile?: Profile) {
   const student = a.role === 'student',
     admin = a.role === 'admin';
   const courses = c.courses.filter((k) => admin || (student ? k.members.includes(a.id) : k.teacher === a.id));
@@ -201,6 +213,8 @@ export function projection(c: Campus, a: Actor, now: Moment) {
       role: 'student' as const,
       actor: a,
       journal,
+      profile,
+      events: studentEvents(c, a),
       jobs: tasks(c, a.id),
       score,
       race,
@@ -213,6 +227,7 @@ export function projection(c: Campus, a: Actor, now: Moment) {
     actor: a,
     now,
     courses,
+    events: staffEvents(c, a),
     teachers: c.teachers.filter((t) => admin || t.id === a.id),
     rooms: c.rooms
       .filter((r) => roomIds.has(r.course))
@@ -230,6 +245,7 @@ export type View = ReturnType<typeof projection>;
 export type Staff = Extract<View, { role: 'admin' | 'teacher' }>;
 export type Student = Extract<View, { role: 'student' }>;
 export type Action =
+  | { kind: 'discover'; command: DiscoveryCommand }
   | { kind: 'settings'; prefs: Settings }
   | { kind: 'status'; signal: Signal }
   | { kind: 'hold'; value: Omit<Hold, 'id'> }
@@ -239,6 +255,7 @@ export type Action =
   | { kind: 'room'; course: string; name: string; members: string[] }
   | { kind: 'assign'; course: string; teacher: string };
 export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: string) {
+  if (cmd.kind === 'discover') return updateDiscovery(c, a, cmd.command, now, uid, newJournal);
   if (a.role === 'admin') {
     if (cmd.kind === 'assign') {
       const k = c.courses.find((k) => k.id === cmd.course);

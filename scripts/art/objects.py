@@ -73,7 +73,88 @@ def badge(x,y,z,col='leaf'):
     ball(col,(x,y,z),(.34,.068,.34))
     box('cream',(x-.09,y-.09,z-.035),(.22,.067,.083),.031,(0,.78,0))
     box('cream',(x+.073,y-.09,z+.03),(.38,.068,.083),.03,(0,-.83,0))
+def cylinder(c,pos,r,depth,rot=(0,0,0),edge=.04):
+    b.ops.mesh.primitive_cylinder_add(vertices=64,radius=r,depth=depth,location=pos,rotation=rot)
+    o=finish(c)
+    mod=o.modifiers.new('Rounded rim','BEVEL')
+    mod.width=edge
+    mod.segments=5
+    o.modifiers.new('Clay','WEIGHTED_NORMAL')
+    return o
+def sparkle(x,y,z,s,col='lime'):
+    pieces=[]
+    for i in [0,1]:
+        p=ball(col,(x,y,z),(.25*s,.28*s,s))
+        p.rotation_euler.y=i*pi/2
+        pieces.append(p)
+    return pieces
 def build(name):
+    if name=='scope':
+        # Pivot the tube as a unit, leaving the tripod planted on the ground.
+        for az in [-pi/2-.5,pi/6-.5,5*pi/6-.5]:
+            direction=Vector((.63*cos(az),.63*sin(az),-.87)).normalized()
+            leg=cylinder('ocean',tuple(Vector((0,0,.06))+direction*.86),.117,1.72)
+            leg.rotation_euler=direction.to_track_quat('Z','Y').to_euler()
+            shoe=cylinder('ink',tuple(Vector((0,0,.06))+direction*1.65),.14,.29)
+            shoe.rotation_euler=leg.rotation_euler
+        ball('ink',(0,0,.07),(.36,.36,.38))
+        cylinder('mango',(0,-.33,.09),.17,.21,(pi/2,0,0))
+        b.ops.object.empty_add(type='PLAIN_AXES',location=(0,0,.48))
+        tube=b.context.object
+        tube.parent=root
+        for col,x,r,w in [('ink',-1.44,.24,.35),('ocean',-1.61,.285,.14),('sun',-.78,.36,1.0),('mango',-.36,.42,.21),('paper',.37,.48,1.42),('mango',.08,.51,.16),('ocean',1.12,.60,.39),('sky',1.345,.59,.15),('ink',1.448,.48,.10)]:
+            obj=cylinder(col,(x,0,0),r,w,(0,pi/2,0))
+            obj.parent=tube
+        for col,xyz,r in [('ocean',(1.49,0,0),(.10,.40,.40)),('cream',(1.58,-.12,.18),(.03,.07,.11)),('sky',(1.58,-.18,-.04),(.025,.04,.04))]:
+            lens=ball(col,xyz,r)
+            lens.parent=tube
+        glints=sparkle(-1.31,0,1.08,.27,'mango')+sparkle(-.82,0,1.49,.18,'sun')
+        def look(a):
+            tube.rotation_euler.y=-.36-.21*sin(a)
+            tube.rotation_euler.z=-.38+.18*cos(a)
+            for i,o in enumerate(glints):
+                o.delta_scale=(.82+.38*cos(a*2+3*(i//2)),)*3
+            root.location.z=0
+            root.rotation_euler.z=.04*sin(a)
+        return look
+    if name=='cup':
+        cylinder('ink',(0,0,-1.31),.92,.3,edge=.10)
+        cylinder('ocean',(0,0,-1.12),.77,.25,edge=.08)
+        box('paper',(0,-.74,-1.14),(.65,.10,.24),.04)
+        cylinder('mango',(0,0,-.74),.25,.58)
+        cylinder('sun',(0,0,-.94),.48,.17,edge=.07)
+        ball('sun',(0,0,.28),(.97,.97,.92))
+        cylinder('sun',(0,0,.69),.97,.84,edge=.09)
+        hoop('mango',(0,0,1.1),.96,.10,(0,0,0))
+        cylinder('mango',(0,0,1.11),.89,.036,edge=.016)
+        cylinder('carrot',(0,0,1.132),.74,.016,edge=.006)
+        for side in [-1,1]:
+            hoop('mango',(side*.995,0,.55),.51,.116)
+        ball('ocean',(0,-.966,.43),(.41,.092,.41))
+        for i in range(5):
+            a=2*pi*i/5
+            s=box('paper',(.088*sin(a),-1.061,.43+.088*cos(a)),(.135,.08,.417),.055,(0,a,0))
+        twinkles=sparkle(-1.35,0,-.48,.21,'sky')+sparkle(1.39,0,1.45,.19,'sun')
+        def award(a):
+            root.rotation_euler.z=.22+.24*sin(a)
+            root.rotation_euler.y=.10*cos(a)
+            for i,o in enumerate(twinkles):
+                o.delta_scale=(.77+.48*cos(a*2+i//2*pi),)*3
+        return award
+    if name=='basketball':
+        radius=1.25
+        ball('mango',(0,0,0),(radius,)*3)
+        for ang in [0,pi/2]:
+            hoop('ink',(0,0,0),radius-.019,.046,(ang,0,0))
+        for sign in [-1,1]:
+            x=sign*.84
+            hoop('ink',(x,0,0),(radius**2-x**2)**.5-.018,.045,(0,pi/2,0))
+        def bounce(a):
+            root.rotation_euler.x=.6+2*a
+            root.rotation_euler.y=.4+.35*cos(a)
+            root.location.z=-.18+.46*abs(sin(a))
+            root.scale.z=1-.09*max(0,1-7*abs(sin(a)))
+        return bounce
     if name=='bag':
         hoop('ocean',(0,.08,1.21),.32,.094)
         for s in [-1,1]:

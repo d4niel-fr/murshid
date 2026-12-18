@@ -188,6 +188,7 @@ export function buildApi(opts: CreateAppOptions = {}) {
       for(const r of schools.roster.filter(r=>r.appId===id)){
         const state=schools.compass[r.orgId]; if(!state)continue;
         delete state.journals[r.id];
+        for(const post of state.postings??[])post.entries=post.entries.filter(student=>student!==r.id);
         state.reviews=state.reviews.filter(x=>x.student!==r.id);
         for(const room of state.rooms)room.members=room.members.filter(m=>m!==r.id);
       }

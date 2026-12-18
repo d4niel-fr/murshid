@@ -13,7 +13,7 @@ import { PRICES } from "@/lib/site";
 const pic = (n) => "/classroom/" + n + ".webp";
 export function Motion({ name }) {
   const ref = useRef();
-  const fresh = ["bag","bell","pin","notes","print"].includes(name);
+  const fresh = ["bag","bell","pin","notes","print","scope","cup","basketball"].includes(name);
   useEffect(() => {
     const el = ref.current,
       media = matchMedia("(prefers-reduced-motion: reduce)");

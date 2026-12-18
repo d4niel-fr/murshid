@@ -28,6 +28,13 @@ export function PrivacyView() {
       'تُحفظ ارتباطاتك وتفضيلاتك ومهامك الشخصية في حسابك لتنظيم وقتك. لا تظهر هذه التفاصيل للمعلمين أو المشرف. يرى المسؤولون أعداد المهام المدرسية المنجزة، ويسند المشرف الصفوف ويسجل المتابعة.',
     ],
     [
+      'explore',
+      'Opportunities and registration',
+      'الفرص والتسجيل',
+      'Your goals, saved events, outside application notes and CV entries stay in your student workspace. Public listings are checked without sending your profile to organizers. Confirming a school signup puts your name on the list for the supervisor and, for class events, the assigned teacher. You can withdraw before it starts. The demo list is local to this browser. Outside links open the organizer’s website, where their privacy terms apply. Murshid does not submit those forms or collect passwords for them.',
+      'تبقى أهدافك وفرصك المحفوظة وملاحظاتك عن الطلبات الخارجية وسيرتك في مساحة الطالب. نتحقق من الفرص العامة دون إرسال ملفك للمنظمين. عند تأكيد تسجيل مدرسي يظهر اسمك للمشرف ولمعلم الصف المعني في فعاليات الصف. يمكنك الانسحاب قبل البداية. قائمة التجربة محلية في المتصفح. تطبّق سياسة المنظّم على الروابط الخارجية. لا يرسل مرشد النماذج الخارجية ولا يجمع كلمات مرور لها.',
+    ],
+    [
       'choices',
       'Sharing is a choice',
       'المشاركة اختيارية',

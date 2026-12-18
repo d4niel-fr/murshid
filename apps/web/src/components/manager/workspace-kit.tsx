@@ -63,6 +63,7 @@ export async function request(role?: Seat, cmd?: Request): Promise<ResponseView>
 }
 export type L = (en: string, ar: string) => string;
 export type Tools = {
+  feed: import('./discovery').FeedView;
   l: L;
   ar: boolean;
   demo: boolean;

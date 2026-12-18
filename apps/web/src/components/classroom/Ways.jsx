@@ -66,14 +66,14 @@ const stories = [
     'انقل التدريب',
   ],
   [
-    'pin',
+    'scope',
     'student',
-    'Know where to pick up.',
-    'Keep your preferred study spot and the original Teams link beside the task. When it’s time to start, there’s no hunt through messages.',
-    'Put them together',
-    'كل شيء بجوار المهمة.',
-    'اجمع مكان الدراسة ورابط المادة بجانب المهمة لتبدأ دون البحث في الرسائل.',
-    'اجمع التفاصيل',
+    '“I want to speak up more.”',
+    'Murshid looks for ways to practise, from a school debate to Model UN. Save a match and it’ll remind you before applications close. After you take part, keep the experience for your CV.',
+    'Find a match',
+    '«أريد أن أتحدّث بثقة أكبر.»',
+    'يبحث مرشد عن فرص للتدرّب، من مناظرة المدرسة إلى نموذج الأمم المتحدة. احفظ فرصة ليذكّرك بموعد التقديم، ثم وثّق مشاركتك في سيرتك الذاتية.',
+    'ابحث عن فرصة',
   ],
   [
     'notes',
@@ -131,6 +131,10 @@ function Play({ i, active, role }) {
       [l('Homework', 'واجب') + ' · 16:00', l('Practice', 'تدريب') + ' · 17:00'],
       [l('Practice', 'تدريب') + ' · 16:00', l('Homework', 'واجب') + ' · 17:00'],
     ],
+    6: [
+      [l('My goal', 'هدفي'), l('Public speaking', 'الخطابة')],
+      [l('Model UN', 'نموذج الأمم المتحدة'), l('Speak as a delegate', 'تحدّث كمندوب')],
+    ],
     8: [
       [l('Deadlines', 'المواعيد'), l('Sessions', 'الجلسات')],
       [l('Calendar file', 'ملف تقويم'), 'Murshid.ics'],
@@ -143,7 +147,7 @@ function Play({ i, active, role }) {
     l('A better fit', 'وقت أنسب'),
     l('Reviewed', 'تمت المراجعة'),
     l('No clash', 'دون تعارض'),
-    l('All in one place', 'كل شيء معًا'),
+    l('A match for your goal', 'فرصة لهدفك'),
     l('Team selected', 'اختيار الفريق'),
     l('Ready to import', 'جاهز للاستيراد'),
   ][i];
@@ -186,6 +190,11 @@ function Play({ i, active, role }) {
           </>
         )}
       </span>
+      {i === 6 && active && (
+        <a className="wayGo" href="/demo/student?tab=explore">
+          {l('Explore opportunities', 'استكشف الفرص')} <ArrowRight size={17} />
+        </a>
+      )}
       {i === 0 || i === 9 ? (
         <a className="wayGo" href={'/demo?view=self&role=' + role}>
           {i === 0 ? l('Try it yourself', 'جرّب بنفسك') : l('Open my plan', 'افتح الخطة')}

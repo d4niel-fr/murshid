@@ -11,6 +11,7 @@ import {
   Users,
   LayoutGrid,
   LogOut,
+  Telescope,
   X,
 } from 'lucide-react';
 import type { Seat, View } from '@murshid/core/compass';
@@ -22,7 +23,11 @@ import { Sandbox } from './Sandbox';
 import { StudentBoard } from './StudentBoard';
 import { StaffBoard } from './StaffBoard';
 import ManagerChat from './ManagerChat';
+import { useDiscovery } from './discovery';
+import { StudentSheets } from './ExploreDetails';
+import { SchoolEvents } from './SchoolEvents';
 import './workspace.css';
+import './explore.css';
 
 export default function Workspace({ role }: { role?: Seat }) {
   const { tx: l, locale, setPrefs } = useApp();
@@ -52,6 +57,10 @@ export default function Workspace({ role }: { role?: Seat }) {
   };
   const go = (name: string) => {
     select(name);
+    const url = new URL(location.href);
+    if (name === 'explore') url.searchParams.set('tab', 'explore');
+    else url.searchParams.delete('tab');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
     window.scrollTo({ top: 0 });
   };
   const send = useCallback(
@@ -102,6 +111,7 @@ export default function Workspace({ role }: { role?: Seat }) {
     }
     const params = new URLSearchParams(location.search);
     if (params.has('tour')) step(0);
+    else if (params.get('tab') === 'explore') select('explore');
     if (role === 'admin' && params.has('setup')) show('course');
     load();
     const tick = () => {
@@ -151,6 +161,7 @@ export default function Workspace({ role }: { role?: Seat }) {
   const v = data?.view,
     student = v?.role === 'student',
     admin = v?.role === 'admin';
+  const feed = useDiscovery(v?.role === 'student' ? v : undefined);
   const steps = [
     [
       'main',
@@ -204,6 +215,18 @@ export default function Workspace({ role }: { role?: Seat }) {
             ),
     ],
     [
+      'explore',
+      student
+        ? l(
+            'Open Explore for school events and competitions that fit your goals. I’ll flag clashes and remind you about saved deadlines.',
+            'استكشف فعاليات المدرسة والمسابقات المناسبة لأهدافك. أنبّهك للتعارض وأذكّرك بمواعيد الفرص المحفوظة.',
+          )
+        : l(
+            'Share a competition in Explore. Collect school signups here or send students to the organizer.',
+            'شارك مسابقة في استكشف. استقبل التسجيلات هنا أو وجّه الطلاب إلى المنظّم.',
+          ),
+    ],
+    [
       'switch',
       demo
         ? l(
@@ -255,20 +278,32 @@ export default function Workspace({ role }: { role?: Seat }) {
     talk(true);
     step(-1);
   };
-  const nav = student ? ['home', 'week', 'work', 'settings'] : ['home', 'people', 'tools'];
-  const icons = student ? [Home, CalendarDays, ListChecks, Settings2] : [LayoutGrid, Users, Settings2];
+  const nav = student
+    ? ['home', 'week', 'work', 'explore', 'settings']
+    : ['home', 'people', 'tools', 'explore'];
+  const icons = student
+    ? [Home, CalendarDays, ListChecks, Telescope, Settings2]
+    : [LayoutGrid, Users, Settings2, Telescope];
   const labels = student
-    ? [l('Today', 'اليوم'), l('Week', 'الأسبوع'), l('Work', 'المهام'), l('My rhythm', 'إعداداتي')]
+    ? [
+        l('Today', 'اليوم'),
+        l('Week', 'الأسبوع'),
+        l('Work', 'المهام'),
+        l('Explore', 'استكشف'),
+        l('My rhythm', 'إعداداتي'),
+      ]
     : [
         l('Overview', 'نظرة عامة'),
         l('Students', 'الطلاب'),
         admin ? l('Classes', 'الصفوف') : l('Rooms', 'الغرف'),
+        l('Explore', 'استكشف'),
       ];
   const text = student ? l('Student', 'طالب') : admin ? l('Supervisor', 'مشرف') : l('Teacher', 'معلم');
   const props = {
     l,
     ar,
     view: v,
+    feed,
     send,
     demo,
     connection: data?.connection,
@@ -302,6 +337,7 @@ export default function Workspace({ role }: { role?: Seat }) {
                 return (
                   <button
                     key={t}
+                    data-point={t === 'explore' ? 'explore' : undefined}
                     aria-pressed={tab === t}
                     onClick={() => {
                       go(t);
@@ -359,7 +395,16 @@ export default function Workspace({ role }: { role?: Seat }) {
                   : l('SCHOOL ACCOUNT', 'حساب المدرسة')}
               </small>
             </div>
-            {v.role === 'student' ? <StudentBoard v={v} /> : <StaffBoard v={v} />}
+            {v.role === 'student' ? (
+              <>
+                <StudentBoard v={v} />
+                <StudentSheets v={v} />
+              </>
+            ) : tab === 'explore' ? (
+              <SchoolEvents v={v} />
+            ) : (
+              <StaffBoard v={v} />
+            )}
           </main>
         </div>
         {chat && <ManagerChat key={v.actor.id} hide={() => talk(false)} />}

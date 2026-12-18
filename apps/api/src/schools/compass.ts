@@ -9,6 +9,7 @@ import type { SchoolStore } from './store';
 import { graphFromEnv, GraphConnector } from './microsoft-graph';
 import type { DemoStore } from '../v1/store';
 import type { Org } from './catalog';
+import { discoveryAction, registerPublicEvents } from './discovery';
 
 const id = z.string().min(1).max(300);
 const name = z.string().trim().min(1).max(100);
@@ -16,6 +17,7 @@ const time = z.number().int().min(0).max(1439);
 const minutes = z.number().int().min(5).max(600);
 const date = z.iso.date();
 const action = z.discriminatedUnion('kind', [
+  discoveryAction,
   z.strictObject({
     kind: z.literal('settings'),
     prefs: z.strictObject({
@@ -56,6 +58,7 @@ export function registerCompass(
   store: DemoStore,
   env: Record<string, string | undefined>,
 ) {
+  registerPublicEvents(api);
   const config = graphFromEnv(env);
   const graph = config ? new GraphConnector(config) : null;
   async function pull(org: Org, now: Date) {
@@ -169,6 +172,7 @@ export function registerCompass(
           at: now.toISOString(),
         });
       }
+      state.postings = campus.postings;
       state.rooms = campus.rooms;
       state.reviews = campus.reviews;
     }
@@ -181,7 +185,22 @@ export function registerCompass(
             consent: graph && !org.microsoft?.connected ? graph.consentUrl(org.id) : null,
           }
         : undefined;
-    return c.json({ view: projection(campus, actor, gst(now)), connection });
+    // Existing interests are an optional starting point only for their owner.
+    const own =
+      actor.role === 'student' && me.studentId && store.has(me.studentId)
+        ? store.view(me.studentId, now)
+        : null;
+    const student = own?.record.real ? own.profile : undefined;
+    const profile =
+      actor.role === 'student'
+        ? {
+            age: student?.age,
+            grade: school.roster.find((r) => r.id === actor.id)?.grade ?? student?.grade,
+            interests: student?.interests ?? [],
+            goals: student?.goals.map((g) => g.title) ?? [],
+          }
+        : undefined;
+    return c.json({ view: projection(campus, actor, gst(now), profile), connection });
   }
   const route = { tag: 'manager', auth: 'custom' as const, durable: 'tx' as const };
   api.route({ ...route, method: 'get', path: '/workspace', summary: 'My role-scoped workspace' }, (c) =>

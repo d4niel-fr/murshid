@@ -185,3 +185,132 @@ describe('role and data boundaries', () => {
     expect((await req('studenteast')).status).toBe(503);
   });
 });
+
+describe('school event access with signed identities', () => {
+  const value = {
+    course: 'classeast',
+    title: 'School cup',
+    details: 'Team competition',
+    place: 'Gym',
+    topic: 'basketball',
+    date: '2026-12-20',
+    deadline: '2026-12-19',
+    start: 990,
+    end: 1100,
+    seats: 1,
+    url: '',
+  };
+  const cmd = (command: unknown) => ({ kind: 'discover', command });
+  it('uses server membership, checks every command, persists opt-in and keeps personal records out of both staff roles', async () => {
+    const { req, restart } = await setup();
+    expect((await req('studentwest', cmd({ op: 'publish', value }))).status).toBe(403);
+    expect((await req('teacherwest', cmd({ op: 'publish', value }))).status).toBe(403);
+    expect((await req('teachereast', cmd({ op: 'publish', value: { ...value, course: null } }))).status).toBe(
+      403,
+    );
+    expect((await req('school_adminwest', cmd({ op: 'publish', value }))).status).toBe(403);
+    const created = await req('teachereast', cmd({ op: 'publish', value }));
+    expect(created.status).toBe(200);
+    const id = (await created.json()).view.events[0].id;
+    for (const role of ['teacherwest', 'studentwest', 'school_adminwest']) {
+      expect(await (await req(role)).text()).not.toContain(id);
+      expect((await req(role, cmd({ op: 'join', id, reserve: true }))).status).toBe(403);
+      expect((await req(role, cmd({ op: 'close', id, closed: true }))).status).toBe(403);
+    }
+    const prefs = cmd({ op: 'interests', value: { topics: ['mun'], goal: 'Personal ambition' } });
+    expect((await req('teachereast', prefs)).status).toBe(403);
+    expect((await req('studenteast', prefs)).status).toBe(200);
+    const item = {
+      id: 'public-123',
+      source: 'guide',
+      route: 'organizer',
+      topic: 'mun',
+      title: 'Private choice',
+      details: 'Outside',
+      place: 'Dubai',
+      url: 'https://hmundubai.org/',
+    };
+    expect((await req('studenteast', cmd({ op: 'track', status: 'applied', item }))).status).toBe(200);
+    expect(
+      (
+        await req(
+          'studenteast',
+          cmd({ op: 'experience', id: item.id, attendedOn: '2026-12-17', note: 'A private note' }),
+        )
+      ).status,
+    ).toBe(200);
+    const view = (await (await req('studenteast')).json()).view;
+    expect(view.events[0].entries).toBeUndefined();
+    expect(view.events[0].seatsLeft).toBe(1);
+    expect((await req('studenteast', cmd({ op: 'join', id, reserve: true, student: 'forged' }))).status).toBe(
+      400,
+    );
+    const results = await Promise.all(
+      [true, false].map((reserve) => req('studenteast', cmd({ op: 'join', id, reserve }))),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([200, 403]);
+    await restart();
+    for (const role of ['teachereast', 'school_admineast']) {
+      const r = await req(role);
+      expect(r.headers.get('cache-control')).toContain('no-store');
+      const body = await r.json();
+      expect(body.view.events[0].entries).toEqual([view.actor.id]);
+      expect(JSON.stringify(body)).not.toMatch(
+        /Personal ambition|Private choice|private note|hmundubai|interests|journal|profile|holdId/,
+      );
+    }
+    const reloaded = (await (await req('studenteast')).json()).view;
+    expect(reloaded.events[0].joined).toBe(true);
+    expect(reloaded.journal.discovery.history.map((r: { status: string }) => r.status)).toEqual([
+      'joined',
+      'attended',
+    ]);
+    expect((await req('studenteast', cmd({ op: 'close', id, closed: true }))).status).toBe(403);
+    expect((await req('school_admineast', cmd({ op: 'close', id, closed: true }))).status).toBe(200);
+    expect((await req('studenteast', cmd({ op: 'withdraw', id }))).status).toBe(200);
+    expect((await (await req('teachereast')).json()).view.events[0].entries).toEqual([]);
+    expect((await req('studenteast', cmd({ op: 'join', id, reserve: false }))).status).toBe(403);
+  });
+  it('validates capacity, date order, external links, invalid payloads, and distinguishes external registration from school attendance', async () => {
+    const { req } = await setup();
+    for (const bad of [
+      { url: 'data:text/plain,abc' },
+      { url: 'https://localhost/' },
+      { seats: 0 },
+      { start: 1800 },
+      { date: '2026-02-31' },
+      { details: '   ' },
+      { entries: ['test'] },
+    ]) {
+      expect((await req('teachereast', cmd({ op: 'publish', value: { ...value, ...bad } }))).status).toBe(
+        400,
+      );
+    }
+    for (const bad of [{ url: 'https://www.hmundubai.org/' }, { deadline: '2026-12-21' }, { end: 970 }]) {
+      expect((await req('teachereast', cmd({ op: 'publish', value: { ...value, ...bad } }))).status).toBe(
+        403,
+      );
+    }
+    const listing = await req(
+      'school_admineast',
+      cmd({
+        op: 'publish',
+        value: { ...value, course: null, seats: null, url: 'https://www.hmundubai.org/' },
+      }),
+    );
+    const id = (await listing.json()).view.events[0].id;
+    expect((await req('studenteast', cmd({ op: 'join', id, reserve: false }))).status).toBe(403);
+    const item = (await (await req('studenteast')).json()).view.events[0];
+    delete item.seatsLeft;
+    delete item.joined;
+    delete item.closed;
+    const res = await req(
+      'studenteast',
+      cmd({ op: 'track', status: 'saved', item: { ...item, title: 'tampered' } }),
+    );
+    expect(res.status).toBe(200);
+    expect((await res.json()).view.journal.discovery.history[0].item.title).toBe(value.title);
+    expect(await (await req('teachereast')).text()).not.toContain(id);
+    expect((await (await req('school_admineast')).json()).view.events[0].entries).toEqual([]);
+  });
+});

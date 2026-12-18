@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, X } from 'lucide-react';
-import { arrange, clock, plusDay, type Student } from '@murshid/core/compass';
+import { arrange, clock, plusDay, inferTopics, type Student } from '@murshid/core/compass';
 import { readEvent } from './events';
 import { Art, useDesk, stamp } from './workspace-kit';
 import { output } from './StudentBoard';
-type Line = { text: string; mine?: boolean; undo?: string };
+import { dueText, skill, titleOf } from './discovery';
+type Line = { text: string; mine?: boolean; undo?: string; pick?: string };
 function next(v: Student, ar: boolean) {
   const { blocks } = arrange(v.journal, v.jobs, v.now);
   return blocks.map(
@@ -12,7 +13,7 @@ function next(v: Student, ar: boolean) {
   );
 }
 export default function ManagerChat({ hide }: { hide: () => void }) {
-  const { view: v, l, ar, send, open, go } = useDesk();
+  const { view: v, l, ar, send, open, go, feed } = useDesk();
   const [msg, type] = useState(''),
     [lines, add] = useState<Line[]>([]),
     [remote, allow] = useState(false),
@@ -25,7 +26,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
     ? l('Dinner ', 'عشاء ') + first.date + ' ' + clock(first.at) + '–' + clock(Math.min(first.at + 60, 1439))
     : l('Dinner tomorrow from 4 to 6 pm', 'عشاء غدا من 4 إلى 6 مساء');
   const suggestions = student
-    ? [example, prompt, l('Save my PDF', 'احفظ PDF')]
+    ? [example, prompt, l('Find opportunities', 'اكتشف الفرص'), l('Save my PDF', 'احفظ PDF')]
     : [l('Who needs support?', 'من يحتاج للدعم؟'), l('Compare deadlines', 'قارن المواعيد')];
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
@@ -39,8 +40,68 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
     wait(true);
     add((old) => [...old, { text, mine: true }]);
     try {
+      const find =
+        /\b(?:opportunit(?:y|ies)|competitions?|tournaments?|hackathons?|mun|model un|tryouts?)\b|فرص|مسابق|بطول|هاكاثون|نموذج الأمم/i.test(
+          text,
+        );
+      const interests = inferTopics(text);
+      const asking =
+        /\b(?:find|look for|show|search|recommend|join|sign me up|register|apply|suggest|any|build my cv)\b|ابحث|اعرض|أرني|سجّل|سجلني|اقترح|ترشيح/i.test(
+          text,
+        );
+      if (
+        v.role !== 'student' &&
+        (find || (/event|فعالية/i.test(text) && /create|publish|أضف|انشر/i.test(text)))
+      ) {
+        add((old) => [
+          ...old,
+          {
+            text: l(
+              'Choose an audience and entry method in Explore. Only confirmed school signups appear on your list.',
+              'اختر الفئة وطريقة التسجيل في «استكشف». تظهر فقط تسجيلات المدرسة المؤكدة.',
+            ),
+            pick: 'explore',
+          },
+        ]);
+        return;
+      }
       if (v.role === 'student') {
         const event = readEvent(text, v.now);
+        if (
+          (find && !event?.exact) ||
+          (asking && (find || interests.length || /cv|سيرتي/i.test(text))) ||
+          /^(basketball|كرة السلة)$/i.test(text.trim())
+        ) {
+          const match = feed.ranked.find(
+            (m) => (!interests.length || interests.includes(m.item.topic)) && !m.conflict,
+          );
+          const line = match
+            ? {
+                text:
+                  titleOf(match.item, l) +
+                  ' · ' +
+                  dueText(match.item, l, ar, v.now) +
+                  '\n' +
+                  skill(match.item.topic, l) +
+                  '\n' +
+                  (match.item.route === 'roster'
+                    ? l(
+                        'Review the details before I put you on the school list.',
+                        'راجع التفاصيل قبل أن أضيفك إلى قائمة المدرسة.',
+                      )
+                    : l('You’ll finish any registration with the organizer.', 'أكمل أي تسجيل لدى المنظّم.')),
+                pick: match.item.id,
+              }
+            : {
+                text: l(
+                  'No new match right now. You can review saved events or change your interests in Explore.',
+                  'لا توجد فرصة جديدة مناسبة حاليًا. راجع المحفوظات أو عدّل اهتماماتك في «استكشف».',
+                ),
+                pick: 'explore',
+              };
+          add((old) => [...old, line]);
+          return;
+        }
         if (event) {
           if (!event.exact) {
             reply(l('Check the time before I move anything.', 'تحقق من الموعد قبل التعديل.'));
@@ -212,6 +273,17 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
         {lines.map((x, i) => (
           <div key={i} className={x.mine ? 'mine' : 'theirs'}>
             {x.text}
+            {x.pick && (
+              <button
+                onClick={() => {
+                  hide();
+                  go('explore');
+                  if (x.pick !== 'explore') open('pick:' + x.pick);
+                }}
+              >
+                {x.pick === 'explore' ? l('Open Explore', 'استكشف') : l('View opportunity', 'عرض الفرصة')}
+              </button>
+            )}
             {x.undo && v.role === 'student' && v.journal.holds.some((h) => h.id === x.undo) && (
               <button
                 onClick={async () => {
