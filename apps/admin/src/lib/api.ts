@@ -86,12 +86,6 @@ export async function api<T = any>(path: string, init: { method?: string; body?:
     setAdminPasscode(null);
     throw new ApiError('Admin passcode required: sign in again as school admin with the passcode.', 401);
   }
-  // Nobody is signed in and the API refused the demo headers (a live school, no demo data): go to sign-in
-  // instead of leaving a portal page with errors and an endless "Loading".
-  if ((res.status === 401 || res.status === 403) && !session && !token && init.as !== 'public'
-    && typeof window !== 'undefined' && !window.location.pathname.endsWith('/login')) {
-    window.location.replace(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/login`);
-  }
   if (!res.ok) throw new ApiError(body?.error ?? `HTTP ${res.status}`, res.status, body?.details, body?.code);
   return body as T;
 }

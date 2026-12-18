@@ -2,35 +2,6 @@ import { z } from 'zod';
 import type { Api } from './lib/router';
 import type { ChatEngine } from './v1/chat';
 import { ask } from './v1/study';
-import { clientIp, ipKey, trustFromEnv } from './lib/security';
-import { dubaiDate } from './lib/time';
-
-/**
- * This route needs no sign-in (the browser demo uses it), so it must not be able to spend the whole shared
- * model budget. Each address gets a few model calls per UAE day and all anonymous callers share a cap.
- */
-export class AnonymousAllowance {
-  private day = '';
-  private total = 0;
-  private perIp = new Map<string, number>();
-  constructor(
-    readonly ipLimit = 8,
-    readonly dailyLimit = 20,
-  ) {}
-  take(ip: string, now: Date) {
-    const today = dubaiDate(now);
-    if (today !== this.day) {
-      this.day = today;
-      this.total = 0;
-      this.perIp.clear();
-    }
-    const used = this.perIp.get(ip) ?? 0;
-    if (used >= this.ipLimit || this.total >= this.dailyLimit) return false;
-    this.perIp.set(ip, used + 1);
-    this.total++;
-    return true;
-  }
-}
 
 const Action = z.enum(['plan', 'pdf', 'add', 'calendar', 'setup', 'none']);
 const topics = [
@@ -84,16 +55,7 @@ const questions: Record<(typeof topics)[number], string> = {
   school: 'Ask for a short name for this school workspace.',
   teacher: 'Ask the teacher for a short display name.',
 };
-export function registerManager(
-  api: Api,
-  engine: ChatEngine,
-  env: Record<string, string | undefined> = {},
-  allowance = new AnonymousAllowance(
-    Number(env.MANAGER_IP_DAILY_LIMIT) || 8,
-    Number(env.MANAGER_DAILY_LIMIT) || 20,
-  ),
-) {
-  const trust = trustFromEnv(env);
+export function registerManager(api: Api, engine: ChatEngine) {
   api.route(
     {
       method: 'post',
@@ -108,8 +70,6 @@ export function registerManager(
       const language = q.language === 'ar' ? 'Arabic' : 'English';
       const rules = () => c.json({ source: 'rules', reason: engine.provider ? 'unavailable' : 'unconfigured' });
       if (!engine.provider) return rules();
-      if (!allowance.take(ipKey(clientIp(c, trust)), c.get('deps').now()))
-        return c.json({ source: 'rules', reason: 'limit' });
       if (q.topic) {
         const answer = await ask(
           engine,

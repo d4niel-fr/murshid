@@ -144,12 +144,10 @@ function progress(c: Campus, p: Person, now: Moment) {
   const j = c.journals[p.id] ?? newJournal();
   const jobs = tasks(c, p.id),
     school = jobs.filter((t) => !j.personal.some((x) => x.id === t.id));
-  // School completion is always visible to staff; which tasks were finished adds no private detail.
-  const finished = school.filter((t) => j.finishes.some((f) => f.id === t.id)).map((t) => t.id);
+  const done = school.filter((t) => j.finishes.some((f) => f.id === t.id)).length;
   const base = {
     ...p,
-    done: finished.length,
-    finished,
+    done,
     total: school.length,
     review: c.reviews.find((r) => r.student === p.id)?.date,
     signal: j.signalDate === now.day ? j.signal : ('off' as Signal),
