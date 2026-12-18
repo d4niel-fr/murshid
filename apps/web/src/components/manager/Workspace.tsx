@@ -103,13 +103,6 @@ export default function Workspace({ role }: { role?: Seat }) {
     const params = new URLSearchParams(location.search);
     if (params.has('tour')) step(0);
     if (role === 'admin' && params.has('setup')) show('course');
-    // one-shot links: a reload must not reopen the tour or the setup form
-    if (params.has('tour') || params.has('setup')) {
-      params.delete('tour');
-      params.delete('setup');
-      const rest = params.toString();
-      history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
-    }
     load();
     const tick = () => {
       if (!document.hidden) load();

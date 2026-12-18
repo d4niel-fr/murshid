@@ -43,7 +43,6 @@ export function SecurityView() {
   ].map(([id, en, ar, body, arabic]) => ({ id, title: tx(en, ar), body: <p>{tx(body, arabic)}</p> }));
   return (
     <LongForm
-      path="/security"
       eyebrow={tx('Security at Murshid', 'الأمان في مرشد')}
       lines={tx('School access,|private plans', 'وصول المدرسة|وخططك الخاصة').split('|')}
       intro={tx(

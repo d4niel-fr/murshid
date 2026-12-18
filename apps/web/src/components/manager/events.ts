@@ -47,20 +47,11 @@ export function readEvent(text: string, now: Moment): { draft: Event; exact: boo
     else if (h.length === 1 && v >= 1 && v <= 10 && !/morning|صباح/.test(s)) v += 12;
     return v * 60 + Number(min || 0);
   };
-  let start = m ? convert(m[1], m[2], m[3] || m[6]) : /lunch|غداء/.test(s) ? 780 : 1140;
+  const start = m ? convert(m[1], m[2], m[3] || m[6]) : /lunch|غداء/.test(s) ? 780 : 1140;
   const duration = clean.match(/(?:for|لمدة)\s*(\d+)\s*(hour|hr|minute|min|ساعة|دقيقة)/);
-  let end = m?.[4]
+  const end = m?.[4]
     ? convert(m[4], m[5], m[6] || m[3])
     : start + (duration ? Number(duration[1]) * (/min|دقيقة/.test(duration[2]) ? 1 : 60) : 60);
-  if (m?.[4] && m[6] && Number.isFinite(start + end) && end <= start) {
-    // "10 to 2pm" is 10:00, "11 to 1am" is 23:00: the start borrowed the end's am/pm, so try the other half
-    if (!m[3]) {
-      const flip = start >= 720 ? start - 720 : start + 720;
-      if (flip < end || start < 720) start = flip;
-    }
-    // "11pm to 1am" crosses midnight: keep the evening free until the day ends
-    if (end <= start) end = 1439;
-  }
   const valid = Number.isFinite(start + end) && start >= 0 && end > start && end < 1440;
   const label =
     text

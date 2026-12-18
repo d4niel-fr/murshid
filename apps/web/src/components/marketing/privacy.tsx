@@ -51,7 +51,6 @@ export function PrivacyView() {
   ].map(([id, en, ar, body, arabic]) => ({ id, title: tx(en, ar), body: <p>{tx(body, arabic)}</p> }));
   return (
     <LongForm
-      path="/privacy"
       eyebrow={tx('Privacy and cookies', 'الخصوصية وملفات الارتباط')}
       lines={tx('Your time,|your choices', 'وقتك|وخياراتك').split('|')}
       intro={tx('What your school sees and what stays in your plan.', 'ما تراه المدرسة وما يبقى في خطتك.')}

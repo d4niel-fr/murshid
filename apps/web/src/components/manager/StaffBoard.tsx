@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Check, Plus, ArrowUpRight, Users, Copy, X } from 'lucide-react';
 import { plusDay, type Staff } from '@murshid/core/compass';
 import { Art, Sheet, form, val, Submit, useDesk, stamp } from './workspace-kit';
-import { addSample } from './sample';
 export function StaffBoard({ v }: { v: Staff }) {
   const { l, ar, send, open, close, dialog, notice, ask, tab, demo, connection, busy } = useDesk();
   const [course, setCourse] = useState(''),
@@ -357,8 +356,6 @@ export function StaffBoard({ v }: { v: Staff }) {
       {work.length ? (
         work.map((w) => {
           const audience = group.filter((p) => !w.recipients || w.recipients.includes(p.id));
-          const finished = audience.filter((p) => p.finished.includes(w.id)).length;
-          const planned = audience.filter((p) => p.planned.includes(w.id)).length;
           return (
             <div className="line" key={w.id}>
               <div>
@@ -368,12 +365,8 @@ export function StaffBoard({ v }: { v: Staff }) {
                 </p>
               </div>
               <span>
-                {finished > 0 && (
-                  <>
-                    {finished} {l('done', 'منجز')} ·{' '}
-                  </>
-                )}
-                {planned} / {audience.length - finished} {l('scheduled', 'مجدول')}
+                {audience.filter((p) => p.planned.includes(w.id)).length} / {audience.length}{' '}
+                {l('scheduled', 'مجدول')}
               </span>
             </div>
           );
@@ -436,27 +429,18 @@ export function StaffBoard({ v }: { v: Staff }) {
                         'يمكن للطلاب مشاركة التقديرات من الإعدادات وتبقى جداولهم خاصة.',
                       )}
           </p>
-          {!k && demo && (
-            <div className="row">
-              {admin ? (
-                <button className="primary" onClick={() => open('course')}>
-                  <Plus />
-                  {l('Set up a class', 'أنشئ صفًا')}
-                </button>
-              ) : (
-                <a className="action" href="/demo/admin?setup=1">
-                  {l('Set up in admin demo →', 'إعداد في تجربة الإدارة ←')}
-                </a>
-              )}
-              <button
-                onClick={() =>
-                  send((c) => addSample(c, v.now.day), l('Sample class added', 'تمت إضافة صف تجريبي'))
-                }
-              >
-                {l('Add a sample class', 'أضف صفًا تجريبيًا')}
+          {!k &&
+            demo &&
+            (admin ? (
+              <button className="primary" onClick={() => open('course')}>
+                <Plus />
+                {l('Set up a class', 'أنشئ صفًا')}
               </button>
-            </div>
-          )}
+            ) : (
+              <a className="action" href="/demo/admin?setup=1">
+                {l('Set up in admin demo →', 'إعداد في تجربة الإدارة ←')}
+              </a>
+            ))}
         </div>
         <Art name={admin ? 'bag' : 'dates'} />
       </section>

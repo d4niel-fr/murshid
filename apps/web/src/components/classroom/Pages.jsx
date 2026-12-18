@@ -479,7 +479,8 @@ export function End() {
         <a href="/sign-in?next=/workspace">{l("Sign in", "تسجيل الدخول")}</a>
       </div>
       <div className="moreLinks">
-        <a href="/#how">{l("How it works", "كيف يعمل")}</a>
+        <a href="/features">{l("Schoolwork", "المهام المدرسية")}</a>
+        <a href="/how-it-works">{l("How it works", "كيف يعمل")}</a>
         <a href="/security">{l("Safety and security", "الأمان")}</a>
         <a href="/privacy">{l("Privacy", "الخصوصية")}</a>
         <a href="/judges">{l("For judges", "لجنة التحكيم")}</a>

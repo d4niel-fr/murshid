@@ -19,7 +19,7 @@ import { getSession } from '@/lib/auth';
 import { pretty } from './plan';
 export const key = 'murshid:private-sandbox:v3';
 export type Draft = Omit<Hold, 'id'>;
-export type Box = Campus & { selected?: Partial<Record<Seat, string>> };
+type Box = Campus & { selected?: Partial<Record<Seat, string>> };
 export function read(): Box {
   const s = localStorage.getItem(key);
   return s ? JSON.parse(s) : blankCampus();
