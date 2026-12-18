@@ -69,7 +69,7 @@ const CODE_ROUTES = /^\/(student\/classes\/join|account\/link-child|account\/set
 const MACHINE_ROUTES = /^\/(billing\/stripe-webhook|cron\/[\w-]+|health\/ingest\/[\w-]+)$/;
 /** heavier writes: uploads, roster imports, new schools, Microsoft sync (calls Microsoft for every class) */
 const HEAVY_ROUTES = /^\/(files|school\/roster|platform\/schools|orgs\/[^/]+\/microsoft\/connect|me\/health\/import|me\/health\/[a-z]+\/(sync|connect))$/;
-const AI_ROUTES = /^\/(study\/(generate|explain)|student\/cv\/linkedin|admin\/students\/[^/]+\/linkedin)$/;
+const AI_ROUTES = /^\/(manager|study\/(generate|explain)|student\/cv\/linkedin|admin\/students\/[^/]+\/linkedin)$/;
 
 export function bucketOf(method: string, path: string): Bucket {
   const write = method !== 'GET' && method !== 'HEAD';

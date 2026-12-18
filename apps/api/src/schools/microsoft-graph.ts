@@ -5,6 +5,7 @@
  * students, and assignments with Microsoft Graph (app permissions EduRoster.Read.All, EduAssignments.ReadBasic.All,
  * User.Read.All), and fills the same records the school admin can also edit by hand.
  */
+import { gst, clock } from '@murshid/core/compass';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { realRosterStudent } from './accounts';
 import { SUBJECT_IDS, type Org, type Stream, type SubjectId } from './catalog';
@@ -71,12 +72,13 @@ export class GraphConnector {
       const j = (await res.json()) as { value: T[]; '@odata.nextLink'?: string };
       out.push(...j.value); next = j['@odata.nextLink'];
       // the token goes with every page: only ever to Microsoft Graph itself
-      if (next && !next.startsWith('https://graph.microsoft.com/')) break;
+      if (next && !next.startsWith('https://graph.microsoft.com/')) throw new Error('Unexpected Graph host');
     }
+    if(next) throw new Error('Incomplete Graph snapshot');
     return out;
   }
 
-  /** Read Teams classes, teachers, students and assignments into the school (adds and updates; removes nothing). */
+  /** Read Teams classes, teachers, students and assignments into the school (replace membership and assignment audiences from complete snapshots). */
   async sync(schools: SchoolStore, org: Org, today: string) {
     const tenant = org.microsoft?.tenantId; if (!tenant) throw new Error('the school has not approved Murshid in Microsoft yet');
     const tok = await this.token(tenant);
@@ -84,36 +86,71 @@ export class GraphConnector {
     const email = (u: U) => (u.mail || u.userPrincipalName || '').toLowerCase();
     const classes = await this.all<{ id: string; displayName: string }>(tok, 'https://graph.microsoft.com/v1.0/education/classes?$select=id,displayName');
     let teachers = 0; let students = 0; let assignments = 0;
-    for (const k of classes.slice(0, 400)) {
+    const current = new Set<string>();
+    if (classes.length>400) throw new Error('Split this school into smaller sync batches');
+    for (const k of classes) {
       const [ts, ms] = await Promise.all([
         this.all<U>(tok, `https://graph.microsoft.com/v1.0/education/classes/${k.id}/teachers?$select=id,displayName,mail,userPrincipalName`),
         this.all<U>(tok, `https://graph.microsoft.com/v1.0/education/classes/${k.id}/members?$select=id,displayName,mail,userPrincipalName`),
       ]);
-      const lead = ts[0];
-      let teacher = lead ? schools.teachers.find((t) => t.orgId === org.id && t.email.toLowerCase() === email(lead)) : undefined;
-      if (lead && !teacher) { teacher = { id: schools.nextId('tch'), orgId: org.id, name: lead.displayName, email: email(lead), subject: subjectFromName(k.displayName), portal: true }; schools.teachers.push(teacher); teachers++; }
+      for(const t of ts.filter(t=>email(t))){
+        if(!schools.teachers.some(x=>x.orgId===org.id && x.email.toLowerCase()===email(t))){
+          schools.teachers.push({id:schools.nextId('tch'),orgId:org.id,name:t.displayName,email:email(t),subject:subjectFromName(k.displayName),portal:true});teachers++;
+        }
+      }
+      const lead = ts.find(t=>email(t));
+      const teacher = lead ? schools.teachers.find((t) => t.orgId === org.id && t.email.toLowerCase() === email(lead)) : undefined;
       if (!teacher) continue;
       let st = schools.streams.find((s) => s.orgId === org.id && s.teamsClassId === k.id);
-      if (!st) { st = { id: schools.nextId('cls'), orgId: org.id, subject: subjectFromName(k.displayName), teacherId: teacher.id, name: k.displayName, setDays: [1, 3], minutes: 40, teamsClassId: k.id } as Stream; schools.streams.push(st); }
-      else { st.name = k.displayName; st.teacherId = teacher.id; }
-      const memberIds = new Set(schools.members[st.id] ?? []);
+      if (!st) { st = { id: schools.nextId('cls'), orgId: org.id, subject: subjectFromName(k.displayName), teacherId: '', name: k.displayName, setDays: [1, 3], minutes: 40, teamsClassId: k.id } as Stream; schools.streams.push(st); }
+      else { st.name = k.displayName; if(!st.supervisorAssigned) st.teacherId = ''; }
+      current.add(st.id);
+      st.graphManaged=true; st.graphInactive=false;
+      const memberIds = new Set<string>();
+      const recipients = new Map<string,string>();
       for (const m of ms.filter((x) => !ts.some((t) => t.id === x.id))) {
         const e = email(m); if (!e) continue;
         let r = schools.roster.find((x) => x.orgId === org.id && x.email?.toLowerCase() === e);
         if (!r) { r = realRosterStudent(schools, org.id, { name: m.displayName, grade: Number(/\b(\d{1,2})\b/.exec(k.displayName)?.[1]) || 10, email: e }); schools.roster.push(r); students++; }
-        memberIds.add(r.id);
+        memberIds.add(r.id); recipients.set(m.id,r.id);
       }
       schools.members[st.id] = [...memberIds];
       // published assignments come in as work in Murshid (once each)
-      const work = await this.all<{ id: string; displayName: string; dueDateTime?: string | null; status?: string; instructions?: { content?: string } }>(tok, `https://graph.microsoft.com/v1.0/education/classes/${k.id}/assignments?$select=id,displayName,dueDateTime,status,instructions`, 10).catch(() => []);
+      const work = await this.all<{ id: string; displayName: string; dueDateTime?: string | null; status?: string; webUrl?: string; assignTo?: { '@odata.type'?:string; recipients?:string[] }; instructions?: { content?: string } }>(tok, `https://graph.microsoft.com/v1.0/education/classes/${k.id}/assignments?$select=id,displayName,dueDateTime,status,instructions,assignTo,webUrl`, 50);
+      const live=new Set<string>();
       for (const a of work.filter((x) => x.status === 'assigned' && x.dueDateTime)) {
         const id = `${st.id}-teams-${a.id}`;
-        if (schools.postedById.has(id)) continue;
-        const due = a.dueDateTime!.slice(0, 10);
-        if (due < today) continue;
+        const audience = a.assignTo?.['@odata.type']?.replace(/^#/,'');
+        const assignees = audience==='microsoft.graph.educationAssignmentClassRecipient'?null:
+          audience==='microsoft.graph.educationAssignmentIndividualRecipient' ? (a.assignTo?.recipients??[]).flatMap(x=>recipients.get(x)??[]) : [];
+        if(assignees && !assignees.length)continue;
+        const instant=new Date(a.dueDateTime!);
+        if(!Number.isFinite(+instant))continue;
+        const {day:due,minute}=gst(instant);
+        const prev=schools.postedById.get(id);
+        if (due < today && !prev) continue;
+        live.add(id);
+        const teamsUrl=a.webUrl && /^https:\/\/teams\.(microsoft\.com|cloud\.microsoft)\//i.test(a.webUrl)?a.webUrl:undefined;
         const item: WorkItem = { id, streamId: st.id, subject: st.subject, teacherId: st.teacherId, title: a.displayName.slice(0, 140), instructions: (a.instructions?.content ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1000) || null,
-          setDate: today, dueDate: due, dueTime: a.dueDateTime!.slice(11, 16) || '08:00', minutes: st.minutes, source: 'teams', posted: true, createdAt: new Date().toISOString() };
+          assignees, teamsUrl, audienceChecked:true, setDate: prev?.setDate??today, dueDate: due, dueTime: clock(minute), minutes: st.minutes, source: 'teams', posted: true, createdAt: prev?.createdAt??new Date().toISOString() };
+        if(prev){Object.assign(prev,item);continue}
         schools.posted.push(item); schools.postedById.set(item.id, item); assignments++;
+      }
+      for(let i=schools.posted.length-1;i>=0;i--){
+        const old=schools.posted[i]!;
+        if(old.streamId===st.id && old.source==='teams'&&!live.has(old.id)){
+          schools.posted.splice(i,1);schools.postedById.delete(old.id);
+        }
+      }
+    }
+    // Revoke access after a complete class snapshot. Keep the class ID for a later reactivation.
+    for(const old of schools.streams.filter(k=>k.orgId===org.id&&k.graphManaged&&!current.has(k.id))){
+      schools.members[old.id]=[];
+      old.teacherId='';old.graphInactive=true;
+      old.supervisorAssigned=false;
+      for(let i=schools.posted.length-1;i>=0;i--){
+        const item=schools.posted[i]!;
+        if(item.streamId===old.id&&item.source==='teams'){schools.posted.splice(i,1);schools.postedById.delete(item.id)}
       }
     }
     return { classes: classes.length, teachers, students, assignments };

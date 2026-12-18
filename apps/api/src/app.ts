@@ -22,6 +22,8 @@ import { registerAccounts, signedIn } from './schools/accounts';
 import { SchoolStore } from './schools/store';
 import { DemoStore } from './v1/store';
 import { createChatEngine, type ChatEngine } from './v1/chat';
+import { registerCompass } from './schools/compass';
+import { registerManager } from './manager';
 import { registerStudy } from './v1/study';
 import { registerLive } from './v1/live';
 import { registerSync } from './v1/sync';
@@ -42,6 +44,7 @@ import { registerNotifications } from './notify/routes';
 import { registerIntegrations } from './admin/integrations';
 
 export interface CreateAppOptions {
+  seed?: boolean;
   repo?: Repository;
   config?: Partial<Config>;
   now?: () => Date;
@@ -109,6 +112,12 @@ export function buildApi(opts: CreateAppOptions = {}) {
   app.use('*', bodyLimit({ maxSize: 5 * 1024 * 1024, onError: (c) => c.json({ error: 'That upload is too big. Files can be up to 3 MB.', code: 'too_large', requestId: c.get('requestId') }, 413) }));
   // optional bot check on sign-up style forms (TURNSTILE_SECRET_KEY); after the rate limits, before any work
   if (env.TURNSTILE_SECRET_KEY?.trim()) app.use('*', turnstile(env.TURNSTILE_SECRET_KEY.trim(), trust));
+  // The legacy classroom writer is for the local fixture suite only. A hosted school uses Teams.
+  if (env.VERCEL || env.NODE_ENV === 'production') app.use('*', async (c,next) => {
+    if(c.req.method!=='GET' && /^\/(teacher\/classes\/[^/]+\/assignments|student\/assignments)(\/|$)/.test(c.req.path))
+      return c.json({error:'Publish and submit assignments in Microsoft Teams.'},410);
+    await next();
+  });
   app.use('*', idempotency(undefined, undefined, undefined, trust));
   app.use('*', timeout(opts.timeoutMs ?? Number(env.REQUEST_TIMEOUT_MS ?? 15_000)));
   app.use('*', async (c, next) => { c.set('deps', deps); await next(); });
@@ -158,8 +167,8 @@ export function buildApi(opts: CreateAppOptions = {}) {
   });
 
   const api = new Api(app);
-  const store = opts.store ?? new DemoStore();
-  const schools = opts.schools ?? new SchoolStore();
+  const store = opts.store ?? new DemoStore(opts.seed === false ? {} : undefined);
+  const schools = opts.schools ?? new SchoolStore(opts.seed);
   const billing = opts.billing ?? new BillingStore();
   // production sign-in: who is asking, resolved from their account (dev mode keeps the demo headers)
   if (deps.config.authMode === 'jwt') deps.whoami = (c) => signedIn(c, schools, store);
@@ -170,9 +179,19 @@ export function buildApi(opts: CreateAppOptions = {}) {
   const hub = new NotificationHub(notifyFromEnv(env), deps.now);
   const health = opts.health ?? new HealthStore();
   // example data in the demo (off under the test runner, where tests set up exactly what they check)
-  const demoExtras = opts.demoExtras ?? env.NODE_ENV !== 'test';
+  const demoExtras = opts.demoExtras ?? (opts.seed !== false && env.NODE_ENV !== 'test');
   // what else we keep about a student: in "download my data", and erased with the account
   deps.personalData = [
+    { name:'manager', export:(id)=>[schools.compass[schools.tenant[id]??'']?.journals[id],...schools.roster.filter(r=>r.appId===id).map(r=>schools.compass[r.orgId]?.journals[r.id])].filter(Boolean), forget:(id)=>{
+      const family=schools.compass[schools.tenant[id]??''];
+      if(family)delete family.journals[id];
+      for(const r of schools.roster.filter(r=>r.appId===id)){
+        const state=schools.compass[r.orgId]; if(!state)continue;
+        delete state.journals[r.id];
+        state.reviews=state.reviews.filter(x=>x.student!==r.id);
+        for(const room of state.rooms)room.members=room.members.filter(m=>m!==r.id);
+      }
+    } },
     { name: 'health', export: (id) => { const p = health.people[id]; return p ? { connections: Object.values(p.conns).map((x) => ({ provider: x!.provider, connectedAt: x!.connectedAt, lastSync: x!.lastSync })), days: p.days, workouts: p.workouts } : null; }, forget: (id) => health.forget(id) },
     { name: 'checkIns', export: (id) => schools.roster.filter((r) => r.appId === id).flatMap((r) => schools.life.feelings[r.id] ?? []), forget: (id) => { for (const r of schools.roster) if (r.appId === id) delete schools.life.feelings[r.id]; } },
   ];
@@ -211,6 +230,7 @@ export function buildApi(opts: CreateAppOptions = {}) {
   registerPlanner(api);
   registerAgent(api);
   registerV1(api, store, engine);
+  registerManager(api, engine, env);
   registerStudy(api, store, engine);
   registerLive(api, persistent ? backend : null);
   registerSync(api, persistent ? backend : null);
@@ -219,10 +239,11 @@ export function buildApi(opts: CreateAppOptions = {}) {
   registerNotifications(api, hub, schools, store, env);
   registerIntegrations(api, env, () => ({ state: persistent ? backend.name : 'memory', files: schools.classroom.blobs.name, chat: engine.provider?.name ?? null, authMode: deps.config.authMode }));
   registerAdmin(api, store, (id) => schools.licenceOf(id), (c) => demoView(c, store));
-  const sch = registerSchools(api, schools, store, (c) => demoView(c, store));
+  const sch = registerSchools(api, schools, store, (c) => demoView(c, store), engine);
   // the demo school looks lived-in (posted work, hand-ins, announcements, reports...); real schools start empty
   if (demoExtras) seedDemoSchool(schools, hub, deps.now(), sch.averages);
   registerAccounts(api, schools, store);
+  registerCompass(api, schools, store, env);
   registerSurvey(api, opts.surveySink ?? surveySinkFromEnv(env), deps.now);
   registerBilling(api, billing, deps.now, opts.stripe !== undefined ? opts.stripe : stripeFromEnv(env) ? new Stripe(stripeFromEnv(env)!) : null, {
     who: deps.whoami ? async (c) => (c.req.header('authorization') ? deps.whoami!(c) : null) : undefined,

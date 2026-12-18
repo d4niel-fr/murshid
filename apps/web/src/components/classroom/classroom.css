@@ -1,0 +1,2628 @@
+.classroom-site {
+  color-scheme: light;
+  --paper: #f7f6f2;
+}
+.classroom-site button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: start;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.classroom-site button.navMobile {
+  display: none;
+}
+.classroom-site button svg,
+.classroom-site summary svg {
+  flex: none;
+}
+.classroom-site summary {
+  cursor: pointer;
+}
+.classroom-site .matrix svg {
+  display: inline;
+}
+.classroom-site .mLogo {
+  vertical-align: middle;
+}
+@font-face {
+  font-family: DM;
+  src: url("/classroom/dm-sans-latin-wght-normal.woff2");
+  font-weight: 100 1000;
+}
+@font-face {
+  font-family: Mono;
+  src: url("/classroom/space-mono-latin-400-normal.woff2");
+}
+
+html:has(.classroom-site) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 85px;
+}
+.classroom-site .landing {
+  --lime: #daed28;
+  --green: #035d44;
+  --text: #11130f;
+  --paper: #f7f6f2;
+  --sans: DM, "Readex Pro Variable", sans-serif;
+  --display: var(--sans);
+  --max: min(89%, 1352px);
+  color: var(--text);
+  background: #fff;
+  font: 480 16px/1.45 var(--sans);
+  letter-spacing: -0.023em;
+  min-height: 100dvh;
+  overflow: clip;
+}
+.classroom-site .landing :is(h1, h2, h3, p, em, a) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  display: block;
+  text-decoration: none;
+}
+.classroom-site .landing a,
+.classroom-site .landing button {
+  transition:
+    background 0.24s,
+    color 0.2s,
+    transform 0.24s;
+}
+.classroom-site .landing :is(button, a, summary):focus-visible {
+  outline: 3px solid #1461fe;
+  outline-offset: 3px;
+}
+.classroom-site .mast {
+  height: 0;
+  position: sticky;
+  top: 0;
+  z-index: 12;
+}
+.classroom-site .mastInner {
+  max-width: 1512px;
+  width: 95%;
+  background: white;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  margin: auto;
+  border-radius: 0 0 22px 22px;
+  padding: 0 21px 0 27px;
+  box-shadow: 0 1px 5px #0a26100b;
+  gap: clamp(30px, 4vw, 60px);
+  font-size: 15px;
+  font-weight: 590;
+}
+.classroom-site .mLogo {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font:
+    740 26px/1 DM,
+    sans-serif;
+  letter-spacing: -0.06em;
+}
+.classroom-site .mCompass {
+  display: grid;
+  place-items: center;
+  background: #d5e722;
+  border-radius: 9px;
+  width: 30px;
+  height: 30px;
+  color: #082e24;
+  rotate: -6deg;
+}
+.classroom-site .mCompass svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.classroom-site .mCompass circle {
+  fill: #fff;
+}
+.classroom-site .mLogo:hover svg {
+  transform: rotate(135deg);
+}
+.classroom-site .inks {
+  display: none;
+}
+.classroom-site .mastRight,
+.classroom-site .links,
+.classroom-site .actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.classroom-site .mastRight {
+  margin-inline-start: auto;
+  gap: 13px;
+}
+.classroom-site .mastInner .links a,
+.classroom-site .switchLang {
+  padding: 10px 12px;
+  border-radius: 9px;
+}
+.classroom-site .links a:hover,
+.classroom-site .switchLang:hover {
+  background: var(--paper);
+  transform: translateY(-1px);
+}
+.classroom-site .switchLang {
+  font:
+    510 15px/1.25 "Readex Pro Variable",
+    DM,
+    sans-serif;
+}
+.classroom-site .navMobile {
+  display: none;
+}
+.classroom-site .landing .mButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  gap: 12px;
+  padding: 0 19px;
+  min-height: 49px;
+  border-radius: 12px;
+  font: 570 17px/1.2 var(--sans);
+  letter-spacing: -0.025em;
+}
+.classroom-site .landing .mButton svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.classroom-site .mastRight .mButton {
+  font-size: 15px;
+  min-height: 42px;
+  padding-inline: 18px;
+}
+.classroom-site .mastRight .mButton svg {
+  display: none;
+}
+.classroom-site .landing .dark {
+  background: #0d0d0e;
+  color: #fff;
+}
+.classroom-site .landing .white {
+  background: #fff;
+  color: #0b0c09;
+}
+.classroom-site .landing .yellow {
+  background: var(--lime);
+  color: #101508;
+}
+.classroom-site .landing .mButton:hover {
+  transform: translateY(-2px);
+  background: #232725;
+  color: white;
+}
+.classroom-site .landing .dark:hover {
+  background: var(--lime);
+  color: #111;
+}
+.classroom-site .landing .mButton:hover svg {
+  transform: translateX(3px);
+}
+.classroom-site .landing .mButton:active {
+  transform: scale(0.97);
+}
+.classroom-site .poster {
+  background: var(--green);
+  color: #fefdfb;
+  position: relative;
+  padding-bottom: clamp(112px, 9.5vw, 155px);
+}
+.classroom-site .landscape {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(#42bfee, #aaf2fc 45%, #035d44 75%);
+  isolation: isolate;
+}
+.classroom-site .world {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 22/9;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.classroom-site .world:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 13% 6% at 10% 14%, #fff9, transparent),
+    radial-gradient(ellipse 15% 6% at 24% 19%, #fff9, transparent),
+    radial-gradient(ellipse 11% 8% at 73% 20%, #fff8, transparent),
+    radial-gradient(ellipse 14% 8% at 89% 7%, #fffb, transparent);
+  filter: blur(10px);
+}
+.classroom-site .world canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.classroom-site .landscape:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(
+    transparent 64%,
+    #035d4455 74%,
+    #035d44ed 90%,
+    var(--green) 99%
+  );
+}
+.classroom-site .spot {
+  position: absolute;
+  height: 45%;
+  top: 25%;
+}
+.classroom-site .studySpot {
+  left: 21%;
+  width: 15%;
+}
+.classroom-site .starSpot {
+  left: 36%;
+  width: 15%;
+  top: 17%;
+}
+.classroom-site .sportsSpot {
+  left: 52%;
+  width: 27%;
+  top: 18%;
+  height: 55%;
+}
+.classroom-site .spot span {
+  position: absolute;
+  left: 85%;
+  top: 0%;
+  background: white;
+  color: #111;
+  font-size: 18px;
+  padding: 9px 16px;
+  border-radius: 15px 15px 15px 2px;
+  box-shadow: 0 2px 10px #0002;
+}
+.classroom-site .pauseScene {
+  position: absolute;
+  right: 3%;
+  bottom: 10%;
+  color: #fff;
+  background: #00362765;
+  width: 39px;
+  height: 39px;
+  z-index: 2;
+  border-radius: 100%;
+  backdrop-filter: blur(5px);
+}
+.classroom-site .pauseScene svg {
+  height: 16px;
+  fill: currentColor;
+}
+.classroom-site .bill {
+  width: min(82%, 1240px);
+  display: flex;
+  justify-content: space-between;
+  gap: 36px;
+  align-items: start;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+.classroom-site .bill h1 {
+  font: 570 min(6.4vw, 98px)/0.97 var(--sans);
+  letter-spacing: -0.062em;
+}
+.classroom-site .pitch {
+  width: clamp(330px, 26.8vw, 415px);
+  padding-top: 0.35vw;
+}
+.classroom-site .pitch p {
+  font-size: clamp(20px, 1.65vw, 26px);
+  line-height: 1.28;
+  letter-spacing: -0.022em;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+.classroom-site .actions {
+  gap: 10px;
+  margin-top: 23px;
+}
+.classroom-site .agenda {
+  background: #fffefa;
+  color: var(--text);
+  padding: 6%;
+  border-radius: 18px;
+  --hr: clamp(61px, 8svh, 82px);
+  width: 100%;
+  position: relative;
+}
+.classroom-site .dayHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 400 42px/1 var(--display);
+  letter-spacing: -0.03em;
+}
+.classroom-site .dayHead svg {
+  height: 25px;
+  width: 25px;
+}
+.classroom-site .timesheet {
+  height: calc(5 * var(--hr));
+  margin: 30px 0 29px;
+  position: relative;
+}
+.classroom-site .hours span {
+  display: block;
+  position: relative;
+  font-size: 13px;
+  height: var(--hr);
+  font-variant-numeric: tabular-nums;
+  color: #6b6a61;
+  top: -0.75em;
+}
+.classroom-site .hours span:after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 56px;
+  inset-inline-end: 0;
+  border-top: 1px solid #dad8d1;
+  top: 0.74em;
+}
+.classroom-site .calEntry {
+  position: absolute;
+  inset-inline: 57px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 14px;
+  border-radius: 8px;
+  font: 490 clamp(13px, 1.05vw, 17px) var(--sans);
+  letter-spacing: -0.02em;
+  transition: transform 0.72s cubic-bezier(0.62, 0, 0.12, 1);
+}
+.classroom-site .calEntry strong {
+  font-weight: 550;
+}
+.classroom-site .calEntry span {
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.classroom-site .maths {
+  top: 10%;
+  height: 13.33%;
+  background: #c2dbf4;
+}
+.classroom-site .econ {
+  top: 40%;
+  height: 10%;
+  background: #f1dec2;
+  min-height: 33px;
+  z-index: 1;
+}
+.classroom-site .footy {
+  top: 60%;
+  height: 30%;
+  background: var(--lime);
+}
+.classroom-site .earlier .econ {
+  transform: translateY(calc(1.75 * var(--hr)));
+}
+.classroom-site .earlier .footy {
+  transform: translateY(calc(-1 * var(--hr)));
+}
+.classroom-site .agentNote {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding-top: 17px;
+  border-top: 1px solid #dad8d1;
+}
+.classroom-site .agentNote img {
+  width: 56px;
+}
+.classroom-site .agentNote p {
+  font: 470 15px/1.45 var(--sans);
+  letter-spacing: -0.015em;
+}
+.classroom-site .teacherSample {
+  background: #ebe9e1;
+  padding: 8%;
+  border-radius: 18px;
+}
+.classroom-site .durationTabs {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 0 auto;
+}
+.classroom-site .durationTabs button,
+.classroom-site .period {
+  min-height: 44px;
+  border: 1px solid #12110e33;
+  border-radius: 100px;
+  padding: 0 16px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.classroom-site .durationTabs button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--paper);
+}
+.classroom-site .durationTabs button:hover,
+.classroom-site .period:hover {
+  border-color: currentColor;
+  transform: translateY(-2px);
+}
+.classroom-site .classBar {
+  margin: 48px auto 29px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6%;
+  text-align: center;
+}
+.classroom-site .barSpace {
+  height: clamp(160px, 18vw, 295px);
+  position: relative;
+  display: flex;
+  align-items: end;
+  margin-bottom: 10px;
+}
+.classroom-site .barSpace > div {
+  background: #d0cdc2;
+  border-radius: 7px;
+  width: 100%;
+  transition:
+    height 0.55s cubic-bezier(0.24, 1, 0.3, 1),
+    background 0.3s;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 8px;
+}
+.classroom-site .barSpace .best {
+  background: var(--text);
+  color: var(--lime);
+}
+.classroom-site .barSpace span {
+  font: 400 32px/1 var(--display);
+}
+.classroom-site .teacherSample p {
+  text-align: center;
+  text-wrap: balance;
+  font-size: 17px;
+}
+.classroom-site .faq details {
+  margin: 0;
+  border-color: #12110e3d;
+  padding: 0;
+}
+.classroom-site .faq details:last-child {
+  border-bottom: 1px solid #12110e3d;
+}
+.classroom-site .faq summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 0;
+  font: 510 clamp(17px, 1.4vw, 23px)/1.4 var(--sans);
+  letter-spacing: -0.03em;
+}
+.classroom-site .faq summary::-webkit-details-marker {
+  display: none;
+}
+.classroom-site .faq summary svg {
+  width: 22px;
+  height: 22px;
+}
+.classroom-site .faq details:not([open]) .lucide-minus,
+.classroom-site .faq details[open] .lucide-plus {
+  display: none;
+}
+.classroom-site .faq p {
+  padding: 0 24px 30px 0;
+  line-height: 1.6;
+  color: #4e4b41;
+}
+.classroom-site .landscape:after {
+  background: linear-gradient(
+    transparent 75%,
+    #035d4433 80%,
+    #035d44ed 94%,
+    var(--green) 99%
+  );
+}
+.classroom-site .landscape:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: url("/classroom/grain.png");
+  opacity: 0.19;
+  mix-blend-mode: soft-light;
+  mask-image: linear-gradient(black 79%, transparent 100%);
+}
+.classroom-site .world:before {
+  background:
+    radial-gradient(ellipse 20% 7% at 6% 12%, #fff9, transparent),
+    radial-gradient(ellipse 12% 7% at 24% 16%, #fffb, transparent),
+    radial-gradient(ellipse 12% 6% at 51% 14%, #fff9, transparent),
+    radial-gradient(ellipse 12% 8% at 73% 18%, #fffb, transparent),
+    radial-gradient(ellipse 18% 7% at 94% 9%, #fff9, transparent);
+  filter: blur(5px);
+}
+.classroom-site .world canvas {
+  filter: saturate(1.13) contrast(1.04);
+}
+.classroom-site .pauseScene {
+  bottom: 5%;
+}
+.classroom-site .pitch {
+  min-width: 356px;
+}
+.classroom-site .feature,
+.classroom-site .pricing,
+.classroom-site .faq,
+.classroom-site .end {
+  width: var(--max);
+  margin-inline: auto;
+}
+.classroom-site .feature {
+  position: relative;
+  background: #f5f4f1;
+  border-radius: clamp(25px, 3.4vw, 55px);
+  padding: clamp(34px, 5vw, 78px) clamp(28px, 5vw, 78px);
+}
+.classroom-site .darkFeature {
+  margin-top: calc(clamp(54px, 4.6vw, 74px) * -1);
+  background: #f5f4f0;
+}
+.classroom-site .frame {
+  display: grid;
+  grid-template-columns: 0.92fr 1fr;
+  align-items: center;
+  gap: 8%;
+}
+.classroom-site .label {
+  display: inline-block;
+  font:
+    400 12px Mono,
+    "Readex Pro Variable",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 5px 12px;
+  border-radius: 24px;
+  background: #dceafa;
+  color: #003faa;
+  margin-bottom: 22px;
+}
+.classroom-site .landing h2 {
+  font-size: clamp(42px, 4.55vw, 72px);
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+  font-weight: 565;
+}
+.classroom-site .statement p,
+.classroom-site .rates p {
+  font-size: clamp(17px, 1.32vw, 20px);
+  letter-spacing: -0.014em;
+  line-height: 1.48;
+  font-weight: 410;
+  margin: 24px 0 30px;
+  max-width: 25em;
+}
+.classroom-site .darkFeature .yellow {
+  background: #2153e7;
+  color: white;
+}
+.classroom-site .darkFeature .yellow:hover {
+  background: #153ba9;
+}
+.classroom-site .schoolFeature {
+  background: #eff7ff;
+  margin-top: 28px;
+}
+.classroom-site .schoolFeature .label {
+  color: #02553b;
+  background: #cef1dc;
+}
+.classroom-site .agenda,
+.classroom-site .teacherSample {
+  background: white;
+  border: 1px solid #181b2614;
+  box-shadow:
+    0 2px 4px #1a1a1a07,
+    0 14px 40px #0e18360a;
+}
+.classroom-site .dayHead,
+.classroom-site .barSpace span {
+  font-weight: 570;
+}
+.classroom-site .footy {
+  background: #d9ed86;
+}
+.classroom-site .schoolFeature .teacherSample,
+.classroom-site .schoolFeature .statement {
+  grid-area: auto;
+}
+.classroom-site .teacherSample {
+  background: #ffffffef;
+}
+.classroom-site .barSpace > div {
+  background: #b4d4ff;
+  border-radius: 8px 8px 3px 3px;
+}
+.classroom-site .barSpace .best {
+  background: #1951e9;
+  color: #fff;
+}
+.classroom-site .durationTabs button[aria-pressed="true"] {
+  background: #111;
+  color: white;
+}
+.classroom-site .barSpace span {
+  font: 500 21px var(--sans);
+}
+.classroom-site .barSpace {
+  height: clamp(160px, 16vw, 240px);
+}
+.classroom-site .classBar {
+  margin-top: 28px;
+}
+.classroom-site .pricing {
+  padding: clamp(68px, 8vw, 124px) 0;
+}
+.classroom-site .rateLine,
+.classroom-site .rates > div > h3 {
+  min-height: 48px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.classroom-site .rate {
+  font-size: clamp(38px, 4vw, 62px);
+  margin-top: 22px;
+  letter-spacing: -0.06em;
+  line-height: 1.13;
+  font-weight: 540;
+}
+.classroom-site .rate small {
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  line-height: 1.6;
+  color: inherit;
+  opacity: 0.82;
+}
+.classroom-site .period svg {
+  height: 15px;
+  width: 15px;
+}
+.classroom-site .faq {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 36px;
+  padding: 5vw 3vw 10vw;
+  border-top: 1px solid #e2e2e2;
+}
+.classroom-site .faq h2 em {
+  display: inline;
+}
+.classroom-site .faq p {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.classroom-site .landing dialog .inside > p {
+  margin-bottom: 20px;
+}
+.classroom-site .landing dialog .entry {
+  justify-content: space-between;
+  width: 100%;
+}
+.classroom-site .appBuddy {
+  width: 17%;
+  margin-inline-end: 3%;
+  rotate: 7deg;
+  filter: drop-shadow(0 15px 9px #251c1022);
+}
+[dir="rtl"] .classroom-site .landing :is(h1, h2, h3, button, a, p, span, em) {
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+[dir="rtl"] .classroom-site .landing .mLogo {
+  letter-spacing: -0.05em;
+}
+[dir="rtl"] .classroom-site .landing h1 {
+  font-size: clamp(40px, 5.6vw, 84px);
+  line-height: 1.13;
+}
+[dir="rtl"] .classroom-site .landing .lucide-arrow-right {
+  transform: scaleX(-1);
+}
+@media (min-width: 1080px) and (min-aspect-ratio: 17/10) {
+  .classroom-site .world {
+    margin-top: -1.7vw;
+  }
+  .classroom-site .bill {
+    margin-top: -1.6vw;
+  }
+  .classroom-site .poster {
+    padding-bottom: 8.4vw;
+  }
+}
+@media (min-width: 1700px) {
+  .classroom-site .world {
+    width: 100%;
+  }
+  .classroom-site .landscape {
+    max-height: 46vw;
+  }
+}
+@media (max-width: 1100px) {
+  .classroom-site .bill {
+    width: 86%;
+  }
+  .classroom-site .pitch {
+    min-width: 320px;
+  }
+  .classroom-site .landing .mButton {
+    padding: 0 15px;
+    font-size: 16px;
+    gap: 8px;
+  }
+  .classroom-site .mastInner {
+    gap: 20px;
+    font-size: 14px;
+  }
+  .classroom-site .mastInner .links a {
+    padding: 10px 7px;
+  }
+  .classroom-site .frame {
+    gap: 4%;
+  }
+  .classroom-site .feature {
+    padding: 45px 4%;
+  }
+  .classroom-site .durationTabs button {
+    padding: 0 13px;
+  }
+  .classroom-site .teacherSample {
+    padding: 6%;
+  }
+  .classroom-site .calEntry {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 940px) {
+  .classroom-site .mastInner {
+    height: 58px;
+    gap: 10px;
+    padding-inline: 18px 10px;
+  }
+  .classroom-site .navMobile {
+    display: flex;
+    min-width: 42px;
+    min-height: 44px;
+  }
+  .classroom-site .navMobile svg {
+    width: 22px;
+    height: 22px;
+  }
+  .classroom-site .links {
+    display: none;
+  }
+  .classroom-site .links.opened {
+    position: absolute;
+    inset: 95% 2.5% auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: #fff;
+    border-radius: 0 0 20px 20px;
+    padding: 15px 5vw 30px;
+    box-shadow: 0 18px 40px #0002;
+  }
+  .classroom-site .links.opened a {
+    font-size: 24px;
+    padding: 13px 0;
+    border-bottom: 1px solid #e4e4e4;
+  }
+  .classroom-site .links.opened button {
+    margin-top: 16px;
+    justify-content: flex-start;
+  }
+  .classroom-site .mastRight {
+    gap: 4px;
+  }
+  .classroom-site .mastRight .mButton {
+    min-height: 39px;
+    font-size: 14px;
+  }
+  .classroom-site .world {
+    width: 128%;
+    margin-top: 1vw;
+  }
+  .classroom-site .bill {
+    gap: 24px;
+    width: 86%;
+  }
+  .classroom-site .bill h1 {
+    font-size: 6.1vw;
+  }
+  .classroom-site .pitch p {
+    font-size: 18px;
+  }
+  .classroom-site .actions {
+    margin-top: 19px;
+  }
+  .classroom-site .frame,
+  .classroom-site .faq {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+  .classroom-site .feature {
+    padding: 50px 7%;
+  }
+  .classroom-site .statement {
+    width: 100%;
+    max-width: 570px;
+    margin: auto;
+  }
+  .classroom-site .statement p {
+    max-width: 33em;
+  }
+  .classroom-site .landing h2 {
+    font-size: 50px;
+  }
+  .classroom-site .agenda,
+  .classroom-site .teacherSample {
+    width: min(100%, 570px);
+    margin: auto;
+  }
+  .classroom-site .period {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .classroom-site .faq {
+    padding-top: 60px;
+  }
+}
+@media (max-width: 760px) {
+  .classroom-site .switchLang {
+    display: none;
+  }
+  .classroom-site .mLogo {
+    font-size: 22px;
+    gap: 6px;
+  }
+  .classroom-site .mCompass {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+  .classroom-site .mCompass svg {
+    width: 23px;
+    height: 23px;
+  }
+  .classroom-site .mastInner {
+    border-radius: 0 0 16px 16px;
+    height: 56px;
+  }
+  .classroom-site .world {
+    width: 160%;
+    margin-top: clamp(17px, 6vw, 25px);
+  }
+  .classroom-site .landscape {
+    background: linear-gradient(#42bfee 0 11%, #aaf2fc 47%, #035d44 76%);
+  }
+  .classroom-site .bill {
+    display: block;
+    width: 83%;
+  }
+  .classroom-site .bill h1 {
+    font-size: clamp(43px, 11vw, 70px);
+    line-height: 0.99;
+  }
+  .classroom-site .pitch {
+    min-width: 0;
+    width: 100%;
+    max-width: 420px;
+    margin-top: 17px;
+  }
+  .classroom-site .pitch p {
+    font-size: clamp(18px, 4.85vw, 22px);
+    line-height: 1.32;
+  }
+  .classroom-site .actions {
+    margin-top: 23px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .classroom-site .actions .mButton {
+    min-height: 46px;
+    padding: 0 14px;
+    font-size: 15px;
+  }
+  .classroom-site .poster {
+    padding-bottom: 104px;
+  }
+  .classroom-site .pauseScene {
+    right: 4%;
+    bottom: 3%;
+    width: 34px;
+    height: 34px;
+  }
+  .classroom-site .landing h2 {
+    font-size: clamp(37px, 8vw, 48px);
+  }
+  .classroom-site .feature {
+    padding: 36px 5%;
+  }
+  .classroom-site .rate {
+    margin-top: 12px;
+  }
+  .classroom-site .faq {
+    padding: 44px 4% 58px;
+    gap: 22px;
+  }
+  .classroom-site .schoolFeature {
+    margin-top: 18px;
+  }
+  .classroom-site .landing {
+    --max: 94%;
+  }
+  .classroom-site .agenda,
+  .classroom-site .teacherSample {
+    padding: 18px;
+  }
+  .classroom-site .agenda {
+    --hr: 61px;
+  }
+  .classroom-site .hours span {
+    font-size: 11px;
+  }
+  .classroom-site .hours span:after {
+    inset-inline-start: 39px;
+  }
+  .classroom-site .calEntry {
+    padding-inline: 7px;
+    inset-inline-start: 39px;
+    font-size: 11px;
+  }
+  .classroom-site .calEntry span {
+    font-size: 10px;
+  }
+  .classroom-site .dayHead {
+    font-size: 27px;
+  }
+  .classroom-site .agentNote p {
+    font-size: 13px;
+  }
+  .classroom-site .agentNote img {
+    width: 44px;
+  }
+  .classroom-site .durationTabs button {
+    padding: 0 13px;
+    font-size: 13px;
+  }
+  .classroom-site .classBar > div {
+    font-size: 13px;
+  }
+  .classroom-site .teacherSample p {
+    font-size: 15px;
+  }
+  .classroom-site .appBuddy {
+    position: absolute;
+    width: 45px;
+    inset-inline-end: 1px;
+    top: -16px;
+    margin: 0;
+  }
+  [dir="rtl"] .classroom-site .landing h1 {
+    font-size: 10vw;
+  }
+}
+@media (max-width: 374px) {
+  .classroom-site .actions .mButton {
+    font-size: 13px;
+    padding: 0 11px;
+    gap: 6px;
+  }
+  .classroom-site .mastInner {
+    padding-inline-start: 11px;
+  }
+  .classroom-site .appBuddy {
+    width: 34px;
+    top: -11px;
+  }
+  .classroom-site .durationTabs button {
+    padding-inline: 9px;
+  }
+  .classroom-site .calEntry {
+    font-size: 10px;
+  }
+  .classroom-site .calEntry span {
+    font-size: 9px;
+  }
+  .classroom-site .agenda {
+    padding-inline: 11px;
+  }
+  .classroom-site .landing .label {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.classroom-site) {
+    scroll-behavior: auto;
+  }
+}
+.classroom-site .bill .actions {
+  justify-content: flex-start;
+}
+.classroom-site .timeOfDay {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 38px;
+}
+.classroom-site .timeOfDay:hover {
+  background: var(--paper);
+}
+.classroom-site .timeOfDay svg {
+  width: 19px;
+  height: 19px;
+  transition: rotate 0.4s;
+}
+.classroom-site .timeOfDay:hover svg {
+  rotate: -25deg;
+}
+.classroom-site .night {
+  --green: #111620;
+}
+.classroom-site .night .landscape {
+  background: linear-gradient(#0b1429, #354e85 50%, #111620 80%);
+}
+.classroom-site .night .world:before {
+  background-image:
+    radial-gradient(#fcf9e4 1px, transparent 1.3px),
+    radial-gradient(#f1eddd8a 1px, transparent 1.2px);
+  background-size:
+    123px 103px,
+    74px 89px;
+  background-position:
+    2px 6px,
+    23px 12px;
+  filter: none;
+  mask-image: linear-gradient(black 15%, transparent 57%);
+}
+.classroom-site .night .landscape:after {
+  background: linear-gradient(transparent 74%, #11162088 85%, var(--green) 99%);
+}
+.classroom-site .night .mastInner,
+.classroom-site .night .links.opened {
+  color: white;
+  background: #131824f5;
+}
+.classroom-site .night .mastRight .dark {
+  background: #e3f043;
+  color: #101111;
+}
+.classroom-site .night :is(.links a, .timeOfDay, .switchLang):hover {
+  background: #ffffff20;
+}
+.classroom-site .night .pauseScene {
+  background: #182241;
+}
+.classroom-site .poster,
+.classroom-site .mastInner {
+  transition: background-color 0.34s;
+}
+.classroom-site .bill h1 {
+  letter-spacing: -0.053em;
+}
+.classroom-site .mastRight {
+  gap: 6px;
+}
+@media (max-width: 440px) {
+  .classroom-site .mastRight {
+    gap: 0;
+  }
+  .classroom-site .timeOfDay {
+    margin-inline-end: 4px;
+  }
+  .classroom-site .mastRight .mButton {
+    padding-inline: 12px;
+  }
+  .classroom-site .mastInner {
+    gap: 2px;
+  }
+  .classroom-site .pitch p {
+    font-size: 19px;
+    max-width: 16em;
+  }
+  .classroom-site .bill h1 {
+    line-height: 1.025;
+  }
+}
+@media (max-width: 355px) {
+  .classroom-site .mLogo {
+    font-size: 19px;
+  }
+  .classroom-site .mastRight .mButton {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .classroom-site .timeOfDay {
+    width: 31px;
+  }
+}
+@media (min-width: 941px) and (max-width: 1000px) {
+  .classroom-site .mastRight {
+    gap: 0;
+  }
+  .classroom-site .mastInner {
+    gap: 8px;
+  }
+  .classroom-site .links {
+    gap: 1px;
+  }
+}
+.classroom-site .world canvas:not(.ready) {
+  background: url("/classroom/poster.webp") center/cover no-repeat;
+}
+.classroom-site .world:not(:has(canvas.ready)) + .pauseScene {
+  display: none;
+}
+.classroom-site .spot {
+  border-radius: 17%;
+}
+.classroom-site .spot:active {
+  transform: scale(0.98);
+}
+@media (max-width: 760px) {
+  .classroom-site .spot span {
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+}
+@media (min-width: 761px) and (max-width: 820px) {
+  .classroom-site .actions .mButton {
+    padding-inline: 10px;
+  }
+}
+@media (min-width: 960px) and (max-height: 670px) {
+  .classroom-site .bill h1 {
+    font-size: 5.9vw;
+  }
+  .classroom-site .poster {
+    padding-bottom: 7vw;
+  }
+}
+
+.classroom-site .landing.insideSite {
+  background: #f7f6f3;
+}
+.classroom-site .landing .links .accountLink {
+  display: none;
+}
+.classroom-site .landing .mastRight .accountLink {
+  padding: 10px 14px;
+  white-space: nowrap;
+}
+.classroom-site .mastRight .accountLink:hover,
+.classroom-site .links [aria-current] {
+  background: #f3f2ee;
+  border-radius: 10px;
+}
+.classroom-site .kinetic {
+  aspect-ratio: 1;
+  width: 100%;
+  background: var(--moving) 0 0 /800% 600% no-repeat;
+  pointer-events: none;
+}
+.classroom-site .landing .toggleMotion {
+  position: fixed;
+  right: 2%;
+  bottom: 20px;
+  z-index: 7;
+  width: 37px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #161912c7;
+  color: #fff;
+  box-shadow: 0 2px 6px #1419101c;
+}
+.classroom-site .toggleMotion svg {
+  width: 14px;
+  fill: currentColor;
+}
+.classroom-site .front .toggleMotion {
+  visibility: hidden;
+}
+.classroom-site .selector {
+  display: inline-grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  position: relative;
+  isolation: isolate;
+  background: #e9e8e3;
+  margin: 30px auto 20px;
+  padding: 4px;
+  border-radius: 14px;
+  max-width: 100%;
+}
+.classroom-site .selector button {
+  padding: 11px 20px;
+  text-align: center;
+  line-height: 1.2;
+  border-radius: 11px;
+  font-size: 16px;
+  font-weight: 570;
+  white-space: nowrap;
+}
+.classroom-site .selector:before {
+  position: absolute;
+  z-index: -1;
+  inset-block: 4px;
+  inset-inline-start: calc(4px + (100% - 8px) * var(--at) / var(--n));
+  width: calc((100% - 8px) / var(--n));
+  border-radius: 11px;
+  background: white;
+  box-shadow: 0 1px 4px #0001;
+  content: "";
+  transition: inset-inline-start 0.32s cubic-bezier(0.25, 0.75, 0.17, 1);
+}
+.classroom-site .walk > p,
+.classroom-site .demos > p {
+  max-width: 640px;
+  min-height: 3em;
+  font: 420 clamp(17px, 1.4vw, 21px)/1.45 var(--sans);
+  margin: auto;
+  text-wrap: pretty;
+}
+.classroom-site .wash0 {
+  background: #b3deff;
+}
+.classroom-site .wash1 {
+  background: #ffd3a6;
+}
+.classroom-site .wash2 {
+  background: #dae986;
+}
+@keyframes classroom-arrive {
+  from {
+    opacity: 0.4;
+    transform: translateY(24px);
+  }
+}
+.classroom-site .deck {
+  margin: 6vw auto 0;
+  padding-bottom: 1px;
+  isolation: isolate;
+}
+.classroom-site .deck .feature {
+  position: sticky;
+  transform-origin: center top;
+  margin: 0 auto -42px;
+  min-height: clamp(580px, 82svh, 790px);
+  padding-block: clamp(38px, 3.5vw, 68px) clamp(65px, 6.5vw, 100px);
+  display: grid;
+  align-items: center;
+}
+.classroom-site .deck .feature:last-child {
+  margin-bottom: 0;
+  padding-bottom: 4vw;
+}
+.classroom-site .deck .feature:nth-child(2) {
+  z-index: 1;
+}
+.classroom-site .deck .feature:nth-child(3) {
+  z-index: 2;
+}
+.classroom-site .deck .feature:nth-child(4) {
+  z-index: 3;
+}
+.classroom-site .feature.darkFeature {
+  --accent: #114dc9;
+  background: #c2e4ff;
+}
+.classroom-site .feature.studyStory {
+  --accent: #b73c11;
+  background: #ffd5b1;
+}
+.classroom-site .feature.extras {
+  --accent: #3e640e;
+  background: #e5f2a4;
+}
+.classroom-site .feature.schoolFeature {
+  --accent: #99315d;
+  background: #ffd1e3;
+}
+.classroom-site .feature .label {
+  color: var(--accent);
+  background: none;
+  font-weight: 400;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 13px;
+  margin-bottom: 32px;
+}
+.classroom-site .feature .label:before {
+  content: "";
+  width: 31px;
+  height: 13px;
+  background: repeating-linear-gradient(
+    -60deg,
+    currentColor 0 2px,
+    transparent 2px 5px
+  );
+}
+.classroom-site .feature em {
+  color: var(--accent);
+}
+.classroom-site .feature .statement p {
+  max-width: 22em;
+  font-size: clamp(17px, 1.46vw, 22px);
+  margin: 25px 0 36px;
+}
+.classroom-site .feature .dayHead {
+  font-weight: 550;
+}
+.classroom-site .dayHead .kinetic {
+  width: 21%;
+  margin: -12% -2% -4%;
+}
+.classroom-site .exhibit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 26px;
+  background: #fff9eea8;
+  padding: 6% 6% 9%;
+  overflow: hidden;
+}
+.classroom-site .exhibit .kinetic {
+  width: min(78%, 41svh);
+  filter: drop-shadow(0 11px 9px #8a500e26);
+  margin: -4% auto 1%;
+}
+.classroom-site .flip,
+.classroom-site .showTicket {
+  width: 92%;
+  border-radius: 18px;
+  padding: 7% 4%;
+  background: #fff;
+  box-shadow:
+    0 2px 2px #0001,
+    0 9px 32px #59341610;
+  font: 560 clamp(18px, 1.55vw, 26px)/1.22 var(--sans);
+  letter-spacing: -0.035em;
+}
+.classroom-site .flip {
+  flex-direction: column;
+  gap: 14px;
+  box-shadow:
+    0 1px 3px #392a251d,
+    0 6px 0 -1px #ffead0,
+    0 7px 3px -1px #583a2814,
+    0 12px 0 -2px #fff,
+    0 13px 1px -2px #583a2826,
+    0 12px 32px #59341616;
+}
+.classroom-site .flip:hover {
+  transform: translateY(-4px);
+}
+.classroom-site .flip span {
+  animation: classroom-turn 0.36s ease-out;
+}
+@keyframes classroom-turn {
+  from {
+    transform: rotateX(-90deg);
+  }
+}
+.classroom-site .flip small,
+.classroom-site .showTicket small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font: 510 15px var(--sans);
+  letter-spacing: -0.015em;
+}
+.classroom-site .flip svg {
+  width: 16px;
+  height: 16px;
+}
+.classroom-site .showTicket {
+  display: flex;
+  align-items: center;
+  gap: 6%;
+  padding-inline: 6%;
+  rotate: -3deg;
+}
+.classroom-site .showTicket > span {
+  background: #e2f3aa;
+  padding: 10px 5%;
+  font: 500 15px/1 var(--sans);
+  text-align: center;
+  border-radius: 10px;
+}
+.classroom-site .showTicket b {
+  display: block;
+  font: 560 30px/1 var(--sans);
+  margin-top: 4px;
+}
+.classroom-site .showTicket small {
+  margin-top: 6px;
+}
+.classroom-site .schoolFeature .barSpace > div {
+  background: #f8bcda;
+}
+.classroom-site .schoolFeature .barSpace .best {
+  background: #a02e67;
+}
+.classroom-site .nextPlans,
+.classroom-site .forSchool {
+  text-align: center;
+  padding: 8vw 0;
+}
+.classroom-site .nextPlans h2 {
+  max-width: 13em;
+  text-wrap: balance;
+  margin: 0 auto 32px;
+}
+.classroom-site .forSchool .feature {
+  text-align: start;
+  margin: 5vw auto 35px;
+}
+.classroom-site .faqTop {
+  max-width: 245px;
+  margin: 90px auto 30px;
+}
+.classroom-site .closeOut {
+  background: #035d44;
+  color: #fff;
+  text-align: center;
+  padding: 4vw 0 2vw;
+  border-radius: 48px 48px 0 0;
+}
+.classroom-site .closeOut .kinetic {
+  max-width: 180px;
+  margin: auto;
+}
+.classroom-site .closeOut h2 {
+  margin: 6px 0 30px;
+}
+.classroom-site .bottomNav {
+  margin: 7vw auto 0;
+  padding: 26px 0;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  width: var(--max);
+  border-top: 1px solid #ffffff42;
+}
+.classroom-site .bottomNav a:first-child {
+  margin-inline-end: auto;
+}
+.classroom-site .bottomNav a:hover {
+  color: #e0ed21;
+}
+.classroom-site .publicPage {
+  text-align: center;
+  margin: auto;
+  padding: clamp(126px, 10.2vw, 170px) 0 7vw;
+  width: var(--max);
+}
+.classroom-site .publicPage h1,
+.classroom-site .gate h1 {
+  font: 550 clamp(56px, 5.7vw, 94px)/0.99 var(--sans);
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+.classroom-site .plans > .selector {
+  margin: 32px auto 40px;
+}
+.classroom-site .plans .selector button {
+  padding-inline: 30px;
+}
+.classroom-site .tiers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  max-width: 1210px;
+  margin: auto;
+  text-align: start;
+}
+.classroom-site .tier,
+.classroom-site .pick {
+  position: relative;
+  border-radius: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: clip;
+  animation: classroom-arrive 0.58s cubic-bezier(0.18, 0.7, 0.2, 1) backwards;
+}
+.classroom-site .tiers > :nth-child(2) {
+  animation-delay: 0.09s;
+}
+.classroom-site .tiers > :nth-child(3) {
+  animation-delay: 0.18s;
+}
+.classroom-site .t0 {
+  background: #2259eb;
+}
+.classroom-site .t1 {
+  background: #008775;
+}
+.classroom-site .t2 {
+  background: #075540;
+}
+.classroom-site .tier h2 {
+  color: white;
+  padding: 28px 8% 29px;
+  font: 550 clamp(28px, 2.3vw, 40px)/1 var(--sans);
+  letter-spacing: -0.04em;
+}
+.classroom-site .tier .kinetic {
+  position: absolute;
+  width: min(25%, 94px);
+  right: 5%;
+  top: 1px;
+  filter: drop-shadow(1px 4px 4px #0002);
+  transition: transform 0.4s;
+}
+[dir="rtl"] .classroom-site .tier .kinetic {
+  right: auto;
+  left: 5%;
+}
+.classroom-site .tier:hover .kinetic {
+  transform: rotate(8deg) translateY(-4px);
+}
+.classroom-site .tierBody {
+  background: white;
+  border-radius: 24px;
+  padding: 8%;
+  flex: 1;
+  font-size: 16px;
+  font-weight: 440;
+  letter-spacing: -0.016em;
+}
+.classroom-site .price {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.classroom-site .price b {
+  font: 540 clamp(44px, 4.3vw, 68px)/1.05 var(--sans);
+  letter-spacing: -0.055em;
+  animation: classroom-arrive 0.28s ease-out;
+}
+.classroom-site .price small {
+  font-size: 20px;
+  font-weight: 540;
+}
+.classroom-site .usage {
+  margin: 24px 0 14px;
+  padding: 18px;
+  background: #f6f5f2;
+  border-radius: 12px;
+  font-weight: 550;
+}
+.classroom-site .tier .mButton {
+  width: 100%;
+  justify-content: space-between;
+}
+.classroom-site .tier ul {
+  list-style: none;
+  margin: 25px 0 12px;
+  padding: 0;
+}
+.classroom-site .tier li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 11px;
+}
+.classroom-site .tier li svg,
+.classroom-site .matrix svg {
+  width: 18px;
+  height: 18px;
+}
+.classroom-site .plans > p {
+  font-size: 15px;
+  font-weight: 450;
+  max-width: 42em;
+  margin: 26px auto;
+  color: #55554f;
+}
+.classroom-site .compare {
+  background: #eae9e4;
+  padding: 13px 24px;
+  border-radius: 12px;
+}
+.classroom-site .compare svg {
+  transition: transform 0.3s;
+  width: 18px;
+}
+.classroom-site .compare[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.classroom-site .matrix {
+  width: min(100%, 1060px);
+  margin: 32px auto;
+  border-collapse: collapse;
+  animation: classroom-arrive 0.4s ease-out;
+}
+.classroom-site .matrix th,
+.classroom-site .matrix td {
+  padding: 19px 10px;
+  border-bottom: 1px solid #deddd8;
+  text-align: center;
+  width: 23%;
+}
+.classroom-site .matrix th {
+  font-weight: 570;
+}
+.classroom-site .matrix th:first-child {
+  width: 31%;
+  text-align: start;
+}
+.classroom-site .demos > p {
+  margin: 25px auto 32px;
+}
+.classroom-site .pick {
+  padding: 5% 8% 12%;
+  gap: 14px;
+  border-radius: 32px;
+  justify-content: flex-start;
+}
+.classroom-site .pick .kinetic {
+  width: 75%;
+  margin: auto auto 5%;
+}
+.classroom-site .pick strong {
+  font: 560 clamp(24px, 2.4vw, 39px)/1.05 var(--sans);
+  letter-spacing: -0.045em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.classroom-site .pick p {
+  font-size: 18px;
+  font-weight: 420;
+}
+.classroom-site .pick:hover {
+  transform: translateY(-8px);
+}
+.classroom-site .password svg,
+.classroom-site .gateDemo svg {
+  width: 18px;
+}
+.classroom-site .gateArt:before,
+.classroom-site .gateArt:after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  width: 150%;
+  height: 65%;
+  background: #90d4a0;
+  top: 56%;
+  left: -73%;
+  rotate: 10deg;
+}
+[dir="rtl"] .classroom-site .landing :is(h1, h2) {
+  line-height: 1.25;
+}
+@media (max-width: 1090px) {
+  .classroom-site .mastInner {
+    gap: 12px;
+  }
+  .classroom-site .mastRight .accountLink {
+    padding-inline: 5px;
+  }
+  .classroom-site .mastInner .links a {
+    padding-inline: 7px;
+  }
+  .classroom-site .mastRight {
+    gap: 2px;
+  }
+  .classroom-site .tiers {
+    gap: 12px;
+  }
+  .classroom-site .tierBody {
+    font-size: 15px;
+  }
+}
+@media (max-width: 940px) {
+  .classroom-site .landing .links.opened .accountLink {
+    display: block;
+  }
+  .classroom-site .landing .mastRight .accountLink {
+    display: none;
+  }
+  .classroom-site .deck .feature {
+    margin-bottom: -24px;
+    padding: 40px 7% 60px;
+    min-height: 0;
+  }
+  .classroom-site .deck .feature:last-child {
+    padding-bottom: 38px;
+  }
+  .classroom-site .feature .label {
+    margin-bottom: 15px;
+  }
+  .classroom-site .feature .statement p {
+    margin: 15px 0 21px;
+    font-size: 17px;
+  }
+  .classroom-site .exhibit {
+    width: 100%;
+    max-width: 520px;
+    margin: auto;
+  }
+  .classroom-site .exhibit .kinetic {
+    width: 53%;
+  }
+  .classroom-site .tiers {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+    gap: 24px;
+  }
+  .classroom-site .pick {
+    padding: 18px 26px 28px;
+  }
+  .classroom-site .pick .kinetic {
+    width: 41%;
+    margin: 0 auto;
+  }
+  .classroom-site .tierBody {
+    padding: 28px;
+  }
+  .classroom-site .forSchool {
+    padding-top: 75px;
+  }
+}
+@media (max-width: 620px) {
+  .classroom-site .walk h2,
+  .classroom-site .landing .statement h2,
+  .classroom-site .nextPlans h2,
+  .classroom-site .closeOut h2 {
+    font-size: clamp(32px, 9.3vw, 46px);
+  }
+  .classroom-site .selector {
+    margin: 20px auto 16px;
+  }
+  .classroom-site .deck {
+    margin-top: 26px;
+  }
+  .classroom-site .deck .feature {
+    padding: 30px 5.5% 46px;
+  }
+  .classroom-site .deck .frame {
+    gap: 24px;
+  }
+  .classroom-site .feature .label {
+    font-size: 11px;
+  }
+  .classroom-site .exhibit {
+    padding: 5% 3% 10%;
+  }
+  .classroom-site .showTicket,
+  .classroom-site .flip {
+    width: 94%;
+    font-size: 17px;
+  }
+  .classroom-site .showTicket small,
+  .classroom-site .flip small {
+    font-size: 13px;
+  }
+  .classroom-site .nextPlans {
+    padding: 75px 7%;
+  }
+  .classroom-site .closeOut {
+    padding: 38px 6% 12px;
+    border-radius: 28px 28px 0 0;
+  }
+  .classroom-site .bottomNav {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  .classroom-site .bottomNav a:first-child {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .classroom-site .publicPage {
+    padding: 106px 2% 65px;
+  }
+  .classroom-site .publicPage h1 {
+    font-size: clamp(36px, 10.2vw, 57px);
+  }
+  .classroom-site .plans .selector {
+    margin: 25px auto 30px;
+  }
+  .classroom-site .matrix {
+    font-size: 13px;
+  }
+  .classroom-site .matrix th,
+  .classroom-site .matrix td {
+    padding: 13px 3px;
+  }
+  .classroom-site .faqTop {
+    width: 130px;
+  }
+  .classroom-site .insideSite .faq {
+    padding-top: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .classroom-site .deck .feature {
+    position: relative;
+    top: auto !important;
+    margin-bottom: 18px;
+  }
+  .classroom-site .kinetic {
+    background-image: var(--still);
+    background-size: contain;
+  }
+  .classroom-site .toggleMotion {
+    display: none;
+  }
+  .classroom-site .landing *,
+  .classroom-site .landing *:before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.classroom-site .landing .tier {
+  padding: 0;
+  width: 100%;
+  margin: 0;
+}
+.classroom-site .front.showControls .toggleMotion {
+  visibility: visible;
+}
+.classroom-site .feature .frame {
+  min-width: 0;
+}
+.classroom-site .deck .feature {
+  transition: opacity 0.13s linear;
+}
+@keyframes classroom-columnIn {
+  from {
+    transform: scaleY(0.025);
+    opacity: 0;
+  }
+}
+@keyframes classroom-floatIn {
+  from {
+    translate: 0 16px;
+    opacity: 0.2;
+  }
+}
+@keyframes classroom-settle {
+  from {
+    rotate: -12deg;
+    translate: 0 36px;
+    opacity: 0;
+  }
+}
+.classroom-site .feature.visible .barSpace > div {
+  transform-origin: bottom;
+  animation: classroom-columnIn 0.72s cubic-bezier(0.18, 0.7, 0.15, 1) backwards;
+}
+.classroom-site .feature.visible .classBar > div:nth-child(2) .barSpace > div {
+  animation-delay: 0.09s;
+}
+.classroom-site .feature.visible .classBar > div:nth-child(3) .barSpace > div {
+  animation-delay: 0.18s;
+}
+.classroom-site .feature.visible .classBar > div:nth-child(4) .barSpace > div {
+  animation-delay: 0.27s;
+}
+.classroom-site .feature.visible .calEntry,
+.classroom-site .feature.visible .agentNote {
+  animation: classroom-floatIn 0.6s ease-out backwards;
+}
+.classroom-site .feature.visible .econ {
+  animation-delay: 0.14s;
+}
+.classroom-site .feature.visible .footy {
+  animation-delay: 0.28s;
+}
+.classroom-site .feature.visible .agentNote {
+  animation-delay: 0.44s;
+}
+.classroom-site .feature.visible .showTicket,
+.classroom-site .feature.visible .flip {
+  animation: classroom-settle 0.75s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+.classroom-site .halt * {
+  animation-play-state: paused !important;
+}
+@media (max-width: 620px) {
+  .classroom-site .agenda {
+    --hr: 45px;
+    padding: 15px;
+  }
+  .classroom-site .timesheet {
+    margin: 20px 0 18px;
+  }
+  .classroom-site .agentNote {
+    padding-top: 12px;
+    gap: 9px;
+  }
+  .classroom-site .dayHead .kinetic {
+    width: 17%;
+  }
+  .classroom-site .calEntry {
+    min-height: 26px;
+  }
+  .classroom-site .front .toggleMotion {
+    bottom: 8px;
+    right: 5px;
+    width: 31px;
+  }
+}
+@media (max-width: 350px) {
+  .classroom-site .landing .statement h2 {
+    font-size: 30px;
+  }
+  .classroom-site .agenda .calEntry {
+    font-size: 10px;
+    gap: 3px;
+    padding-inline: 5px;
+  }
+}
+.classroom-site .estimate {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  gap: 8%;
+  width: min(100%, 1200px);
+  margin: 7vw auto 0;
+  text-align: start;
+  background: #c8e6ff;
+  border-radius: 34px;
+  padding: 4% 7%;
+}
+.classroom-site .estimate h2 {
+  font-size: clamp(36px, 4.4vw, 66px);
+  text-wrap: balance;
+}
+.classroom-site .estimate p {
+  margin: 24px 0 40px;
+  font: 430 19px/1.45 var(--sans);
+}
+.classroom-site .estimate label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+  margin: 0;
+}
+.classroom-site .estimate b {
+  font-size: 25px;
+  letter-spacing: -0.04em;
+}
+.classroom-site .estimate input {
+  accent-color: #184ed2;
+  width: 100%;
+  cursor: pointer;
+  padding: 0;
+}
+.classroom-site .sum {
+  display: grid;
+  justify-items: center;
+}
+.classroom-site .sum .kinetic {
+  width: min(75%, 288px);
+}
+.classroom-site .sum output {
+  font-size: clamp(32px, 4vw, 63px);
+  letter-spacing: -0.055em;
+  font-weight: 560;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.classroom-site .sum small {
+  font-size: 17px;
+}
+@media (max-width: 760px) {
+  .classroom-site .estimate {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 45px;
+    padding: 36px 7%;
+  }
+  .classroom-site .estimate p {
+    margin: 19px 0 24px;
+    font-size: 17px;
+  }
+  .classroom-site .sum .kinetic {
+    width: 150px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+}
+.classroom-site .bill {
+  width: min(84%, 1280px);
+}
+.classroom-site .bill h1 {
+  font-size: min(5.86vw, 90px);
+  flex: none;
+}
+.classroom-site .pitch {
+  width: 36%;
+  min-width: 325px;
+}
+.classroom-site .pitch p {
+  font-size: clamp(18px, 1.49vw, 23px);
+}
+.classroom-site .actions {
+  margin-top: 18px;
+}
+.classroom-site .actions .mButton {
+  padding-inline: 15px;
+  gap: 7px;
+}
+.classroom-site .handoff {
+  margin: -4.5vw auto 0;
+  position: relative;
+  width: var(--max);
+  padding: clamp(45px, 5.4vw, 86px) 4.5% 4.5%;
+  border-radius: clamp(28px, 3.4vw, 56px);
+  background: #f7f6f2;
+  text-align: center;
+  color: #12140f;
+}
+.classroom-site .handoff .selector {
+  margin-bottom: 38px;
+}
+.classroom-site .lesson {
+  display: grid;
+  grid-template-columns: 0.87fr 1.13fr;
+  align-items: center;
+  gap: 6%;
+  padding: 5.4% 6%;
+  border-radius: 30px;
+  text-align: start;
+  background: var(--wash);
+  transition: background 0.4s;
+}
+.classroom-site .phase0 {
+  --wash: #c2e5ff;
+  --ink: #014cbd;
+}
+.classroom-site .phase1 {
+  --wash: #e5f2a4;
+  --ink: #406008;
+}
+.classroom-site .phase2 {
+  --wash: #ffdab9;
+  --ink: #933500;
+}
+.classroom-site .phase3 {
+  --wash: #ffd3e3;
+  --ink: #952457;
+}
+.classroom-site .narrator .kinetic {
+  width: clamp(85px, 8vw, 125px);
+  margin: -16px 0 20px;
+}
+.classroom-site .narrator .label {
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+.classroom-site .narrator p {
+  font-size: clamp(22px, 2vw, 32px);
+  font-weight: 495;
+  line-height: 1.24;
+  letter-spacing: -0.035em;
+  text-wrap: pretty;
+  animation: classroom-arrive 0.42s ease-out;
+}
+.classroom-site .paperStack {
+  isolation: isolate;
+  position: relative;
+  max-width: 535px;
+  width: 100%;
+  margin: auto;
+}
+.classroom-site .paperStack:before,
+.classroom-site .paperStack:after {
+  content: "";
+  position: absolute;
+  inset: 0 4%;
+  background: #ffffffbd;
+  border-radius: 22px;
+  transform: rotate(-6deg);
+  box-shadow: 0 4px 15px #2221;
+  z-index: -1;
+  transition: transform 0.55s;
+}
+.classroom-site .paperStack:after {
+  transform: rotate(5deg);
+}
+.classroom-site .phase1 .paperStack:after,
+.classroom-site .phase3 .paperStack:after {
+  transform: rotate(-4deg);
+}
+.classroom-site .phase1 .paperStack:before,
+.classroom-site .phase3 .paperStack:before {
+  transform: rotate(7deg);
+}
+.classroom-site .pagelet {
+  border-radius: 22px;
+  background: white;
+  padding: 6.4%;
+  box-shadow: 0 7px 20px #23262210;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.classroom-site .pagelet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e6e6e3;
+  padding-bottom: 17px;
+  width: 100%;
+  gap: 6px;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+.classroom-site .pagelet header span,
+.classroom-site .due,
+.classroom-site .note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.classroom-site .pagelet header span:first-child {
+  font-weight: 620;
+}
+.classroom-site .pagelet header span + span {
+  color: #605f59;
+}
+.classroom-site .pagelet header svg,
+.classroom-site .exercise svg {
+  width: 19px;
+  height: 19px;
+  color: var(--ink);
+  flex: none;
+}
+.classroom-site .exercise {
+  padding-block: 20px;
+  min-height: clamp(228px, 17vw, 265px);
+  animation: classroom-arrive 0.4s ease-out;
+  width: 100%;
+}
+.classroom-site .exercise h3 {
+  font-size: clamp(23px, 2.1vw, 32px);
+  font-weight: 560;
+  letter-spacing: -0.04em;
+  margin-bottom: 12px;
+  line-height: 1.1;
+}
+.classroom-site .exercise p,
+.classroom-site .slots,
+.classroom-site .due {
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.35;
+  font-weight: 430;
+  letter-spacing: -0.014em;
+}
+.classroom-site .due {
+  background: var(--wash);
+  display: inline-flex;
+  color: var(--ink);
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 15px;
+  margin-top: 20px;
+}
+.classroom-site .slots > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 8px;
+}
+.classroom-site .slots > div:nth-child(2) {
+  background: var(--wash);
+}
+.classroom-site .slots bdi {
+  font-size: 0.88em;
+}
+.classroom-site .exercise .written {
+  background: #f7f6f3;
+  border-radius: 9px;
+  padding: 11px 12px;
+  margin-top: 10px;
+}
+.classroom-site .exercise .note {
+  font-size: 15px;
+  align-items: start;
+  margin-top: 12px;
+  color: var(--ink);
+  font-weight: 500;
+}
+@media (min-width: 761px) and (max-width: 970px) {
+  .classroom-site .bill {
+    width: 90%;
+    gap: 16px;
+  }
+  .classroom-site .bill h1 {
+    font-size: 5.25vw;
+  }
+  .classroom-site .bill .pitch {
+    min-width: 300px;
+  }
+  .classroom-site .actions .mButton {
+    padding-inline: 10px;
+    gap: 4px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 940px) {
+  .classroom-site .lesson {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 6% 6% 8%;
+  }
+  .classroom-site .narrator .kinetic {
+    float: inline-start;
+    margin: 0 14px 0 0;
+    width: 76px;
+  }
+  .classroom-site .narrator .label {
+    margin: 0 0 8px;
+  }
+  .classroom-site .narrator p {
+    font-size: 20px;
+    min-height: 3.8em;
+  }
+  .classroom-site .handoff .selector button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .classroom-site .bill {
+    width: 88%;
+  }
+  .classroom-site .bill h1 {
+    font-size: min(11.2vw, 65px);
+  }
+  .classroom-site .pitch {
+    width: 100%;
+    min-width: 0;
+  }
+  .classroom-site .pitch p {
+    font-size: clamp(17px, 4.6vw, 22px);
+  }
+  .classroom-site .actions .mButton {
+    padding-inline: 10px;
+    gap: 5px;
+    font-size: clamp(13px, 3.7vw, 16px);
+  }
+  .classroom-site .actions {
+    flex-wrap: nowrap;
+  }
+  .classroom-site .actions .mButton svg {
+    width: 15px;
+  }
+  .classroom-site .handoff {
+    margin-top: -36px;
+    padding: 40px 3.6% 4%;
+  }
+  .classroom-site .handoff h2 {
+    font-size: clamp(32px, 9vw, 44px);
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .classroom-site .handoff .selector {
+    margin: 20px 0 25px;
+    width: 100%;
+  }
+  .classroom-site .handoff .selector button {
+    font-size: clamp(11px, 3.1vw, 15px);
+    padding: 11px 1px;
+  }
+  .classroom-site .lesson {
+    padding: 24px 5.5% 28px;
+    border-radius: 20px;
+    gap: 17px;
+  }
+  .classroom-site .narrator p {
+    font-size: 18px;
+    min-height: 5em;
+    line-height: 1.28;
+  }
+  .classroom-site .narrator .kinetic {
+    width: 52px;
+    margin: 0 10px 0 0;
+  }
+  .classroom-site .narrator .label {
+    font-size: 10px;
+  }
+  .classroom-site .pagelet {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .classroom-site .pagelet header {
+    font-size: 12px;
+    padding-bottom: 12px;
+  }
+  .classroom-site .pagelet header svg {
+    width: 16px;
+  }
+  .classroom-site .exercise {
+    min-height: 194px;
+    padding: 18px 0;
+  }
+  .classroom-site .exercise p,
+  .classroom-site .exercise .note,
+  .classroom-site .slots,
+  .classroom-site .due {
+    font-size: 14px;
+  }
+  .classroom-site .pagelet .mButton {
+    min-height: 42px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 370px) {
+  .classroom-site .actions .mButton svg {
+    display: none;
+  }
+  .classroom-site .pagelet header {
+    font-size: 11px;
+  }
+  .classroom-site .slots > div {
+    padding-inline: 3px;
+  }
+}
+.classroom-site .schoolTitle {
+  margin: auto;
+  max-width: 14em;
+  font-size: clamp(43px, 5vw, 84px);
+  font-weight: 550;
+  letter-spacing: -0.065em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.classroom-site .schoolIntro {
+  max-width: 630px;
+  width: 88%;
+  margin: 24px auto 40px;
+  font-size: 20px;
+  font-weight: 425;
+  text-wrap: pretty;
+}
+.classroom-site .forSchool {
+  padding: 140px 0 35px;
+}
+/* privacy and security: the same title and intro as /schools, then readable sections */
+.classroom-site .docPage {
+  width: min(88%, 720px);
+  margin: 0 auto;
+  padding: 140px 0 7vw;
+}
+.classroom-site .docPage .docEyebrow {
+  font: 400 13px/1.4 Mono, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0 0 18px;
+}
+.classroom-site .docPage h1 {
+  font-size: clamp(43px, 5vw, 72px);
+  font-weight: 550;
+  letter-spacing: -0.065em;
+  line-height: 1.05;
+  text-wrap: balance;
+  margin: 0;
+}
+.classroom-site .docPage .docIntro {
+  margin: 24px 0 48px;
+  font-size: 20px;
+  font-weight: 425;
+  text-wrap: pretty;
+}
+.classroom-site .docPage section {
+  border-top: 1px solid #12110e1f;
+  padding: 32px 0;
+  scroll-margin-top: 110px;
+}
+.classroom-site .docPage section h2 {
+  font-size: clamp(26px, 2.6vw, 34px);
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 0 0 14px;
+}
+.classroom-site .docPage section p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.classroom-site .docPage .docAfter a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.classroom-site #safety {
+  width: var(--max);
+  margin: 0 auto 7vw;
+  background: #e6f0ff;
+  padding: 5%;
+  border-radius: 34px;
+}
+.classroom-site #safety h2 {
+  font-size: clamp(32px, 3.5vw, 56px);
+}
+.classroom-site #safety p {
+  font-size: clamp(17px, 1.48vw, 23px);
+  max-width: 44em;
+  font-weight: 420;
+  margin: 20px 0;
+}
+.classroom-site #safety a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #114dc9;
+  font-weight: 570;
+}
+.classroom-site .moreLinks {
+  display: flex;
+  justify-content: center;
+  gap: 14px 24px;
+  flex-wrap: wrap;
+  margin: 0 6% 24px;
+  color: #ffffffde;
+  font-size: 15px;
+}
+.classroom-site .moreLinks a:hover {
+  text-decoration: underline;
+}
+/* footer links: a full 44px tap height without changing how the row looks */
+.classroom-site :is(.bottomNav, .moreLinks) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.classroom-site .closeOut h2 {
+  max-width: 16em;
+  text-wrap: balance;
+  margin: 10px auto 32px;
+}
+.classroom-site .landing .mButton {
+  cursor: pointer;
+}
+.classroom-site .landing .actions button {
+  display: inline-flex;
+}
+.classroom-site .mButton svg {
+  display: block;
+}
+.classroom-site .toggleMotion svg {
+  display: block;
+}
+.classroom-site .starSpot span {
+  color: #111;
+}
+.classroom-site .navMobile {
+  display: none;
+}
+@media (max-width: 940px) {
+  .classroom-site .mastInner button.navMobile {
+    display: flex;
+  }
+}
+@media (max-width: 760px) {
+  .classroom-site .switchLang {
+    display: none;
+  }
+  .classroom-site .forSchool {
+    padding: 105px 4% 45px;
+  }
+}
+body:has(.classroom-site) .cookie-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 16px;
+  padding: 10px 12px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  bottom: 10px;
+  left: 12px;
+  right: auto;
+}
+body:has(.classroom-site) .cookie-banner > p {
+  display: none;
+}
+body:has(.classroom-site) .cookie-banner > p:nth-child(2) {
+  display: block;
+}
+body:has(.classroom-site) .cookie-banner > div {
+  margin: 0;
+}
+body:has(.classroom-site) .cookie-banner > div a {
+  display: none;
+}
+
+@media (min-width: 971px) and (max-width: 1150px) {
+  .classroom-site .bill .actions .mButton {
+    padding-inline: 11px;
+    gap: 5px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 370px) {
+  .classroom-site .bill .actions .mButton svg {
+    display: none;
+  }
+}
+.classroom-site .exercise .note {
+  display: flex;
+  align-items: start;
+}
+.classroom-site .demo-choice{grid-template-columns:repeat(2,minmax(0,1fr));max-width:870px}
+.classroom-site .demo-choice .pick{padding:6% 9% 10%}
+.classroom-site .demo-choice .kinetic{width:60%}
+.classroom-site .back-demo{display:inline-block;padding:11px 15px;background:#fff;border-radius:11px;margin-bottom:18px;font-size:15px}
+.classroom-site .call-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;width:min(100%,690px);margin:0 auto;padding:32px;border-radius:26px;background:#c3e5ff;color:#161d30;text-align:start}
+.classroom-site .call-form label{display:grid;gap:8px;font-size:15px}
+.classroom-site .call-form input{border:none;width:100%;min-width:0;border-radius:10px;height:48px;background:white;padding:0 14px;font-size:16px}
+.classroom-site .call-form p{font-size:14px;grid-column:1/-1}
+.classroom-site .call-form .mButton{grid-column:1/-1;justify-self:start}
+.classroom-site .demos .pick{color:#151923}
+.classroom-site .demos .wash2{background:#dfd9ff}
+.classroom-site .bill h1{font-size:min(5.1vw,78px)}
+.classroom-site .bill .pitch p{line-height:1.26}
+@media (max-width:760px){
+ .classroom-site .bill h1{font-size:min(10.1vw,62px)}
+ .classroom-site .demos .tiers{display:grid;grid-template-columns:1fr;gap:12px}
+ .classroom-site .demos .pick{display:grid;grid-template-columns:28% 1fr;align-items:center;text-align:start;padding:20px 17px;gap:6px 12px;border-radius:22px}
+ .classroom-site .demos .pick .kinetic{grid-row:1/3;width:100%;margin:0}
+ .classroom-site .demos .pick strong{font-size:22px;align-self:end}
+ .classroom-site .demos .pick p{font-size:15px;line-height:1.3;align-self:start}
+ .classroom-site .call-form{padding:20px;gap:13px;grid-template-columns:1fr}
+ .classroom-site .demos.publicPage{padding-top:96px}
+ .classroom-site .demos>p{font-size:17px;margin-block:15px 24px}
+ .classroom-site .demos.publicPage h1{font-size:clamp(38px,10vw,55px)}
+}

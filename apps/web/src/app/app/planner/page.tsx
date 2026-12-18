@@ -90,11 +90,14 @@ export default function PlannerPage() {
     const m: Record<string, Item[]> = {};
     for (const d of days) m[d] = [];
     for (const u of dash.upcoming) if (m[u.date]) m[u.date]!.push({ id: u.id, kind: 'upcoming', title: u.title, color: u.type === 'exam' || u.type === 'test' ? 'var(--danger)' : 'var(--warning)', detail: { kind: 'upcoming', item: u } });
-    for (const b of user.planner) if (m[b.date]) m[b.date]!.push({ id: b.id, kind: 'block', title: b.title, time: b.start, minutes: b.minutes, color: AREA_COLOR[b.area], done: !!user.plannerDone[b.id], detail: { kind: 'block', block: b } });
-    // today's tasks (incl. ones teachers set) sit in today's column too, so the week never looks empty next to the task list
-    if (m[world.today]) for (const t of dash.today) {
-      const time = t.due && /^\d{2}:\d{2}$/.test(t.due) ? t.due : undefined;
-      m[world.today]!.push({ id: `task-${t.id}`, kind: 'task', title: t.title, time, minutes: t.minutes, color: AREA_COLOR[t.area] ?? 'var(--chart-1)', done: !!(t.id in user.taskDone ? user.taskDone[t.id] : t.done), detail: { kind: 'task', task: t, date: world.today } });
+    for (const b of user.planner) if ((!b.owner || b.owner === dash.student.id) && m[b.date]) m[b.date]!.push({ id: b.id, kind: 'block', title: b.title, time: b.start, minutes: b.minutes, color: AREA_COLOR[b.area], done: !!user.plannerDone[b.id], detail: { kind: 'block', block: b } });
+    const schedule = [[world.today, dash.today], [addDays(world.today, 1), dash.tomorrow ?? []]] as const;
+    for (const [date, tasks] of schedule) {
+      if (!m[date]) continue;
+      for (const t of tasks) {
+        const time = t.due && /^\d{2}:\d{2}$/.test(t.due) ? t.due : undefined;
+        m[date]!.push({ id: `task-${t.id}`, kind: 'task', title: t.title, time, minutes: t.minutes, color: AREA_COLOR[t.area] ?? 'var(--chart-1)', done: user.taskDone[t.id] ?? t.done, detail: { kind: 'task', task: t, date } });
+      }
     }
     for (const a of world.extracurriculars.activities) for (const s of a.sessions) if (m[s.date] && s.date <= world.today) m[s.date]!.push({ id: s.id, kind: 'session', title: a.name, minutes: s.minutes, color: 'var(--chart-2)', done: true, detail: { kind: 'session', id: s.id, activity: a.name, date: s.date, minutes: s.minutes } });
     for (const d of days) m[d]!.sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'));

@@ -66,17 +66,22 @@ export interface ChatEngine {
 
 export function createChatEngine(env: Record<string, string | undefined> = process.env, provider?: ChatProvider): ChatEngine {
   const raw = provider ?? providerFromEnv(env);
-  const models = (env.OPENROUTER_MODELS ?? '').split(',').map((m) => m.trim()).filter(Boolean);
+  const models = raw?.name === 'nvidia'
+    ? [env.NVIDIA_MODEL?.trim() || 'nvidia/nemotron-3-nano-30b-a3b']
+    : (env.OPENROUTER_MODELS ?? '').split(',').map((m) => m.trim()).filter(Boolean);
   if (raw) console.log(`[chat] orchestrator model provider: ${raw.name} (${(models.length ? models : OPENROUTER_FREE_MODELS).join(' > ')})`);
   let guard: ModelGuard | undefined;
-  if (raw && env.MODEL_GUARD !== 'off') {
+  // The implicit 45-call allowance models OpenRouter's free tier. The local NIM test
+  // key has a separate provider quota. Honour explicit budgets and API rate limits.
+  const localNim = raw?.name === 'nvidia' && !env.VERCEL && env.NODE_ENV !== 'production';
+  if (raw && env.MODEL_GUARD !== 'off' && (!localNim || env.MODEL_DAILY_LIMIT || env.MODEL_GUARD === 'on')) {
     guard = new ModelGuard(raw, {
       dailyLimit: Number(env.MODEL_DAILY_LIMIT) || 45,
       maxAgeDays: Number(env.DEMO_CACHE_MAX_AGE_DAYS) || 21,
       cacheable: env.DEMO_CACHE === 'off' ? () => false : demoPromptMatcher(DEMO_PERSONAS, DEMO_PROMPTS),
     });
     // shipped replays apply to the env-configured provider only (an injected provider, e.g. in tests, starts empty)
-    if (!provider) guard.seed(DEMO_CACHE);
+    if (!provider && env.SEED_DATA === 'true' && raw.name !== 'nvidia') guard.seed(DEMO_CACHE);
   }
   return { provider: guard ?? raw, models: models.length ? models : OPENROUTER_FREE_MODELS, rules: new AgentChat(), guard };
 }

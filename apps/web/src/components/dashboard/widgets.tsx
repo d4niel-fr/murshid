@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { openAssistant } from '@murshid/design/learning';
 import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
 import {
@@ -221,9 +222,9 @@ export function suggestionChips(world: ReturnType<typeof useApp>['world'], tx: (
   // persona data lives in the API, not the bundled band world: offer the orchestrator's headline asks
   if (persona) return [
     tx('Plan my week around my exams and sports', 'خطط أسبوعي حول امتحاناتي ورياضتي'),
+    tx('What homework is due today?', 'ما الواجبات المطلوبة اليوم؟'),
+    tx('Help me revise for my next test', 'ساعدني في المراجعة للاختبار القادم'),
     tx('Find opportunities that fit me', 'ابحث عن فرص تناسبني'),
-    tx('Generate my LinkedIn CV', 'أنشئ سيرتي الذاتية على لينكدإن'),
-    tx('What should I do today?', 'ما هي مهامي اليوم؟'),
   ];
   const acts = world.extracurriculars.activities;
   const has = (area: string) => acts.some((a) => a.area === area);
@@ -241,19 +242,36 @@ export function suggestionChips(world: ReturnType<typeof useApp>['world'], tx: (
   return out.slice(0, 4);
 }
 
+// The side panel loads on first use. Hold the question in memory until its runtime mounts.
+let pendingPrompt = '';
+export function takePrompt() {
+  const prompt = pendingPrompt;
+  pendingPrompt = '';
+  return prompt;
+}
+
 export function AskWidget() {
-  const { t, tx, world, bt, prefs } = useApp();
-  const router = useRouter();
+  const { t, tx, world, prefs } = useApp();
   const [q, setQ] = useState('');
   const chips = useMemo(() => suggestionChips(world, tx, prefs.persona), [world, tx, prefs.persona]);
-  const go = (text: string) => router.push(`/app/chat?q=${encodeURIComponent(text)}`);
-  const ph = bt('chat.placeholder');
+  const go = (text: string) => {
+    pendingPrompt = text;
+    setQ('');
+    openAssistant();
+    window.dispatchEvent(new Event('murshid:prompt'));
+  };
+  const ph = tx('Message Murshid', 'راسل مرشد');
   return (
     <Card className="col-span-12">
       <CardHeader title={t('dash.ask')} icon={<MessageCircle />} />
-      <form onSubmit={(e) => { e.preventDefault(); if (q.trim()) go(q.trim()); else router.push('/app/chat'); }}>
-        <motion.div layoutId="composer" className="flex items-center gap-2 rounded-full bg-surface-2 py-1.5 ps-5 pe-1.5 ring-1 ring-transparent transition-shadow focus-within:ring-[var(--text)] focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand-light)_18%,transparent)]">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ph !== 'chat.placeholder' ? ph : t('dash.askPh')} className="h-9 min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none placeholder:text-muted-foreground" aria-label={t('dash.ask')} />
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        // Return focus to Send when the sheet closes so iOS keeps the keyboard dismissed.
+        e.currentTarget.querySelector('button')?.focus({ preventScroll: true });
+        go(q.trim());
+      }}>
+        <motion.div layoutId="dashboard-composer" className="flex items-center gap-2 rounded-full bg-surface-2 py-1.5 ps-5 pe-1.5 ring-1 ring-transparent transition-shadow focus-within:ring-[var(--text)] focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand-light)_18%,transparent)]">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={ph} className="h-9 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" aria-label={t('dash.ask')} />
           <button type="submit" aria-label={q ? t('chat.send') : t('chat.mic')} className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--deep)] text-white transition-transform active:scale-95">
             {q ? <ArrowUp className="size-4" /> : <Mic className="size-4" />}
           </button>

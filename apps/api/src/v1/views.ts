@@ -209,6 +209,7 @@ export function dashboard(v: DemoView) {
     date: v.data.today,
     isSchoolDay: wd >= 1 && wd <= 5,
     today: tasks(v, 'today'),
+    tomorrow: tasksRange(v.profile, v.data, v.now, 1, 1).map(taskOut),
     upcoming: up,
     progress: {
       academics: {

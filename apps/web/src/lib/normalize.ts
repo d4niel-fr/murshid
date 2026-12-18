@@ -33,6 +33,10 @@ function taskArea(x: O): Task['area'] {
 
 export function toTask(x: unknown): Task | null {
   if (!isObj(x) || typeof x.id !== 'string' || typeof x.title !== 'string') return null;
+  // The assignment is a checklist record. Its automatic session supplies the actual time and length.
+  if (x.id.startsWith('school-') && x.kind === 'assignment') {
+    return { id: x.id, title: x.title, area: taskArea(x), done: x.done === true || x.status === 'done' };
+  }
   const due = str(x.due) || str(x.time) || undefined;
   return {
     id: x.id, title: x.title, area: taskArea(x), done: x.done === true || x.status === 'done',
@@ -76,6 +80,7 @@ export function toDashboard(x: unknown, locale: 'en' | 'ar' = 'en'): Dashboard |
     student: { id: str(s.id), firstName: first, lastName: last, nameAr: str(s.nameAr, full), grade: num(s.grade, 9), classLabel: str(s.classLabel), school: str(s.school), band },
     band,
     today: (x.today as unknown[]).map(toTask).filter((t): t is Task => !!t),
+    ...(Array.isArray(x.tomorrow) ? { tomorrow: x.tomorrow.map(toTask).filter((t): t is Task => !!t) } : {}),
     upcoming: (x.upcoming as unknown[]).map(toUpcoming).filter((u): u is UpcomingItem => !!u),
     progress: { academics: clampPct(academics), extracurriculars: clampPct(extracurriculars), goals: clampPct(goals) },
     streaks: { current: num(st.current, num(st.studyDays)), best: num(st.best, num(st.longestStudyDays)) },

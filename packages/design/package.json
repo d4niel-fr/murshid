@@ -10,8 +10,27 @@
     ".": "./index.ts",
     "./motion": "./motion.ts",
     "./tokens.css": "./tokens.css",
-    "./bridge.css": "./bridge.css"
+    "./bridge.css": "./bridge.css",
+    "./learning": "./learning.tsx",
+    "./learning.css": "./learning.css"
   },
-  "files": ["index.ts", "motion.ts", "tokens.css", "bridge.css", "fonts.md"],
-  "sideEffects": ["*.css"]
+  "files": [
+    "index.ts",
+    "motion.ts",
+    "tokens.css",
+    "bridge.css",
+    "fonts.md",
+    "learning.tsx",
+    "learning.css"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "peerDependencies": {
+    "react": "^19.2.3"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.2",
+    "react": "^19.2.3"
+  }
 }

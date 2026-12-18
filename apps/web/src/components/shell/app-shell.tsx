@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <TooltipProvider>
-      <div data-collapsed={prefs.sidebar === 'collapsed' ? 'true' : 'false'} data-overlay={overlay ? 'true' : 'false'} className="min-h-dvh bg-background">
+      <div data-collapsed={prefs.sidebar === 'collapsed' ? 'true' : 'false'} data-overlay={overlay ? 'true' : 'false'} className="learning-app min-h-dvh bg-background">
         <Suspense fallback={null}>
           <Sidebar overlayOpen={overlay} setOverlayOpen={setOverlay} />
         </Suspense>
@@ -58,7 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </div>
       <D.Root open={drawer} onOpenChange={setDrawer}>
-        <DialogContent side="start" title={<span className="flex items-center gap-2.5 text-[0.9375rem] font-medium uppercase tracking-[0.2em]"><MyMascot size={32} track={false} grounded={false} />{t('app.name')}</span>} className="on-deep flex flex-col">
+        <DialogContent side="start" title={<span className="flex items-center gap-2.5 text-[0.9375rem] font-medium uppercase tracking-[0.2em]"><MyMascot size={32} track={false} grounded={false} />{t('app.name')}</span>} className="learn-side flex flex-col">
           <Suspense fallback={null}>
             <NavList labels="always" layoutId="drawer-active" onNavigate={() => setDrawer(false)} />
           </Suspense>

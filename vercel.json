@@ -52,6 +52,22 @@
     {
       "path": "/api/cron/reminders",
       "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/cron/teams",
+      "schedule": "0 11 * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/admin/teacher",
+      "destination": "/workspace",
+      "permanent": false
+    },
+    {
+      "source": "/admin/teacher/assignments/:path*",
+      "destination": "/workspace",
+      "permanent": false
     }
   ]
 }

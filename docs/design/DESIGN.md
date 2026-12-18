@@ -3,10 +3,30 @@
 Owner: Design team · Scope: `packages/design/**`, `docs/design/**` · Contract: `docs/V1-WEB-CONTRACT.md`
 Tokens: `packages/design/tokens.css` · Tailwind/shadcn adapter: `packages/design/bridge.css` · Motion: `packages/design/motion.ts` · Fonts: `packages/design/fonts.md` · Visual check: `docs/design/preview.html` (open in a browser; renders straight from tokens.css).
 
-Section 0 is the current direction ("Paper"). Sections 1 to 12 are the earlier "Clay" system: where they disagree
-with section 0, section 0 wins. The old Expo green/purple theme is retired for web. Do not port any of its colours.
+The public site and the student, teacher and supervisor workspace follow "Classroom" (just below). Section 0 ("Paper")
+still describes the staff portal under /admin and the older student pages. Sections 1 to 12 are the earlier "Clay"
+system: where they disagree with Classroom or Paper, those win. The old Expo green/purple theme is retired for web.
 
 ---
+
+## Current direction: Classroom (December 2026)
+
+Where it lives: `apps/web/src/components/classroom/**` (public site, `/demo` chooser, `/schools`, `/pricing`, `/faq`,
+`/privacy`, `/security`) and `apps/web/src/components/manager/**` (`/demo/[role]` and `/workspace`).
+
+- **Read:** a calm, physical school day. Rendered 3D props (clock, calendar, pencil seesaw, slide, the headphone bot)
+  on paper, one 3D hillside scene on the home page. Copy is short and concrete; the product is a manager, not a tutor.
+- **Type:** DM Sans for everything (`DM` / `MurDM`), Space Mono (`Mono`) for small uppercase labels and dates.
+  IBM Plex Sans Arabic and Readex Pro carry Arabic. Large headings use weight 550 with tight tracking (-0.065em).
+- **Palette:** paper `#f7f6f2` (workspace `#f6f5f1`), ink `#17242d`, muted `#55626b`, rule `#e8e7e0`, lime `#ddef41`
+  for the logo and highlights, deep green `#035d44` for the footer band. One wash per role so a screenshot says who
+  is looking: student blue (`#bfe4fc` / `#e6f3ff`), teacher peach (`#ffdbb6` / `#fff0de`), supervisor lilac
+  (`#dcd4ff` / `#f0ecff`).
+- **Shape:** 26px card radius in the workspace, 32 to 34px on site bands, pill buttons.
+- **Long pages:** privacy and security use the site header and footer with the `/schools` title and intro styles
+  (`.docPage` in `classroom.css`). Do not bring back the dark week-grid hero on public pages.
+- **Motion:** the hillside scene pauses with reduced motion, when scrolled away, and from its pause button.
+- **Touch:** every link and button has at least a 44px tap height, footer links included.
 
 ## 0. Current direction: Paper
 

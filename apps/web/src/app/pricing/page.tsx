@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PricingView } from '@/components/marketing/pricing';
+import Landing from '@/components/classroom/Landing';
 import { APP_LD, breadcrumbLd, jsonLd } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export default function PricingPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd([APP_LD, breadcrumbLd([['Pricing', '/pricing']])])} />
-      <PricingView />
+      <Landing path="/pricing" />
     </>
   );
 }

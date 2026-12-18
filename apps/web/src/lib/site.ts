@@ -1,7 +1,7 @@
 /** Public site facts used by metadata, the sitemap and structured data. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://murshid-web.vercel.app').replace(/\/$/, '');
 export const SITE_NAME = 'Murshid';
-export const SITE_TAGLINE = 'The AI study planner for UAE students and schools';
+export const SITE_TAGLINE = 'A personal AI manager for every student';
 export const PRICES = { singleMonthly: 29, singleYearly: 249, schoolPerStudent: 150, currency: 'AED' } as const;
 
 export function jsonLd(data: Record<string, unknown> | Record<string, unknown>[]) {
@@ -20,7 +20,7 @@ export const APP_LD = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: SITE_NAME, applicationCategory: 'EducationalApplication', operatingSystem: 'Web', url: SITE_URL,
-  description: 'Plans a student’s week around tests, homework and sport, explains every step, and shows teachers who needs support.',
+  description: 'Plans a student’s week around tests, homework and sport, keeps materials with assignments, and shows teachers who needs support.',
   inLanguage: ['en', 'ar'],
   offers: [
     { '@type': 'Offer', name: 'Single plan (monthly)', price: String(PRICES.singleMonthly), priceCurrency: PRICES.currency, url: `${SITE_URL}/checkout?plan=single&billing=monthly`, category: 'subscription' },

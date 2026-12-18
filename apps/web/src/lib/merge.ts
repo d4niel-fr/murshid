@@ -6,6 +6,7 @@ import type { MockWorld } from './mock/data';
 import type { Application, Goal, ProfileLinks, Session, Task } from './types';
 
 export interface PlannerBlock {
+  owner?: string;
   id: string;
   date: string; // YYYY-MM-DD
   start: string; // HH:MM

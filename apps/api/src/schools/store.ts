@@ -22,12 +22,13 @@ export interface StudentLicence {
 }
 
 export class SchoolStore {
-  readonly orgs: Org[] = seedOrgs();
-  readonly accounts: Account[] = seedAccounts();
-  readonly tenant: Record<string, string> = { ...STUDENT_TENANT };
-  readonly roster: RosterStudent[] = seedRoster();
+  readonly compass: Record<string,import('@murshid/core/compass').Compass> = {};
+  readonly orgs: Org[];
+  readonly accounts: Account[];
+  readonly tenant: Record<string, string>;
+  readonly roster: RosterStudent[];
   // a copy: teachers one store invites must never show up in another store (each app, each test)
-  readonly teachers: Teacher[] = TEACHERS.map((t) => ({ ...t }));
+  readonly teachers: Teacher[];
   readonly streams: Stream[];
   readonly members: Record<string, string[]>;
   readonly posted: WorkItem[] = [];
@@ -50,13 +51,18 @@ export class SchoolStore {
   contactLog: Record<string, import('./contact-log').ContactLogEntry[]> = {};
   private seq = 0;
 
-  constructor() {
-    const s = seedStreams(this.roster);
+  constructor(seed = true) {
+    this.orgs = seed ? seedOrgs() : [];
+    this.accounts = seed ? seedAccounts() : [];
+    this.tenant = seed ? { ...STUDENT_TENANT } : {};
+    this.roster = seed ? seedRoster() : [];
+    this.teachers = seed ? TEACHERS.map((t) => ({ ...t })) : [];
+    const s = seed ? seedStreams(this.roster) : { streams: [], members: {} };
     this.streams = s.streams;
     this.members = s.members;
     // the flagship demo student answers for themselves; everyone else in the demo school already has
     const flagship = new Set(this.roster.filter((r) => r.appId).map((r) => r.id));
-    seedDemoPolls(this.life, this.streams.filter((x) => !this.org(x.orgId)?.real), this.members, flagship, new Date());
+    if (seed) seedDemoPolls(this.life, this.streams.filter((x) => !this.org(x.orgId)?.real), this.members, flagship, new Date());
     this.microsoft = new SimulatedMicrosoft365({
       orgs: () => this.orgs, teachers: () => this.teachers, roster: () => this.roster, streams: () => this.streams, members: () => this.members,
     });
