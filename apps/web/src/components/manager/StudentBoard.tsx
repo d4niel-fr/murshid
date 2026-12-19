@@ -1,3 +1,4 @@
+import { PanelScene } from '@murshid/design/panels';
 import { useState, useEffect } from 'react';
 import {
   ArrowUpRight,
@@ -413,8 +414,9 @@ export function StudentBoard({ v }: { v: Student }) {
   const name = v.actor.name && v.actor.name !== 'Me' ? ' ' + v.actor.name.split(' ')[0] : '';
   return (
     <>
-      <div className="staffLead studentLead">
-        <div>
+      <div className="staffLead studentLead mp-stage">
+        <PanelScene />
+        <div className="mp-headline">
           <h1>
             {tab === 'home' ? (
               <>

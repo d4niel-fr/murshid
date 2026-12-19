@@ -1,7 +1,7 @@
+import { PanelScene } from '@murshid/design/panels';
 import { useState } from 'react';
 import {
   BookOpen,
-  BookOpenCheck,
   CalendarDays,
   ChartNoAxesColumn,
   ChevronRight,
@@ -18,7 +18,7 @@ import {
 import { ProgressList } from './ProgressList';
 import type { Scope } from './WorkspaceNav';
 import { plusDay, type Staff } from '@murshid/core/compass';
-import { Sheet, form, val, Submit, useDesk, stamp } from './workspace-kit';
+import { Glyph, Sheet, form, val, Submit, useDesk, stamp } from './workspace-kit';
 export function StaffBoard({
   v,
   scope,
@@ -164,7 +164,7 @@ export function StaffBoard({
       </header>
       {admin && !k && (
         <div className="mw-empty">
-          <BookOpen />
+          <Glyph name="bag" />
           <h3>{l('No classes linked', 'لا توجد صفوف مرتبطة')}</h3>
           <p>
             {demo
@@ -193,7 +193,9 @@ export function StaffBoard({
             )}
           >
             <label>
-              {c.name} · {c.members.length} {l('students', 'طلاب')}
+              <span className="mw-class-label">
+                {c.name} · {c.members.length} {l('students', 'طلاب')}
+              </span>
               <select name="teacher" defaultValue={c.teacher} required>
                 <option value="" disabled>
                   {l('Choose teacher', 'اختر المعلّم')}
@@ -285,6 +287,7 @@ export function StaffBoard({
           <button
             key={d.date}
             data-row=""
+            data-fit={!known.length ? 'unknown' : d.fits > group.length / 2 ? 'majority' : 'few'}
             aria-pressed={d.date === day.date}
             onClick={() => pick(d.date)}
             aria-label={
@@ -416,8 +419,9 @@ export function StaffBoard({
   );
   return (
     <>
-      <section className="staffLead" data-point="main">
-        <div>
+      <section className="staffLead mp-stage" data-point="main">
+        <PanelScene />
+        <div className="mp-headline">
           <h1>{heading}</h1>
           <p>
             {new Date(v.now.day + 'T12:00').toLocaleDateString(ar ? 'ar-AE' : 'en-GB', {
@@ -490,7 +494,7 @@ export function StaffBoard({
         <div className="stack">
           {!admin && !k && (
             <section className="paper stack mw-empty" data-point="plan">
-              <BookOpenCheck />
+              <Glyph name="notes" />
               <h2>{l('No linked classes yet.', 'لا صفوف مرتبطة بعد.')}</h2>
               <p>
                 {l(

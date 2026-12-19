@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Clay } from '@murshid/design/learning';
 import { ArrowUp, Sparkles, SquarePen } from 'lucide-react';
 import { api } from '@/lib/api';
 
@@ -78,7 +79,7 @@ export function StaffChat({ teacher, org }: { teacher: boolean; org: string }) {
       <div role="log" aria-live="polite" className="staff-messages">
         {!log.length ? (
           <div className="staff-welcome">
-            <Sparkles size={26} aria-hidden="true"/>
+            <Clay size={86} />
             <h2>{teacher ? 'What are you teaching today?' : 'How does the week look?'}</h2>
             <p>
               {teacher

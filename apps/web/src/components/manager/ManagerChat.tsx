@@ -1,3 +1,4 @@
+import { Clay } from '@murshid/design/learning';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, X } from 'lucide-react';
 import { arrange, clock, plusDay, inferTopics, type Student } from '@murshid/core/compass';
@@ -250,7 +251,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
       <div ref={log} className="messages" aria-live="polite">
         {!lines.length && (
           <div className="hello">
-            <Glyph />
+            <Clay size={92} />
             <h2>{student ? l('What changed?', 'ماذا تغيّر؟') : l('How can I help?', 'كيف أساعدك؟')}</h2>
             <p>
               {student

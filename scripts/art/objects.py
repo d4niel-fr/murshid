@@ -210,20 +210,22 @@ def build(name):
             box('ink',(.27,-.465,.76-i*.48),(1.12,.06,.084),.028)
         badge(.42,-.49,-.81,'carrot')
         return lambda a:setattr(root.rotation_euler,'y',.13*cos(a))
-for name in sys.argv[1:] or ['bag','print','bell','pin','notes']:
-    b.ops.object.empty_add(type='PLAIN_AXES')
-    root=b.context.object
-    anim=build(name)
-    if name=='pin':movers=sorted([q for q in root.children if q.location.z>-.5],key=lambda q:-q.location.z)
-    sheet=Image.new('RGBA',(296*4,296*4))
-    for i in range(16):
-        angle=i*pi/8
-        root.rotation_euler.z=.29*sin(angle)
-        root.location.z=.06*sin(angle*2)
-        anim(angle)
-        sc.render.filepath=str(Path('..',name+'-frame.png').resolve())
-        b.ops.render.render(write_still=True)
-        with Image.open(sc.render.filepath) as im: sheet.paste(im,(i%4*296,i//4*296))
-    sheet.save(out/(name+'-loop.webp'),quality=88,method=5)
-    sheet.crop((0,0,296,296)).save(out/(name+'.webp'),quality=93)
-    for obj in list(root.children_recursive)+[root]: b.data.objects.remove(obj,do_unlink=True)
+
+if __name__ == '__main__':
+    for name in sys.argv[1:] or ['bag','print','bell','pin','notes']:
+        b.ops.object.empty_add(type='PLAIN_AXES')
+        root=b.context.object
+        anim=build(name)
+        if name=='pin':movers=sorted([q for q in root.children if q.location.z>-.5],key=lambda q:-q.location.z)
+        sheet=Image.new('RGBA',(296*4,296*4))
+        for i in range(16):
+            angle=i*pi/8
+            root.rotation_euler.z=.29*sin(angle)
+            root.location.z=.06*sin(angle*2)
+            anim(angle)
+            sc.render.filepath=str(Path('..',name+'-frame.png').resolve())
+            b.ops.render.render(write_still=True)
+            with Image.open(sc.render.filepath) as im: sheet.paste(im,(i%4*296,i//4*296))
+        sheet.save(out/(name+'-loop.webp'),quality=88,method=5)
+        sheet.crop((0,0,296,296)).save(out/(name+'.webp'),quality=93)
+        for obj in list(root.children_recursive)+[root]: b.data.objects.remove(obj,do_unlink=True)

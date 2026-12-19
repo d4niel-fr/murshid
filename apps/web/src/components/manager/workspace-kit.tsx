@@ -1,19 +1,6 @@
 'use client';
 import { createContext, useContext, useEffect, useRef, type ReactNode, type FormEvent } from 'react';
-import {
-  Activity,
-  CalendarDays,
-  CodeXml,
-  FileText,
-  HandHeart,
-  NotebookPen,
-  Scale,
-  Sparkles,
-  Telescope,
-  Trophy,
-  Volleyball,
-  X,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   blankCampus,
   projection,
@@ -101,26 +88,11 @@ export const form = (run: (d: FormData) => void) => (e: FormEvent<HTMLFormElemen
   run(new FormData(e.currentTarget));
 };
 export const stamp = (day: string, ar: boolean) => pretty(day, ar);
-const symbols: Record<string, typeof Sparkles> = {
-  bot: Sparkles,
-  scope: Telescope,
-  notes: NotebookPen,
-  cup: Trophy,
-  bag: CodeXml,
-  run: Activity,
-  dates: CalendarDays,
-  basketball: Volleyball,
-  pin: HandHeart,
-  study: FileText,
-  balance: Scale,
-};
-export function Glyph({ name = 'bot' }: { name?: string }) {
-  const Icon = symbols[name] ?? Sparkles;
-  return (
-    <span className="mw-glyph" aria-hidden="true">
-      <Icon />
-    </span>
-  );
+const objects = new Set(['bot','scope','notes','cup','bag','run','dates','basketball','pin','study','balance','bell']);
+export function Glyph({name='bot'}:{name?:string}) {
+  const art=objects.has(name)?name:'bot';
+  return <span className="mw-glyph" aria-hidden="true" data-object={art}
+    style={{backgroundImage:'url(/classroom/'+art+'.webp)'}}/>;
 }
 export function Sheet({ title, children }: { title: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null),

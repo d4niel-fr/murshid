@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <TooltipProvider>
-      <div data-collapsed={prefs.sidebar === 'collapsed' ? 'true' : 'false'} data-overlay={overlay ? 'true' : 'false'} className="mp mp-tools mp-student min-h-dvh" onKeyDown={moveInList}>
+      <div data-collapsed={prefs.sidebar === 'collapsed' ? 'true' : 'false'} data-overlay={overlay ? 'true' : 'false'} className="mp mp-tools mp-student min-h-dvh" data-desk="student" onKeyDown={moveInList}>
         <Suspense fallback={null}>
           <Sidebar onSearch={()=>setPalette(true)} overlayOpen={overlay} setOverlayOpen={setOverlay} />
         </Suspense>

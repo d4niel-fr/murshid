@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     if (process.env.VERCEL) return []; // on Vercel, /api is the "api" service
     return [
+      // Shared brand art and type are served by web at the root on Vercel.
+      { source: '/classroom/:path*', destination: `${process.env.MURSHID_WEB_DEV_ORIGIN ?? 'http://localhost:3000'}/classroom/:path*`, basePath: false },
       { source: '/api', destination: `${API_DEV}/`, basePath: false },
       { source: '/api/:path*', destination: `${API_DEV}/:path*`, basePath: false },
     ];

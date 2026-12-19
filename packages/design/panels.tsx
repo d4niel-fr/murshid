@@ -2,25 +2,79 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode, type KeyboardEvent as ReactKey } from 'react';
 
-/** Murshid's open book. The two dog-eared leaves form an M. */
-export function PanelMark({ size = 24 }: { size?: number }) {
+/** Same compass as the public Murshid wordmark. */
+export function PanelMark({ size = 28 }: { size?: number }) {
   return (
-    <svg className="mp-mark" aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" fill="none">
-      <rect width="32" height="32" rx="8.5" fill="var(--mp-ink, #555dc9)" />
-      <path
-        d="M5.7 9.5c0-.9.83-1.5 1.69-1.18l6.03 2.21c1.11.4 1.7 1.11 1.7 2.35v11.05c-2.4-1.43-5.38-2.42-8.26-2.92a1.4 1.4 0 0 1-1.16-1.38z"
-        fill="white"
-      />
-      <path
-        d="M26.3 9.5c0-.9-.83-1.5-1.69-1.18l-6.03 2.21c-1.11.4-1.7 1.11-1.7 2.35v11.05c2.4-1.43 5.38-2.42 8.26-2.92a1.4 1.4 0 0 0 1.16-1.38z"
-        fill="white"
-      />
-      <path
-        d="m5.9 8.89 9.22 15.04C12.54 22.43 9.93 21.6 6.86 21a1.4 1.4 0 0 1-1.16-1.38V9.5zM26.1 8.89l-9.22 15.04c2.58-1.5 5.19-2.33 8.26-2.93a1.4 1.4 0 0 0 1.16-1.38V9.5z"
-        fill="var(--mp-ink, #555dc9)"
-        opacity=".31"
-      />
+    <svg className="mp-mark" aria-hidden="true" width={size} height={size} viewBox="0 0 30 30">
+      <rect width="30" height="30" rx="9" fill="#daed28" />
+      <g transform="translate(2 2) scale(1.0833)" fill="#082e24">
+        <path d="M12 1.8 13.76 7.75 19.21 4.79 16.25 10.24 22.2 12 16.25 13.76 19.21 19.21 13.76 16.25 12 22.2 10.24 16.25 4.79 19.21 7.75 13.76 1.8 12 7.75 10.24 4.79 4.79 10.24 7.75Z" />
+        <circle cx="12" cy="12" r="2.1" fill="white" />
+      </g>
     </svg>
+  );
+}
+
+/** The scene is decorative. Titles and controls remain in the document at all screen sizes. */
+export function PanelScene() {
+  const art = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const sprite = art.current!;
+    const header = sprite.closest<HTMLElement>('.mp-stage');
+    if (!header) return;
+    const role = header.closest<HTMLElement>('[data-desk]')?.dataset.desk;
+    const scene = role === 'teacher' ? 'desk' : role === 'student' ? 'field' : 'campus';
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let animation: Animation | undefined;
+    let sheet: HTMLImageElement | undefined;
+    let fetching = false;
+    let active = true;
+
+    // A 4×4 Blender sheet is fetched only on first interaction. Keep the still
+    // visible through decoding and return to it when the short gesture ends.
+    async function play() {
+      if (motion.matches || fetching || animation?.playState === 'running' || !sprite.offsetWidth) return;
+      if (!sheet) {
+        fetching = true;
+        const image = new Image();
+        image.src = '/classroom/' + scene + '-motion.webp';
+        try {
+          await image.decode();
+          sheet = image;
+        } catch {
+          return;
+        } finally {
+          fetching = false;
+        }
+      }
+      if (!active || motion.matches || !sprite.isConnected) return;
+      const frames = Array.from({ length: 17 }, (_, i) => ({
+        backgroundImage: 'url("' + sheet!.src + '")',
+        backgroundSize: '400% 400%',
+        backgroundPosition: ((i % 4) * 100) / 3 + '% ' + ((Math.floor(i / 4) % 4) * 100) / 3 + '%',
+        easing: 'steps(1, end)',
+      }));
+      animation = sprite.animate(frames, { duration: scene === 'desk' ? 900 : 1200 });
+    }
+    const stop = () => animation?.cancel();
+    header.addEventListener('pointerenter', play);
+    header.addEventListener('focusin', play);
+    motion.addEventListener('change', stop);
+    return () => {
+      active = false;
+      stop();
+      header.removeEventListener('pointerenter', play);
+      header.removeEventListener('focusin', play);
+      motion.removeEventListener('change', stop);
+    };
+  }, []);
+  return (
+    <div className="mp-scene" aria-hidden="true">
+      <span className="mp-horizon" />
+      <span ref={art} className="mp-still">
+        <span className="mp-bot" />
+      </span>
+    </div>
   );
 }
 

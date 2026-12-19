@@ -307,7 +307,7 @@ export function WorkspaceNav({
               aria-expanded={chat}
               onClick={toggleChat}
             >
-              <Sparkles />
+              <span className="mp-bot" aria-hidden="true" />
               <span>{askText}</span>
             </button>
           </div>

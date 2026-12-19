@@ -90,7 +90,7 @@
 .mw .opp-visual .mw-glyph,
 .mw .opp-summary .mw-glyph {
   color: var(--mp-blue);
-  background: var(--mp-tint);
+  background-color: transparent;
   width: 36px;
   height: 36px;
   border-radius: 9px;
@@ -459,5 +459,142 @@
   }
   .mw .opp-search select {
     padding-inline-start: 6px;
+  }
+}
+
+/* The featured opportunity and its saved version share the same object. */
+.mw .opp-header h1 {
+  font-size: 1.85rem;
+  letter-spacing: -0.04em;
+  font-weight: 690;
+}
+.mw .opp-tabs button {
+  font-weight: 570;
+  font-size: 0.875rem;
+}
+.mw .opp-tabs button[aria-pressed='true'] {
+  border-width: 3px;
+  color: var(--mp-blue);
+  font-weight: 680;
+}
+.mw .opp-hero,
+.mw .opp-staff > .opp-hero {
+  border: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--sky);
+  padding: 24px;
+  padding-inline-end: 30%;
+}
+.mw .opp-hero:is(.tone-hackathon, .tone-science, .tone-mun) {
+  background: light-dark(#cbebff, #213e54);
+}
+.mw .opp-hero:is(.tone-basketball, .tone-business, .tone-sports) {
+  background: light-dark(#ffd9b3, #4d3125);
+}
+.mw .opp-hero:is(.tone-service, .tone-creative) {
+  background: light-dark(#caf1d6, #184632);
+}
+.mw .opp-hero :is(h1, h2, p, small) {
+  padding: 0;
+  color: var(--mp-text);
+}
+.mw .opp-hero h2 {
+  font-size: 1.49rem;
+  font-weight: 680;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.mw .opp-hero :is(.opp-meta, .opp-tag) {
+  color: var(--mp-mid);
+}
+.mw .opp-hero .opp-meta > span + span {
+  border-color: currentColor;
+}
+.mw .opp-hero .opp-visual {
+  display: block;
+  inset-inline-end: 2%;
+  width: min(25%, 182px);
+  top: 50%;
+  translate: 0 -50%;
+}
+.mw .opp-hero .opp-visual .mw-glyph {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 8px 6px #3214240d);
+}
+.mw .opp-staff > .opp-hero .row {
+  position: static;
+  margin-top: 9px;
+}
+.mw .opp-staff > .opp-hero h1 {
+  font-size: 1.9rem;
+  letter-spacing: -0.04em;
+}
+.mw .opp-block {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--mp-tint);
+}
+.mw .opp-block:has([data-object='scope']) {
+  background: light-dark(#def4ff, #193a50);
+}
+.mw .opp-block:has([data-object='bag'], [data-object='basketball'], [data-object='cup']) {
+  background: light-dark(#ffead5, #52311a);
+}
+.mw .opp-block .mw-glyph {
+  width: 33px;
+  height: 33px;
+}
+.mw .opp-title {
+  font-weight: 630;
+}
+.mw .opp-line {
+  border-radius: 12px;
+}
+.mw .opp-nudge {
+  border-radius: 17px;
+  background: var(--mp-page);
+  border: 1px solid var(--mp-line);
+  padding: 9px 12px;
+}
+.mw .opp-nudge button:first-child .mw-glyph {
+  width: 52px;
+  height: 52px;
+}
+.mw .opp-nudge .opp-browse {
+  font-weight: 620;
+  color: var(--mp-blue);
+}
+@container workspace (max-width:650px) {
+  .mw .opp-hero,
+  .mw .opp-staff > .opp-hero {
+    padding: 18px;
+  }
+  .mw .opp-hero .opp-visual {
+    top: 12px;
+    inset-inline-end: 8px;
+    translate: none;
+    width: 24%;
+  }
+  .mw .opp-hero :is(h1, h2, p, small),
+  .mw .opp-staff > .opp-hero p {
+    padding-inline-end: 24%;
+  }
+  .mw .opp-header h1,
+  .mw .opp-staff > .opp-hero h1 {
+    font-size: 1.42rem;
+  }
+  .mw .opp-hero h2 {
+    font-size: 1.22rem;
+  }
+  .mw .opp-nudge {
+    padding: 6px;
+  }
+  .mw .opp-nudge button:first-child .mw-glyph {
+    width: 36px;
+    height: 36px;
   }
 }

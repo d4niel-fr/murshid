@@ -2,7 +2,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { LearningTools } from '@murshid/design/learning';
-import { Initials, PanelMark, PanelSearch, usePanelSearch, moveInList } from '@murshid/design/panels';
+import {
+  Initials,
+  PanelMark,
+  PanelScene,
+  PanelSearch,
+  usePanelSearch,
+  moveInList,
+} from '@murshid/design/panels';
 import { StaffChat } from './staff-chat';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -446,7 +453,13 @@ export function Shell({ children }: { children: ReactNode }) {
     </>
   );
   return (
-    <div className="mp mp-tools staff-app" onKeyDown={moveInList} data-compact={compact}>
+    <div
+      className="mp mp-tools staff-app"
+      data-desk={teacherPage ? 'teacher' : 'admin'}
+      data-overview={path === '/school' || path === '/teacher'}
+      onKeyDown={moveInList}
+      data-compact={compact}
+    >
       <aside ref={rail} className="mp-sidebar portal-rail" aria-label="School workspace">
         {sidebar}
       </aside>
@@ -541,8 +554,9 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="staff-title mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
+    <div className="staff-title mp-stage mb-6 flex flex-wrap items-center gap-4">
+      <PanelScene />
+      <div className="mp-headline min-w-0">
         <h1 className="display text-[2rem] sm:text-[2.75rem]">
           {typeof title === 'string' ? <span className="rise">{title}</span> : title}
         </h1>

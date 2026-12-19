@@ -24,6 +24,19 @@ const press = (key) => page.keyboard.press(key);
 const demo = async (role) => {
   await page.goto(origin + '/demo/' + role, { waitUntil: 'domcontentloaded' });
   await find('.mw main').waitFor();
+  const expected = { admin: 'campus', teacher: 'desk', student: 'field' }[role];
+  const scene = await find('.mp-still').evaluate((el) => getComputedStyle(el).backgroundImage);
+  assert.ok(scene.includes(expected + '.webp'), 'Missing illustration for ' + role);
+  assert.equal(
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      return (
+        document.fonts.check('650 20px "Murshid DM"') &&
+        getComputedStyle(document.querySelector('main h1')).fontFamily.includes('Murshid DM')
+      );
+    }),
+    true,
+  );
 };
 async function assertFocus(locator) {
   const hasFocus = await locator.evaluate((el) => el === document.activeElement);

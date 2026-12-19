@@ -1,79 +1,121 @@
 /* Workspace only. Keep the public site independent of the product's typography and palette. */
+@font-face {
+  font-family: 'Murshid DM';
+  src: url('/classroom/dm-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Murshid Mono';
+  src: url('/classroom/space-mono-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
 .mp,
 html:has(.mp-tools) body {
   color-scheme: light;
-  --mp-canvas: #f7f8fa;
+  --mp-canvas: #f7f6f1;
   --mp-page: #fff;
-  --mp-subtle: #f9f9fb;
-  --mp-hover: #f0f1f4;
-  --mp-active: #e8e9ee;
-  --mp-text: #202126;
-  --mp-mid: #4c505b;
-  --mp-dim: #686d79;
-  --mp-icon: #717683;
-  --mp-line: #e5e6eb;
-  --mp-faint: #eeeef2;
-  --mp-edge: #dadce2;
-  --mp-ink: #555cc6;
-  --mp-blue: #4e56bc;
-  --mp-tint: #eff0ff;
-  --mp-good: #116e56;
-  --mp-warn: #9c570c;
-  --mp-danger: #bc3948;
-  --mp-ring: #5966dc;
-  --mp-press: 0 1px 2px #1719290a;
-  --mp-float: 0 12px 44px -12px #15172b3b, 0 3px 8px -2px #15172b12;
-  --mp-rail: 222px;
-  --mp-head: 48px;
-  --mp-pad: clamp(20px, 2.7vw, 44px);
-  --mp-font:
-    'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'IBM Plex Sans Arabic', sans-serif;
-  --mp-ease: 140ms cubic-bezier(0.2, 0.72, 0.3, 1);
-  font: 440 0.84375rem/1.5 var(--mp-font);
+  --mp-subtle: #f8f8f4;
+  --mp-hover: #efefe7;
+  --mp-text: #171a16;
+  --mp-mid: #3e433e;
+  --mp-dim: #63665e;
+  --mp-icon: #656a61;
+  --mp-line: #e6e5dc;
+  --mp-faint: #eeeee7;
+  --mp-edge: #d8d9d0;
+  --mp-ink: #171a16;
+  --mp-lime: #daed28;
+  --mp-good: #00634b;
+  --mp-warn: #924508;
+  --mp-danger: #ae2e36;
+  --mp-ring: #147158;
+  --mp-active: var(--mp-selection);
+  --mp-press: 0 1px 2px #2929120a;
+  --mp-float: 0 12px 44px -12px #181b1233, 0 3px 8px -2px #15172b12;
+  --mp-rail: 228px;
+  --mp-head: 56px;
+  --mp-pad: clamp(20px, 2.55vw, 40px);
+  --mp-font: 'Murshid DM', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --mp-mono: 'Murshid Mono', 'IBM Plex Sans Arabic', monospace;
+  --mp-ease: 155ms cubic-bezier(0.18, 0.72, 0.26, 1);
+  font: 500 0.875rem/1.5 var(--mp-font);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.011em;
+  letter-spacing: -0.015em;
   color: var(--mp-text);
   -webkit-font-smoothing: antialiased;
 }
-
 html.dark .mp,
 html.dark:has(.mp-tools) body {
   color-scheme: dark;
-  --mp-canvas: #111214;
-  --mp-page: #191a1e;
-  --mp-subtle: #1e1f24;
-  --mp-hover: #26272e;
-  --mp-active: #303139;
-  --mp-text: #f2f2f5;
-  --mp-mid: #c3c5cd;
-  --mp-dim: #a2a5b0;
-  --mp-icon: #9699a7;
-  --mp-line: #303137;
-  --mp-faint: #292a30;
-  --mp-edge: #41434b;
-  --mp-ink: #5961cc;
-  --mp-blue: #aeb3ff;
-  --mp-tint: #2a2c49;
-  --mp-good: #68d4ac;
-  --mp-warn: #f2b86f;
-  --mp-danger: #ff8a91;
-  --mp-ring: #99a1ff;
+  --mp-canvas: #171916;
+  --mp-page: #222520;
+  --mp-subtle: #292c26;
+  --mp-hover: #31362d;
+  --mp-text: #fbfaf3;
+  --mp-mid: #d9dacf;
+  --mp-dim: #b4b8ae;
+  --mp-icon: #adb4a8;
+  --mp-line: #383c34;
+  --mp-faint: #32362e;
+  --mp-edge: #474c42;
+  --mp-ink: #075c46;
+  --mp-good: #83dfbf;
+  --mp-warn: #ffbc82;
+  --mp-danger: #ff9b96;
+  --mp-ring: #d5ee35;
   --mp-press: 0 1px 2px #0002;
   --mp-float: 0 12px 44px -12px #000a, 0 3px 10px -2px #0003;
 }
 
+/* The campus, the teacher's desk and the field share one interaction vocabulary. */
+.mp,
+html:has(.mp-tools) body {
+  --mp-blue: light-dark(#165577, #a9ddff);
+  --mp-tint: light-dark(#e2f3fc, #223c4b);
+  --mp-selection: light-dark(#bfe6fb, #234d61);
+  --sky: light-dark(#bfe8ff, #153e51);
+  --air: light-dark(#d3f4fe, #1f5264);
+  --hill: light-dark(#85d89f, #277056);
+  --ground: light-dark(#39ae7b, #17513e);
+  --mp-art: url('/classroom/campus.webp');
+}
+.mp[data-desk='teacher'],
+html:has(.mp-tools[data-desk='teacher']) body {
+  --mp-blue: light-dark(#8a3e1d, #ffc29a);
+  --mp-tint: light-dark(#fff0e1, #47301e);
+  --mp-selection: light-dark(#ffd3af, #623920);
+  --sky: light-dark(#ffd2a9, #593524);
+  --air: light-dark(#ffe5b2, #734829);
+  --hill: light-dark(#ffb570, #8a502b);
+  --ground: light-dark(#f49565, #613a27);
+  --mp-art: url('/classroom/desk.webp');
+}
+.mp[data-desk='student'],
+html:has(.mp-student) body,
+.mp.student-drawer {
+  --mp-blue: light-dark(#554091, #ddceff);
+  --mp-tint: light-dark(#f0ebff, #382f52);
+  --mp-selection: light-dark(#ded2ff, #514076);
+  --sky: light-dark(#ded2ff, #372c59);
+  --air: light-dark(#e9e6ff, #52447a);
+  --hill: light-dark(#ad9af3, #7361a9);
+  --ground: light-dark(#8b79d6, #53428f);
+  --mp-art: url('/classroom/field.webp');
+}
+
 html[dir='rtl'] .mp,
 .mp[dir='rtl'] {
-  --mp-font: 'IBM Plex Sans Arabic', 'Inter Variable', system-ui, sans-serif;
+  --mp-font: 'IBM Plex Sans Arabic', 'Murshid DM', system-ui, sans-serif;
   letter-spacing: 0;
   line-height: 1.65;
 }
 html:has(.mp),
 html:has(.mp) body {
-  background: var(--mp-window, #f7f8fa);
+  background: var(--mp-window, #f7f6f1);
 }
 html.dark:has(.mp) {
-  --mp-window: #111214;
+  --mp-window: #171916;
 }
 html:has(.mp) {
   scrollbar-gutter: auto;
@@ -159,15 +201,15 @@ html:has(.mp dialog[open]) {
   margin: 0 -4px;
 }
 .mp .mp-brand {
-  min-height: 54px;
+  min-height: 64px;
   padding-inline: 7px;
   display: flex;
   align-items: center;
   gap: 9px;
   color: var(--mp-text);
-  font-size: 0.9375rem;
-  font-weight: 630;
-  letter-spacing: -0.03em;
+  font-size: 1.375rem;
+  font-weight: 750;
+  letter-spacing: -0.055em;
   text-decoration: none;
 }
 .mp .mp-brand small {
@@ -182,8 +224,9 @@ html:has(.mp dialog[open]) {
 }
 .mp .mp-nav-label {
   padding: 1px 9px 6px;
-  font-size: 0.75rem;
-  font-weight: 490;
+  font: 400 0.65625rem/1.5 var(--mp-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.046em;
   color: var(--mp-dim);
   line-height: 1.5;
 }
@@ -203,12 +246,12 @@ html:has(.mp dialog[open]) {
   color: var(--mp-mid);
   text-align: start;
   justify-content: flex-start;
-  font-size: 0.8125rem;
-  font-weight: 460;
+  font-size: 0.875rem;
+  font-weight: 530;
   letter-spacing: -0.009em;
   text-decoration: none;
   line-height: 1.4;
-  border-radius: 6px;
+  border-radius: 11px;
 }
 .mp .mp-nav-item svg.lucide,
 .mp .mp-bar svg.lucide,
@@ -226,7 +269,7 @@ html:has(.mp dialog[open]) {
 .mp .mp-nav-item:is([aria-current='page'], [aria-pressed='true']) {
   background: var(--mp-active);
   color: var(--mp-text);
-  font-weight: 530;
+  font-weight: 650;
 }
 .mp .mp-nav-item:is([aria-current='page'], [aria-pressed='true']) svg {
   color: var(--mp-text);
@@ -288,7 +331,7 @@ html:has(.mp dialog[open]) {
   min-width: 0;
   margin-inline-start: var(--mp-rail);
   min-height: 100dvh;
-  background: var(--mp-page);
+  background: var(--mp-canvas);
   border-inline-start: 1px solid var(--mp-line);
 }
 .mp .mp-bar {
@@ -514,20 +557,20 @@ html:has(.mp-tools) body,
   --accent: var(--mp-blue);
   --accent-fg: white;
   --accent-soft: var(--mp-tint);
-  --deep: #303442;
+  --deep: #103c30;
   --brand: var(--mp-ink);
-  --brand-light: #d6daff;
-  --spark: #d6daff;
+  --brand-light: var(--mp-selection);
+  --spark: var(--mp-lime);
   --ink: var(--mp-text);
   --teal: var(--mp-blue);
   --success: var(--mp-good);
   --warning: var(--mp-warn);
   --danger: var(--mp-danger);
   --info: var(--mp-blue);
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-lg: 10px;
-  --radius-band: 10px;
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --radius-band: 18px;
   --scale: 1;
   --font-sans: var(--mp-font);
   --font-display: var(--mp-font);
@@ -742,5 +785,459 @@ html:has(.mp-tools) body,
   }
   .mp-tools :is(.sheet-heading, .guide-actions) button {
     min-height: 44px;
+  }
+}
+
+/* Murshid's rose compass, a small nod on selection and the header artwork. */
+.mp .mp-mark {
+  rotate: -6deg;
+  flex: none;
+}
+.mp .mp-mark g {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.mp .mp-mark path {
+  transform-origin: 12px 12px;
+}
+.mp .mp-brand:hover .mp-mark path {
+  rotate: 135deg;
+}
+.mp .mp-brand small {
+  font: 400 0.64rem/1.6 var(--mp-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.mp .mp-sidebar {
+  background: var(--mp-page);
+}
+.mp .mp-bar {
+  font-size: 0.875rem;
+}
+.mp .mp-nav-label {
+  padding-block: 2px 7px;
+}
+.mp .mp-nav-item {
+  min-height: 36px;
+  margin-block: 2px;
+}
+.mp .mp-nav-item:is(.portal-search, .mw-search-button, .app-search) {
+  border: 1px solid var(--mp-line);
+  background: var(--mp-subtle);
+  font-weight: 500;
+}
+.mp .mp-nav-item:is(.portal-search, .mw-search-button, .app-search):hover {
+  background: var(--mp-hover);
+}
+.mp .mp-nav-item svg.lucide {
+  stroke-width: 1.95;
+}
+.mp .mp-nav-item[aria-current='page'] svg.lucide {
+  stroke-width: 2.25;
+}
+.mp .mp-user strong {
+  font-size: 0.90625rem;
+  font-weight: 650;
+}
+.mp .mp-initials {
+  font-size: 0.71875rem;
+  font-weight: 690;
+  background: color-mix(in srgb, var(--initial) 12%, var(--mp-page));
+}
+.mp .mp-search {
+  border-radius: 18px;
+}
+.mp .mp-search [role='option'] {
+  border-radius: 10px;
+}
+.mp .mp-bot {
+  display: inline-block;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  background: url('/classroom/bot.webp') center/contain no-repeat;
+}
+.mp .mp-bar :is(.ask-trigger, .ask) {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 13px 2px 6px;
+  min-height: 36px;
+  border-radius: 13px;
+  border: 0;
+  box-shadow: none;
+  font: 650 0.84375rem/1.25 var(--mp-font);
+  background: var(--mp-lime);
+  color: #19200a;
+}
+.mp .mp-bar :is(.ask-trigger, .ask) .mp-bot {
+  display: block;
+}
+.mp .mp-bar :is(.ask-trigger, .ask):hover {
+  background: #e9f77a;
+  color: #12140b;
+}
+.mp .mp-bar :is(.ask-trigger, .ask):hover .mp-bot {
+  translate: 0 -2px;
+  rotate: 9deg;
+}
+.mp .mp-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 148px;
+  column-gap: 22px;
+  row-gap: 10px;
+  justify-content: flex-start;
+  padding: 24px 32px;
+  padding-inline-end: clamp(265px, 36%, 430px);
+  border-radius: 23px;
+  background: linear-gradient(108deg, var(--sky) 30%, var(--air));
+  color: var(--mp-text);
+}
+.mp .mp-headline {
+  min-width: 0;
+}
+.mp .mp-stage .mp-headline h1 {
+  font: 680 2.0625rem/1.15 var(--mp-font);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  color: var(--mp-text);
+  margin: 0;
+}
+.mp .mp-stage .mp-headline h1 span {
+  color: inherit;
+}
+.mp .mp-headline > p {
+  margin: 6px 0 0;
+  color: color-mix(in srgb, var(--mp-text) 83%, var(--mp-blue));
+  font-size: 0.875rem;
+  line-height: 1.48;
+}
+.mp .mp-scene,
+.mp .mp-stage::after {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.mp .mp-stage::after {
+  content: '';
+  background: url('/classroom/grain.png') repeat;
+  opacity: 0.038;
+  mix-blend-mode: multiply;
+}
+.mp .mp-horizon {
+  position: absolute;
+  bottom: -1px;
+  inset-inline-end: 0;
+  width: 70%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 58% 62% at 66% 119%, var(--ground) 99%, transparent 100%),
+    radial-gradient(ellipse 70% 84% at 115% 96%, var(--hill) 99%, transparent 100%),
+    radial-gradient(ellipse 45% 51% at 52% 113%, var(--hill) 99%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 32%);
+}
+.mp .mp-horizon::before,
+.mp .mp-horizon::after {
+  content: '';
+  position: absolute;
+  width: 80px;
+  height: 21px;
+  border-radius: 24px;
+  background: light-dark(#fffdf6, #a6bddb);
+  box-shadow:
+    17px -11px 0 -2px light-dark(#fffdf6, #a6bddb),
+    -3px -6px 0 -2px light-dark(#fffdf6, #a6bddb);
+  top: 30%;
+  right: 49%;
+  opacity: 0.69;
+  scale: 0.75;
+}
+.mp .mp-horizon::after {
+  right: 4%;
+  top: 17%;
+  scale: 0.52;
+}
+.mp[data-desk='teacher'] .mp-horizon {
+  background:
+    radial-gradient(ellipse 65% 49% at 67% 118%, var(--ground) 99%, transparent 100%),
+    radial-gradient(circle at 67% 121%, var(--hill) 0 38%, transparent 38.2%);
+}
+.mp[data-desk='teacher'] .mp-horizon::before,
+.mp[data-desk='teacher'] .mp-horizon::after {
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  box-shadow:
+    36px -28px 0 -4px currentColor,
+    4px 26px 0 -6px currentColor;
+  background: currentColor;
+  color: var(--mp-page);
+  top: 42%;
+  right: 54%;
+}
+.mp[data-desk='teacher'] .mp-horizon::after {
+  right: 8%;
+  top: 35%;
+}
+.mp .mp-still {
+  width: clamp(235px, 35%, 334px);
+  aspect-ratio: 1152/464;
+  position: absolute;
+  inset-inline-end: 1.8%;
+  bottom: 3%;
+  background: var(--mp-art) center bottom / contain no-repeat;
+  filter: drop-shadow(0 5px 3px #31361f1c);
+  transform-origin: 50% 90%;
+}
+.mp .mp-scene .mp-bot {
+  display: none;
+}
+.mp[data-desk='student'] .mp-scene .mp-bot {
+  display: block;
+  position: absolute;
+  left: 23%;
+  bottom: 39%;
+  width: 26%;
+  height: 64%;
+}
+[dir='rtl'] .mp .mp-horizon,
+[dir='rtl'] .mp .mp-still {
+  transform: scaleX(-1);
+}
+.mp[data-desk] :is(.mp-nav-item, .mp-bar) :is(span, button) {
+  font-family: inherit;
+}
+.mp-tools.mp .card {
+  border-radius: 17px;
+  box-shadow: 0 2px 4px #382e0d05;
+}
+.mp-tools.mp .card-title {
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  font-weight: 660;
+  letter-spacing: -0.028em;
+}
+.mp-tools.mp .figure {
+  font-weight: 680;
+}
+.mp.mp-tools .mp-frame {
+  background-color: var(--mp-canvas);
+}
+.mp-tools.mp .student-page-title,
+.staff-app.mp .staff-title {
+  gap: 14px 22px;
+  min-height: 132px;
+  padding-inline-end: clamp(194px, 28%, 323px);
+}
+.mp-tools .mp-stage .mp-still {
+  width: clamp(185px, 27%, 295px);
+  bottom: 3%;
+}
+.mp-tools .mp-stage .mp-headline h1 {
+  font-size: 1.8125rem;
+}
+.mp-tools .mp-stage .mp-headline h1 span span {
+  font-weight: 500;
+}
+.mp-tools .mp-stage .mp-headline .eyebrow {
+  font-size: 0.75rem;
+  font-weight: 550;
+}
+.mp-tools .mp-stage .mp-headline > p:last-child {
+  color: var(--mp-text);
+  margin-top: 5px;
+}
+.mp-tools .mp-stage .mp-headline {
+  flex: 1 1 260px;
+}
+.mp .mp-frame {
+  container: workspace / inline-size;
+}
+@container workspace (max-width: 940px) {
+  .mp .mp-stage {
+    min-height: 128px;
+    padding: 20px 23px;
+    padding-inline-end: 32%;
+  }
+  .mp .mp-stage .mp-headline h1 {
+    font-size: 1.8125rem;
+  }
+  .mp .mp-stage .mp-still {
+    width: 33%;
+    bottom: 5%;
+  }
+  .mp .mp-horizon {
+    width: 54%;
+  }
+  .mp .mp-horizon::before {
+    right: 48%;
+  }
+}
+@container workspace (max-width: 650px) {
+  .mp .mp-stage,
+  .mp-tools.mp :is(.student-page-title, .staff-title) {
+    padding: 18px;
+    min-height: 132px;
+    gap: 10px 14px;
+    border-radius: 19px;
+  }
+  .mp .mp-stage .mp-headline {
+    max-width: 62%;
+    flex: 1 0 64%;
+  }
+  .mp .mp-stage .mp-headline h1 {
+    font-size: 1.5rem;
+  }
+  .mp .mp-stage .mp-headline p {
+    font-size: 0.75rem;
+    text-wrap: balance;
+  }
+  .mp .mp-stage .mp-still {
+    width: 45%;
+    inset-inline-end: -3%;
+    bottom: 4%;
+    max-width: 217px;
+  }
+  .mp .mp-horizon {
+    width: 58%;
+    height: 78%;
+  }
+  .mp .mp-horizon::before {
+    right: 31%;
+    top: 21%;
+    scale: 0.45;
+  }
+  .mp .mp-stage:has(> button) .mp-headline {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+  .mp .mp-stage:has(> button) .mp-still {
+    bottom: 2%;
+  }
+  .mp .mp-stage:has(> button) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .mp .mp-stage:has(> button) .mp-horizon {
+    height: 60%;
+  }
+  .mp-tools .mp-stage .mp-headline {
+    max-width: 100%;
+    flex: 1 0 100%;
+  }
+  .mp-tools .mp-stage .mp-scene {
+    display: none;
+  }
+  .mp-tools.mp .mp-stage {
+    min-height: auto;
+  }
+}
+@media (max-width: 760px) {
+  .mp .mp-bar :is(.ask-trigger, .ask) {
+    width: 44px;
+    min-width: 0;
+    min-height: 42px;
+    justify-content: center;
+    padding: 0;
+    background: none;
+  }
+  .mp .mp-bar :is(.ask-trigger, .ask) .mp-bot {
+    display: block;
+    width: 36px;
+    height: 36px;
+  }
+  .mp .mp-bar :is(.ask-trigger, .ask) > span:last-child {
+    display: none;
+  }
+  .mp .mp-bar :is(.ask-trigger, .ask):hover {
+    background: var(--mp-hover);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mp :is(.mp-mark path, .mp-bot, .mp-still, .mp-horizon, .mp-nav-item svg) {
+    transition:
+      translate 0.3s cubic-bezier(0.21, 0.85, 0.34, 1.3),
+      rotate 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      scale 0.25s var(--roll, ease);
+  }
+  .mp .mp-nav-item:hover svg {
+    translate: 0 -1px;
+    rotate: -6deg;
+  }
+  .mp .mp-stage:hover .mp-horizon {
+    translate: 5px 0;
+  }
+  .mp .mp-stage:hover .mp-still {
+    scale: 1.03;
+  }
+  .mp .mp-stage:hover .mp-bot {
+    translate: 0 -6%;
+    rotate: 7deg;
+  }
+  .mp :is(button:not(:disabled), a.action):active {
+    scale: 0.975;
+  }
+}
+@media print {
+  .mp .mp-stage {
+    min-height: 0;
+    background: none;
+    color: #141414;
+    padding: 0;
+  }
+  .mp .mp-scene,
+  .mp .mp-stage::after {
+    display: none;
+  }
+}
+
+@container workspace (max-width:650px) {
+  .mp-student .mp-stage.student-page-title {
+    min-height: 0;
+    gap: 12px;
+    align-items: start;
+  }
+  .mp-student .mp-stage .mp-headline {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+  .mp-student .mp-stage .mp-headline h1 {
+    font-size: 1.55rem;
+  }
+  .mp-student .mp-stage .mp-headline p {
+    max-width: 100%;
+    font-size: 0.82rem;
+  }
+  .mp-student .mp-stage .mp-headline .eyebrow {
+    font-size: 0.74rem;
+  }
+}
+.mp[dir='rtl']
+  :is(
+    .mp-stage .mp-headline h1,
+    .mp-nav-label,
+    .paper h2,
+    .paper h3,
+    .mw-verdict h2,
+    .mw-table .mw-name strong
+  ) {
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+@media (max-width: 425px) {
+  .mp .mp-bar :is(.ask, .ask-trigger):has(.mp-bot) {
+    min-width: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp .mp-brand:hover .mp-mark path,
+  .mp .mp-bar :is(.ask, .ask-trigger):hover .mp-bot {
+    rotate: 0deg;
+    translate: none;
   }
 }

@@ -10,6 +10,7 @@ import { ArrowDown, ArrowUp, Check, Copy, Mic, RotateCcw, Square, SquarePen, Thu
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useApp } from '@/components/providers/app-provider';
 import { suggestionChips, takePrompt } from '@/components/dashboard/widgets';
+import { Clay } from '@murshid/design/learning';
 import { Sparkles as AssistantIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { iconSwap, messageIn, pressable, spring, stagger, fadeUp } from '@/lib/motion';
@@ -403,7 +404,7 @@ function ChatInner({ runtime, panel }: { runtime: AssistantRuntime; panel: boole
       {count === 0 ? (
         <div className="chat-intro flex flex-1 flex-col items-center justify-center gap-6 px-4 pb-[12vh]">
           <motion.div initial="hidden" animate="show" variants={fadeUp} className="flex flex-col items-center gap-4 text-center">
-            {prefs.companion && !panel ? <CompanionStage runtime={runtime} /> : <AssistantIcon className="size-7 text-primary" aria-hidden/>}
+            {prefs.companion && !panel ? <CompanionStage runtime={runtime} /> : <Clay size={86} />}
             <h1 className={cn('display text-[2rem] sm:text-[2.5rem]', prefs.companion && !panel && 'sr-only')}>{!name || name==='there' ? tx('What should we work on?', 'على ماذا نعمل اليوم؟') : tx(`What should we work on, ${name}?`, `على ماذا نعمل اليوم يا ${name}؟`)}</h1>
             {!prefs.companion && <p className="text-sm text-muted-foreground">{prefs.chatPersona === 'buddy' ? tx('Your AI study buddy: pep talks, study plans and bad puns.', 'رفيق دراستك بالذكاء الاصطناعي: تشجيع وخطط دراسة ونكات.') : tx('Ask what’s due, what to work on next or when to take a break.', 'اسأل عن المواعيد أو فترات الراحة.')}</p>}
           </motion.div>

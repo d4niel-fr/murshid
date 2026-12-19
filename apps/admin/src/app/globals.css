@@ -134,8 +134,8 @@ html:has(.portal-mask) {overflow:hidden;}
   font-weight:505;letter-spacing:-.01em;transform:none;scale:1;
 }
 .staff-app .portal-button[data-size=sm] {min-height:28px;padding:4px 9px;font-size:.765625rem;}
-.staff-app .portal-button[data-variant=primary] {background:var(--mp-ink);color:white;box-shadow:var(--mp-press);border-color:#4c53b5;}
-.staff-app .portal-button[data-variant=primary]:hover {background:#474fb7;}
+.staff-app .portal-button[data-variant=primary] {background:var(--mp-ink);color:white;box-shadow:var(--mp-press);border-color:transparent;}
+.staff-app .portal-button[data-variant=primary]:hover {background:var(--mp-lime);color:#161911;}
 .staff-app .portal-button[data-variant=outline] {border-color:var(--mp-edge);box-shadow:var(--mp-press);background:var(--mp-page);}
 .staff-app .portal-button:is([data-variant=outline],[data-variant=ghost]):hover {background:var(--mp-hover);color:var(--mp-text);}
 .staff-app .portal-stat {padding:16px 18px;}
@@ -258,4 +258,74 @@ html:has(.portal-mask) {overflow:hidden;}
 }
 @media (max-width:380px) {
  .staff-app .mp-bar :is(.mp-icon,.ask-trigger,.tour-start) {width:36px;min-width:36px;}
+}
+
+/* The detailed staff portal carries the same role colours through tables and controls. */
+.staff-app .portal-body .portal-button,.staff-app .portal-button {border-radius:11px;padding:7px 13px;font-weight:610;font-size:.85rem;}
+.staff-app .portal-body .portal-button[data-size=sm] {padding:5px 10px;font-size:.8125rem;}
+.staff-app .portal-rail .mp-nav-item {font-size:.846rem;}
+.staff-app .portal-body :is(button,a).rounded-full,.staff-app .portal-body button.rounded-2xl,.staff-app .portal-body a.rounded-2xl,.staff-app .portal-body .input,.staff-app .portal-body [role=tab] {border-radius:10px;}
+.staff-app .portal-body :is(.school-summary,.teacher-summary,.today-card,.modal-box) {border-radius:18px;}
+.staff-app .portal-body :is(.school-summary,.teacher-summary) {padding:20px;}
+.staff-app .portal-body :is(.school-counts a,.date-row button,[data-guide=classes] [role=tab]) {border-radius:13px;}
+.staff-app .portal-body .school-counts {border-top:none;padding-top:0;gap:10px;}
+.staff-app .portal-body :is(.school-counts a,.today-card) {border:none;color:var(--mp-text);padding:13px 15px;}
+.staff-app .school-counts a>span:first-child,.staff-app .portal-body .today-card .figure {font-weight:685;font-size:1.42rem;}
+.staff-app .portal-body .today-card .figure.text-danger {color:var(--mp-danger);}
+.staff-app .portal-body :is(.school-counts a,.today-card):nth-child(4n+1) {background:light-dark(#dbf1ff,#223c4b);}
+.staff-app .portal-body :is(.school-counts a,.today-card):nth-child(4n+2) {background:light-dark(#e6dffb,#3c3052);}
+.staff-app .portal-body :is(.school-counts a,.today-card):nth-child(4n+3) {background:light-dark(#ffebd9,#47331c);}
+.staff-app .portal-body :is(.school-counts a,.today-card):nth-child(4n+4) {background:light-dark(#e4f3cf,#2b4329);}
+.staff-app .portal-body .today-card :is(p,small,span,svg,.text-muted-foreground,.eyebrow) {color:var(--mp-mid);}
+.staff-app .portal-body .today-card svg {background:transparent;}
+.staff-app .portal-body .deadline-title h2 {font-size:1.075rem;font-weight:660;}
+.staff-app .deadline-title button {border-radius:10px;}
+.staff-app .portal-body .date-row button[data-selected=true],.staff-app [data-guide=classes] [role=tab][aria-selected=true] {background:var(--mp-selection);color:var(--mp-text);border-color:transparent;}
+.staff-app .portal-body .date-row button>span:last-child span {background:light-dark(#6eafac,#83ddc6);}
+.staff-app .portal-body .date-row button[data-selected=true]>span:last-child span {background:light-dark(#07664d,#aceeca);}
+.staff-app .portal-body .date-row button>span:nth-child(2) {font-weight:680;}
+.staff-app .portal-body .date-row button:hover {background:var(--mp-tint);}
+.staff-app .portal-body .tbl th {font-size:.75rem;font-weight:600;letter-spacing:0;text-transform:none;}
+.staff-app .portal-body .tbl tbody tr:hover {background:var(--mp-tint);}
+.staff-app .portal-body .tbl td:first-child a {font-weight:590;}
+.staff-app .portal-body .staff-title .portal-button {border-radius:11px;}
+.staff-app .portal-body .staff-title .portal-button[data-variant=outline] {background:var(--mp-page);}
+.staff-app .portal-body .staff-title .portal-button[data-variant=primary]:hover {background:var(--mp-lime);}
+.staff-app .portal-body .staff-title .mp-headline h1>span>span {color:var(--mp-text);}
+.staff-app .portal-body #load-map td button {border-radius:10px;font-weight:580;}
+.staff-app .staff-welcome button {border-radius:12px;}
+.staff-app .staff-sign-in>section {border-radius:23px;}
+.staff-app .staff-sign-in>section>header {background:var(--mp-tint);}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) {
+  .staff-app :is(.school-counts a,.today-card,.portal-button,.date-row button) {transition:background .16s,translate .18s,box-shadow .15s;}
+  .staff-app :is(.school-counts a,.today-card,.portal-button,.date-row button):hover:not(:disabled) {translate:0 -2px;box-shadow:0 4px 9px #2723150b;}
+}
+@media(max-width:760px){
+  .staff-app .portal-body :is(.school-summary,.teacher-summary){padding:14px;}
+  .staff-app .portal-body .school-counts a {padding:10px;}
+  .staff-app .portal-body .portal-button {min-height:44px;}
+}
+
+
+.staff-app .staff-sign-in {background:var(--mp-canvas);}
+.staff-app .staff-sign-in .staff-school-link {margin:-28px -28px 24px;border-radius:23px 23px 0 0;padding:28px;min-height:124px;color:var(--mp-text);letter-spacing:-.05em;}
+.staff-app .staff-sign-in .mp-still {width:49%;inset-inline-end:0;}
+.staff-app .staff-sign-in .staff-role {background:var(--mp-tint);margin-block:6px;border-radius:12px;}
+.staff-app .staff-sign-in .staff-role:first-of-type {background:light-dark(#ffdfc1,#63361c);}
+.staff-app .staff-sign-in .staff-role:hover {color:var(--mp-text);background:var(--mp-selection);}
+@container workspace (max-width:650px) {
+  .staff-app[data-overview=true] .mp-stage .mp-scene {display:block;}
+  .staff-app[data-overview=true] .mp-stage .mp-still {width:min(44%,180px);inset-inline-end:-2%;bottom:2px;}
+  .staff-app[data-overview=true] .mp-stage .mp-horizon {height:52%;width:55%;}
+  .staff-app[data-overview=true] .mp-stage .mp-horizon::before {display:none;}
+  .staff-app[data-overview=true][data-desk=admin] .staff-title {padding-bottom:44px;}
+  .staff-app[data-overview=true][data-desk=admin] .mp-headline {max-width:69%;}
+  .staff-app[data-overview=true][data-desk=teacher] .staff-title {align-items:start;}
+  .staff-app[data-overview=true] .mp-stage .mp-headline p {font-size:.79rem;}
+  .staff-app[data-overview=true] .mp-stage .portal-button {padding-inline:10px;font-size:.79rem;}
+}
+@media(max-width:374px){
+  .staff-app .staff-sign-in .mp-still {width:45%;}
+  .staff-app .staff-sign-in .staff-school-link {padding:18px;font-size:1.25rem;}
+  .staff-app[data-overview=true][data-desk=teacher] .mp-stage .mp-still {width:38%;}
 }

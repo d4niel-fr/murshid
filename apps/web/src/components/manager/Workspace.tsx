@@ -1,4 +1,5 @@
 'use client';
+import { Clay } from '@murshid/design/learning';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { PanelMark, moveInList } from '@murshid/design/panels';
@@ -6,7 +7,7 @@ import { WorkspaceNav, defaultScope } from './WorkspaceNav';
 import type { Seat, View } from '@murshid/core/compass';
 import { useApp } from '@/components/providers/app-provider';
 import { onAuthChange } from '@/lib/auth';
-import { Context, Glyph, request, key, type ResponseView, type Request, type Draft } from './workspace-kit';
+import { Context, request, key, type ResponseView, type Request, type Draft } from './workspace-kit';
 import { Sandbox } from './Sandbox';
 import { StudentBoard } from './StudentBoard';
 import { StaffBoard } from './StaffBoard';
@@ -324,6 +325,7 @@ export default function Workspace({ role }: { role?: Seat }) {
   return (
     <Context.Provider value={props}>
       <div
+        data-desk={v.role}
         className={'mp mw ' + v.role + (chat ? ' chatting' : '')}
         dir={ar ? 'rtl' : 'ltr'}
         onKeyDown={moveInList}
@@ -360,7 +362,7 @@ export default function Workspace({ role }: { role?: Seat }) {
         {demo && ['course', 'sandbox', 'source'].includes(dialog) && <Sandbox key={dialog} />}
         {tour >= 0 && (
           <aside className="guide" aria-live="polite">
-            <Glyph />
+            <Clay size={54} />
             <div>
               <small>
                 {tour + 1} / {steps.length}

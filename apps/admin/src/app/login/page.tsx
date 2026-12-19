@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import {PanelMark} from '@murshid/design/panels';
-import {GraduationCap,Building2} from 'lucide-react';
+import { PanelMark, PanelScene } from '@murshid/design/panels';
+import { GraduationCap, Building2 } from 'lucide-react';
 import { LiveSignIn } from '@/components/live-sign-in';
 import { authEnabled } from '@/lib/auth';
 
@@ -14,7 +14,8 @@ export default function Login() {
   return (
     <main className="staff-sign-in grid min-h-dvh place-items-center bg-[var(--bg)] p-4">
       <section className="w-full max-w-[455px] rounded-[28px] border border-[var(--border)] bg-[var(--surface)] p-7">
-        <a href="/" className="mb-8 flex items-center gap-3 text-xl font-semibold">
+        <a href="/" className="mp-stage staff-school-link flex items-center gap-2 text-[1.4rem] font-bold">
+          <PanelScene />
           <PanelMark /> Murshid
         </a>
         {authEnabled ? <LiveSignIn /> : <h1 className="display">School workspace</h1>}
@@ -24,12 +25,8 @@ export default function Login() {
           browser.
         </p>
         {(['teacher', 'admin'] as const).map((r) => (
-          <a
-            key={r}
-            href={'/demo?view=self&role=' + r}
-            className="mp-nav-item staff-role"
-          >
-            {r==='teacher'?<GraduationCap/>:<Building2/>}
+          <a key={r} href={'/demo?view=self&role=' + r} className="mp-nav-item staff-role">
+            {r === 'teacher' ? <GraduationCap /> : <Building2 />}
             {r === 'teacher' ? 'Teacher' : 'School admin'}
           </a>
         ))}
