@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, SquarePen } from 'lucide-react';
-import { Clay } from '@murshid/design/learning';
+import { ArrowUp, Sparkles, SquarePen } from 'lucide-react';
 import { api } from '@/lib/api';
 
 type Entry = { role: 'user' | 'assistant'; text: string; source?: 'model' | 'rules' | 'error' };
@@ -79,7 +78,7 @@ export function StaffChat({ teacher, org }: { teacher: boolean; org: string }) {
       <div role="log" aria-live="polite" className="staff-messages">
         {!log.length ? (
           <div className="staff-welcome">
-            <Clay size={118} />
+            <Sparkles size={26} aria-hidden="true"/>
             <h2>{teacher ? 'What are you teaching today?' : 'How does the week look?'}</h2>
             <p>
               {teacher
@@ -95,7 +94,7 @@ export function StaffChat({ teacher, org }: { teacher: boolean; org: string }) {
         ) : (
           log.map((entry, i) => (
             <div className={'staff-bubble ' + entry.role} key={i}>
-              {entry.role === 'assistant' && <Clay size={36} />}
+              {entry.role === 'assistant' && <Sparkles size={16} aria-hidden="true"/>}
               <div>
                 <p dir="auto">{entry.text}</p>
                 {entry.source && (
@@ -113,7 +112,7 @@ export function StaffChat({ teacher, org }: { teacher: boolean; org: string }) {
         )}
         {busy && (
           <div className="staff-bubble">
-            <Clay size={38} />
+            <Sparkles size={16} aria-hidden="true"/>
             Checking your question…
           </div>
         )}

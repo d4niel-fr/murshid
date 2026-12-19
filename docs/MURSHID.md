@@ -18,12 +18,22 @@ Give students their attention back. Start with the next piece of work, the origi
 4. In Teacher, compare 30 and 90 minutes. Select a class, a team room or a student. Prepare a Teams brief. The original commitment and calendar hours must be absent. A missing estimate counts as unknown.
 5. A student can request a check-in, finish work and open Teams to submit. The supervisor can review progress, record a review and reassign the class. A review is a record of a check, not evidence that support has been provided. Clear the browser demo after the rehearsal.
 
+## Panel design and interaction
+
+The admin, teacher and student panels use the same work area in `packages/design/panels.tsx` and `panels.css`. The public marketing pages have a separate visual identity. The panel design takes cues from [Linear’s product refresh](https://linear.app/now/behind-the-latest-design-refresh) and the Apple Human Interface Guidelines for [sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars), [typography](https://developer.apple.com/design/human-interface-guidelines/typography) and [keyboards](https://developer.apple.com/design/human-interface-guidelines/keyboards). The folded-book M is original SVG. Interface symbols come from [Lucide React](https://lucide.dev/license). The text faces are [Inter Variable](https://rsms.me/inter/) and [IBM Plex Sans Arabic](https://github.com/IBM/plex). No vendor artwork is required.
+
+- Use the neutral sidebar, 48px desktop toolbar, quiet borders and indigo selection for every role. Keep numeric columns aligned with tabular figures. The main workspace switches to bottom navigation on phones. The detailed staff portal uses a drawer for its longer menu.
+- Admin starts with progress checks, prioritised support requests and class allocation. Teachers start with the earliest feasible date, a seven-day comparison and audience controls. Students start with the next focus block, their week and protected time. All three retain the role-specific actions and chat.
+- Press Command or Control + K in a workspace to find a page, action or class. Use arrow keys, Home and End to move through enabled lists, and Enter to open the focused item. Date controls follow reading direction. Escape dismisses a dialog or chat. Keep native editing keys available inside inputs.
+- Run `node scripts/check-panels.mjs http://localhost:3000` and repeat with `--webkit` against the running site. This optional browser check uses `playwright-core`, installed Chrome and the matching Playwright WebKit browser. It uses a clean browser context and blocks API writes. With no Playwright dependency in the app, an external install can be supplied through `NODE_PATH`.
+
 ## Implementation map
 
 | Area | Code and boundary |
 | --- | --- |
 | Public site | apps/web/src/components/classroom/Landing.jsx, Ways.jsx, Pages.jsx. Use the existing Blender sprites, DM Sans, Space Mono, English and Arabic. |
 | Workspace | apps/web/src/components/manager/Workspace.tsx, StudentBoard, StaffBoard, ManagerChat, Sandbox and workspace-kit. /demo/[role] uses a local sandbox. /workspace uses the signed-in account. |
+| School and outside opportunities | packages/core/src/opportunities.ts, apps/api/src/schools/discovery.ts and the workspace Explore, ExploreDetails and SchoolEvents components. Students can review matches, protect time and export a CV. In-school registration requires confirmation. External sign-up stays with the organiser. |
 | Planner | packages/core/src/compass.ts. Earliest deadlines first, rolling 31-day horizon, UAE civil time, 5-minute gaps between focus periods. Schedule is computed from inputs and refreshed on activity. |
 | Staff estimates | Seven end-of-day alternatives, rounded down in 15-minute increments, capped at 180 minutes. Fit counts depend on declared hours, imported estimates and existing blocks. Earliest majority requires more than half of the whole target group. It is conservative and does not promise completion. |
 | Service | apps/api/src/schools/compass.ts. Verified session, tenant and role derived on the server. Strict action schemas, transactional persistence, scoped responses. Local calendars and exports omit private events in shared files. |

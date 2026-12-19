@@ -9,7 +9,7 @@ import { BackToTop } from '@/components/shared/page-aids';
 import { useApp } from '@/components/providers/app-provider';
 import { DialogContent } from '@/components/ui/dialog';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { MyMascot } from '@/components/mascot/my-mascot';
+import { PanelMark,moveInList } from '@murshid/design/panels';
 import { ShortcutsDialog, useShortcuts } from './shortcuts';
 import { NavList, Sidebar } from './sidebar';
 import { SmartSearch } from './smart-search';
@@ -45,22 +45,23 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <TooltipProvider>
-      <div data-collapsed={prefs.sidebar === 'collapsed' ? 'true' : 'false'} data-overlay={overlay ? 'true' : 'false'} className="learning-app min-h-dvh bg-background">
+      <div data-collapsed={prefs.sidebar === 'collapsed' ? 'true' : 'false'} data-overlay={overlay ? 'true' : 'false'} className="mp mp-tools mp-student min-h-dvh" onKeyDown={moveInList}>
         <Suspense fallback={null}>
-          <Sidebar overlayOpen={overlay} setOverlayOpen={setOverlay} />
+          <Sidebar onSearch={()=>setPalette(true)} overlayOpen={overlay} setOverlayOpen={setOverlay} />
         </Suspense>
         {overlay && <button aria-label="Close menu" onClick={() => setOverlay(false)} className="fixed inset-0 z-[35] hidden bg-[rgb(18_17_14/0.25)] backdrop-blur-[2px] lg:block xl:hidden" />}
         <div className="shell-main flex min-h-dvh flex-col">
-          <TopBar onMenu={() => setDrawer(true)} onSearch={() => setPalette(true)} onShortcuts={() => setHelp(true)} />
+
+          <TopBar onSidebar={toggleSidebar} onMenu={() => setDrawer(true)} onSearch={() => setPalette(true)} onShortcuts={() => setHelp(true)} />
           <DemoBar />
           <ParentBar />
           <main id="main" tabIndex={-1} className="flex-1 pb-[var(--tabbar-h)] outline-none"><div key={path} className="page-enter">{children}</div></main>
         </div>
       </div>
       <D.Root open={drawer} onOpenChange={setDrawer}>
-        <DialogContent side="start" title={<span className="flex items-center gap-2.5 text-[0.9375rem] font-medium uppercase tracking-[0.2em]"><MyMascot size={32} track={false} grounded={false} />{t('app.name')}</span>} className="learn-side flex flex-col">
+        <DialogContent side="start" title={<span className="mp-brand"><PanelMark/>{t('app.name')}</span>} className="mp mp-tools student-drawer flex flex-col">
           <Suspense fallback={null}>
-            <NavList labels="always" layoutId="drawer-active" onNavigate={() => setDrawer(false)} />
+            <NavList labels="always" onNavigate={() => setDrawer(false)} />
           </Suspense>
         </DialogContent>
       </D.Root>

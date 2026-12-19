@@ -48,9 +48,9 @@ export default function MyStudents() {
       <PageHeader title={session?.role === 'school_admin' ? 'Student progress' : 'My students'}
         sub={data.data ? `${all.length} students across ${data.data.classes.length} class${data.data.classes.length === 1 ? '' : 'es'} · worst status first` : 'Every student you teach, in one list'} />
       <ErrorBox error={data.error} />
-      <div role="tablist" aria-label="Show" className="mb-4 inline-flex rounded-full bg-[var(--surface)] p-1">
+      <div data-rows="horizontal" role="tablist" aria-label="Show" className="mb-4 inline-flex rounded-full bg-[var(--surface)] p-1">
         {([['progress', 'Progress'], ['contacts', 'Contacts']] as const).map(([k, label]) => (
-          <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} data-testid={`view-${k}`}
+          <button data-row="" key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} data-testid={`view-${k}`}
             className={cn('h-9 rounded-full px-4 text-[13px] font-medium transition-colors', view === k ? 'bg-[var(--popover)] text-[var(--text)] shadow-[var(--shadow-1)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]')}>{label}</button>
         ))}
       </div>
@@ -86,10 +86,10 @@ export default function MyStudents() {
       ) : (
         <>
           {/* phones: a list of cards */}
-          <ul className="flex flex-col gap-2 md:hidden">
+          <ul data-rows="" className="flex flex-col gap-2 md:hidden">
             {rows.map((s) => (
               <li key={s.id}>
-                <Link href={href(s)} className="card flex items-center gap-3 p-4 active:scale-[0.99]">
+                <Link data-row="" href={href(s)} className="card flex items-center gap-3 p-4 active:scale-[0.99]">
                   <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--surface-2)] text-xs font-medium">{s.initials}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{s.name}</span>
@@ -111,10 +111,10 @@ export default function MyStudents() {
                 <SortHeader label="Handed in" active={sort.key === 'completion'} dir={sort.dir} onSort={() => by('completion')} />
                 <SortHeader label="Average" active={sort.key === 'grade'} dir={sort.dir} onSort={() => by('grade')} />
               </tr></thead>
-              <tbody>
+              <tbody data-rows="">
                 {rows.map((s) => (
                   <tr key={s.id} className="cursor-pointer" onClick={() => router.push(href(s))}>
-                    <td><Link href={href(s)} onClick={(e) => e.stopPropagation()} className="flex items-center gap-2.5"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--surface-2)] text-[11px] font-medium">{s.initials}</span><span><span className="block font-medium">{s.name}</span><span className="text-xs text-[var(--text-muted)]">{s.section}</span></span></Link></td>
+                    <td><Link data-row="" href={href(s)} onClick={(e) => e.stopPropagation()} className="flex items-center gap-2.5"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--surface-2)] text-[11px] font-medium">{s.initials}</span><span><span className="block font-medium">{s.name}</span><span className="text-xs text-[var(--text-muted)]">{s.section}</span></span></Link></td>
                     <td><Badge tone={STATUS_TONE[s.status]}>{STATUS_LABEL[s.status]}</Badge></td>
                     <td className="text-xs text-[var(--text-muted)]">{s.classes.map((c: any) => c.name.replace(/ \(.*\)$/, '')).join(' · ')}</td>
                     <td className="w-40"><div className="flex items-center gap-2"><Bar value={s.completion} tone={s.completion < 70 ? 'warning' : s.completion >= 95 ? 'success' : 'accent'} /><span className="text-xs tabular-nums">{s.completion}%</span></div></td>

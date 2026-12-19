@@ -20,7 +20,7 @@ import {
   type Match,
   type Listing,
 } from '@murshid/core/compass';
-import { Art, useDesk } from './workspace-kit';
+import { Glyph, useDesk } from './workspace-kit';
 import {
   artFor,
   dueText,
@@ -43,7 +43,7 @@ export function Suggestion({ v }: StudentProps) {
   return (
     <div className="opp-nudge">
       <button onClick={() => open('pick:' + n.item.id)}>
-        <Art name={n.item.topic === 'basketball' ? 'basketball' : 'scope'} />
+        <Glyph name={n.item.topic === 'basketball' ? 'basketball' : 'scope'} />
         <span>
           <small>{n.label}</small>
           <strong>{titleOf(n.item, l)}</strong> <span>{n.hint}</span>
@@ -119,7 +119,7 @@ function Featured({ m, v }: StudentProps & { m: Match }) {
   return (
     <section className={'opp-hero tone-' + x.topic} key={x.id}>
       <div className="opp-visual">
-        <Art name={artFor(x.topic)} />
+        <Glyph name={artFor(x.topic)} />
       </div>
       <small>{explain(m, l)}</small>
       <h2>{titleOf(x, l)}</h2>
@@ -143,9 +143,9 @@ function ListingRow({ x, m, r, v }: StudentProps & { x: Listing; m?: Match; r?: 
   const cv = r?.status === 'attended';
   return (
     <div className={'opp-line tone-' + x.topic}>
-      <button className="opp-open" onClick={() => open('pick:' + x.id)}>
+      <button className="opp-open" data-row="" onClick={() => open('pick:' + x.id)}>
         <span className="opp-block">
-          <Art name={cv ? 'cup' : artFor(x.topic)} />
+          <Glyph name={cv ? 'cup' : artFor(x.topic)} />
         </span>
         <span className="opp-desc">
           <small>
@@ -322,10 +322,11 @@ export function Explore({ v }: StudentProps) {
           <span>{l('My goals', 'أهدافي')}</span>
         </button>
       </header>
-      <div className="opp-tabs" role="group" aria-label={l('Opportunities', 'الفرص')}>
+      <div className="opp-tabs" data-rows="horizontal" role="group" aria-label={l('Opportunities', 'الفرص')}>
         {tabs.map(([id, label]) => (
           <button
             key={id}
+            data-row=""
             aria-pressed={id === tab}
             onClick={() => {
               switchTo(id);
@@ -356,23 +357,25 @@ export function Explore({ v }: StudentProps) {
                     </button>
                   )}
                 </div>
-                <select
-                  aria-label={l('Filter by interest', 'تصفية حسب الاهتمام')}
-                  value={topic}
-                  onChange={(e) => filter(e.target.value)}
-                >
-                  <option value="">{l('All interests', 'كل الاهتمامات')}</option>
-                  {topics.map((t) => (
-                    <option key={t} value={t}>
-                      {topicName(t, l)}
-                    </option>
-                  ))}
-                </select>
+                <label>
+                  <select
+                    aria-label={l('Filter by interest', 'تصفية حسب الاهتمام')}
+                    value={topic}
+                    onChange={(e) => filter(e.target.value)}
+                  >
+                    <option value="">{l('All interests', 'كل الاهتمامات')}</option>
+                    {topics.map((t) => (
+                      <option key={t} value={t}>
+                        {topicName(t, l)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
               {spotlight && <Featured v={v} m={spotlight} />}
               {!matches.length && (
-                <section className="paper stack opp-empty">
-                  <Art name="scope" />
+                <section className="paper stack mw-empty opp-empty">
+                  <Glyph name="scope" />
                   <h2>
                     {tab === 'school' && !topic && !q
                       ? l('No new school events yet', 'لا توجد فعاليات مدرسية جديدة')
@@ -396,7 +399,7 @@ export function Explore({ v }: StudentProps) {
                 </section>
               )}
               {!!body.length && (
-                <section className="opp-list">
+                <section className="opp-list" data-rows="">
                   <h3>
                     {spotlight
                       ? l('More to explore', 'المزيد من الفرص')
@@ -413,7 +416,7 @@ export function Explore({ v }: StudentProps) {
             <>
               <section className={'opp-hero opp-log ' + (tab === 'cv' ? 'tone-business' : 'tone-service')}>
                 <div className="opp-visual">
-                  <Art name={tab === 'cv' ? 'cup' : 'notes'} />
+                  <Glyph name={tab === 'cv' ? 'cup' : 'notes'} />
                 </div>
                 <small>
                   <LockKeyhole /> {l('Private to you', 'خاص بك')}
@@ -501,14 +504,14 @@ export function Explore({ v }: StudentProps) {
                 </details>
               )}
               {!!tracked.length && (
-                <section className="opp-list">
+                <section className="opp-list" data-rows="">
                   {tracked.map((r) => (
                     <ListingRow key={r.item.id} v={v} r={r} x={r.item} />
                   ))}
                 </section>
               )}
               {tab === 'saved' && !!hidden.length && (
-                <details className="paper">
+                <details className="paper" data-rows="">
                   <summary>
                     {l('Hidden opportunities', 'الفرص المخفية')} ({hidden.length})
                   </summary>

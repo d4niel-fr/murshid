@@ -11,6 +11,8 @@
     "./motion": "./motion.ts",
     "./tokens.css": "./tokens.css",
     "./bridge.css": "./bridge.css",
+    "./panels": "./panels.tsx",
+    "./panels.css": "./panels.css",
     "./learning": "./learning.tsx",
     "./learning.css": "./learning.css"
   },
@@ -20,6 +22,8 @@
     "tokens.css",
     "bridge.css",
     "fonts.md",
+    "panels.tsx",
+    "panels.css",
     "learning.tsx",
     "learning.css"
   ],

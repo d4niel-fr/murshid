@@ -69,9 +69,9 @@ function TeacherPortal() {
         sub={me.data ? <span className="inline-flex flex-wrap items-center gap-x-2">{me.data.org.name} &middot; {c?.students ?? 0} students{me.data.org.microsoft?.connected && <> &middot; <span className="inline-flex items-center gap-1"><MicrosoftMark className="size-3" />Teams classes sync</span></>}</span> : null}
         action={<Button data-guide="post" onClick={() => openPost()} disabled={!cls || !c || !today}><Plus className="size-4" />Post assignment</Button>} />
       {(me.data?.classes?.length ?? 0) > 1 && (
-        <div data-guide="classes" role="tablist" aria-label="Your classes" className="tabs-scroll -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div data-guide="classes" data-rows="horizontal" role="tablist" aria-label="Your classes" className="tabs-scroll -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           {me.data.classes.map((x: any) => (
-            <button data-class={x.id} key={x.id} role="tab" aria-selected={x.id === cls} onClick={() => pickClass(x.id)}
+            <button data-class={x.id} key={x.id} data-row="" role="tab" aria-selected={x.id === cls} onClick={() => pickClass(x.id)}
               className={cn('flex shrink-0 flex-col items-start rounded-[18px] border px-4 py-2.5 text-start transition-colors duration-150 active:scale-[0.98]',
                 x.id === cls ? 'border-[var(--deep)] bg-[var(--deep)] text-white' : 'border-[var(--border)] hover:border-[var(--text)]')}>
               <span className="text-[13.5px] font-medium">{x.name}</span>

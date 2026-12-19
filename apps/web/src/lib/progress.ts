@@ -170,7 +170,17 @@ export function activitySpec(world: MockWorld, a: Activity, range: ChartRange, t
   };
 }
 
+// New accounts may have no subjects, activities or goals yet. An empty chart has no inferred values.
+function emptyChart(title: string, insight: string, type: ChartType): ChartSpec {
+  return { id: nextId('chart'), type, title, insight, xKey: 'x', series: [], data: [], generatedBy: 'rules' };
+}
+
 function subjectsSpec(world: MockWorld, subs: Subject[], range: ChartRange, type: ChartType | undefined, locale: Locale, title?: string): ChartSpec {
+  if (!subs.length) return emptyChart(
+    L(locale, 'Grade trends', 'اتجاه الدرجات'),
+    L(locale, 'Your grades will appear here when your school shares them.', 'ستظهر درجاتك هنا عندما تشاركها المدرسة.'),
+    type ?? 'line',
+  );
   const bs = buckets(range, world.today, locale);
   const series = subs.map((s, i) => ({ key: s.id, label: s.name, color: `var(--chart-${(i % 6) + 1})` }));
   const cols = subs.map((s) => subjectSeriesOver(s, bs, world.today));
@@ -222,6 +232,11 @@ function subjectsSpec(world: MockWorld, subs: Subject[], range: ChartRange, type
 }
 
 function goalsSpec(world: MockWorld, type: ChartType | undefined, locale: Locale): ChartSpec {
+  if (!world.goals.length) return emptyChart(
+    L(locale, 'Goal progress', 'تقدّم الأهداف'),
+    L(locale, 'Add a goal to track your progress here.', 'أضف هدفًا لتتبع تقدّمك هنا.'),
+    type ?? 'radial',
+  );
   const data = world.goals.map((g) => ({ x: g.title, progress: Math.round(g.progress * 100) }));
   const best = data.slice().sort((a, b) => b.progress - a.progress)[0]!;
   return {
@@ -235,6 +250,11 @@ function goalsSpec(world: MockWorld, type: ChartType | undefined, locale: Locale
 function balanceSpec(world: MockWorld, range: ChartRange, type: ChartType | undefined, locale: Locale): ChartSpec {
   const bs = buckets(range, world.today, locale);
   const acts = world.extracurriculars.activities;
+  if (!acts.length) return emptyChart(
+    L(locale, 'Activity time', 'وقت الأنشطة'),
+    L(locale, 'Your activities will appear here once you have recorded one.', 'ستظهر أنشطتك هنا بعد تسجيل أول نشاط.'),
+    type ?? 'pie',
+  );
   const from = bs[0]!.start;
   const to = bs.at(-1)!.end;
   const rangeLabel = RANGE_LABEL[range][locale];

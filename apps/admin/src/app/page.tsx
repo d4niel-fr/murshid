@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import {Initials} from '@murshid/design/panels';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -42,7 +43,7 @@ export default function StudentsPage() {
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <div className="relative min-w-0 flex-1 sm:flex-none">
               <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-[var(--text-muted)]" />
-              <input aria-label="Search students" className="input w-full pl-8 sm:w-64" placeholder="Search name, school, interest, project…" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input aria-label="Search students" className="input w-full pl-8 sm:w-64" placeholder="Name, school, interest, project…" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             <select aria-label="Filter by grade" className="input w-full sm:w-32" value={grade} onChange={(e) => setGrade(e.target.value)}>
               <option value="">All grades</option>
@@ -51,14 +52,14 @@ export default function StudentsPage() {
           </div>
         }>
         {list.loading && !list.data ? <Empty>Loading…</Empty> : !items.length ? <Empty>No students match.</Empty> : (
-          <table className="tbl">
+          <table className="tbl people-table">
             <thead><tr><th>Student</th><th>Grade</th><th>School &amp; licence</th><th>Average</th><th>Goals</th><th>Activities</th><th>Projects</th><th>Tasks (week)</th></tr></thead>
-            <tbody>
+            <tbody data-rows="">
               {items.map((s) => (
                 <tr key={s.id} className="cursor-pointer" onClick={() => router.push(`/students/${s.id}`)}>
                   <td>
-                    <Link href={`/students/${s.id}`} className="flex items-center gap-2.5" onClick={(e) => e.stopPropagation()}>
-                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent)]">{s.initials}</span>
+                    <Link data-row="" href={`/students/${s.id}`} className="flex items-center gap-2.5" onClick={(e) => e.stopPropagation()}>
+                      <Initials name={s.name}/>
                       <span>
                         <span className="flex items-center gap-1.5 font-medium">{s.name}{s.flagship && <Star className="size-3.5 fill-[var(--warning)] text-[var(--warning)]" aria-label="Flagship persona" />}</span>
                         <span className="text-xs text-[var(--text-muted)]">{s.id}{s.createdBy === 'admin' ? ' · added by staff' : ''}</span>

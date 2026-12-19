@@ -83,7 +83,7 @@ export function TaskList({ tasks, max, allowAdd = true, onOpen }: { tasks: Task[
   };
   return (
     <div>
-      <ul className="-mx-2 flex flex-col">
+      <ul data-rows="" className="-mx-2 flex flex-col">
         {shown.map((t) => <TaskRow key={t.id} task={t} onToggle={(d) => toggle(t, d)} onOpen={() => open(t)} />)}
       </ul>
       {!onOpen && <ItemSheet item={detail} onOpenChange={(o) => { if (!o) setDetail(null); }} />}

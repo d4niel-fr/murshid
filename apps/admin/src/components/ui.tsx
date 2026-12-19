@@ -10,8 +10,10 @@ export function Button({ variant = 'primary', size = 'md', className, ...p }: Bu
   return (
     <button
       {...p}
+      data-variant={variant}
+      data-size={size}
       className={cn(
-        'group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[background-color,color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4',
+        'portal-button group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[background-color,color,border-color,transform] duration-150 ease-[var(--ease-out)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4',
         size === 'sm' ? 'h-8 px-3.5 text-[13px]' : 'h-10 px-5 text-sm',
         variant === 'primary' && 'bg-[var(--text)] text-[var(--bg)] hover:bg-[var(--deep)]',
         variant === 'outline' && 'border border-[var(--border)] bg-transparent hover:border-[var(--text)]',
@@ -37,7 +39,7 @@ export function Card({ title, action, children, className, pad = true }: { title
     <section className={cn('card min-w-0', className)}>
       {(title || action) && (
         <header className="flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[var(--border)] px-4 py-4 sm:px-6">
-          <h3 className="card-title min-w-0">{title}</h3>
+          <h2 className="card-title min-w-0">{title}</h2>
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{action}</div>
         </header>
       )}
@@ -48,7 +50,7 @@ export function Card({ title, action, children, className, pad = true }: { title
 
 export function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="card min-w-0 p-4 sm:p-6">
+    <div className="card portal-stat min-w-0 p-4 sm:p-6">
       <div className="eyebrow max-w-full tracking-[0.14em] [overflow-wrap:anywhere] sm:tracking-[0.2em]">{label}</div>
       <div className="figure mt-3 text-[2rem] sm:mt-4 sm:text-[2.5rem]">{value}</div>
       {sub && <div className="mt-0.5 text-xs text-[var(--text-muted)] [overflow-wrap:anywhere]">{sub}</div>}
@@ -121,20 +123,25 @@ export function Tabs({ tabs, active, onChange }: { tabs: { id: string; label: st
   }, []);
   // Keep the active tab fully visible when the bar is narrower than its tabs (iPad, small laptops).
   useEffect(() => {
-    const el = ref.current?.querySelector<HTMLElement>('[aria-selected="true"]');
-    el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const strip = ref.current;
+    const el = strip?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!strip || !el) return;
+    const bounds=strip.getBoundingClientRect(), item=el.getBoundingClientRect();
+    // Keep the current tab visible without scrolling the document past the page header.
+    if (item.right>bounds.right) strip.scrollLeft+=item.right-bounds.right;
+    else if (item.left<bounds.left) strip.scrollLeft+=item.left-bounds.left;
   }, [active]);
   const mask = edge.start || edge.end
     ? `linear-gradient(to right, ${edge.start ? 'transparent, #000 32px' : '#000'}, ${edge.end ? '#000 calc(100% - 32px), transparent' : '#000'})`
     : undefined;
   return (
     <div className="inline-flex max-w-full rounded-full bg-[var(--surface)] p-1">
-      <div ref={ref} role="tablist" className="tabs-scroll flex gap-0.5 overflow-x-auto" style={{ maskImage: mask, WebkitMaskImage: mask }}>
+      <div ref={ref} data-rows="horizontal" role="tablist" className="tabs-scroll flex gap-0.5 overflow-x-auto" style={{ maskImage: mask, WebkitMaskImage: mask }}>
         {tabs.map((t) => (
-          <button key={t.id} role="tab" aria-selected={active === t.id} onClick={() => onChange(t.id)}
+          <button data-row="" key={t.id} role="tab" aria-selected={active === t.id} onClick={() => onChange(t.id)}
             className={cn('relative h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-[13.5px] font-medium transition-colors',
               active === t.id ? 'bg-[var(--deep)] text-white' : 'text-[var(--text-muted)] hover:text-[var(--text)]')}>
-            {t.label}{typeof t.count === 'number' && <span className={cn('ml-1.5 text-[11px]', active === t.id ? 'text-white/60' : 'text-[var(--text-muted)]')}>{t.count}</span>}
+            {t.label}{typeof t.count === 'number' && <span className={cn('ml-1.5 text-[11px]', active === t.id ? 'text-[var(--mp-mid)]' : 'text-[var(--text-muted)]')}>{t.count}</span>}
           </button>
         ))}
       </div>
@@ -217,7 +224,7 @@ export function EmptyState({ icon, title, children, action }: { icon?: ReactNode
 /** Shimmering placeholder rows while a table loads. */
 export function SkeletonRows({ rows = 4 }: { rows?: number }) {
   return (
-    <div className="space-y-3 p-6" aria-busy="true" aria-label="Loading">
+    <div className="space-y-3 p-6" role="status" aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }, (_, i) => <div key={i} className="skeleton h-10 rounded-[var(--radius-sm)]" style={{ opacity: 1 - i * 0.18 }} />)}
     </div>
   );

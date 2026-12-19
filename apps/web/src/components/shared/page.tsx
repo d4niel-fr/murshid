@@ -16,7 +16,7 @@ export function RevealTitle({ text, className }: { text: string; className?: str
 
 export function PageHeader({ eyebrow, title, subtitle, actions }: { eyebrow?: ReactNode; title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4 xl:mb-10">
+    <div className="student-page-title flex flex-wrap items-center justify-between gap-4">
       <div className="min-w-0">
         {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
         <h1 className="display text-[2.25rem] [overflow-wrap:anywhere] sm:text-[2.75rem]">{typeof title === 'string' ? <RevealTitle text={title} /> : title}</h1>

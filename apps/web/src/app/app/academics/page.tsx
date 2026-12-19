@@ -44,7 +44,7 @@ function View() {
       <PageHeader
         eyebrow={tx(academics.term, 'الفصل الأول')}
         title={tx('Academics', 'الدراسة')}
-        subtitle={tx(`Average ${fmtScore(academics.average, academics.scale)} · ${onTrack} of ${subs.length} subjects at or above target. Select subjects to chart or compare them.`, `المعدل ${fmtScore(academics.average, academics.scale)} · ${onTrack} من ${subs.length} مواد عند الهدف أو أعلى. اختر مواد لرسمها أو مقارنتها.`)}
+        subtitle={!subs.length ? tx('No subjects linked yet.', 'لا توجد مواد مرتبطة بعد.') : tx(`Average ${fmtScore(academics.average, academics.scale)} · ${onTrack} of ${subs.length} subjects at or above target. Select subjects to chart or compare them.`, `المعدل ${fmtScore(academics.average, academics.scale)} · ${onTrack} من ${subs.length} مواد عند الهدف أو أعلى. اختر مواد لرسمها أو مقارنتها.`)}
         actions={<>
           {sel.length === 2 && <Button variant="outline" onClick={() => router.push(`/app/insights?area=compare&compare=${sel.join(',')}&range=${range}`)}><GitCompareArrows />{tx('Open comparison', 'افتح المقارنة')}</Button>}
           <Button onClick={() => router.push(`/app/chat?q=${encodeURIComponent(sel.length ? `How am I doing in ${subs.filter((s) => sel.includes(s.id)).map((s) => s.name).join(' and ')}?` : 'How are my grades this term?')}`)}><MessageCircle />{tx('Ask Murshid', 'اسأل مرشد')}</Button>

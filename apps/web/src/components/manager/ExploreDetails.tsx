@@ -17,7 +17,7 @@ import {
   type Student,
   type Topic,
 } from '@murshid/core/compass';
-import { Art, Sheet, Submit, form, useDesk, val } from './workspace-kit';
+import { Glyph, Sheet, Submit, form, useDesk, val } from './workspace-kit';
 import { snapshot } from './Explore';
 import {
   artFor,
@@ -555,7 +555,7 @@ function Detail({ v, x, rec }: { v: Student; x: Listing; rec?: RecordItem }) {
             </span>
           )}
         </div>
-        <Art name={artFor(x.topic)} />
+        <Glyph name={artFor(x.topic)} />
       </div>
       <p>{l(x.details, x.detailsAr || x.details)}</p>
       {attended ? (

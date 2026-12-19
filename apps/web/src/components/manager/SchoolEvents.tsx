@@ -9,7 +9,7 @@ import {
   type Staff,
   type Topic,
 } from '@murshid/core/compass';
-import { Art, Sheet, Submit, form, useDesk, val } from './workspace-kit';
+import { Glyph, Sheet, Submit, form, useDesk, val } from './workspace-kit';
 import { artFor, short, topicName } from './discovery';
 
 function NewEvent({ v }: { v: Staff }) {
@@ -192,7 +192,7 @@ function Roster({ p, v }: { p: Posting; v: Staff }) {
     <article className={'opp-staff-line paper stack tone-' + p.topic}>
       <div className="opp-staff-main">
         <span className="opp-block">
-          <Art name={artFor(p.topic)} />
+          <Glyph name={artFor(p.topic)} />
         </span>
         <div className="opp-desc">
           <small>
@@ -247,7 +247,7 @@ function Roster({ p, v }: { p: Posting; v: Staff }) {
       </div>
       {!p.url && (
         <details>
-          <summary>
+          <summary data-row="">
             {l('Registration list', 'قائمة التسجيل')} <ChevronDown />
           </summary>
           {!p.entries.length && <p>{l('No confirmed signups yet.', 'لا تسجيلات مؤكدة بعد.')}</p>}
@@ -274,7 +274,7 @@ export function SchoolEvents({ v }: { v: Staff }) {
     <div className="opp opp-staff">
       <section className="opp-hero">
         <div className="opp-visual">
-          <Art name="cup" />
+          <Glyph name="cup" />
         </div>
         <small>{l('School activities', 'أنشطة المدرسة')}</small>
         <h1>{l('Opportunities', 'الفرص')}</h1>
@@ -304,7 +304,7 @@ export function SchoolEvents({ v }: { v: Staff }) {
       </section>
       {dialog === 'publish' && available && <NewEvent v={v} />}
       <div className="opp-layout">
-        <div className="stack">
+        <div className="stack" data-rows="">
           <h2>{l('Your school events', 'فعاليات المدرسة')}</h2>
           {v.events.length ? (
             v.events.map((p) => <Roster p={p} v={v} key={p.id} />)

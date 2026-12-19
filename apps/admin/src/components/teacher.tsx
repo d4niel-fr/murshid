@@ -28,7 +28,7 @@ export function TodayStrip({ s, best, inbox, onHelp, onPost, onWeekly }: { s: an
     { key: 'weekly', icon: FileText, label: 'Friday report', value: 'Ready', sub: 'one summary per student, sends itself', onClick: onWeekly },
   ];
   return (
-    <section aria-label="Today" className="enter-list mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <section data-rows="horizontal" aria-label="Today" className="enter-list mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
       {items.map(({ key, icon: Icon, label, value, sub, tone, onClick, href }) => {
         const body = (
           <>
@@ -41,7 +41,7 @@ export function TodayStrip({ s, best, inbox, onHelp, onPost, onWeekly }: { s: an
           </>
         );
         const cls = 'today-card group block rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-4 text-start sm:p-5';
-        return href ? <Link key={key} href={href} className={cls}>{body}</Link> : <button key={key} type="button" onClick={onClick} className={cls}>{body}</button>;
+        return href ? <Link data-row="" key={key} href={href} className={cls}>{body}</Link> : <button data-row="" key={key} type="button" onClick={onClick} className={cls}>{body}</button>;
       })}
     </section>
   );
@@ -103,7 +103,7 @@ export function ProgressTable({ report, subjectName, classId }: { report: any; s
     <Card pad={false} title={<span>Class progress <span className="hidden font-normal text-[var(--text-muted)] xl:inline">&middot; {subjectName} work, with each student&rsquo;s whole week in view</span></span>}
       action={<div className="tabs-scroll flex max-w-[calc(100vw-5rem)] gap-0.5 overflow-x-auto rounded-full bg-[var(--surface-2)] p-1">{chip('attention', 'Needs attention', s.atRisk + s.watch)}{chip('all', 'Everyone', s.students)}{chip('at_risk', 'At risk', s.atRisk)}{chip('watch', 'Keep an eye', s.watch)}{chip('on_track', 'On track', s.onTrack)}{chip('ahead', 'Ahead', s.ahead)}</div>}>
       {/* phones: one card per student */}
-      <ul key={`m-${filter}`} className="enter-list divide-y divide-[var(--border)] md:hidden">
+      <ul data-rows="" key={`m-${filter}`} className="enter-list divide-y divide-[var(--border)] md:hidden">
         {rows.map((r: any) => {
           const inner = (
             <>
@@ -116,19 +116,19 @@ export function ProgressTable({ report, subjectName, classId }: { report: any; s
               <Badge tone={STATUS_TONE[r.status]}>{r.statusLabel}</Badge>
             </>
           );
-          return <li key={r.id}>{classId ? <Link href={`/teacher/students/${r.id}?class=${classId}`} className="flex items-start gap-3 px-4 py-3 active:bg-[var(--surface)]">{inner}</Link> : <div className="flex items-start gap-3 px-4 py-3">{inner}</div>}</li>;
+          return <li key={r.id}>{classId ? <Link data-row="" href={`/teacher/students/${r.id}?class=${classId}`} className="flex items-start gap-3 px-4 py-3 active:bg-[var(--surface)]">{inner}</Link> : <div className="flex items-start gap-3 px-4 py-3">{inner}</div>}</li>;
         })}
       </ul>
       <table className="tbl hidden min-w-[920px] md:table">
         <thead><tr><th>Student</th><th>Status</th><th>Handed in</th><th>Avg</th><th>Still to do</th><th>Next 7 days</th><th className="w-[30%]">Why</th></tr></thead>
-        <tbody key={filter} className="enter-list">
+        <tbody data-rows="" key={filter} className="enter-list">
           {rows.map((r: any) => (
             <tr key={r.id}>
               <td>
                 <div className="flex items-center gap-2.5">
                   <Avatar initials={r.initials} app={Boolean(r.appId)} />
                   <span className="min-w-0">
-                    {classId ? <Link href={`/teacher/students/${r.id}?class=${classId}`} className="block whitespace-nowrap font-medium underline-offset-4 hover:underline">{r.name}</Link> : <span className="block whitespace-nowrap font-medium">{r.name}</span>}
+                    {classId ? <Link data-row="" href={`/teacher/students/${r.id}?class=${classId}`} className="block whitespace-nowrap font-medium underline-offset-4 hover:underline">{r.name}</Link> : <span className="block whitespace-nowrap font-medium">{r.name}</span>}
                     <span className="text-xs text-[var(--text-muted)]">{r.section}</span>
                   </span>
                 </div>

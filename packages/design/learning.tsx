@@ -1,4 +1,5 @@
 'use client';
+import { PanelMark } from './panels';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 export type GuideRole = 'student' | 'teacher' | 'admin';
@@ -256,7 +257,7 @@ export function LearningTools({
         </button>
       )}
       <button type="button" aria-label={title} data-guide="ask" className="ask-trigger" onClick={openAssistant}>
-        <Clay size={36} />
+        <PanelMark size={17} />
         <span>{title}</span>
       </button>
       <dialog
@@ -274,7 +275,7 @@ export function LearningTools({
         }}
       >
         <div className="sheet-heading">
-          <Clay size={44} />
+          <PanelMark size={21} />
           <strong>{title}</strong>
           <button
             type="button"
@@ -436,7 +437,7 @@ function Walkthrough({
         </svg>
         <div className="guide-inner">
           <div className="guide-person">
-            <Clay size={63} />
+            <PanelMark size={24} />
             <span>
               Murshid · {index + 1} / {steps.length}
             </span>

@@ -122,11 +122,11 @@ export default function PlannerPage() {
         </>}
       />
       <div className="grid grid-cols-1 gap-4 2xl:grid-cols-[minmax(0,1fr)_340px]">
-        <motion.div key={weekStart} initial="hidden" animate="show" variants={stagger} className="grid min-w-0 grid-cols-2 gap-2.5 md:grid-cols-4 lg:grid-cols-7">
+        <motion.div key={weekStart} initial="hidden" animate="show" variants={stagger} className="app-planner-days grid min-w-0 grid-cols-2 gap-2.5 md:grid-cols-4 lg:grid-cols-7">
           {days.map((d) => {
             const isToday = d === world.today;
             return (
-              <motion.div key={d} variants={fadeUp}
+              <motion.div key={d} variants={fadeUp} data-today={isToday} data-drop={over===d}
                 onDragOver={(e) => { if (dragging) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (over !== d) setOver(d); } }}
                 onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver((o) => (o === d ? null : o)); }}
                 onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData('text/murshid-block') || dragging; if (id) moveBlock(id, d); setDragging(null); setOver(null); }}

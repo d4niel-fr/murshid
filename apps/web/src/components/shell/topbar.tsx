@@ -5,13 +5,14 @@ import { LearningTools } from '@murshid/design/learning';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import { DropdownMenu } from 'radix-ui';
-import { Bookmark, BookmarkCheck, Check, ChevronDown, Ellipsis, Keyboard, Languages, Link2, Menu, Moon, Printer, Search, Share2, Sun, Type } from 'lucide-react';
+import { ChevronRight, PanelLeft, Bookmark, BookmarkCheck, Check, ChevronDown, Ellipsis, Keyboard, Languages, Link2, Menu, Moon, Printer, Search, Share2, Sun, Type } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { copyText } from '@/components/shared/actions';
 import { library, useLibrary } from '@/lib/library';
 import type { TextSize } from '@/lib/prefs';
 import { useApp } from '@/components/providers/app-provider';
 import { AccountMenu } from '@/components/account/account-card';
+import { appNav,isActive } from './nav';
 import { NotificationBell } from './notifications';
 import { Tip } from '@/components/ui/tooltip';
 import { BANDS, BAND_IDS, demoStudents, type BandId } from '@/lib/bands';
@@ -131,23 +132,21 @@ function PageMenu({ onShortcuts, onSearch }: { onShortcuts: () => void; onSearch
 
 const ChatPanel = dynamic(() => import('@/components/chat/chat-view').then(m => m.ChatView), {ssr:false});
 
-export function TopBar({ onMenu, onSearch, onShortcuts }: { onMenu: () => void; onSearch: () => void; onShortcuts: () => void }) {
+export function TopBar({ onSidebar,onMenu, onSearch, onShortcuts }: {onSidebar:()=>void; onMenu: () => void; onSearch: () => void; onShortcuts: () => void }) {
   const { prefs, setPrefs, t, tx, apiStatus, live } = useApp();
   const router = useRouter();
   const dark = prefs.theme === 'dark';
   const path = usePathname();
+  const current = appNav(prefs.band,prefs.locale).find(item=>isActive(path,item.href.split('?')[0]));
   return (
-    <header data-chrome className="sticky top-0 z-30 flex h-[var(--topbar-h)] shrink-0 items-center gap-2.5 bg-[var(--bg)] px-4 pt-[var(--inset)] md:bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] md:px-8 md:backdrop-blur-xl">
-      <button onClick={onMenu} aria-label="Menu" className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--deep)] text-white lg:hidden">
-        <Menu className="size-[18px]" />
-      </button>
-      <button aria-label={t('top.search')} onClick={onSearch} className="group flex h-10 min-w-0 max-w-[380px] flex-1 items-center gap-2.5 rounded-full bg-surface px-4 text-[0.8438rem] text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--surface)_80%,var(--text)_6%)] hover:text-foreground">
-        <Search className="size-4 shrink-0" />
-        <span className="truncate">{t('top.search')}</span>
-        <kbd className="ms-auto hidden rounded-full bg-surface-2 px-2 py-0.5 font-sans text-[0.6875rem] leading-4 text-muted-foreground sm:inline">⌘K</kbd>
-      </button>
-      <span className="phone-brand sm:hidden">{tx('Murshid','مرشد')}</span>
-      <div className="ms-auto flex items-center gap-1.5">
+    <header data-chrome className="mp-bar student-bar">
+      <button onClick={onMenu} aria-label={tx('Menu','القائمة')} className="mp-icon app-mobile"><Menu/></button>
+      <button onClick={onSidebar} aria-label={tx('Toggle sidebar','تبديل الشريط الجانبي')} className="mp-icon app-desktop"><PanelLeft/></button>
+      <i className="mp-divider app-desktop"/>
+      <span className="app-desktop">{tx('My space','مساحتي')}</span><ChevronRight className="app-desktop rtl:-scale-x-100"/>
+      <strong className="student-location">{current?.label||t('app.name')}</strong>
+      <div className="mp-utils">
+        <button aria-label={t('top.search')} onClick={onSearch} className="mp-icon app-mobile"><Search/></button>
         {path !== '/app/chat' && <LearningTools key={prefs.persona ?? prefs.band} role="student" home={path==='/app'} canTour={!!prefs.persona || !live} arabic={prefs.locale==='ar'}><ChatPanel panel /></LearningTools>}
         <Tip label={apiStatus === 'up' ? tx('Connected to the Murshid API', 'متصل بواجهة مرشد') : tx('Using bundled demo data (API offline or disabled)', 'بيانات تجريبية مدمجة (الواجهة غير متاحة)')} side="bottom">
           <button onClick={() => router.push('/app/settings#data')} className="api-chip me-0.5 hidden h-10 items-center gap-2 rounded-full bg-surface px-4 text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground 2xl:inline-flex rtl:tracking-normal">

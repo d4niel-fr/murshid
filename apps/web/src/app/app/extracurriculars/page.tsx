@@ -27,14 +27,33 @@ function View() {
   useEndpoint<Extracurriculars>(`ec:${band}`, (c) => c.getExtracurriculars(), world.extracurriculars);
   const acts = world.extracurriculars.activities;
   const [sel, setSel] = useState(params.get('a') ?? acts[0]?.id ?? '');
-  const act = acts.find((a) => a.id === sel) ?? acts[0]!;
+  const act = acts.find((a) => a.id === sel) ?? acts[0];
   const [range, setRange] = useState<ChartRange>(bandConfig.chartDefaults.defaultRange === '4w' ? '12w' : bandConfig.chartDefaults.defaultRange);
   const [view, setView] = useState<'time' | 'metric'>('time');
   const [logOpen, setLogOpen] = useState(false);
-  const hasMetric = act.sessions.some((s) => s.metric);
+  const hasMetric = act?.sessions.some((s) => s.metric);
 
-  const spec = useMemo(() => activitySpec(world, act, range, view === 'metric' && hasMetric ? 'line' : 'bar', locale), [world, act, range, view, hasMetric, locale]);
+  const spec = useMemo(() => act ? activitySpec(world, act, range, view === 'metric' && hasMetric ? 'line' : 'bar', locale) : null, [world, act, range, view, hasMetric, locale]);
   const overview = useMemo(() => buildChartSpec(world, { area: 'extracurriculars', range: '12w', type: 'stacked-bar', locale }), [world, locale]);
+
+  if (!act || !spec) {
+    return (
+      <Page wide>
+        <PageHeader
+          title={tx('Extracurriculars', 'الأنشطة اللاصفية')}
+          actions={
+            <Button variant="outline" onClick={() => router.push('/app/health')}>
+              <HeartPulse />{tx('From my watch', 'من ساعتي')}
+            </Button>
+          }
+        />
+        <div className="card p-5">
+          <h2 className="font-medium">{tx('No activities yet', 'لا توجد أنشطة بعد')}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{overview.insight}</p>
+        </div>
+      </Page>
+    );
+  }
 
   const from28 = addDays(world.today, -27);
   const weekStart = startOfWeek(world.today);

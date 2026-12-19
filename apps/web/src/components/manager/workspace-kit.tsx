@@ -1,7 +1,19 @@
 'use client';
 import { createContext, useContext, useEffect, useRef, type ReactNode, type FormEvent } from 'react';
-import { X } from 'lucide-react';
-import { Motion } from '../classroom/Pages';
+import {
+  Activity,
+  CalendarDays,
+  CodeXml,
+  FileText,
+  HandHeart,
+  NotebookPen,
+  Scale,
+  Sparkles,
+  Telescope,
+  Trophy,
+  Volleyball,
+  X,
+} from 'lucide-react';
 import {
   blankCampus,
   projection,
@@ -89,10 +101,24 @@ export const form = (run: (d: FormData) => void) => (e: FormEvent<HTMLFormElemen
   run(new FormData(e.currentTarget));
 };
 export const stamp = (day: string, ar: boolean) => pretty(day, ar);
-export function Art({ name = 'bot' }: { name?: string }) {
+const symbols: Record<string, typeof Sparkles> = {
+  bot: Sparkles,
+  scope: Telescope,
+  notes: NotebookPen,
+  cup: Trophy,
+  bag: CodeXml,
+  run: Activity,
+  dates: CalendarDays,
+  basketball: Volleyball,
+  pin: HandHeart,
+  study: FileText,
+  balance: Scale,
+};
+export function Glyph({ name = 'bot' }: { name?: string }) {
+  const Icon = symbols[name] ?? Sparkles;
   return (
-    <span className="mw-art landing">
-      <Motion name={name} />
+    <span className="mw-glyph" aria-hidden="true">
+      <Icon />
     </span>
   );
 }
@@ -106,6 +132,7 @@ export function Sheet({ title, children }: { title: string; children: ReactNode 
   }, []);
   return (
     <dialog
+      className="mw-sheet"
       aria-label={title}
       ref={ref}
       onCancel={close}

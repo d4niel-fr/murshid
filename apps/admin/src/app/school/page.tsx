@@ -67,7 +67,7 @@ export default function SchoolPage() {
               ) : (
                 <>
                   <p className="text-sm">Let staff and students sign in with Microsoft and bring Teams classes and assignments into Murshid. Teachers can also post work directly in this portal.</p>
-                  <button onClick={() => connect(true)} disabled={busy} className="mt-5 flex h-11 items-center gap-2.5 rounded-full border border-[var(--border)] bg-white px-5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--text)] disabled:opacity-60">
+                  <button onClick={() => connect(true)} disabled={busy} className="mt-5 flex h-11 items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--text)] disabled:opacity-60">
                     <MicrosoftMark className="size-4" />{busy ? 'Connecting…' : 'Connect Microsoft 365'}
                   </button>
                   <p className="mt-3 text-[11px] text-[var(--text-muted)]">Asks your IT admin for one-time consent (EduRoster.ReadBasic, EduAssignments.ReadBasic). Simulated in this demo: {ms?.connector}.</p>

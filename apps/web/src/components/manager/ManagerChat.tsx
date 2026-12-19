@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, X } from 'lucide-react';
 import { arrange, clock, plusDay, inferTopics, type Student } from '@murshid/core/compass';
 import { readEvent } from './events';
-import { Art, useDesk, stamp } from './workspace-kit';
+import { Glyph, useDesk, stamp } from './workspace-kit';
 import { output } from './StudentBoard';
 import { dueText, skill, titleOf } from './discovery';
 type Line = { text: string; mine?: boolean; undo?: string; pick?: string };
@@ -241,7 +241,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
   return (
     <aside className="mw-chat" aria-label="Murshid">
       <header>
-        <Art />
+        <Glyph />
         <strong>Murshid</strong>
         <button className="icon" aria-label={l('Close chat', 'إغلاق المحادثة')} onClick={hide}>
           <X />
@@ -250,7 +250,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
       <div ref={log} className="messages" aria-live="polite">
         {!lines.length && (
           <div className="hello">
-            <Art />
+            <Glyph />
             <h2>{student ? l('What changed?', 'ماذا تغيّر؟') : l('How can I help?', 'كيف أساعدك؟')}</h2>
             <p>
               {student
@@ -307,6 +307,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
         <div className="composer">
           <textarea
             autoFocus
+            aria-label={l('Message Murshid', 'أرسل رسالة إلى مرشد')}
             value={msg}
             onChange={(e) => type(e.target.value)}
             placeholder={

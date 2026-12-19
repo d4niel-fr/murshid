@@ -1,13 +1,38 @@
 import { useState } from 'react';
-import { Check, Plus, ArrowUpRight, Users, Copy, X } from 'lucide-react';
+import {
+  BookOpen,
+  BookOpenCheck,
+  CalendarDays,
+  ChartNoAxesColumn,
+  ChevronRight,
+  CircleAlert,
+  ClipboardCheck,
+  Copy,
+  GraduationCap,
+  HeartPulse,
+  LockKeyhole,
+  Plus,
+  Users,
+  X,
+} from 'lucide-react';
+import { ProgressList } from './ProgressList';
+import type { Scope } from './WorkspaceNav';
 import { plusDay, type Staff } from '@murshid/core/compass';
-import { Art, Sheet, form, val, Submit, useDesk, stamp } from './workspace-kit';
-export function StaffBoard({ v }: { v: Staff }) {
-  const { l, ar, send, open, close, dialog, notice, ask, tab, demo, connection, busy } = useDesk();
-  const [course, setCourse] = useState(''),
-    [target, choose] = useState(''),
-    [minutes, size] = useState(30),
-    [picked, pick] = useState('');
+import { Sheet, form, val, Submit, useDesk, stamp } from './workspace-kit';
+export function StaffBoard({
+  v,
+  scope,
+  setScope,
+}: {
+  v: Staff;
+  scope: Scope;
+  setScope: React.Dispatch<React.SetStateAction<Scope>>;
+}) {
+  const { l, ar, send, open, close, dialog, notice, go, tab, demo, connection, busy } = useDesk();
+  const { course, target, picked } = scope;
+  const [minutes, size] = useState(30);
+  const choose = (id: string) => setScope((prev) => ({ ...prev, target: id }));
+  const pick = (date: string) => setScope((prev) => ({ ...prev, picked: date }));
   const admin = v.role === 'admin',
     k = v.courses.find((k) => k.id === course) ?? v.courses[0];
   const rooms = v.rooms.filter((r) => r.course === k?.id);
@@ -37,19 +62,20 @@ export function StaffBoard({ v }: { v: Staff }) {
       item.minutes += w.minutes;
       workload.set(key, item);
     }
-  const signals = {
-    okay: l('Doing okay', 'بخير'),
-    busy: l('Overwhelmed', 'مرهق'),
-    support: l('Check-in requested', 'طلب متابعة'),
-    off: l('No check-in', 'لا مشاركة'),
-  };
   const urgent = v.students.filter((s) => s.signal === 'support' || s.signal === 'busy' || s.risk > 0);
   const work = v.work.filter(
     (w) => w.course === k?.id && group.some((p) => !w.recipients || w.recipients.includes(p.id)),
   );
-  const heading = admin
-    ? l('School overview', 'نظرة على المدرسة')
-    : l('Find a fair deadline', 'اختر موعدًا مناسبًا');
+  const heading =
+    tab === 'people'
+      ? l('Students', 'الطلاب')
+      : tab === 'tools'
+        ? admin
+          ? l('Classes', 'الصفوف')
+          : l('Rooms', 'الغرف')
+        : admin
+          ? l('School overview', 'نظرة على المدرسة')
+          : l('Deadline planner', 'تخطيط المواعيد');
   const filters = (
     <div className="filters">
       <label>
@@ -57,9 +83,7 @@ export function StaffBoard({ v }: { v: Staff }) {
         <select
           value={k?.id ?? ''}
           onChange={(e) => {
-            setCourse(e.target.value);
-            choose('');
-            pick('');
+            setScope({ course: e.target.value, target: '', picked: '' });
           }}
         >
           {v.courses.map((c) => (
@@ -117,83 +141,45 @@ export function StaffBoard({ v }: { v: Staff }) {
       </label>
     </div>
   );
-  const roster = (
-    <section className="paper stack">
-      <header>
-        <h2>{l('Progress checks', 'متابعة الطلاب')}</h2>
-        <Users />
-      </header>
-      <p>
-        {l(
-          'School tasks marked done by students. Submission stays in Teams. Status comes directly from the student and expires today.',
-          'مهام علّمها الطلاب كمنجزة. التسليم في تيمز. يشارك الطالب حالته بنفسه حتى نهاية اليوم.',
-        )}
-      </p>
-      {list.length === 0 && <p>{l('No students linked yet.', 'لم يُربط طلاب بعد.')}</p>}
-      {[...list]
-        .sort((a, b) => Number(urgent.includes(b)) - Number(urgent.includes(a)))
-        .map((p) => (
-          <details key={p.id}>
-            <summary>
-              <strong>{p.name}</strong>
-              <span className={urgent.includes(p) ? 'flag' : ''}>
-                {signals[p.signal]} · {p.done}/{p.total}
-              </span>
-            </summary>
-            <p>
-              {p.capacity
-                ? l('Scheduled', 'مجدول') +
-                  ' ' +
-                  p.planned.length +
-                  ' · ' +
-                  l('Needs more time', 'يحتاج وقتًا') +
-                  ' ' +
-                  p.risk
-                : l('Workload estimates are private.', 'تقديرات العبء خاصة.')}
-            </p>
-            {p.load.map((w, i) => (
-              <div key={i} className="line">
-                {w.subject} · {stamp(w.due, ar)} · {w.minutes} {l('min', 'د')}
-              </div>
-            ))}
-            {admin && (
-              <div className="row">
-                {p.review && (
-                  <span>
-                    {l('Reviewed', 'تمت المراجعة')} · {stamp(p.review, ar)}
-                  </span>
-                )}
-                <button
-                  disabled={p.review === v.now.day}
-                  onClick={() => send({ kind: 'review', id: p.id }, l('Review recorded', 'سُجلت المراجعة'))}
-                >
-                  <Check />
-                  {l('Mark reviewed', 'سجّل المراجعة')}
-                </button>
-              </div>
-            )}
-          </details>
-        ))}
-    </section>
+  const roster = <ProgressList v={v} list={list} urgent={urgent} />;
+  const newClass = demo && admin && (
+    <button className="primary" onClick={() => open('course')}>
+      <Plus />
+      {k ? l('New class', 'صف جديد') : l('Set up a class', 'أنشئ صفًا')}
+    </button>
   );
   const manage = (
-    <section className="paper stack" data-point="privacy">
+    <section className="paper stack mw-manage" data-point="privacy" data-rows="">
       <header>
-        <h2>{admin ? l('Class allocation', 'إسناد الصفوف') : l('Team rooms', 'غرف الفرق')}</h2>
-        {admin
-          ? demo && (
-              <button onClick={() => open('course')}>
-                <Plus />
-                {l('Class', 'صف')}
-              </button>
-            )
-          : k && (
-              <button onClick={() => open('room')}>
-                <Plus />
-                {l('New room', 'غرفة جديدة')}
-              </button>
-            )}
+        <h2>
+          {admin ? l('Class allocation', 'إسناد الصفوف') : l('Team rooms', 'غرف الفرق')}
+          <span className="mw-count">{admin ? v.courses.length : rooms.length}</span>
+        </h2>
+        {!admin && k && (
+          <button onClick={() => open('room')}>
+            <Plus />
+            {l('New room', 'غرفة جديدة')}
+          </button>
+        )}
       </header>
+      {admin && !k && (
+        <div className="mw-empty">
+          <BookOpen />
+          <h3>{l('No classes linked', 'لا توجد صفوف مرتبطة')}</h3>
+          <p>
+            {demo
+              ? l(
+                  'Add a class, choose its teacher and enter student aliases to see their progress here.',
+                  'أضف صفًا وحدد المعلّم وأدخل أسماء مستعارة للطلاب لمتابعتهم هنا.',
+                )
+              : l(
+                  'Once Microsoft Teams syncs your roster, you can assign a teacher to each class here.',
+                  'بعد مزامنة تيمز يمكنك إسناد كل صف إلى معلّمه هنا.',
+                )}
+          </p>
+          {newClass}
+        </div>
+      )}
       {admin ? (
         v.courses.map((c) => (
           <form
@@ -219,7 +205,9 @@ export function StaffBoard({ v }: { v: Staff }) {
                 ))}
               </select>
             </label>
-            <button type="submit">{l('Assign', 'إسناد')}</button>
+            <button data-row="" type="submit">
+              {l('Assign', 'إسناد')}
+            </button>
           </form>
         ))
       ) : (
@@ -230,17 +218,21 @@ export function StaffBoard({ v }: { v: Staff }) {
               'قارن مجموعة أصغر ثم اختر المستلمين أنفسهم في تيمز.',
             )}
           </p>
+          {!rooms.length && <p className="mw-small-empty">{l('No rooms yet.', 'لا توجد غرف حتى الآن.')}</p>}
           {rooms.map((r) => (
             <div key={r.id} className="line">
               <button
+                data-row=""
+                aria-pressed={target === r.id}
                 onClick={() => {
                   choose(r.id);
-                  window.scrollTo({ top: 0 });
+                  go('home');
                 }}
               >
                 {r.name} · {r.members.length}
               </button>
               <button
+                className="icon"
                 aria-label={l('Delete room', 'حذف الغرفة')}
                 onClick={() => {
                   choose('');
@@ -280,18 +272,29 @@ export function StaffBoard({ v }: { v: Staff }) {
     </section>
   );
   const summary = (
-    <section className="paper stack" data-point="plan">
+    <section className="paper stack mw-capacity" data-point={admin ? undefined : 'plan'}>
       <header>
         <h2>{l('Capacity by due date', 'القدرة حسب الموعد')}</h2>
-        <button onClick={ask}>
-          {l('Ask Murshid', 'اسأل مرشد')}
-          <ArrowUpRight />
-        </button>
+        <span className="mw-caption">
+          {known.length}/{group.length} {l('sharing estimates', 'يشاركون التقديرات')}
+        </span>
       </header>
       {filters}
-      <div className="bars">
+      <div className="bars" data-rows="horizontal" role="group" aria-label={l('Due date', 'موعد التسليم')}>
         {dates.map((d) => (
-          <button key={d.date} aria-pressed={d.date === day.date} onClick={() => pick(d.date)}>
+          <button
+            key={d.date}
+            data-row=""
+            aria-pressed={d.date === day.date}
+            onClick={() => pick(d.date)}
+            aria-label={
+              stamp(d.date, ar) +
+              ' · ' +
+              (known.length
+                ? d.fits + ' ' + l('can finish', 'يمكنهم الإنجاز')
+                : l('No estimates', 'لا تقديرات'))
+            }
+          >
             <strong>{known.length ? d.fits : '—'}</strong>
             <i>
               <b style={{ height: (known.length ? (100 * d.fits) / known.length : 0) + '%' }} />
@@ -303,7 +306,8 @@ export function StaffBoard({ v }: { v: Staff }) {
           </button>
         ))}
       </div>
-      <h3>
+      <h3 className="mw-day-label">
+        <CalendarDays />
         {stamp(day.date, ar)} · {minutes} {l('min', 'د')}
       </h3>
       <div className="metrics">
@@ -318,7 +322,7 @@ export function StaffBoard({ v }: { v: Staff }) {
           </div>
         ))}
       </div>
-      <p>
+      <p className="mw-caption">
         {l(
           'Estimates use the whole day, after existing work, breaks and protected time. A majority means more than half of everyone selected, including students with no estimate.',
           'تقديرات لنهاية اليوم بعد الواجبات والاستراحات والوقت الخاص. الأغلبية تعني أكثر من نصف المجموعة بما فيها من لم يشارك تقديرًا.',
@@ -326,14 +330,14 @@ export function StaffBoard({ v }: { v: Staff }) {
       </p>
       {!admin && (
         <button className="primary" onClick={() => open('brief')}>
+          <ClipboardCheck />
           {l('Prepare Teams brief', 'جهّز نص تيمز')}
-          <ArrowUpRight />
         </button>
       )}
     </section>
   );
   const load = (
-    <section className="paper stack">
+    <section className="paper stack mw-load">
       <h2>{l('What’s already due', 'العبء الحالي')}</h2>
       <p>
         {l('Remaining schoolwork through', 'المهام المدرسية المتبقية حتى')} {stamp(day.date, ar)} ·{' '}
@@ -376,76 +380,132 @@ export function StaffBoard({ v }: { v: Staff }) {
       )}
     </section>
   );
+  const stats = [
+    { label: l('Students', 'الطلاب'), n: v.students.length, icon: Users },
+    { label: l('Teachers', 'المعلّمون'), n: v.teachers.length, icon: GraduationCap },
+    { label: l('Classes', 'الصفوف'), n: v.courses.length, icon: BookOpen },
+    { label: l('Needs attention', 'بحاجة لمتابعة'), n: urgent.length, icon: CircleAlert },
+  ];
+  const privacy = (
+    <section className="paper stack mw-info" data-point={!admin ? 'privacy' : 'plan'}>
+      <h2>{l('What staff see', 'ما تراه المدرسة')}</h2>
+      <div>
+        <ChartNoAxesColumn />
+        <div>
+          <h3>{l('School progress', 'التقدّم الدراسي')}</h3>
+          <p>
+            {l('Tasks marked done and shared workload estimates.', 'المهام المنجزة وتقديرات العبء المشتركة.')}
+          </p>
+        </div>
+      </div>
+      <div>
+        <HeartPulse />
+        <div>
+          <h3>{l('Student check-ins', 'حالة الطلاب')}</h3>
+          <p>{l('Students choose what to share each day.', 'يختار الطلاب ما يشاركونه يوميًا.')}</p>
+        </div>
+      </div>
+      <div>
+        <LockKeyhole />
+        <div>
+          <h3>{l('Private time', 'الوقت الخاص')}</h3>
+          <p>{l('Personal events and study hours stay private.', 'المناسبات وساعات الدراسة تبقى خاصة.')}</p>
+        </div>
+      </div>
+    </section>
+  );
   return (
     <>
       <section className="staffLead" data-point="main">
         <div>
-          <small>
-            {heading} · {stamp(v.now.day, ar)}
-          </small>
-          <h1>
-            {admin
-              ? urgent.length
-                ? l('Check in with ', 'تابع مع ') +
-                  urgent.length +
-                  l(urgent.length === 1 ? ' student.' : ' students.', ' طلاب.')
-                : l('A look across school.', 'نظرة على المدرسة.')
-              : !k
-                ? l('No linked classes yet.', 'لا صفوف مرتبطة بعد.')
-                : best
-                  ? stamp(best.date, ar) + l(' works best.', ' هو الأنسب.')
-                  : known.length
-                    ? known.length <= group.length / 2
-                      ? l('More estimates needed.', 'نحتاج تقديرات أكثر.')
-                      : l('Give them more time.', 'امنحهم وقتًا أكثر.')
-                    : l('Waiting for estimates.', 'بانتظار التقديرات.')}
-          </h1>
+          <h1>{heading}</h1>
           <p>
-            {admin
-              ? v.courses.length +
-                l(v.courses.length === 1 ? ' class · ' : ' classes · ', ' صفوف · ') +
-                v.teachers.length +
-                l(v.teachers.length === 1 ? ' teacher · ' : ' teachers · ', ' معلمين · ') +
-                v.students.length +
-                l(v.students.length === 1 ? ' student' : ' students', ' طلاب')
-              : !k
-                ? l('A supervisor assigns your class.', 'يُسند لك المشرف صفّك.')
-                : best
-                  ? best.fits +
+            {new Date(v.now.day + 'T12:00').toLocaleDateString(ar ? 'ar-AE' : 'en-GB', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })}{' '}
+            · GST
+          </p>
+        </div>
+        {admin && (k || tab === 'people') && newClass}
+        {!admin && k && tab !== 'home' && (
+          <button onClick={() => go('home')}>
+            <CalendarDays />
+            {l('Compare dates', 'مقارنة المواعيد')}
+          </button>
+        )}
+      </section>
+      {admin && tab === 'home' && (
+        <dl className="mw-stats">
+          {stats.map(({ label, n, icon: Icon }, index) => (
+            <div key={label} className={index === 3 && n ? 'needs-help' : ''}>
+              <dt>
+                <Icon />
+                {label}
+              </dt>
+              <dd>{n}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {!admin && k && tab === 'home' && (
+        <div className="mw-verdict">
+          <CalendarDays />
+          <div>
+            <h2>
+              {best
+                ? stamp(best.date, ar) + l(' works best.', ' هو الأنسب.')
+                : known.length
+                  ? known.length <= group.length / 2
+                    ? l('More estimates needed.', 'نحتاج تقديرات أكثر.')
+                    : l('Give them more time.', 'امنحهم وقتًا أكثر.')
+                  : l('Waiting for estimates.', 'بانتظار التقديرات.')}
+            </h2>
+            <p>
+              {best
+                ? best.fits +
+                  ' / ' +
+                  group.length +
+                  l(
+                    ' can fit the work by then. It’s the earliest majority.',
+                    ' يمكنهم الإنجاز. هذا أول موعد يناسب الأغلبية.',
+                  )
+                : known.length
+                  ? l('No majority confirmed. ', 'لم تتأكد الأغلبية. ') +
+                    known.length +
                     ' / ' +
                     group.length +
-                    l(
-                      ' can fit the work by then. It’s the earliest majority.',
-                      ' يمكنهم الإنجاز. هذا أول موعد يناسب الأغلبية.',
-                    )
-                  : known.length
-                    ? l('No majority confirmed. ', 'لم تتأكد الأغلبية. ') +
-                      known.length +
-                      ' / ' +
-                      group.length +
-                      l(' have shared an estimate.', ' شاركوا تقديرًا.')
-                    : l(
-                        'Students can share capacity in My rhythm. Their calendars stay private.',
-                        'يمكن للطلاب مشاركة التقديرات من الإعدادات وتبقى جداولهم خاصة.',
-                      )}
-          </p>
-          {!k &&
-            demo &&
-            (admin ? (
-              <button className="primary" onClick={() => open('course')}>
-                <Plus />
-                {l('Set up a class', 'أنشئ صفًا')}
-              </button>
-            ) : (
-              <a className="action" href="/demo/admin?setup=1">
-                {l('Set up in admin demo →', 'إعداد في تجربة الإدارة ←')}
-              </a>
-            ))}
+                    l(' have shared an estimate.', ' شاركوا تقديرًا.')
+                  : l(
+                      'Students can share capacity in My rhythm. Their calendars stay private.',
+                      'يمكن للطلاب مشاركة التقديرات من الإعدادات وتبقى جداولهم خاصة.',
+                    )}
+            </p>
+          </div>
         </div>
-        <Art name={admin ? 'bag' : 'dates'} />
-      </section>
+      )}
       <div className="columns">
         <div className="stack">
+          {!admin && !k && (
+            <section className="paper stack mw-empty" data-point="plan">
+              <BookOpenCheck />
+              <h2>{l('No linked classes yet.', 'لا صفوف مرتبطة بعد.')}</h2>
+              <p>
+                {l(
+                  'A supervisor assigns your class. Then you can compare deadlines for the whole class, a room or one student.',
+                  'يسند لك المشرف صفّك. بعدها يمكنك مقارنة المواعيد للصف أو لمجموعة أو لطالب.',
+                )}
+              </p>
+              {demo && (
+                <a href="/demo/admin?setup=1" className="action">
+                  {l('Set up in admin demo', 'إعداد في تجربة الإدارة')}
+                  <ChevronRight />
+                </a>
+              )}
+            </section>
+          )}
           {tab === 'people' ? (
             <>
               {!admin && k && filters}
@@ -454,29 +514,28 @@ export function StaffBoard({ v }: { v: Staff }) {
           ) : tab === 'tools' ? (
             manage
           ) : k ? (
-            summary
+            admin ? (
+              <>
+                {roster}
+                {summary}
+              </>
+            ) : (
+              <>
+                {summary}
+                {roster}
+              </>
+            )
           ) : admin ? (
-            manage
-          ) : (
-            roster
-          )}
-          {k && tab === 'home' && roster}
+            <>
+              {manage}
+              {v.students.length > 0 && roster}
+            </>
+          ) : null}
         </div>
-        <div className="stack">
+        <aside className="stack">
           {k && tab !== 'tools' && manage}
-          {k && load}
-          {!k && (
-            <section className="paper stack">
-              <h2>{l('What staff see', 'ما تراه المدرسة')}</h2>
-              <p>
-                {l(
-                  'School progress, voluntary check-ins and shared workload estimates. Personal events and study hours stay private.',
-                  'التقدّم الدراسي والحالات الاختيارية وتقديرات العبء. المناسبات وساعات الدراسة خاصة.',
-                )}
-              </p>
-            </section>
-          )}
-        </div>
+          {k ? load : privacy}
+        </aside>
       </div>
       {dialog === 'room' && k && (
         <Sheet title={l('New team room', 'غرفة فريق جديدة')}>

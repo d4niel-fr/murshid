@@ -1,6 +1,6 @@
 'use client';
 
-import { Clay } from '@murshid/design/learning';
+
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarCheck2 } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -53,18 +53,18 @@ export function DeadlineCompare({ classId, start, minutes, due, onDue, onMinutes
       aria-label="Compare deadlines"
       className={dashboard ? 'teacher-summary mb-5' : 'rounded-2xl bg-[var(--surface-2)] p-4'}
     >
-      {dashboard && <Clay name="dates" size={134} />}
+
       <div className="deadline-title flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-base font-medium">
           <CalendarCheck2 className="size-5" />
           {dashboard ? 'If you assign today' : 'Compare deadlines'}
         </h2>
         {onMinutes && (
-          <div data-guide="minutes" className="flex flex-wrap gap-1.5">
+          <div data-guide="minutes" data-rows="horizontal" className="flex flex-wrap gap-1.5">
             {[15, 30, 45, 60].map((n) => (
               <button
                 type="button"
-                key={n}
+                key={n} data-row=""
                 aria-pressed={n === minutes}
                 onClick={() => onMinutes(n)}
                 className={
@@ -106,7 +106,7 @@ export function DeadlineCompare({ classId, start, minutes, due, onDue, onMinutes
             {!selected && 'Choose a deadline to see how many students have room.'}
           </p>
           <div
-            data-guide={dashboard ? 'dates' : undefined}
+            data-rows="horizontal" data-guide={dashboard ? 'dates' : undefined}
             className={
               'date-row mt-5 grid grid-cols-2 gap-2 ' +
               (forecast.options.length === 6 ? 'sm:grid-cols-3 lg:grid-cols-6' : 'sm:grid-cols-5')
@@ -117,7 +117,7 @@ export function DeadlineCompare({ classId, start, minutes, due, onDue, onMinutes
               return (
                 <button
                   type="button"
-                  key={option.due}
+                  key={option.due} data-row="" data-selected={active}
                   onClick={() => onDue(option.due)}
                   aria-label={
                     (dashboard ? 'Draft for ' : 'Choose ') +

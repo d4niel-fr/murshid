@@ -1,7 +1,7 @@
 'use client';
 
-import { Clay, openAssistant } from '@murshid/design/learning';
-import { CalendarDays, ArrowUpRight, Check, Sun } from 'lucide-react';
+import { openAssistant } from '@murshid/design/learning';
+import { Activity, Scale, Sparkles, CalendarDays, ArrowUpRight, Check, Sun } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useApp } from '@/components/providers/app-provider';
@@ -114,11 +114,11 @@ export function DayBrief({ data, hello, ready }: { data: Dashboard; hello: strin
             )}
           </div>
           <button type="button" onClick={openAssistant} className="day-ask">
-            <Clay size={52} />
+            <Sparkles size={16}/>
             {tx('Ask Murshid', 'اسأل مرشد')}
             <ArrowUpRight size={17} />
           </button>
-          <Clay name="study" size={190} />
+
         </div>
         <div className="day-rest" data-guide="break">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -235,15 +235,15 @@ export function DayBrief({ data, hello, ready }: { data: Dashboard; hello: strin
       </div>
       <div className="day-links">
         <Link href="/app/school" data-guide="work">
-          <Clay name="dates" size={50} />
+          <CalendarDays size={17}/>
           {tx('Homework & feedback', 'الواجبات والملاحظات')} <ArrowUpRight size={18} />
         </Link>
         <Link href="/app/timetable">
-          <Clay name="balance" size={54} />
+          <Scale size={17}/>
           {tx('Class timetable', 'جدول الحصص')} <ArrowUpRight size={18} />
         </Link>
         <Link href="/app/planner">
-          <Clay name="run" size={45} />
+          <Activity size={17}/>
           <span>
             {reminder && available ? (
               <>

@@ -219,6 +219,7 @@ export function Sandbox() {
           {l('Try a Teams notice', 'جرّب إشعار تيمز')}
         </button>
       )}
+      <a className="action" href="/">{l('Murshid home','صفحة مرشد الرئيسية')}</a>
       <button
         className="quiet"
         onClick={() => {

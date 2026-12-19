@@ -1,6 +1,6 @@
 'use client';
 
-import { Clay } from '@murshid/design/learning';
+
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowUpRight, RefreshCw } from 'lucide-react';
@@ -34,7 +34,10 @@ interface Overview {
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { ...options, timeZone: 'Asia/Dubai' });
 const label = (date: string) => format(date, { weekday: 'short', day: 'numeric', month: 'short' });
-const tint = (n: number) => (n >= 100 ? '#ffae91' : n >= 85 ? '#ffdb9a' : n >= 60 ? '#d0e4ff' : '#ece7fe');
+const tint = (n: number) => n >= 100
+  ? 'color-mix(in srgb,var(--danger) 16%, var(--surface))'
+  : n >= 85 ? 'color-mix(in srgb,var(--warning) 12%, var(--surface))'
+  : n >= 60 ? 'var(--accent-soft)' : 'var(--surface-2)';
 const year = (n: number) => (n ? 'Grade ' + n : 'Ungraded');
 
 export function WorkloadBoard({ org }: { org: string }) {
@@ -69,7 +72,7 @@ export function WorkloadBoard({ org }: { org: string }) {
   return (
     <div className="mb-6 space-y-5">
       <section className="school-summary">
-        <Clay name="balance" size={210} />
+
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs font-medium uppercase tracking-widest text-current">
             {data.demo ? 'Demo school · ' : ''}
@@ -95,7 +98,7 @@ export function WorkloadBoard({ org }: { org: string }) {
           {peak.day.percent ? (
             <>
               {year(peak.row.grade)} has the busiest day on{' '}
-              <span className="text-[#51409b]">{label(peak.day.date)}.</span>
+              <span className="text-[var(--accent)]">{label(peak.day.date)}.</span>
             </>
           ) : (
             'No workload recorded this week.'
@@ -105,7 +108,7 @@ export function WorkloadBoard({ org }: { org: string }) {
           {peak.day.heavy} of {peak.row.students} students in this grade have at least 85% of their estimated time
           booked that day.
         </p>
-        <div data-guide="counts" className="school-counts mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div data-guide="counts" data-rows="horizontal" className="school-counts mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
             [data.sessions, 'Study sessions planned', '/teacher?tab=assignments'],
             [data.reminders, 'Reminders scheduled', '/teacher?tab=assignments'],
@@ -116,7 +119,7 @@ export function WorkloadBoard({ org }: { org: string }) {
             ],
             [ranked.filter((x) => x.day.percent >= 85).length, 'Heavy grade days', '#load-map'],
           ].map(([n, title, url]) => (
-            <Link key={title} href={String(url)} className="rounded-2xl bg-white p-4">
+            <Link data-row="" key={title} href={String(url)} className="rounded-2xl bg-white p-4">
               <span className="flex items-center justify-between text-xl tabular-nums">
                 {n}
                 <ArrowUpRight className="size-4" />
@@ -156,7 +159,7 @@ export function WorkloadBoard({ org }: { org: string }) {
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody data-rows="grid">
                 {data.rows.map((r) => (
                   <tr key={r.grade}>
                     <th scope="row" className="text-start font-medium">
@@ -166,14 +169,14 @@ export function WorkloadBoard({ org }: { org: string }) {
                       const active = r.grade === row.grade && d.date === day.date;
                       return (
                         <td key={d.date}>
-                          <button
+                          <button data-row=""
                             type="button"
                             aria-label={year(r.grade) + ', ' + label(d.date) + ', ' + d.percent + ' percent'}
                             aria-pressed={active}
                             onClick={() => select({ grade: r.grade, date: d.date })}
                             className={
-                              'w-full rounded-xl py-4 text-sm font-medium tabular-nums text-[#142219] hover:brightness-95 ' +
-                              (active ? 'outline-2 outline-offset-[-3px] outline-[#142219]' : '')
+                              'w-full rounded-xl py-4 text-sm font-medium tabular-nums text-[var(--text)] hover:brightness-95 ' +
+                              (active ? 'outline-2 outline-offset-[-3px] outline-[var(--accent)]' : '')
                             }
                             style={{ background: tint(d.percent) }}
                           >

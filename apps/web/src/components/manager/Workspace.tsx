@@ -1,24 +1,12 @@
 'use client';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import {
-  ArrowRight,
-  ArrowLeftRight,
-  CalendarDays,
-  Home,
-  ListChecks,
-  PlayCircle,
-  Settings2,
-  Users,
-  LayoutGrid,
-  LogOut,
-  Telescope,
-  X,
-} from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
+import { PanelMark, moveInList } from '@murshid/design/panels';
+import { WorkspaceNav, defaultScope } from './WorkspaceNav';
 import type { Seat, View } from '@murshid/core/compass';
 import { useApp } from '@/components/providers/app-provider';
-import { signOut, onAuthChange } from '@/lib/auth';
-import { CompassLogo } from '../classroom/ui';
-import { Context, Art, request, key, type ResponseView, type Request, type Draft } from './workspace-kit';
+import { onAuthChange } from '@/lib/auth';
+import { Context, Glyph, request, key, type ResponseView, type Request, type Draft } from './workspace-kit';
 import { Sandbox } from './Sandbox';
 import { StudentBoard } from './StudentBoard';
 import { StaffBoard } from './StaffBoard';
@@ -38,10 +26,31 @@ export default function Workspace({ role }: { role?: Seat }) {
     [dialog, show] = useState(''),
     [draft, fill] = useState<Draft>(),
     [chat, talk] = useState(false);
+  const [scope, setScope] = useState(defaultScope);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 959px)');
+    const update = () => setNarrow(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
   const [error, fail] = useState(''),
     [note, notice] = useState(''),
     [busy, wait] = useState(false),
     [tour, step] = useState(-1);
+  const chatTrigger = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (chat || !chatTrigger.current) return;
+    const trigger = chatTrigger.current;
+    chatTrigger.current = null;
+    // A command may have opened a new dialog or navigated while the chat was visible.
+    if (document.activeElement !== document.body || document.querySelector('dialog[open]')) return;
+    const target = trigger.getClientRects().length
+      ? trigger
+      : document.querySelector<HTMLElement>('.mw .toolbar .ask');
+    target?.focus({ preventScroll: true });
+  }, [chat]);
   const previous = useRef('');
   const lock = useRef(false),
     sequence = useRef(0);
@@ -150,7 +159,7 @@ export default function Workspace({ role }: { role?: Seat }) {
   }, [note]);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !dialog) {
+      if (e.key === 'Escape' && !dialog && !document.querySelector('dialog[open]')) {
         talk(false);
         step(-1);
       }
@@ -161,6 +170,9 @@ export default function Workspace({ role }: { role?: Seat }) {
   const v = data?.view,
     student = v?.role === 'student',
     admin = v?.role === 'admin';
+  useEffect(() => {
+    setScope(defaultScope);
+  }, [v?.actor.id]);
   const feed = useDiscovery(v?.role === 'student' ? v : undefined);
   const steps = [
     [
@@ -242,8 +254,9 @@ export default function Workspace({ role }: { role?: Seat }) {
   useEffect(() => {
     if (tour < 0 || !v) return;
     const el =
-      document.querySelector<HTMLElement>('[data-point="' + steps[tour][0] + '"]') ??
-      document.querySelector<HTMLElement>('[data-point="main"]');
+      Array.from(document.querySelectorAll<HTMLElement>('[data-point="' + steps[tour][0] + '"]')).find(
+        (x) => x.getClientRects().length,
+      ) ?? document.querySelector<HTMLElement>('[data-point="main"]');
     if (!el) return;
     el.classList.add('spotlight');
     el.scrollIntoView({ block: 'center' });
@@ -251,12 +264,11 @@ export default function Workspace({ role }: { role?: Seat }) {
   }, [tour, !!v]);
   if (!v)
     return (
-      <div className="mw">
+      <div className="mp mw" dir={ar ? 'rtl' : 'ltr'}>
         <div className="entry">
-          <a href="/">
-            <CompassLogo />
+          <a href="/" className="mp-brand">
+            <PanelMark /> Murshid
           </a>
-          <Art />
           <h1>{error || l('Checking your day…', 'أراجع يومك…')}</h1>
           {error && (
             <div className="row">
@@ -274,31 +286,17 @@ export default function Workspace({ role }: { role?: Seat }) {
       </div>
     );
   const ask = () => {
+    const active = document.activeElement;
+    if (!chat) {
+      chatTrigger.current =
+        active instanceof HTMLElement && active.closest('.mw-content') && !active.closest('dialog')
+          ? active
+          : document.querySelector<HTMLElement>('.mw .toolbar .ask');
+    }
     notice('');
     talk(true);
     step(-1);
   };
-  const nav = student
-    ? ['home', 'week', 'work', 'explore', 'settings']
-    : ['home', 'people', 'tools', 'explore'];
-  const icons = student
-    ? [Home, CalendarDays, ListChecks, Telescope, Settings2]
-    : [LayoutGrid, Users, Settings2, Telescope];
-  const labels = student
-    ? [
-        l('Today', 'اليوم'),
-        l('Week', 'الأسبوع'),
-        l('Work', 'المهام'),
-        l('Explore', 'استكشف'),
-        l('My rhythm', 'إعداداتي'),
-      ]
-    : [
-        l('Overview', 'نظرة عامة'),
-        l('Students', 'الطلاب'),
-        admin ? l('Classes', 'الصفوف') : l('Rooms', 'الغرف'),
-        l('Explore', 'استكشف'),
-      ];
-  const text = student ? l('Student', 'طالب') : admin ? l('Supervisor', 'مشرف') : l('Teacher', 'معلم');
   const props = {
     l,
     ar,
@@ -325,93 +323,44 @@ export default function Workspace({ role }: { role?: Seat }) {
   );
   return (
     <Context.Provider value={props}>
-      <div className={'mw ' + v.role + (chat ? ' chatting' : '')} dir={ar ? 'rtl' : 'ltr'}>
-        <div className="mw-shell" inert={chat && typeof window !== 'undefined' && window.innerWidth < 860}>
-          <header className="toolbar">
-            <a href="/" aria-label="Murshid">
-              <CompassLogo />
-            </a>
-            <nav>
-              {nav.map((t, i) => {
-                const Icon = icons[i];
-                return (
-                  <button
-                    key={t}
-                    data-point={t === 'explore' ? 'explore' : undefined}
-                    aria-pressed={tab === t}
-                    onClick={() => {
-                      go(t);
-                      step(-1);
-                    }}
-                  >
-                    <Icon />
-                    {labels[i]}
-                  </button>
-                );
-              })}
-              <button className="mobileBot" onClick={ask}>
-                <Art />
-                {l('Ask', 'اسأل')}
-              </button>
-            </nav>
-            <div className="row">
-              <button className="icon" onClick={() => setPrefs({ locale: ar ? 'en' : 'ar' })}>
-                {ar ? 'EN' : 'ع'}
-              </button>
-              <button
-                className="icon"
-                aria-label={l('Guide', 'الدليل')}
-                onClick={() => {
-                  go('home');
-                  talk(false);
-                  step(0);
-                }}
-              >
-                <PlayCircle />
-              </button>
-              <button
-                className="ask"
-                aria-label={l('Ask Murshid', 'اسأل مرشد')}
-                onClick={() => (chat ? talk(false) : ask())}
-              >
-                <Art />
-                <span>{l('Ask Murshid', 'اسأل مرشد')}</span>
-              </button>
-            </div>
-          </header>
-          <main key={v.actor.id}>
-            <div className="meta">
-              <button
-                data-point="switch"
-                onClick={() => (demo ? open('sandbox') : signOut().then(() => location.replace('/')))}
-              >
-                {demo ? <ArrowLeftRight /> : <LogOut />}
-                {text}
-                {v.actor.name ? ' · ' + v.actor.name : ''}
-              </button>
-              <small>
-                {demo
-                  ? l('DEMO · THIS BROWSER ONLY', 'تجربة · هذا المتصفح فقط')
-                  : l('SCHOOL ACCOUNT', 'حساب المدرسة')}
-              </small>
-            </div>
-            {v.role === 'student' ? (
-              <>
-                <StudentBoard v={v} />
-                <StudentSheets v={v} />
-              </>
-            ) : tab === 'explore' ? (
-              <SchoolEvents v={v} />
-            ) : (
-              <StaffBoard v={v} />
-            )}
-          </main>
+      <div
+        className={'mp mw ' + v.role + (chat ? ' chatting' : '')}
+        dir={ar ? 'rtl' : 'ltr'}
+        onKeyDown={moveInList}
+      >
+        <div className="mw-content" inert={chat && narrow}>
+          <WorkspaceNav
+            key={v.actor.id}
+            chat={chat}
+            toggleChat={() => (chat ? talk(false) : ask())}
+            guide={() => {
+              go('home');
+              talk(false);
+              step(0);
+            }}
+            endTour={() => step(-1)}
+            course={scope.course}
+            choose={(course) => setScope({ ...defaultScope, course })}
+          >
+            <main id="main" tabIndex={-1}>
+              {v.role === 'student' ? (
+                <>
+                  <StudentBoard v={v} />
+                  <StudentSheets v={v} />
+                </>
+              ) : tab === 'explore' ? (
+                <SchoolEvents v={v} />
+              ) : (
+                <StaffBoard v={v} scope={scope} setScope={setScope} />
+              )}
+            </main>
+          </WorkspaceNav>
         </div>
         {chat && <ManagerChat key={v.actor.id} hide={() => talk(false)} />}
         {demo && ['course', 'sandbox', 'source'].includes(dialog) && <Sandbox key={dialog} />}
         {tour >= 0 && (
-          <aside className="guide">
-            <Art />
+          <aside className="guide" aria-live="polite">
+            <Glyph />
             <div>
               <small>
                 {tour + 1} / {steps.length}

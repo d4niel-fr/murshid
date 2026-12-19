@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 export function Check({ checked, onChange, label, className }: { checked: boolean; onChange: (v: boolean) => void; label: string; className?: string }) {
   return (
     <motion.button
-      role="checkbox"
+      role="checkbox" data-row=""
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
