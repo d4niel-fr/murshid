@@ -2,7 +2,6 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import {
-  blankCampus,
   projection,
   change,
   gst,
@@ -16,12 +15,21 @@ import {
 } from '@murshid/core/compass';
 import { getSession } from '@/lib/auth';
 import { pretty } from './plan';
-export const key = 'murshid:private-sandbox:v3';
+import { demoCampus } from './demo-seed';
+// v4 starts every browser on the built-in sample school.
+export const key = 'murshid:private-sandbox:v4';
 export type Draft = Omit<Hold, 'id'>;
 type Box = Campus & { selected?: Partial<Record<Seat, string>> };
 export function read(): Box {
   const s = localStorage.getItem(key);
-  return s ? JSON.parse(s) : blankCampus();
+  if (s) return JSON.parse(s);
+  const sample = demoCampus(gst(new Date()));
+  try {
+    localStorage.setItem(key, JSON.stringify(sample));
+  } catch {
+    /* Private mode: the sample still shows, it just isn't kept. */
+  }
+  return sample;
 }
 export type Request = Action | 'sync' | ((c: Box) => void);
 export type Connection = {

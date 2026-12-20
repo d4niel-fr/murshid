@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import {
   ArrowRight,
   Moon,
@@ -16,6 +16,7 @@ import Ways from "./Ways";
 import Scene from "./Scene";
 
 import { End, Plans, Demo, ToggleMotion, Motion } from "./Pages";
+import { SignInView } from "@/components/account/sign-in-view";
 import { enter } from "./ui";
 import "./classroom.css";
 function Mast({ path, night, toggleNight }) {
@@ -265,6 +266,24 @@ export default function Landing({ path = "/", demoView = "" }) {
         />
         {path === "/demo" ? (
           <Demo view={demoView} />
+        ) : path === "/sign-in" ? (
+          <section className="publicPage signInPage">
+            <div className="signInIntro">
+              <h1>{l("Welcome back.", "أهلًا بعودتك.")}</h1>
+              <p>
+                {l(
+                  "Sign in with your school Microsoft account, Google or email. Your plan, deadlines and settings are waiting.",
+                  "سجّل الدخول بحساب مايكروسوفت المدرسي أو Google أو البريد. خطتك ومواعيدك وإعداداتك بانتظارك.",
+                )}
+              </p>
+              <Motion name="study" />
+            </div>
+            <div className="signInCard">
+              <Suspense fallback={<div className="signInWait" />}>
+                <SignInView embedded />
+              </Suspense>
+            </div>
+          </section>
         ) : (
           <>
             {path === "/pricing" ? (

@@ -10,8 +10,8 @@ export function PrivacyView() {
       'demo',
       'Trying the demo',
       'تجربة مرشد',
-      'The demo starts empty. The three roles share one workspace in this browser. Anyone using this browser can switch roles. Use aliases and sample details only. Open the role switcher and choose Clear demo data to remove this workspace.',
-      'تبدأ التجربة فارغة وتشترك الأدوار الثلاثة في المتصفح نفسه. يمكن لأي مستخدم لهذا المتصفح تبديل الدور. استخدم أسماء وبيانات تجريبية فقط. افتح قائمة الأدوار واختر مسح التجربة لإزالتها.',
+      'The demo starts with a fictional sample school. The three roles share one workspace in this browser. Anyone using this browser can switch roles. Use aliases and sample details only. Open the role switcher and choose Reset demo data to go back to the sample.',
+      'تبدأ التجربة بمدرسة نموذجية خيالية وتشترك الأدوار الثلاثة في المتصفح نفسه. يمكن لأي مستخدم لهذا المتصفح تبديل الدور. استخدم أسماء وبيانات تجريبية فقط. افتح قائمة الأدوار واختر مسح التجربة لإعادتها إلى النموذج.',
     ],
     [
       'school',

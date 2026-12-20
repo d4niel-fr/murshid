@@ -36,7 +36,7 @@ function friendly(message: string, tx: (en: string, ar: string) => string): stri
   return message;
 }
 
-export function SignInView() {
+export function SignInView({ embedded = false }: { embedded?: boolean } = {}) {
   const { tx } = useApp();
   const router = useRouter();
   const params = useSearchParams();
@@ -78,15 +78,14 @@ export function SignInView() {
 
   const title = { signin: tx('Sign in to Murshid', 'تسجيل الدخول إلى مرشد'), signup: tx('Create your account', 'أنشئ حسابك'), link: tx('Get a sign-in link', 'احصل على رابط دخول'), forgot: tx('Forgot your password?', 'نسيت كلمة المرور؟'), reset: tx('Set a new password', 'عيّن كلمة مرور جديدة') }[mode];
 
-  return (
-    <main className="grid min-h-dvh place-items-center bg-[var(--bg)] px-4 py-10">
+  const body = (
       <div className="w-full max-w-[26rem]">
-        <Link href="/" className="mb-8 flex items-center justify-center" aria-label={tx('Murshid home', 'الصفحة الرئيسية لمرشد')}><MurshidMark className="h-8" /></Link>
+        {!embedded && <Link href="/" className="mb-8 flex items-center justify-center" aria-label={tx('Murshid home', 'الصفحة الرئيسية لمرشد')}><MurshidMark className="h-8" /></Link>}
         <div className="card p-6 sm:p-8">
           <div className="mb-5 flex items-center gap-3"><span className="text-[var(--deep)]"><MyMascot size={44} mood={error ? 'thinking' : 'happy'} /></span><h1 className="text-[1.5rem] font-medium leading-tight">{title}</h1></div>
           {!authEnabled ? (
             <div className="flex flex-col gap-4 text-sm">
-              <p className="text-muted-foreground">{tx('The demo starts empty and saves work in this browser.', 'تبدأ التجربة فارغة ويتم حفظ العمل في المتصفح.')}</p>
+              <p className="text-muted-foreground">{tx('The demo opens with a sample school. Change anything you like: it saves in this browser only.', 'تبدأ التجربة بمدرسة نموذجية. غيّر ما تشاء، ويُحفظ في هذا المتصفح فقط.')}</p>
               <Button asChild size="lg"><Link href="/demo">{tx('Open the demo', 'افتح العرض التجريبي')}</Link></Button>
               <Button asChild variant="secondary"><Link href="/welcome">{tx('How to get Murshid', 'كيف تحصل على مرشد')}</Link></Button>
             </div>
@@ -147,8 +146,10 @@ export function SignInView() {
           {tx('By continuing you agree to how Murshid uses data, explained in plain words in our ', 'بالمتابعة توافق على طريقة استخدام مرشد للبيانات، الموضّحة بكلمات بسيطة في ')}<Link href="/privacy" className="underline underline-offset-2">{tx('privacy page', 'صفحة الخصوصية')}</Link>.
         </p>
       </div>
-    </main>
   );
+  // Embedded inside the public site shell (see Landing), which supplies the page chrome.
+  if (embedded) return body;
+  return <main className="grid min-h-dvh place-items-center bg-[var(--bg)] px-4 py-10">{body}</main>;
 }
 
 /** Where Google, Microsoft and emailed links come back to: finishes the sign-in, then opens the app. */

@@ -1235,10 +1235,54 @@ html:has(.classroom-site) {
   border-radius: 10px;
 }
 .classroom-site .kinetic {
+  /* Flipbook sprites: 8 x 6 frames at 10 fps (4 x 4 for the small loops). The sheet moves with
+     transforms in whole-frame steps, so the browser composites it instead of repainting. */
+  --cols: 8;
+  --rows: 6;
+  --frame: 0.1s;
+  position: relative;
+  overflow: hidden;
   aspect-ratio: 1;
   width: 100%;
-  background: var(--moving) 0 0 /800% 600% no-repeat;
   pointer-events: none;
+  contain: paint;
+}
+.classroom-site .kinetic.newObject {
+  --cols: 4;
+  --rows: 4;
+}
+.classroom-site .kinetic::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(var(--cols) * 100%);
+  height: calc(var(--rows) * 100%);
+  background: var(--moving) 0 0 / 100% 100% no-repeat;
+  animation:
+    kinetic-x calc(var(--frame) * var(--cols)) steps(var(--cols)) infinite,
+    kinetic-y calc(var(--frame) * var(--cols) * var(--rows)) steps(var(--rows)) infinite;
+  animation-play-state: paused;
+  backface-visibility: hidden;
+  will-change: transform, translate;
+}
+.classroom-site .kinetic.playing::before {
+  animation-play-state: running;
+}
+@keyframes kinetic-x {
+  to {
+    translate: -100% 0;
+  }
+}
+@keyframes kinetic-y {
+  to {
+    transform: translateY(-100%);
+  }
+}
+.classroom-site .landing.halt .kinetic::before {
+  display: none;
+}
+.classroom-site .landing.halt .kinetic {
+  background: var(--still) center / contain no-repeat;
 }
 .classroom-site .landing .toggleMotion {
   position: fixed;
@@ -1888,8 +1932,10 @@ html:has(.classroom-site) {
     margin-bottom: 18px;
   }
   .classroom-site .kinetic {
-    background-image: var(--still);
-    background-size: contain;
+    background: var(--still) center / contain no-repeat;
+  }
+  .classroom-site .kinetic::before {
+    display: none;
   }
   .classroom-site .toggleMotion {
     display: none;
@@ -2567,4 +2613,85 @@ body:has(.classroom-site) .cookie-banner > div a {
  .classroom-site .demos.publicPage{padding-top:96px}
  .classroom-site .demos>p{font-size:17px;margin-block:15px 24px}
  .classroom-site .demos.publicPage h1{font-size:clamp(38px,10vw,55px)}
+}
+/* Sign-in, inside the same shell as the home page */
+.classroom-site .signInPage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 18px;
+  align-items: stretch;
+  text-align: start;
+  max-width: 1210px;
+}
+.classroom-site .signInIntro {
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  background: var(--green);
+  color: #fff;
+  padding: clamp(28px, 4vw, 56px);
+  overflow: hidden;
+}
+.classroom-site .landing .signInIntro h1 {
+  font: 550 clamp(44px, 4.6vw, 76px)/0.99 var(--sans);
+  letter-spacing: -0.065em;
+}
+.classroom-site .landing .signInIntro p {
+  margin-top: 18px;
+  max-width: 30em;
+  font: 420 clamp(17px, 1.35vw, 20px)/1.45 var(--sans);
+  color: #ffffffd9;
+}
+.classroom-site .signInIntro .kinetic {
+  width: min(62%, 300px);
+  margin: auto auto -6%;
+}
+.classroom-site .signInCard {
+  display: grid;
+  place-items: center;
+  border-radius: 26px;
+  background: var(--paper);
+  padding: clamp(20px, 3vw, 44px);
+  font-family: var(--sans);
+}
+.classroom-site .signInCard .card {
+  border-radius: 22px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px #0000000d,
+    0 12px 32px #2b241414;
+}
+/* The site shell styles bare text elements for the marketing pages. Inside the form card,
+   hand them back to the form's own (layered) styles. */
+.classroom-site .landing .signInCard :is(h1, h2, h3, p, em, a) {
+  font: revert-layer;
+  color: revert-layer;
+  letter-spacing: revert-layer;
+  display: revert-layer;
+  text-decoration: revert-layer;
+}
+.classroom-site .landing .signInCard :is(h1, p, a, button, input, label) {
+  font-family: var(--sans);
+}
+.classroom-site .landing .signInCard h1 {
+  letter-spacing: -0.04em;
+}
+.classroom-site .signInCard :is(button, a[data-slot="button"], input) {
+  border-radius: 12px;
+}
+.classroom-site .signInWait {
+  width: min(100%, 26rem);
+  min-height: 340px;
+  border-radius: 22px;
+  background: #fff;
+}
+@media (max-width: 830px) {
+  .classroom-site .signInPage {
+    grid-template-columns: 1fr;
+    padding-top: 96px;
+  }
+  .classroom-site .signInIntro .kinetic {
+    width: 38%;
+    margin: 12px auto -8%;
+  }
 }

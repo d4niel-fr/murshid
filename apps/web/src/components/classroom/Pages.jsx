@@ -17,33 +17,33 @@ export function Motion({ name }) {
   useEffect(() => {
     const el = ref.current,
       media = matchMedia("(prefers-reduced-motion: reduce)");
-    let timer,
-      visible = false,
-      i = 0;
+    let visible = false;
+    // The flipbook itself runs in CSS (see .kinetic). Here we only decide when it plays,
+    // so off-screen and paused illustrations cost nothing.
     function play() {
-      clearInterval(timer);
-      if (media.matches || !visible || document.hidden || el.closest(".halt"))
-        return;
-      timer = setInterval(() => {
-        el.style.backgroundPosition =
-          fresh ? ((i%4)*100/3)+"% "+(Math.floor(i/4)*100/3)+"%" : ((i % 8) * 100) / 7 + "% " + Math.floor(i / 8) * 20 + "%";
-        i = (i + 1) % (fresh ? 16 : 48);
-      }, 100);
+      el.classList.toggle(
+        "playing",
+        !media.matches && visible && !document.hidden && !el.closest(".halt"),
+      );
     }
-    const eye = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      play();
-    });
+    const eye = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        play();
+      },
+      { rootMargin: "120px 0px" },
+    );
     eye.observe(el);
+    const host = el.closest(".landing");
     const controls = new MutationObserver(play);
-    controls.observe(el.closest(".landing"), {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
+    if (host)
+      controls.observe(host, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
     media.addEventListener("change", play);
     document.addEventListener("visibilitychange", play);
     return () => {
-      clearInterval(timer);
       eye.disconnect();
       controls.disconnect();
       media.removeEventListener("change", play);
@@ -229,8 +229,8 @@ export function Demo({ view }) {
               "لفرق المدارس والزوار البالغين.",
             )
           : l(
-              "Start with an empty demo on this device. Try a change of plans, then switch roles to see what stays private. Use sample details only.",
-              "ابدأ بتجربة فارغة على هذا الجهاز وغيّر خططك ثم بدّل الدور لترى ما يبقى خاصاً. استخدم معلومات تجريبية فقط.",
+              "Step into a sample school with a full week of classes and deadlines. Try a change of plans, then switch roles to see what stays private. Your changes stay on this device.",
+              "ادخل مدرسة نموذجية فيها أسبوع كامل من الحصص والمواعيد. غيّر خططك ثم بدّل الدور لترى ما يبقى خاصاً. تبقى تغييراتك على هذا الجهاز.",
             )}
       </p>
       {view === "call" ? (

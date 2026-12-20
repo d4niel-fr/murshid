@@ -226,8 +226,8 @@ export function Sandbox() {
           if (
             confirm(
               l(
-                'Clear all demo roles and schedules from this browser?',
-                'هل تريد مسح بيانات التجربة من الجهاز؟',
+                'Reset the demo to the sample school? Changes made in this browser will be lost.',
+                'هل تريد إعادة التجربة إلى المدرسة النموذجية؟ ستُفقد التغييرات في هذا المتصفح.',
               ),
             )
           ) {
@@ -236,7 +236,7 @@ export function Sandbox() {
           }
         }}
       >
-        {l('Clear demo data', 'مسح التجربة')}
+        {l('Reset demo data', 'إعادة ضبط التجربة')}
       </button>
     </Sheet>
   );

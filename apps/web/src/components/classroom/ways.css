@@ -437,9 +437,6 @@
 .jumpWay a:hover {
   background: var(--paper);
 }
-.classroom-site .landing .wayStage .newObject {
-  background-size: 400% 400%;
-}
 @media (prefers-reduced-motion: no-preference) {
   .landing:not(.halt) .way.appeared .wayStage {
     animation: appearWay 0.6s var(--ease) both;
@@ -535,12 +532,6 @@
   .wayStage * {
     transition: none !important;
   }
-  .classroom-site .landing .wayStage .newObject {
-    background-size: contain;
-  }
-}
-.landing.halt .wayStage .newObject {
-  background-size: contain;
 }
 .waySchedule {
   position: absolute;
