@@ -22,10 +22,10 @@ Every student, teacher and school in the demo is fictional. The demo seats only 
 ### How to test it (5 minutes)
 
 1. Open **https://murshid-beta.vercel.app/judges**. Nothing to install, no account.
-2. **Student (Aisha Rahman)**: today is already planned around football practice and a family dinner. Open **Ask Murshid** and type *Dinner tomorrow at 6 pm*: tomorrow's plan moves around it. Mark a task done, add a task, block time, then open **Explore** for opportunities matched to her interests.
-3. **Teacher (Ms Rania Haddad)**: the **deadline planner** shows which day most of 10B · Physics can fit new work, before anything is posted in Teams. Switch the audience to a team room or a single student. Students' private calendars never appear, only a capped estimate.
-4. **Supervisor**: Noor has asked for a check-in today and two students say they are overwhelmed. Open a row to review a student, or reassign a class in **Class allocation**.
-5. **Staff portal** (`/admin`): registers, gradebook, reports, wellbeing and the audit log for the fictional demo school.
+2. **Student (Aisha Siddiqui, 11B)**: her evening is already planned around a family dinner, with football twice a week. Open **Ask Murshid** and type *Dinner tomorrow at 6 pm*: tomorrow's plan moves around it. Ask *What should I do first?* or *Football moved to Wednesday 5 pm*. Mark a task done, add a task, block time, then open **Explore** for opportunities matched to her interests.
+3. **Teacher (Dr. Leena George)**: the **deadline planner** shows which day most of 11B · Physics can fit new work, before anything is posted in Teams. Switch the audience to a team room or a single student. Students' calendars never appear, only how much time is free (capped at three hours a day).
+4. **Supervisor**: Noor Hassan has asked for a check-in today and two students say they are overwhelmed. Open a row to review a student, or reassign a class in **Class allocation**.
+5. **Staff portal** (`/admin`): registers, gradebook, reports and wellbeing for the whole fictional school (Grades 10 to 12).
 6. Switch to **Arabic** in the top bar: the site and the workspace run right to left.
 
 ### How the agent works

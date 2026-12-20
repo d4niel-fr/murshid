@@ -7,8 +7,8 @@ const now = gst(new Date('2026-12-20T09:00:00Z'));
 describe('demo sample school', () => {
   it('gives every role something to look at', () => {
     const c = demoCampus(now);
-    const student = projection(c, { role: 'student', id: c.selected!.student!, name: 'Aisha Rahman' }, now);
-    const teacher = projection(c, { role: 'teacher', id: c.selected!.teacher!, name: 'Ms Rania Haddad' }, now);
+    const student = projection(c, { role: 'student', id: c.selected!.student!, name: 'Aisha Siddiqui' }, now);
+    const teacher = projection(c, { role: 'teacher', id: c.selected!.teacher!, name: 'Dr. Leena George' }, now);
     const admin = projection(c, { role: 'admin', id: 'admin', name: '' }, now);
     expect(student.role).toBe('student');
     if (student.role !== 'student') return;
@@ -17,7 +17,7 @@ describe('demo sample school', () => {
     expect(student.events.length).toBeGreaterThan(0);
     expect(student.score.streak).toBeGreaterThan(0);
     if (teacher.role === 'student' || admin.role === 'student') throw Error('wrong view');
-    expect(teacher.courses.map((k) => k.name)).toEqual(['10B · Physics', '11A · Physics']);
+    expect(teacher.courses.map((k) => k.name)).toEqual(['11B · Physics', '11C · Physics']);
     expect(teacher.students.length).toBeGreaterThan(10);
     expect(teacher.rooms.length).toBe(2);
     expect(admin.courses.length).toBe(6);
@@ -44,7 +44,7 @@ describe('demo sample school', () => {
 
   it('plans the demo student’s week and stays editable', () => {
     const c = demoCampus(now);
-    const me: Actor = { role: 'student', id: c.selected!.student!, name: 'Aisha Rahman' };
+    const me: Actor = { role: 'student', id: c.selected!.student!, name: 'Aisha Siddiqui' };
     const view = projection(c, me, now);
     if (view.role !== 'student') throw Error('wrong view');
     const plan = arrange(view.journal, view.jobs, now);

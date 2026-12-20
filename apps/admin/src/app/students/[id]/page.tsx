@@ -56,7 +56,7 @@ export default function StudentPage() {
     <>
       <Link href="/" className="mb-3 inline-flex items-center gap-1 text-sm text-[var(--text-muted)] hover:text-[var(--text)]"><ArrowLeft className="size-4" />Students</Link>
       <PageHeader
-        title={<span className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent)]">{s.initials}</span>{s.name}{s.flagship && <Badge tone="warning">Flagship persona</Badge>}<Badge>synthetic</Badge></span>}
+        title={<span className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent)]">{s.initials}</span>{s.name}<Badge>Demo student</Badge></span>}
         sub={`${s.classLabel} · ${s.school} · ${s.curriculumLabel} · ${s.emirateLabel} · age ${s.age} · ${s.id}`}
         action={<div className="flex gap-2">
           <a className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] px-3 text-sm hover:bg-[var(--surface-2)]" href={studentUrl(`/student/cv/linkedin.pdf`)} onClick={(e) => { e.preventDefault(); void openPdf(id); }}><FileText className="size-4" />CV PDF</a>

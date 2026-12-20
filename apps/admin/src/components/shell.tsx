@@ -61,6 +61,7 @@ import {
   type StaffSession,
 } from '@/lib/api';
 import { cn, PasswordInput, useFocusTrap } from './ui';
+import { authEnabled } from '@/lib/auth';
 
 type NavGroup = { section: string; items: { href: string; label: string; icon: typeof Users }[] };
 /** Teachers see their own classes and students; the school sections are for school admins only. */
@@ -359,7 +360,9 @@ export function Shell({ children }: { children: ReactNode }) {
     };
   }, [menu]);
   if (path.startsWith('/login')) return <div className="mp mp-tools staff-app">{children}</div>;
-  const nav = teacher ? TEACHER_NAV : ADMIN_NAV;
+  // The public demo shows the school's own pages; Murshid's platform pages (validation data, other schools,
+  // deployment settings) are for the team, not for visitors.
+  const nav = teacher ? TEACHER_NAV : authEnabled ? ADMIN_NAV : ADMIN_NAV.filter((g) => g.section !== 'Validation' && g.section !== 'Murshid');
   const here =
     nav
       .flatMap((g) => g.items.map((i) => ({ ...i, section: g.section })))

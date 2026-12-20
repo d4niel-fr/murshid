@@ -1,5 +1,5 @@
-import { it, expect } from 'vitest';
-import { readEvent } from './events';
+import { describe, it, expect } from 'vitest';
+import { readEvent, tidyLabel } from './events';
 import {
   arrange,
   awards,
@@ -78,4 +78,13 @@ it('only counts each local calendar day once in a streak', () => {
   }));
   expect(awards(j, now.day)).toMatchObject({ streak: 3, xp: 40 });
   expect(awards(j, '2026-12-20').streak).toBe(0);
+});
+
+describe('tidyLabel', () => {
+  it('keeps the activity and drops the filler', () => {
+    expect(tidyLabel('football got moved to wednesday')).toBe('Football');
+    expect(tidyLabel('Dinner')).toBe('Dinner');
+    expect(tidyLabel('dentist appointment')).toBe('Dentist appointment');
+    expect(tidyLabel('family dinner out')).toBe('Family dinner out');
+  });
 });

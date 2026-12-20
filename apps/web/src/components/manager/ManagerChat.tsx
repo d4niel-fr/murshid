@@ -2,7 +2,7 @@ import { Clay } from '@murshid/design/learning';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, X } from 'lucide-react';
 import { arrange, clock, plusDay, inferTopics, type Student } from '@murshid/core/compass';
-import { readEvent } from './events';
+import { readEvent, tidyLabel } from './events';
 import { Glyph, useDesk, stamp } from './workspace-kit';
 import { output } from './StudentBoard';
 import { dueText, skill, titleOf } from './discovery';
@@ -12,6 +12,21 @@ function next(v: Student, ar: boolean) {
   return blocks.map(
     (x) => x.task.title + ' · ' + stamp(x.date, ar) + ' · ' + clock(x.at) + '–' + clock(x.end),
   );
+}
+const weekdays = [
+  /\b(?:sunday|sun)\b|الأحد|الاحد/,
+  /\b(?:monday|mon)\b|الإثنين|الاثنين/,
+  /\b(?:tuesday|tue|tues)\b|الثلاثاء/,
+  /\b(?:wednesday|wed)\b|الأربعاء/,
+  /\b(?:thursday|thu|thurs)\b|الخميس/,
+  /\b(?:friday|fri)\b|الجمعة/,
+  /\b(?:saturday|sat)\b|السبت/,
+];
+const plainTime = (m: number) => clock(m);
+function when(day: string, today: string, ar: boolean, l: (en: string, ar: string) => string) {
+  if (day === today) return l('today', 'اليوم');
+  if (day === plusDay(today, 1)) return l('tomorrow', 'غدًا');
+  return stamp(day, ar);
 }
 export default function ManagerChat({ hide }: { hide: () => void }) {
   const { view: v, l, ar, send, open, go, feed } = useDesk();
@@ -23,11 +38,12 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
   const student = v.role === 'student';
   const prompt = l('What’s next?', 'ما التالي؟');
   const first = v.role === 'student' ? arrange(v.journal, v.jobs, v.now).blocks[0] : undefined;
-  const example = first
-    ? l('Dinner ', 'عشاء ') + first.date + ' ' + clock(first.at) + '–' + clock(Math.min(first.at + 60, 1439))
-    : l('Dinner tomorrow from 4 to 6 pm', 'عشاء غدا من 4 إلى 6 مساء');
+  const example = l('Dinner tomorrow at 6 pm', 'عشاء غدا الساعة 6 مساء');
+  const firstQuestion = first
+    ? l('What should I do first?', 'بماذا أبدأ؟')
+    : prompt;
   const suggestions = student
-    ? [example, prompt, l('Find opportunities', 'اكتشف الفرص'), l('Save my PDF', 'احفظ PDF')]
+    ? [example, firstQuestion, l('Football moved to Wednesday 5 pm', 'التمرين انتقل إلى الأربعاء 5 مساء'), l('Find opportunities', 'اكتشف الفرص')]
     : [l('Who needs support?', 'من يحتاج للدعم؟'), l('Compare deadlines', 'قارن المواعيد')];
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
@@ -103,7 +119,62 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
           add((old) => [...old, line]);
           return;
         }
+        const moving = /\b(?:moved?|moving|changed?|rescheduled|shifted|now on|instead)\b|انتقل|تغير|تأجل/i.test(text);
+        const day = weekdays.findIndex((d) => d.test(text.toLowerCase()));
+        if (moving && v.role === 'student') {
+          // "Football moved to Wednesday 5 pm": move the activity she already has, don't add another one.
+          const words = text.toLowerCase().match(/[a-z\u0600-\u06ff]{4,}/g) ?? [];
+          const existing = v.journal.holds.find((h) =>
+            words.some((w) => h.label.toLowerCase().includes(w) && !weekdays.some((d) => d.test(w))),
+          );
+          if (existing && (day !== -1 || event)) {
+            const date =
+              day !== -1
+                ? plusDay(v.now.day, (day - new Date(v.now.day + 'T00:00Z').getUTCDay() + 7) % 7 || 7)
+                : event!.draft.date;
+            const timed = event?.exact ? event.draft : null;
+            const start = timed ? timed.start : existing.start,
+              end = timed ? timed.end : existing.end;
+            const before = next(v, ar);
+            const result = await send((c) => {
+              const j = c.journals[v.actor.id];
+              const h = j?.holds.find((x) => x.id === existing.id);
+              if (!h) return;
+              h.date = date;
+              h.start = start;
+              h.end = end;
+            });
+            if (result?.role !== 'student')
+              return reply(l('I couldn’t move that. Try again from My rhythm.', 'تعذر النقل. جرّب من إعداداتي.'));
+            const moved = next(result, ar).filter((x) => !before.includes(x)).length;
+            reply(
+              l(
+                `Moved ${existing.label} to ${when(date, v.now.day, ar, l)}${existing.weekly ? ' and every week after' : ''}, ${plainTime(start)}–${plainTime(end)}. ` +
+                  (moved ? `I rearranged ${moved} study session${moved === 1 ? '' : 's'} around it.` : 'Your study plan still fits.'),
+                `نقلت ${existing.label} إلى ${when(date, v.now.day, ar, l)} ${plainTime(start)}–${plainTime(end)}. ` +
+                  (moved ? `أعدت ترتيب ${moved} من جلسات الدراسة.` : 'خطتك ما زالت مناسبة.'),
+              ),
+            );
+            go('home');
+            return;
+          }
+        }
         if (event) {
+          event.draft.label = tidyLabel(event.draft.label);
+          const twin = v.journal.holds.find(
+            (h) =>
+              h.date === event.draft.date &&
+              h.start < event.draft.end &&
+              event.draft.start < h.end &&
+              h.label.toLowerCase() === event.draft.label.toLowerCase(),
+          );
+          if (twin)
+            return reply(
+              l(
+                `${twin.label} is already in your plan ${when(twin.date, v.now.day, ar, l)}, ${plainTime(twin.start)}–${plainTime(twin.end)}. Nothing to change.`,
+                `${twin.label} موجود في خطتك ${when(twin.date, v.now.day, ar, l)} ${plainTime(twin.start)}–${plainTime(twin.end)}. لا حاجة للتغيير.`,
+              ),
+            );
           if (!event.exact) {
             reply(l('Check the time before I move anything.', 'تحقق من الموعد قبل التعديل.'));
             open('hold', event.draft);
@@ -116,34 +187,34 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
               l('I couldn’t save that. Check the date and time.', 'تعذر الحفظ. راجع التاريخ والوقت.'),
             );
           const after = next(result, ar),
-            changed = after.filter((x) => !before.includes(x)),
-            old = before.filter((x) => !after.includes(x));
+            changed = after.filter((x) => !before.includes(x));
           const gaps = arrange(result.journal, result.jobs, result.now).conflicts;
           const h = result.journal.holds.at(-1)!;
+          const movedTitles = [...new Set(changed.map((x) => x.split(' · ')[0]))];
           reply(
-            l('Kept free', 'حجزت لك') +
-              ' · ' +
-              stamp(h.date, ar) +
-              ' · ' +
-              clock(h.start) +
-              '–' +
-              clock(h.end) +
-              '.\n' +
-              (changed.length
-                ? l('Moved', 'انتقلت') +
-                  ' · ' +
-                  (old[0]?.split(' · ').at(-1) ?? '') +
-                  ' →\n' +
-                  changed.slice(0, 4).join('\n')
-                : gaps.length
-                  ? ''
-                  : l('Everything else still fits.', 'باقي المهام في موعدها.')) +
+            l(
+              `${h.label} is protected ${when(h.date, v.now.day, ar, l)}, ${plainTime(h.start)}–${plainTime(h.end)}. `,
+              `حجزت ${h.label} ${when(h.date, v.now.day, ar, l)} ${plainTime(h.start)}–${plainTime(h.end)}. `,
+            ) +
+              (movedTitles.length
+                ? l(
+                    `I moved ${movedTitles.slice(0, 3).join(', ')} to other free time.`,
+                    `نقلت ${movedTitles.slice(0, 3).join('، ')} إلى وقت فراغ آخر.`,
+                  )
+                : '') +
               (gaps.length
                 ? '\n' +
                   gaps
-                    .map((g) => g.task.title + ' · ' + g.minutes + l(' min won’t fit.', ' دقيقة خارج الخطة.'))
+                    .map((g) =>
+                      l(
+                        `${g.task.title} needs ${g.minutes} more minutes before it’s due. Want to move something?`,
+                        `${g.task.title} يحتاج ${g.minutes} دقيقة إضافية قبل موعده.`,
+                      ),
+                    )
                     .join('\n')
-                : ''),
+                : movedTitles.length
+                  ? ''
+                  : l('Everything else still fits.', 'باقي المهام في موعدها.')),
             h.id,
           );
           go('home');
@@ -158,13 +229,27 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
             ),
           );
         }
-        if (/next|when|plan|schedule|خطة|التالي|متى/i.test(text)) {
-          return reply(
-            next(v, ar).slice(0, 5).join('\n') ||
+        if (/next|first|start|priorit|behind|what should|what do i|tonight|this week|focus|when|plan|schedule|خطة|التالي|متى|أبدأ|ابدأ/i.test(text)) {
+          const { blocks } = arrange(v.journal, v.jobs, v.now);
+          const words = text.toLowerCase().match(/[a-z]{4,}/g) ?? [];
+          const topic = blocks.filter((b) => words.some((w) => b.task.subject.toLowerCase().includes(w) || b.task.title.toLowerCase().includes(w)));
+          const list = topic.length ? topic : blocks;
+          if (!list.length)
+            return reply(
               l(
-                'No sessions on the schedule. Check Work for any deadline that needs more time.',
-                'لا جلسات مجدولة. راجع المواعيد التي تحتاج وقتًا.',
+                'Nothing is planned yet. Add a task or check Work for anything due soon.',
+                'لا شيء مخطط بعد. أضف مهمة أو راجع العمل المستحق قريبًا.',
               ),
+            );
+          const b = list[0];
+          const later = [...new Set(list.slice(1).map((x) => x.task.title))].filter((t) => t !== b.task.title).slice(0, 2);
+          return reply(
+            l(
+              `Start with ${b.task.title} (${b.task.subject}), ${when(b.date, v.now.day, ar, l)} ${plainTime(b.at)}–${plainTime(b.end)}. It’s due ${when(b.task.due, v.now.day, ar, l)}, so it goes first.` +
+                (later.length ? ` After that: ${later.join(', then ')}.` : ''),
+              `ابدأ بـ ${b.task.title} (${b.task.subject})، ${when(b.date, v.now.day, ar, l)} ${plainTime(b.at)}–${plainTime(b.end)}. موعده ${when(b.task.due, v.now.day, ar, l)} لذلك يأتي أولًا.` +
+                (later.length ? ` بعدها: ${later.join('، ثم ')}.` : ''),
+            ),
           );
         }
       } else if (/support|help|الدعم|مساعدة/i.test(text)) {
@@ -215,16 +300,16 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
         }
         return reply(
           l(
-            'Cloud replies are offline. Your local planning tools still work.',
-            'الردود السحابية غير متاحة. التخطيط المحلي يعمل.',
+            'Cloud AI isn’t switched on for this demo yet, so I answer from your plan on this device. Try “What should I do first?” or tell me what changed.',
+            'الذكاء السحابي غير مفعّل في هذا العرض بعد، لذا أجيب من خطتك على هذا الجهاز. جرّب «بماذا أبدأ؟» أو أخبرني بما تغيّر.',
           ),
         );
       }
       reply(
         student
           ? l(
-              'For a private change, try “Birthday tomorrow 5–7 pm”. I can also show your next session or save your PDF.',
-              'جرّب «عيد ميلاد غدا 5-7 مساء». يمكنني عرض جلستك التالية أو حفظ PDF.',
+              'I plan around your life. Tell me what changed (“Dinner tomorrow at 6 pm”, “Football moved to Wednesday”), or ask “What should I do first?”',
+              'أنا أخطط حول حياتك. أخبرني بما تغيّر («عشاء غدا الساعة 6»)، أو اسأل «بماذا أبدأ؟».',
             )
           : l('Try “Compare deadlines” or “Who needs support?”', 'جرّب «قارن المواعيد» أو «من يحتاج للدعم؟»'),
       );
@@ -272,7 +357,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
           </div>
         )}
         {lines.map((x, i) => (
-          <div key={i} className={x.mine ? 'mine' : 'theirs'}>
+          <div key={i} className={x.mine ? 'mine' : 'theirs'} dir="auto">
             {x.text}
             {x.pick && (
               <button

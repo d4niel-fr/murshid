@@ -19,7 +19,7 @@ import { End, Plans, Demo, ToggleMotion, Motion, Judges } from "./Pages";
 import { SignInView } from "@/components/account/sign-in-view";
 import { enter } from "./ui";
 import "./classroom.css";
-function Mast({ path, night, toggleNight }) {
+export function Mast({ path, night, toggleNight }) {
   const { a, l, update } = useApp(),
     [menu, set] = useState(false);
   useEffect(() => {
@@ -271,11 +271,11 @@ export default function Landing({ path = "/", demoView = "" }) {
         ) : path === "/sign-in" ? (
           <section className="publicPage signInPage">
             <div className="signInIntro">
-              <h1>{l("Welcome back.", "أهلًا بعودتك.")}</h1>
+              <h1>{l("Your week, in one place.", "أسبوعك في مكان واحد.")}</h1>
               <p>
                 {l(
-                  "Sign in with your school Microsoft account, Google or email. Your plan, deadlines and settings are waiting.",
-                  "سجّل الدخول بحساب مايكروسوفت المدرسي أو Google أو البريد. خطتك ومواعيدك وإعداداتك بانتظارك.",
+                  "Students and teachers at pilot schools sign in with their school Microsoft account. Everyone else can try the full demo right now, no account needed.",
+                  "يسجّل طلاب ومعلمو مدارس التجربة الدخول بحساب مايكروسوفت المدرسي. ويمكن لأي شخص آخر تجربة العرض الكامل الآن بلا حساب.",
                 )}
               </p>
               <Motion name="study" />
@@ -350,6 +350,19 @@ export default function Landing({ path = "/", demoView = "" }) {
           </>
         )}
         <ToggleMotion paused={paused} toggle={() => stop(!paused)} />
+      </div>
+    </main>
+  );
+}
+
+/** The home page's header and footer around another page's content (FAQ, safety, privacy, get Murshid...). */
+export function SiteFrame({ path = "", children }) {
+  return (
+    <main className="classroom-site" id="main">
+      <div className="landing insideSite framed">
+        <Mast path={path} night={false} toggleNight={() => {}} />
+        <div className="frameBody">{children}</div>
+        <End />
       </div>
     </main>
   );

@@ -76,3 +76,15 @@ export function readEvent(text: string, now: Moment): { draft: Event; exact: boo
     ),
   };
 }
+
+/** A short, readable event title from what the student typed ("football got moved to wednesday" → "Football"). */
+export function tidyLabel(raw: string) {
+  const words = raw
+    .replace(/\b(?:got|has been|was|is|are|now|moved|moving|move|changed|changing|change|rescheduled|shifted|to|on|at|from|until|till|this|next|every|my|the|a|an|tonight|today|tomorrow)\b/gi, ' ')
+    .replace(/\b(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|tues|wed|thu|thurs|fri|sat)\b/gi, ' ')
+    .replace(/[0-9:.–-]+\s*(?:am|pm)?/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const label = words || raw.trim();
+  return label.charAt(0).toUpperCase() + label.slice(1, 60);
+}

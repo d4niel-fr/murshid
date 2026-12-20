@@ -204,13 +204,13 @@ function Play({ i, active, role }) {
     </div>
   );
 }
-function Way({ i, story }) {
+function Way({ i, story, n })  {
   const { l } = useApp(),
     [active, change] = useState(false);
   const [obj, role, heading, copy, button, ar, arCopy, arButton] = story;
   return (
     <article className="way" id={'way-' + (i + 1)} data-part={i}>
-      <div className="wayCount">{String(i + 1).padStart(2, '0')}</div>
+      <div className="wayCount">{String((n ?? i) + 1).padStart(2, '0')}</div>
       <div className="wayCopy">
         <small>
           {role === 'teacher'
@@ -307,8 +307,8 @@ export default function Ways({ school = false }) {
           )}
         </div>
       )}
-      {list.map(({ story, i }) => (
-        <Way i={i} key={i} story={story} />
+      {list.map(({ story, i }, n) => (
+        <Way i={i} n={school ? n : i} key={i} story={story} />
       ))}
     </section>
   );

@@ -8,7 +8,8 @@
 
 import type { ReactNode } from 'react';
 import { MurshidStar } from '@/components/shell/icons';
-import { SiteShell } from '@/components/site/shell';
+import { usePathname } from 'next/navigation';
+import { SiteFrame } from '@/components/classroom/Landing';
 import './marketing.css';
 
 /* ───────────────────────── shared bits ───────────────────────── */
@@ -72,11 +73,13 @@ export function Brand({ className = '' }: { className?: string }) {
 /* ───────────────────────── the shell ───────────────────────── */
 
 export function MarketingShell({ children }: { children: ReactNode }) {
+  // Same header, footer and type as the home page, so every public page reads as one product.
+  const path = usePathname() ?? '';
   return (
-    <SiteShell bare>
+    <SiteFrame path={path}>
       <div className="mk">
         <div className="mk-main">{children}</div>
       </div>
-    </SiteShell>
+    </SiteFrame>
   );
 }

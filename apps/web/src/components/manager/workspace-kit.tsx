@@ -16,8 +16,8 @@ import {
 import { getSession } from '@/lib/auth';
 import { pretty } from './plan';
 import { demoCampus } from './demo-seed';
-// v4 starts every browser on the built-in sample school.
-export const key = 'murshid:private-sandbox:v4';
+// v5 starts every browser on the built-in sample school.
+export const key = 'murshid:private-sandbox:v5';
 export type Draft = Omit<Hold, 'id'>;
 type Box = Campus & { selected?: Partial<Record<Seat, string>> };
 export function read(): Box {

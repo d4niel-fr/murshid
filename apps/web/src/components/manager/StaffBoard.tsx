@@ -49,7 +49,9 @@ export function StaffBoard({
     date: plusDay(v.now.day, i),
     fits: known.filter((p) => (p.capacity?.[i]?.minutes ?? 0) >= minutes).length,
   }));
-  const best = dates.find((d) => d.fits > group.length / 2);
+  // UAE schools set work for school days (Monday to Friday), so the suggestion skips the weekend.
+  const schoolDay = (date: string) => ![0, 6].includes(new Date(date + 'T00:00Z').getUTCDay());
+  const best = dates.find((d) => schoolDay(d.date) && d.fits > group.length / 2);
   const day = dates.find((d) => d.date === picked) ?? best ?? dates[dates.length - 1];
   const list = admin && tab === 'people' ? v.students : group;
   const workload = new Map<string, { minutes: number; count: number }>();
@@ -600,12 +602,25 @@ export function StaffBoard({
             <label>
               {l('Brief', 'التكليف')}
               <textarea
-                rows={5}
+                rows={8}
                 required
                 name="brief"
-                defaultValue={
-                  l('Due by ', 'التسليم قبل ') + stamp(day.date, ar) + ' · ' + minutes + ' ' + l('min', 'د')
-                }
+                defaultValue={[
+                  l('Title: ', 'العنوان: '),
+                  l('Due: ', 'التسليم: ') + stamp(day.date, ar) + ', 08:00',
+                  l('Time needed: about ', 'الوقت المطلوب: حوالي ') + minutes + ' ' + l('minutes', 'دقيقة'),
+                  l('Why this date: ', 'لماذا هذا الموعد: ') +
+                    day.fits +
+                    l(' of ', ' من ') +
+                    group.length +
+                    l(' students have time for it by then.', ' طالبًا لديهم وقت له حتى ذلك الحين.'),
+                  workload.size
+                    ? l('Already due before it: ', 'مستحق قبله: ') +
+                      [...workload.keys()].map((x) => x.slice(0, x.lastIndexOf(' · '))).filter((x, i, a) => a.indexOf(x) === i).join(', ')
+                    : l('Nothing else is due before it.', 'لا شيء آخر مستحق قبله.'),
+                  '',
+                  l('Instructions: ', 'التعليمات: '),
+                ].join('\n')}
               />
             </label>
             <Submit>

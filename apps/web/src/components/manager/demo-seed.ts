@@ -24,29 +24,29 @@ const TEAMS = 'https://teams.microsoft.com/';
 const at = (h: number, m = 0) => h * 60 + m;
 
 const students: Person[] = [
-  { id: 'demo-s-aisha', name: 'Aisha Rahman' },
-  { id: 'demo-s-omar', name: 'Omar Khalid' },
-  { id: 'demo-s-sara', name: 'Sara Al Mansoori' },
-  { id: 'demo-s-yusuf', name: 'Yusuf Patel' },
-  { id: 'demo-s-mariam', name: 'Mariam Saeed' },
-  { id: 'demo-s-rayan', name: 'Rayan Fernandes' },
-  { id: 'demo-s-noor', name: 'Noor Abdullah' },
-  { id: 'demo-s-zayed', name: 'Zayed Al Hashimi' },
-  { id: 'demo-s-hana', name: 'Hana Kim' },
-  { id: 'demo-s-adam', name: 'Adam Mensah' },
-  { id: 'demo-s-leila', name: 'Leila Nasser' },
-  { id: 'demo-s-karim', name: 'Karim Youssef' },
-  { id: 'demo-s-fatima', name: 'Fatima Ali' },
-  { id: 'demo-s-ethan', name: 'Ethan Brooks' },
-  { id: 'demo-s-dana', name: 'Dana Al Suwaidi' },
-  { id: 'demo-s-ibrahim', name: 'Ibrahim Saleh' },
+  { id: 'demo-s-aisha', name: 'Aisha Siddiqui' },
+  { id: 'demo-s-omar', name: 'Hamdan Al Falasi' },
+  { id: 'demo-s-sara', name: 'Saanvi Reddy' },
+  { id: 'demo-s-yusuf', name: 'Rayan Chaudhry' },
+  { id: 'demo-s-mariam', name: 'Meera Joshi' },
+  { id: 'demo-s-rayan', name: 'Dev Kulkarni' },
+  { id: 'demo-s-noor', name: 'Noor Hassan' },
+  { id: 'demo-s-zayed', name: 'Ishaan Gupta' },
+  { id: 'demo-s-hana', name: 'Layan Haddad' },
+  { id: 'demo-s-adam', name: 'Aditya Verma' },
+  { id: 'demo-s-leila', name: 'Fatima Ali' },
+  { id: 'demo-s-karim', name: 'Khalid Mansour' },
+  { id: 'demo-s-fatima', name: 'Ira Chatterjee' },
+  { id: 'demo-s-ethan', name: 'Faris Al Zarooni' },
+  { id: 'demo-s-dana', name: 'Anika Bose' },
+  { id: 'demo-s-ibrahim', name: 'Zayan Mirza' },
 ];
 const teachers: Person[] = [
-  { id: 'demo-t-haddad', name: 'Ms Rania Haddad' },
-  { id: 'demo-t-qureshi', name: 'Mr Imran Qureshi' },
-  { id: 'demo-t-bennett', name: 'Ms Claire Bennett' },
-  { id: 'demo-t-amiri', name: 'Mr Tariq Al Amiri' },
-  { id: 'demo-t-rao', name: 'Ms Ananya Rao' },
+  { id: 'demo-t-haddad', name: 'Dr. Leena George' },
+  { id: 'demo-t-qureshi', name: 'Mr. Vikram Desai' },
+  { id: 'demo-t-bennett', name: 'Ms. Sana Thomas' },
+  { id: 'demo-t-amiri', name: 'Ms. Hiba Saleh' },
+  { id: 'demo-t-rao', name: 'Mr. Faisal Karim' },
 ];
 
 const grade10 = students.slice(0, 12).map((s) => s.id);
@@ -62,21 +62,31 @@ function nextWeekday(day: string, weekday: number) {
 export function demoCampus(now: Moment): DemoBox {
   const today = now.day,
     d = (n: number) => plusDay(today, n);
+  // Due dates and school events fall on UAE school days (Monday to Friday), n school days from today.
+  const school = (n: number) => {
+    let day = today;
+    for (let left = n; left > 0; ) {
+      day = plusDay(day, 1);
+      const w = new Date(day + 'T00:00Z').getUTCDay();
+      if (w !== 0 && w !== 6) left--;
+    }
+    return day;
+  };
 
   const courses = [
-    { id: 'demo-c-phys10', name: '10B · Physics', teacher: 'demo-t-haddad', members: grade10 },
-    { id: 'demo-c-math10', name: '10B · Mathematics', teacher: 'demo-t-qureshi', members: grade10 },
-    { id: 'demo-c-eng10', name: '10B · English', teacher: 'demo-t-bennett', members: grade10 },
-    { id: 'demo-c-ara10', name: '10B · Arabic', teacher: 'demo-t-amiri', members: grade10 },
+    { id: 'demo-c-phys10', name: '11B · Physics', teacher: 'demo-t-haddad', members: grade10 },
+    { id: 'demo-c-math10', name: '11B · Mathematics', teacher: 'demo-t-qureshi', members: grade10 },
+    { id: 'demo-c-eng10', name: '11B · English', teacher: 'demo-t-bennett', members: grade10 },
+    { id: 'demo-c-ara10', name: '11B · Biology', teacher: 'demo-t-amiri', members: grade10 },
     {
       id: 'demo-c-chem10',
-      name: '10B · Chemistry',
+      name: '11B · Chemistry',
       teacher: 'demo-t-rao',
       members: [aisha, omar, sara, mariam, noor, hana, leila, karim],
     },
     {
       id: 'demo-c-phys11',
-      name: '11A · Physics',
+      name: '11C · Physics',
       teacher: 'demo-t-haddad',
       members: [...grade11, yusuf, zayed],
     },
@@ -90,13 +100,13 @@ export function demoCampus(now: Moment): DemoBox {
     by: number,
     minutes: number,
     recipients: string[] | null = null,
-  ): Imported => ({ id, course, title, due: d(due), by, minutes, url: TEAMS, subject: subject(course), recipients });
+  ): Imported => ({ id, course, title, due: school(due), by, minutes, url: TEAMS, subject: subject(course), recipients });
 
   const work: Imported[] = [
     task('demo-w-quad', 'demo-c-math10', 'Quadratics problem set', 1, at(8), 45),
     task('demo-w-kin', 'demo-c-phys10', 'Kinematics recap quiz', 1, at(8), 20),
     task('demo-w-lab', 'demo-c-phys10', 'Lab report: pendulum timing', 2, at(9), 60),
-    task('demo-w-read', 'demo-c-ara10', 'Reading summary: lesson 5', 3, at(8), 30),
+    task('demo-w-read', 'demo-c-ara10', 'Cell transport worksheet', 3, at(8), 30),
     task('demo-w-circ', 'demo-c-phys11', 'Circuits practical write-up', 3, at(8), 50),
     task('demo-w-essay', 'demo-c-eng10', 'Persuasive essay: first draft', 4, at(20), 75),
     task('demo-w-forces', 'demo-c-phys10', 'Forces worksheet 3', 5, at(8), 30),
@@ -162,8 +172,7 @@ export function demoCampus(now: Moment): DemoBox {
   const journals: Record<string, Journal> = {
     [aisha]: {
       ...journal({
-        focus: 30,
-        race: true,
+        focus: 45,
         place: 'Desk in my room',
         holds: [
           hold('demo-h-a1', 'Football practice', tue, at(17), at(18, 30), true),
@@ -172,18 +181,17 @@ export function demoCampus(now: Moment): DemoBox {
           hold('demo-h-a4', 'Family dinner out', today, at(19), at(20, 30)),
         ],
         personal: [
-          { id: 'demo-p-a1', title: 'Pack kit for Saturday’s match', due: d(2), by: at(21), minutes: 15, url: '', subject: 'Personal' },
-          { id: 'demo-p-a2', title: 'Read 20 pages of my novel', due: d(3), by: at(21), minutes: 30, url: '', subject: 'Personal' },
+          { id: 'demo-p-a1', title: 'Pack football kit', due: school(1), by: at(21), minutes: 15, url: '', subject: 'Personal' },
+          { id: 'demo-p-a2', title: 'Read 20 pages of my novel', due: school(3), by: at(21), minutes: 30, url: '', subject: 'Personal' },
         ],
         finishes: [
           ...history(5, ['demo-past-a1', 'demo-past-a2', 'demo-past-a3', 'demo-past-a4', 'demo-past-a5']),
           { id: 'demo-w-kin', date: today, earned: true },
         ],
-        progress: { 'demo-w-lab': 20, 'demo-w-essay': 25 },
-        signal: 'okay',
+        progress: { 'demo-w-lab': 15, 'demo-w-essay': 30 },
       }),
       discovery: {
-        interests: { topics: ['science', 'mun'], goal: 'Speak up more in class', grade: 10 },
+        interests: { topics: ['science', 'mun'], goal: 'Speak up more in class', grade: 11 },
         history: [],
       },
     },
@@ -270,10 +278,10 @@ export function demoCampus(now: Moment): DemoBox {
       place: 'Hall B',
       url: '',
       course: null,
-      date: d(6),
+      date: school(5),
       start: at(15, 30),
       end: at(17),
-      deadline: d(4),
+      deadline: school(3),
       seats: 20,
       closed: false,
       entries: [omar, sara, leila],
@@ -286,10 +294,10 @@ export function demoCampus(now: Moment): DemoBox {
       place: 'Science lab 2',
       url: '',
       course: 'demo-c-phys10',
-      date: d(8),
+      date: school(6),
       start: at(15, 30),
       end: at(17),
-      deadline: d(5),
+      deadline: school(4),
       seats: 10,
       closed: false,
       entries: [hana, zayed],
@@ -302,10 +310,10 @@ export function demoCampus(now: Moment): DemoBox {
       place: 'Sports hall',
       url: '',
       course: null,
-      date: d(10),
+      date: school(8),
       start: at(15, 30),
       end: at(17, 30),
-      deadline: d(7),
+      deadline: school(6),
       seats: null,
       closed: false,
       entries: [omar, adam, yusuf],

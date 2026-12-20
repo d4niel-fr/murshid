@@ -501,7 +501,7 @@ export function Judges() {
       href: "/demo/student?tour=1",
       go: l("Open Aisha’s day", "افتح يوم عائشة"),
       steps: [
-        l("Today is already planned around football practice and a family dinner.", "يومها مخطط حول التمرين وعشاء العائلة."),
+        l("Her evening is already planned around a family dinner, with football twice a week.", "مساؤها مخطط حول عشاء العائلة، مع التمرين مرتين في الأسبوع."),
         l("Tap Ask Murshid and type “Dinner tomorrow at 6 pm”. Watch tomorrow’s plan move around it.", "اضغط «اسأل مرشد» واكتب «عشاء غدا الساعة 6 مساء» وشاهد خطة الغد تتغير."),
         l("Mark a task done, then open Explore for matched opportunities.", "علّم مهمة كمنجزة ثم افتح «استكشف» للفرص المناسبة."),
       ],
@@ -509,13 +509,13 @@ export function Judges() {
     {
       wash: "wash1",
       pic: "dates",
-      role: l("Teacher · Ms Haddad", "المعلمة · أ. حداد"),
+      role: l("Teacher · Dr. George", "المعلمة · د. جورج"),
       href: "/demo/teacher?tour=1",
       go: l("Open the deadline planner", "افتح مخطط المواعيد"),
       steps: [
-        l("See which day most of 10B can fit new work, before posting in Teams.", "اعرف اليوم الذي يناسب أغلب طلاب 10B قبل النشر في تيمز."),
+        l("See which day most of 11B can fit new work, before you post it in Teams.", "اعرف اليوم الذي يناسب أغلب طلاب 11B قبل النشر في تيمز."),
         l("Switch the audience to Lab group A, or to one student.", "غيّر الفئة إلى مجموعة المختبر أ أو إلى طالب واحد."),
-        l("Students’ private calendars never appear. Only a capped estimate does.", "لا تظهر التقويمات الخاصة، بل تقدير محدود فقط."),
+        l("Students’ calendars never appear. Teachers see only how much time is free, capped at three hours a day.", "لا تظهر تقويمات الطلاب، بل الوقت المتاح فقط وبحد أقصى ثلاث ساعات يوميًا."),
       ],
     },
     {
@@ -527,7 +527,7 @@ export function Judges() {
       steps: [
         l("Noor asked for a check-in today. Open her row and mark her reviewed.", "طلبت نور متابعة اليوم. افتح صفها وعلّمها كمراجَعة."),
         l("Reassign a class to another teacher in Class allocation.", "أسند صفًا لمعلم آخر من «إسناد الصفوف»."),
-        l("Then open the staff portal for registers, reports and the audit log.", "ثم افتح بوابة الموظفين للسجلات والتقارير وسجل التدقيق."),
+        l("Then open the staff portal for the whole school: registers, gradebook and reports.", "ثم افتح بوابة الموظفين للمدرسة كاملة: السجلات والدرجات والتقارير."),
       ],
     },
   ];
@@ -536,8 +536,8 @@ export function Judges() {
       <h1>{l("Try Murshid in five minutes.", "جرّب مرشد في خمس دقائق.")}</h1>
       <p>
         {l(
-          "No sign-up. Everyone in the demo is fictional, and your changes stay in this browser. Each view shows the same sample school from a different seat.",
-          "بلا تسجيل. كل من في التجربة شخصيات خيالية، وتبقى تغييراتك في هذا المتصفح. كل واجهة تعرض المدرسة النموذجية نفسها من مقعد مختلف.",
+          "No sign-up. Everyone here is fictional, and your changes stay in this browser. The three views show one Grade 11 class at the same school from different seats.",
+          "بلا تسجيل. كل من هنا شخصيات خيالية، وتبقى تغييراتك في هذا المتصفح. تعرض الواجهات الثلاث صفًا واحدًا من الصف الحادي عشر في المدرسة نفسها من مقاعد مختلفة.",
         )}
       </p>
       <div className="tiers">
@@ -559,7 +559,7 @@ export function Judges() {
       </div>
       <div className="judgeMore">
         <a className="mButton white" href="/admin">
-          {l("Staff portal (demo school)", "بوابة الموظفين (مدرسة تجريبية)")}
+          {l("Staff portal for the whole school", "بوابة الموظفين للمدرسة كاملة")}
           <ArrowRight />
         </a>
         <a className="mButton white" href="/security">

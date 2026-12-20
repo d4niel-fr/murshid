@@ -288,7 +288,7 @@ export function StudentBoard({ v }: { v: Student }) {
                 <div>
                   <strong>{b.task.title}</strong>
                   <p>
-                    {b.task.subject} {p.place}
+                    {[b.task.subject, p.place].filter(Boolean).join(' · ')}
                   </p>
                 </div>
                 <Source task={b.task} />
@@ -604,7 +604,11 @@ export function StudentBoard({ v }: { v: Student }) {
                   <div>
                     <strong>{h.label}</strong>
                     <p>
-                      {dayLabel(h.date)} · {clock(h.start)}–{clock(h.end)} {h.weekly ? '↻' : ''}
+                      {h.weekly
+                        ? l('Every ', 'كل ') +
+                          new Date(h.date + 'T12:00:00').toLocaleDateString(ar ? 'ar-AE' : 'en-GB', { weekday: 'long' })
+                        : dayLabel(h.date)}{' '}
+                      · {clock(h.start)}–{clock(h.end)}
                     </p>
                   </div>
                   <button
