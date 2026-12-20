@@ -33,7 +33,19 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
   const [msg, type] = useState(''),
     [lines, add] = useState<Line[]>([]),
     [remote, allow] = useState(false),
-    [busy, wait] = useState(false);
+    [busy, wait] = useState(false),
+    [cloud, setCloud] = useState(false);
+  useEffect(() => {
+    // offer the cloud model only when this deployment actually has one
+    let on = true;
+    fetch('/api/health')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((h) => on && setCloud(Boolean(h?.chat?.provider)))
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, []);
   const log = useRef<HTMLDivElement>(null);
   const student = v.role === 'student';
   const prompt = l('What’s next?', 'ما التالي؟');
@@ -514,13 +526,22 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
             <ArrowUp />
           </button>
         </div>
-        <label className="check">
-          <input type="checkbox" checked={remote} onChange={(e) => allow(e.target.checked)} />
-          {l(
-            'Send unmatched messages to cloud AI. Leave out personal details.',
-            'أرسل الرسائل غير المطابقة للذكاء السحابي دون معلومات خاصة.',
-          )}
-        </label>
+        {cloud ? (
+          <label className="check">
+            <input type="checkbox" checked={remote} onChange={(e) => allow(e.target.checked)} />
+            {l(
+              'Send unmatched messages to cloud AI. Leave out personal details.',
+              'أرسل الرسائل غير المطابقة للذكاء السحابي دون معلومات خاصة.',
+            )}
+          </label>
+        ) : (
+          <p className="mw-caption">
+            {l(
+              'Murshid answers from your plan on this device. Nothing you type here leaves the browser.',
+              'يجيب مرشد من خطتك على هذا الجهاز، ولا يغادر ما تكتبه المتصفح.',
+            )}
+          </p>
+        )}
       </form>
     </aside>
   );
