@@ -5,3 +5,8 @@ verify_jwt = true
 
 [functions.daily-reminders]
 verify_jwt = true
+
+# No Supabase session in the public demo. The handler requires the private
+# beta credential for every operation, including access checks.
+[functions.manager-ai]
+verify_jwt = false
