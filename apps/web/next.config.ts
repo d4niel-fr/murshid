@@ -1,5 +1,4 @@
 import type { NextConfig } from 'next';
-import { managerEndpoint } from './src/lib/manager-ai';
 import { securityHeaders } from './src/lib/security-headers';
 
 // One Vercel project serves all three apps on one domain (root vercel.json): this app at /, the teacher portal at
@@ -18,7 +17,7 @@ const nextConfig: NextConfig = {
     return [{ source: '/:path*', headers: securityHeaders({
       dev: process.env.NODE_ENV === 'development', https: onVercel,
       supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, apiUrl: process.env.NEXT_PUBLIC_MURSHID_API,
-      microphone: true, camera: true, managerEndpoint,
+      microphone: true, camera: true,
     }) }];
   },
   transpilePackages: ['@murshid/core', '@murshid/design', '@murshid/grade-bands', '@murshid/survey', '@murshid/study'],

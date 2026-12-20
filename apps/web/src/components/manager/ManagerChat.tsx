@@ -1,14 +1,12 @@
 import { Clay } from '@murshid/design/learning';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, X, LockKeyhole } from 'lucide-react';
+import { ArrowUp, X } from 'lucide-react';
 import { arrange, clock, plusDay, inferTopics, type Student } from '@murshid/core/compass';
-import { requestAI, isPlanLookup, routeMessage, type Mode, type Turn } from '@/lib/manager-ai';
-import VoiceTyping from './VoiceTyping';
 import { readEvent } from './events';
 import { Glyph, useDesk, stamp } from './workspace-kit';
 import { output } from './StudentBoard';
 import { dueText, skill, titleOf } from './discovery';
-type Line = { model?: string; text: string; mine?: boolean; undo?: string; pick?: string };
+type Line = { text: string; mine?: boolean; undo?: string; pick?: string };
 function next(v: Student, ar: boolean) {
   const { blocks } = arrange(v.journal, v.jobs, v.now);
   return blocks.map(
@@ -19,56 +17,8 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
   const { view: v, l, ar, send, open, go, feed } = useDesk();
   const [msg, type] = useState(''),
     [lines, add] = useState<Line[]>([]),
-    [code, setCode] = useState(''),
-    [entry, setEntry] = useState(''),
-    [unlocking, showUnlock] = useState(false),
-    [mode, choose] = useState<Mode>('auto'),
-    [failure, fail] = useState(''),
-    [voice, setVoice] = useState(false),
+    [remote, allow] = useState(false),
     [busy, wait] = useState(false);
-  const history = useRef<Turn[]>([]);
-  const input = useRef<HTMLTextAreaElement>(null);
-  const remote = !!code;
-  const pending = busy || voice;
-  const errors: Record<string, string> = {
-    locked: l('That test code didn’t work. Try again.', 'رمز الاختبار غير صحيح. حاول مرة أخرى.'),
-    daily_limit: l(
-      'Daily test limit reached. Try again after midnight UTC.',
-      'بلغت حد الاختبار اليومي. حاول بعد منتصف الليل بتوقيت UTC.',
-    ),
-    mic: l(
-      'Microphone unavailable. Check permission or choose an audio file.',
-      'تحقق من إذن الميكروفون أو اختر ملفاً صوتياً.',
-    ),
-    size: l('Choose a clip up to 45 seconds and 8 MB.', 'اختر مقطعاً حتى ٤٥ ثانية و٨ ميغابايت.'),
-    empty: l('No clear response. Try again.', 'لم يصل رد واضح. حاول مرة أخرى.'),
-    long: l('That transcript is too long. Try a shorter clip.', 'النص طويل جداً. جرّب مقطعاً أقصر.'),
-  };
-  function lock() {
-    setCode('');
-    setEntry('');
-    showUnlock(false);
-    fail('');
-    history.current = [];
-  }
-  async function unlock() {
-    if (pending || !entry.trim()) return;
-    wait(true);
-    fail('');
-    try {
-      const value = entry.trim();
-      if (!/^[A-Za-z0-9_-]{22,64}$/.test(value)) throw Error('locked');
-      if (!(await requestAI(value, { check: true })).unlocked) throw Error('locked');
-      setCode(value);
-      setEntry('');
-      showUnlock(false);
-      input.current?.focus();
-    } catch (e) {
-      fail(e instanceof Error ? e.message : 'unavailable');
-    } finally {
-      wait(false);
-    }
-  }
   const log = useRef<HTMLDivElement>(null);
   const student = v.role === 'student';
   const prompt = l('What’s next?', 'ما التالي؟');
@@ -86,8 +36,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
     add((old) => [...old, { text, undo }]);
   }
   async function run(text: string) {
-    if (!text.trim() || pending || unlocking) return;
-    fail('');
+    if (!text.trim() || busy) return;
     type('');
     wait(true);
     add((old) => [...old, { text, mine: true }]);
@@ -200,12 +149,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
           go('home');
           return;
         }
-        if (
-          /^(?:(?:save|export|download)(?: my)? )?(?:pdf|calendar)|^(?:احفظ |تصدير )?(?:تقويم|pdf)/i.test(
-            text.trim(),
-          ) &&
-          !/[?؟]/.test(text)
-        ) {
+        if (/pdf|calendar|تقويم/i.test(text)) {
           await output(v, ar, /pdf/i.test(text) ? 'pdf' : 'calendar');
           return reply(
             l(
@@ -214,7 +158,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
             ),
           );
         }
-        if (isPlanLookup(text) || (!remote && /next|when|plan|schedule|خطة|التالي|متى/i.test(text))) {
+        if (/next|when|plan|schedule|خطة|التالي|متى/i.test(text)) {
           return reply(
             next(v, ar).slice(0, 5).join('\n') ||
               l(
@@ -223,20 +167,14 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
               ),
           );
         }
-      } else if (
-        /^(who needs support|من يحتاج للدعم)[?؟]?$/i.test(text.trim()) ||
-        (!remote && /support|help|الدعم|مساعدة/i.test(text))
-      ) {
+      } else if (/support|help|الدعم|مساعدة/i.test(text)) {
         const flagged = v.students.filter((s) => s.signal === 'busy' || s.signal === 'support');
         return reply(
           flagged.length
             ? l('Check in today with ', 'تابع اليوم مع ') + flagged.map((s) => s.name).join(', ')
             : l('No one has shared a concern today.', 'لم يشارك أحد طلبًا اليوم.'),
         );
-      } else if (
-        /^(compare deadlines|قارن المواعيد)[?؟]?$/i.test(text.trim()) ||
-        (!remote && /compare|deadline|قارن|موعد/i.test(text))
-      ) {
+      } else if (/compare|deadline|قارن|موعد/i.test(text)) {
         go('home');
         return reply(
           v.courses
@@ -265,36 +203,28 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
         );
       }
       if (remote) {
-        // Only successful cloud turns enter this history. Never forward planner results or calendar data.
-        try {
-          const answer = await requestAI(code, {
-            role: v.role,
-            mode: routeMessage(mode, text),
-            message: text,
-            history: history.current,
-          });
-          if (answer.source !== 'model' || !answer.text) throw Error('empty');
-          history.current = [
-            ...history.current,
-            { role: 'user' as const, content: text },
-            { role: 'assistant' as const, content: answer.text.slice(0, 1000) },
-          ].slice(-4);
-          add((old) => [
-            ...old,
-            { text: answer.text.replace(/\*\*([^*]+)\*\*/g, '$1'), model: answer.model },
-          ]);
-        } catch (e) {
-          if (e instanceof Error && e.message === 'locked') lock();
-          fail(e instanceof Error ? e.message : 'unavailable');
-          type(text);
+        const result = await fetch('/api/manager', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: v.role, language: ar ? 'ar' : 'en', today: v.now.day, message: text }),
+          signal: AbortSignal.timeout(16000),
+        });
+        if (result.ok) {
+          const answer = await result.json();
+          if (answer.source === 'model' && answer.text) return reply(answer.text);
         }
-        return;
+        return reply(
+          l(
+            'Cloud replies are offline. Your local planning tools still work.',
+            'الردود السحابية غير متاحة. التخطيط المحلي يعمل.',
+          ),
+        );
       }
       reply(
         student
           ? l(
-              'I can block time or show your next session. For other questions, unlock AI with a private test code.',
-              'يمكنني حجز وقت أو عرض الجلسة التالية. للأسئلة الأخرى، فعّل الذكاء الاصطناعي برمز الاختبار.',
+              'For a private change, try “Birthday tomorrow 5–7 pm”. I can also show your next session or save your PDF.',
+              'جرّب «عيد ميلاد غدا 5-7 مساء». يمكنني عرض جلستك التالية أو حفظ PDF.',
             )
           : l('Try “Compare deadlines” or “Who needs support?”', 'جرّب «قارن المواعيد» أو «من يحتاج للدعم؟»'),
       );
@@ -314,25 +244,6 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
       <header>
         <Glyph />
         <strong>Murshid</strong>
-        <button
-          type="button"
-          className="ai-access"
-          disabled={pending}
-          onClick={() => {
-            if (remote || unlocking) lock();
-            else {
-              showUnlock(true);
-              fail('');
-            }
-          }}
-        >
-          <LockKeyhole size={14} />
-          {remote
-            ? l('Lock AI', 'قفل الذكاء')
-            : unlocking
-              ? l('Cancel', 'إلغاء')
-              : l('Unlock AI', 'تفعيل الذكاء')}
-        </button>
         <button className="icon" aria-label={l('Close chat', 'إغلاق المحادثة')} onClick={hide}>
           <X />
         </button>
@@ -362,16 +273,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
         )}
         {lines.map((x, i) => (
           <div key={i} className={x.mine ? 'mine' : 'theirs'}>
-            {!x.mine && (
-              <small className="reply-origin">
-                {x.model === 'gpt-6.1-terra'
-                  ? 'GPT-6.1 Terra'
-                  : x.model === 'gpt-6-luna'
-                    ? 'GPT-6 Luna'
-                    : l('Local planner', 'المخطط المحلي')}
-              </small>
-            )}
-            <span dir="auto">{x.text}</span>
+            {x.text}
             {x.pick && (
               <button
                 onClick={() => {
@@ -395,126 +297,43 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
             )}
           </div>
         ))}
-        {busy && (
-          <p role="status">
-            {unlocking ? l('Checking code…', 'جارٍ التحقق…') : l('Working on it…', 'لحظة من فضلك…')}
-          </p>
-        )}
+        {busy && <p>•••</p>}
       </div>
-      {failure && (
-        <p className="ai-error" role="alert">
-          {errors[failure] ||
-            l('Couldn’t complete that request. Please try again.', 'تعذر إتمام الطلب. حاول مرة أخرى.')}
-        </p>
-      )}
-      {unlocking ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void unlock();
-          }}
-        >
-          <label htmlFor="private-ai-code">{l('Private test code', 'رمز الاختبار الخاص')}</label>
-          <input
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(msg);
+        }}
+      >
+        <div className="composer">
+          <textarea
             autoFocus
-            id="private-ai-code"
-            dir="ltr"
-            type="password"
-            value={entry}
-            maxLength={64}
-            autoComplete="off"
-            onChange={(e) => setEntry(e.target.value)}
-          />
-          <p className="ai-notice">
-            {l(
-              'OpenAI receives voice clips and cloud messages, including the last two exchanges. Use fictional details only. Closing chat locks AI.',
-              'تصل المقاطع والرسائل السحابية وآخر تبادلين إلى OpenAI. استخدم بيانات وهمية فقط. يُقفل الذكاء بإغلاق المحادثة.',
-            )}
-          </p>
-          <button className="primary" disabled={pending || !entry.trim()}>
-            {l('Enable private AI', 'تفعيل الذكاء الخاص')}
-          </button>
-        </form>
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            run(msg);
-          }}
-        >
-          {remote && (
-            <>
-              <div className="ai-controls">
-                <select
-                  aria-label={l('Reply model', 'نموذج الرد')}
-                  value={mode}
-                  disabled={pending}
-                  onChange={(e) => choose(e.target.value as Mode)}
-                >
-                  <option value="auto">{l('Auto', 'تلقائي')}</option>
-                  <option value="quick">GPT-6 Luna</option>
-                  <option value="plan">GPT-6.1 Terra</option>
-                </select>
-                <VoiceTyping
-                  code={code}
-                  disabled={busy}
-                  onBusy={setVoice}
-                  onError={fail}
-                  onText={(text) => {
-                    const draft = [msg.trim(), text].filter(Boolean).join(' ');
-                    if (draft.length > 750) return fail('long');
-                    type(draft);
-                    input.current?.focus();
-                  }}
-                />
-              </div>
-            </>
-          )}
-          <div className="composer">
-            <textarea
-              ref={input}
-              dir="auto"
-              readOnly={pending}
-              autoFocus
-              aria-label={l('Message Murshid', 'أرسل رسالة إلى مرشد')}
-              value={msg}
-              onChange={(e) => type(e.target.value)}
-              placeholder={
-                remote
-                  ? l('Ask Murshid…', 'اسأل مرشد…')
-                  : student
-                    ? l('Dinner tonight at 7…', 'عشاء اليوم الساعة ٧…')
-                    : l('Ask Murshid', 'اسأل مرشد')
+            aria-label={l('Message Murshid', 'أرسل رسالة إلى مرشد')}
+            value={msg}
+            onChange={(e) => type(e.target.value)}
+            placeholder={
+              student ? l('Dinner tonight at 7…', 'عشاء اليوم الساعة ٧…') : l('Ask Murshid', 'اسأل مرشد')
+            }
+            maxLength={750}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                run(msg);
               }
-              maxLength={750}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  run(msg);
-                }
-              }}
-            />
-            <button
-              className="primary icon"
-              disabled={pending || !msg.trim()}
-              aria-label={l('Send', 'إرسال')}
-            >
-              <ArrowUp />
-            </button>
-          </div>
-          <p className="ai-notice">
-            {remote
-              ? l(
-                  'OpenAI · Test data only. Review voice text before sending.',
-                  'OpenAI · بيانات تجريبية فقط. راجع النص قبل الإرسال.',
-                )
-              : l(
-                  'Local planner · Unlock AI for conversation and voice typing.',
-                  'المخطط المحلي · فعّل الذكاء للمحادثة والإملاء الصوتي.',
-                )}
-          </p>
-        </form>
-      )}
+            }}
+          />
+          <button className="primary icon" disabled={busy || !msg.trim()} aria-label={l('Send', 'إرسال')}>
+            <ArrowUp />
+          </button>
+        </div>
+        <label className="check">
+          <input type="checkbox" checked={remote} onChange={(e) => allow(e.target.checked)} />
+          {l(
+            'Send unmatched messages to cloud AI. Leave out personal details.',
+            'أرسل الرسائل غير المطابقة للذكاء السحابي دون معلومات خاصة.',
+          )}
+        </label>
+      </form>
     </aside>
   );
 }

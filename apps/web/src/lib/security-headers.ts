@@ -21,7 +21,6 @@ export interface HeaderOptions {
   supabaseUrl?: string;
   /** NEXT_PUBLIC_MURSHID_API when it is a full URL on another origin */
   apiUrl?: string;
-  managerEndpoint?: string;
   /** browser features the app uses: microphone (dictation, reading practice), camera (photo hand-ins) */
   microphone: boolean;
   camera: boolean;
@@ -34,7 +33,7 @@ const originOf = (u: string | undefined): string | null => {
 
 export function contentSecurityPolicy(o: HeaderOptions): string {
   const supabase = originOf(o.supabaseUrl);
-  const connect = ["'self'", supabase, supabase?.replace(/^http/, 'ws'), originOf(o.apiUrl), o.managerEndpoint, ...(o.dev ? ['ws:', 'http://localhost:*'] : [])].filter(Boolean);
+  const connect = ["'self'", supabase, supabase?.replace(/^http/, 'ws'), originOf(o.apiUrl), ...(o.dev ? ['ws:', 'http://localhost:*'] : [])].filter(Boolean);
   const csp: Record<string, string[]> = {
     'default-src': ["'self'"],
     'script-src': ["'self'", "'unsafe-inline'", ...(o.dev ? ["'unsafe-eval'"] : [])],
