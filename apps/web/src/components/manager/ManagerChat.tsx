@@ -189,6 +189,93 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
         return;
       }
       if (v.role === 'student') {
+        // "Chemistry test on Thursday, help me prepare" / "add an English essay due Wednesday, about 2 hours"
+        {
+          const low = text.toLowerCase();
+          const testy = /\b(?:test|quiz|exam|mock)\b|اختبار|امتحان/.exec(low);
+          const adding = /\b(?:add|due|homework|essay|assignment|project|worksheet|revise|revision|prepare|study for)\b|أضف|واجب|مشروع|مراجعة/.test(low);
+          const wd = weekdays.findIndex((d) => d.test(low));
+          const due =
+            low.match(/\d{4}-\d\d-\d\d/)?.[0] ??
+            (wd !== -1
+              ? plusDay(v.now.day, (wd - new Date(v.now.day + 'T00:00Z').getUTCDay() + 7) % 7 || 7)
+              : /\btomorrow\b|غد/.test(low)
+                ? plusDay(v.now.day, 1)
+                : null);
+          const changing = /\b(?:move|moved|push|postpone|delay|later|cancel|cancelled|canceled)\b|أجّل|أجل|انقل|ألغي/.test(low);
+          const question = /\?|؟|^(?:what|when|which|is|are|do|does|how|where)\b/.test(low.trim());
+          const wantsPlan = /\b(?:help|prepare|revise|plan|add|study)\b|ساعد|حضّر|راجع|أضف/.test(low);
+          if ((testy || adding) && due && !changing && (!question || wantsPlan) && !readEvent(text, v.now)?.exact) {
+            const SUBJECTS: [RegExp, string, string][] = [
+              [/\bmath(?:s|ematics)?\b|رياضيات/, 'Mathematics', 'الرياضيات'],
+              [/\bphysics\b|فيزياء/, 'Physics', 'الفيزياء'],
+              [/\bchem(?:istry)?\b|كيمياء/, 'Chemistry', 'الكيمياء'],
+              [/\bbio(?:logy)?\b|أحياء/, 'Biology', 'الأحياء'],
+              [/\benglish\b|إنجليزي/, 'English', 'الإنجليزية'],
+              [/\barabic\b|عربي/, 'Arabic', 'العربية'],
+              [/\bhistory\b|تاريخ/, 'History', 'التاريخ'],
+              [/\bgeography\b|جغرافيا/, 'Geography', 'الجغرافيا'],
+              [/\bislamic\b|إسلامية/, 'Islamic Studies', 'التربية الإسلامية'],
+              [/\bfrench\b|فرنسي/, 'French', 'الفرنسية'],
+              [/\bcomputer|\bcs\b|حاسوب/, 'Computer Science', 'علوم الحاسوب'],
+              [/\beconomics\b|اقتصاد/, 'Economics', 'الاقتصاد'],
+            ];
+            const hit = SUBJECTS.find(([rx]) => rx.test(low));
+            const subject = hit ? l(hit[1], hit[2]) : l('Personal', 'شخصي');
+            const span = low.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|h\b|minutes?|mins?|ساعة|ساعات|دقيقة)/);
+            const minutes = span
+              ? Math.round(Number(span[1]) * (/min|دقيقة/.test(span[2]) ? 1 : 60))
+              : testy
+                ? 90
+                : 60;
+            const kind = testy ? testy[0].charAt(0).toUpperCase() + testy[0].slice(1) : '';
+            const title = testy
+              ? hit
+                ? l(`${hit[1]} ${kind.toLowerCase()} revision`, `مراجعة ${testy[0]} ${hit[2]}`)
+                : l(`${kind} revision`, `مراجعة ${testy[0]}`)
+              : tidyLabel(
+                  text
+                    .replace(/\b(?:please|can you|could you|add|an?|the|my|due|needs?|about|around|takes?|it|will|for|by)\b/gi, ' ')
+                    .replace(/\d+(?:\.\d+)?\s*(?:hours?|hrs?|h\b|minutes?|mins?)/gi, ' ')
+                    .replace(/[,?!.]/g, ' '),
+                );
+            if (due <= v.now.day)
+              return reply(
+                l(
+                  `${title} is due today, so there’s no time left to plan. Tell me the date if it’s later.`,
+                  `${title} موعده اليوم فلا وقت للتخطيط. أخبرني بالتاريخ إن كان لاحقًا.`,
+                ),
+              );
+            const res = await send({
+              kind: 'own',
+              value: { title: title.slice(0, 100), subject, due, by: 480, minutes: Math.min(Math.max(minutes, 15), 600), url: '' },
+            });
+            if (res?.role !== 'student')
+              return reply(l('I couldn’t add that. Try Add task.', 'تعذرت الإضافة. جرّب «إضافة مهمة».'));
+            const added = res.journal.personal.at(-1);
+            const plan = arrange(res.journal, res.jobs, res.now);
+            const mine = plan.blocks.filter((b) => b.task.id === added?.id);
+            const short = plan.conflicts.find((c) => c.task.id === added?.id);
+            reply(
+              l(
+                `Added ${title}, due ${when(due, v.now.day, ar, l)} at 08:00, about ${minutes} minutes.` +
+                  (mine.length
+                    ? ` I planned it for ${mine.slice(0, 4).map((b) => when(b.date, v.now.day, ar, l) + ' ' + plainTime(b.at)).join(', ')}.`
+                    : '') +
+                  (short ? ` About ${short.minutes} minutes won’t fit before then.` : '') +
+                  (testy ? ' Start each session with past questions, then check the mark scheme.' : ''),
+                `أضفت ${title}، موعده ${when(due, v.now.day, ar, l)} الساعة 08:00، نحو ${minutes} دقيقة.` +
+                  (mine.length
+                    ? ` خططت له: ${mine.slice(0, 4).map((b) => when(b.date, v.now.day, ar, l) + ' ' + plainTime(b.at)).join('، ')}.`
+                    : '') +
+                  (short ? ` نحو ${short.minutes} دقيقة لن تتسع قبل الموعد.` : ''),
+              ),
+              undefined,
+            );
+            go('home');
+            return;
+          }
+        }
         const event = readEvent(text, v.now);
         if (
           (find && !event?.exact) ||
@@ -501,7 +588,8 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
         }
         if (/next|first|start|priorit|behind|what should|what do i|tonight|this week|focus|when|plan|schedule|خطة|التالي|متى|أبدأ|ابدأ/i.test(text)) {
           const { blocks } = arrange(v.journal, v.jobs, v.now);
-          const words = text.toLowerCase().match(/[a-z]{4,}/g) ?? [];
+          const STOP = /^(what|should|first|next|start|tonight|today|this|week|focus|when|plan|planned|schedule|behind|priority|priorities|prioritise|prioritize|with|have|need|want|does|doing|there|about|from|into|tell|show|please)$/;
+          const words = (text.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !STOP.test(w));
           const topic = blocks.filter((b) => words.some((w) => b.task.subject.toLowerCase().includes(w) || b.task.title.toLowerCase().includes(w)));
           const list = topic.length ? topic : blocks;
           if (!list.length)

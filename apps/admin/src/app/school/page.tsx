@@ -7,6 +7,7 @@ import { WorkloadBoard } from '@/components/school-workload';
 import { Badge, Button, Card, Empty, ErrorBox } from '@/components/ui';
 import { api, getSession } from '@/lib/api';
 import { useData } from '@/lib/use-data';
+import { authEnabled } from '@/lib/auth';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // the signed-in school admin's school (the demo school in the demo)
@@ -85,7 +86,8 @@ export default function SchoolPage() {
             </table>
           </Card>
 
-          {lic.data && (
+          {/* other schools and family licences are Murshid's own operations view, never a school's */}
+          {lic.data && authEnabled && (
             <div className="grid gap-4 md:grid-cols-2">
               <Card title={<span className="flex items-center gap-2"><Building2 className="size-4" />Schools <span className="font-normal text-[var(--text-muted)]">&middot; institution licences</span></span>} action={<Badge tone="accent">{lic.data.totals.institutionStudents} students</Badge>}>
                 <ul className="space-y-2.5">{lic.data.institutions.map((i: any) => (

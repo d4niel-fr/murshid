@@ -55,7 +55,12 @@ export function StaffBoard({
   const goal = Math.max(1, Math.ceil(group.length * 0.8));
   const ahead = (i: number) => i >= 2;
   const strong = dates.find((d, i) => ahead(i) && schoolDay(d.date) && d.fits >= goal);
-  const best = strong ?? dates.find((d, i) => ahead(i) && schoolDay(d.date) && d.fits > group.length / 2);
+  // otherwise the school day (with notice) that fits the most students, earliest on a tie
+  const best =
+    strong ??
+    dates
+      .filter((d, i) => ahead(i) && schoolDay(d.date) && d.fits > group.length / 2)
+      .reduce<(typeof dates)[number] | undefined>((a, d) => (!a || d.fits > a.fits ? d : a), undefined);
   const day = dates.find((d) => d.date === picked) ?? best ?? dates[dates.length - 1];
   const list = admin && tab === 'people' ? v.students : group;
   const workload = new Map<string, { minutes: number; count: number }>();

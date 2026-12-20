@@ -125,9 +125,13 @@ export function arrange(j: Journal, jobs: Work[], now: Moment) {
   // Work finished today keeps the time it was planned to take today, so finishing early gives the
   // evening back instead of pulling later work forward.
   const doneToday = new Set(j.finishes.filter((f) => f.date === now.day).map((f) => f.id));
+  // Teacher-set work goes first: a personal task is placed as if it were due two days later (it is
+  // still planned before its real due date when there is room).
+  const own = new Set(j.personal.map((w) => w.id));
+  const rank = (w: Work) => (own.has(w.id) ? plusDay(w.due, 2) : w.due);
   const queue = jobs
     .filter((w) => !finished.has(w.id) || doneToday.has(w.id))
-    .sort((a, b) => a.due.localeCompare(b.due) || a.by - b.by || a.id.localeCompare(b.id));
+    .sort((a, b) => rank(a).localeCompare(rank(b)) || a.by - b.by || a.id.localeCompare(b.id));
   const open = queue.filter((w) => !finished.has(w.id));
   const shortest = Math.min(MIN_BLOCK, focus);
   for (const task of queue) {

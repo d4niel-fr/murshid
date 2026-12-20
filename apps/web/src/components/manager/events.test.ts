@@ -98,3 +98,15 @@ describe('safety words', () => {
       expect(CRISIS.test(x) || HARMED.test(x)).toBe(false);
   });
 });
+
+describe('everyday events', () => {
+  const now = { day: '2027-01-10', minute: 600 }; // a Sunday morning
+  it('reads weddings and evening ranges', () => {
+    const a = readEvent("my cousin's wedding is on tuesday evening from 7 to 11", now)!;
+    expect(a.exact).toBe(true);
+    expect([a.draft.date, a.draft.start, a.draft.end]).toEqual(['2027-01-12', 19 * 60, 23 * 60]);
+    expect(tidyLabel(a.draft.label)).toBe("Cousin's wedding");
+    const b = readEvent('Wedding Tuesday at 7 pm', now)!;
+    expect([b.exact, b.draft.start, tidyLabel(b.draft.label)]).toEqual([true, 19 * 60, 'Wedding']);
+  });
+});

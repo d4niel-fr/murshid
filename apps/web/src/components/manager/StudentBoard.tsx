@@ -74,7 +74,8 @@ export function StudentBoard({ v }: { v: Student }) {
   const sessions = blocks.filter((b) => b.date === date);
   const holds = j.holds.filter(
     (h) =>
-      h.date === date || (h.weekly && h.date < date && new Date(date).getDay() === new Date(h.date).getDay()),
+      !h.skip?.includes(date) &&
+      (h.date === date || (h.weekly && h.date < date && new Date(date).getDay() === new Date(h.date).getDay())),
   );
   const list = [...sessions, ...holds.map((h) => ({ ...h, at: h.start }))].sort((a, b) => a.at - b.at);
   const busy = j.holds.filter((h) => h.date >= now.day || h.weekly);
@@ -90,7 +91,10 @@ export function StudentBoard({ v }: { v: Student }) {
           ? l('+10 XP · Remember to submit in Teams.', '+10 نقاط · تذكّر التسليم في تيمز.')
           : finished
             ? l('+5 XP · Personal task complete.', '+5 نقاط · تمت المهمة الشخصية.')
-            : l('Session saved. I adjusted the rest.', 'حفظت الجلسة وعدّلت بقية الخطة.'),
+            : l(
+                `Session saved. ${task.title} has about ${task.minutes - (result.journal.progress[task.id] || 0)} minutes left, already in your plan.`,
+                `حفظت الجلسة. تبقّى من ${task.title} نحو ${task.minutes - (result.journal.progress[task.id] || 0)} دقيقة وهي في خطتك.`,
+              ),
       );
       if (timer?.task.id === task.id) start(null);
     }
@@ -514,10 +518,18 @@ export function StudentBoard({ v }: { v: Student }) {
                           <ChevronRight />
                         </button>
                         <Source task={next.task} />
-                        <button onClick={() => done(next.task)}>
-                          <Check />
-                          {l('Done', 'تم')}
-                        </button>
+                        {next.task.minutes - (j.progress[next.task.id] || 0) > next.end - next.at ? (
+                          // a long task is finished one session at a time
+                          <button onClick={() => done(next.task, next.end - next.at)}>
+                            <Check />
+                            {l('Session done', 'أنهيت الجلسة')}
+                          </button>
+                        ) : (
+                          <button onClick={() => done(next.task)}>
+                            <Check />
+                            {l('Done', 'تم')}
+                          </button>
+                        )}
                       </div>
                     </>
                   ) : (
