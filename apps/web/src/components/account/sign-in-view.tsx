@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSignInProviders } from '@murshid/design/sign-in-providers';
+import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, Mail } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { MyMascot } from '@/components/mascot/my-mascot';
@@ -11,6 +12,9 @@ import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
 import { authEnabled, emailLink, getSession, resetPassword, safeNext, setNewPassword, signInWithPassword, signUp, supabase, withProvider } from '@/lib/auth';
 import { cn } from '@/lib/utils';
+
+// The admin portal is a separate Next app. Reload from this origin so its own router handles the path.
+const openSignedInPage = (path: string) => window.location.replace(window.location.origin + safeNext(path, '/workspace'));
 
 type Mode = 'signin' | 'signup' | 'link' | 'forgot' | 'reset';
 
@@ -37,8 +41,8 @@ function friendly(message: string, tx: (en: string, ar: string) => string): stri
 }
 
 export function SignInView({ embedded = false }: { embedded?: boolean } = {}) {
-  const { tx } = useApp();
-  const router = useRouter();
+  const { tx, hydrated } = useApp();
+  const providers = useSignInProviders();
   const params = useSearchParams();
   const next = safeNext(params.get('next'),'/workspace');
   const [mode, setMode] = useState<Mode>(params.get('reset') ? 'reset' : params.get('mode') === 'signup' ? 'signup' : 'signin');
@@ -51,7 +55,7 @@ export function SignInView({ embedded = false }: { embedded?: boolean } = {}) {
   const [sent, setSent] = useState<string | null>(null);
 
   // already signed in: straight to the app
-  useEffect(() => { if (authEnabled && mode !== 'reset') void getSession().then((s) => { if (s) router.replace(next); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (authEnabled && mode !== 'reset') void getSession().then((s) => { if (s) openSignedInPage(next); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = async (key: string, fn: () => Promise<{ error: { message: string } | null } | void>) => {
     setBusy(key); setError(null); setSent(null);
@@ -61,18 +65,18 @@ export function SignInView({ embedded = false }: { embedded?: boolean } = {}) {
   };
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (mode === 'signin') void run('form', async () => { const r = await signInWithPassword(email.trim(), password); if (!r.error) router.replace(next); return r; });
+    if (mode === 'signin') void run('form', async () => { const r = await signInWithPassword(email.trim(), password); if (!r.error) openSignedInPage(next); return r; });
     if (mode === 'signup') void run('form', async () => {
       if (password.length < 8 || !/\d/.test(password)) return { error: { message: 'weak password' } };
       const r = await signUp(email.trim(), password, name.trim(), next);
-      if (!r.error) { if (r.data.session) router.replace(next); else setSent(tx('Check your email: open the link to confirm your account.', 'تحقق من بريدك: افتح الرابط لتأكيد حسابك.')); }
+      if (!r.error) { if (r.data.session) openSignedInPage(next); else setSent(tx('Check your email: open the link to confirm your account.', 'تحقق من بريدك: افتح الرابط لتأكيد حسابك.')); }
       return r;
     });
     if (mode === 'link') void run('form', async () => { const r = await emailLink(email.trim(), next); if (!r.error) setSent(tx(`We sent a sign-in link to ${email.trim()}. It works once and expires in an hour.`, `أرسلنا رابط دخول إلى ${email.trim()}. يعمل مرة واحدة وينتهي خلال ساعة.`)); return r; });
     if (mode === 'forgot') void run('form', async () => { const r = await resetPassword(email.trim()); if (!r.error) setSent(tx('If that email has an account, a link to set a new password is on its way.', 'إذا كان لهذا البريد حساب، فرابط تعيين كلمة مرور جديدة في الطريق.')); return r; });
     if (mode === 'reset') void run('form', async () => {
       if (password.length < 8 || !/\d/.test(password)) return { error: { message: 'weak password' } };
-      const r = await setNewPassword(password); if (!r.error) router.replace('/app'); return r;
+      const r = await setNewPassword(password); if (!r.error) window.location.replace('/workspace'); return r;
     });
   };
 
@@ -101,14 +105,14 @@ export function SignInView({ embedded = false }: { embedded?: boolean } = {}) {
             </div>
           ) : (
             <>
-              {(mode === 'signin' || mode === 'signup') && (
+              {(mode === 'signin' || mode === 'signup') && (providers.google || providers.azure) && (
                 <div className="mb-5 flex flex-col gap-2.5">
-                  <button type="button" disabled={Boolean(busy)} onClick={() => void run('google', () => withProvider('google', next))} className="flex h-12 items-center justify-center gap-3 rounded-full border border-border bg-[var(--popover)] text-[0.9375rem] font-medium transition-colors hover:border-foreground/40 disabled:opacity-60">
+                  {providers.google && <button type="button" disabled={Boolean(busy)} onClick={() => void run('google', () => withProvider('google', next))} className="flex h-12 items-center justify-center gap-3 rounded-full border border-border bg-[var(--popover)] text-[0.9375rem] font-medium transition-colors hover:border-foreground/40 disabled:opacity-60">
                     {busy === 'google' ? <Loader2 className="size-4 animate-spin" /> : <GoogleMark className="size-5" />}{tx('Continue with Google', 'المتابعة باستخدام Google')}
-                  </button>
-                  <button type="button" disabled={Boolean(busy)} onClick={() => void run('ms', () => withProvider('azure', next))} className="flex h-12 items-center justify-center gap-3 rounded-full border border-border bg-[var(--popover)] text-[0.9375rem] font-medium transition-colors hover:border-foreground/40 disabled:opacity-60">
+                  </button>}
+                  {providers.azure && <button type="button" disabled={Boolean(busy)} onClick={() => void run('ms', () => withProvider('azure', next))} className="flex h-12 items-center justify-center gap-3 rounded-full border border-border bg-[var(--popover)] text-[0.9375rem] font-medium transition-colors hover:border-foreground/40 disabled:opacity-60">
                     {busy === 'ms' ? <Loader2 className="size-4 animate-spin" /> : <MicrosoftMark className="size-5" />}{tx('Continue with Microsoft (school)', 'المتابعة باستخدام Microsoft (المدرسة)')}
-                  </button>
+                  </button>}
                   <div className="my-2 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />{tx('or with email', 'أو بالبريد')}<span className="h-px flex-1 bg-border" /></div>
                 </div>
               )}
@@ -128,7 +132,7 @@ export function SignInView({ embedded = false }: { embedded?: boolean } = {}) {
                   </div>
                 )}
                 {error && <p role="alert" className="rounded-[14px] bg-[color-mix(in_oklab,var(--danger)_10%,transparent)] px-3 py-2 text-sm text-danger">{error}</p>}
-                <Button type="submit" size="lg" disabled={Boolean(busy)}>{busy === 'form' && <Loader2 className="animate-spin" />}
+                <Button type="submit" size="lg" disabled={!hydrated || Boolean(busy)}>{busy === 'form' && <Loader2 className="animate-spin" />}
                   {{ signin: tx('Sign in', 'تسجيل الدخول'), signup: tx('Create account', 'إنشاء الحساب'), link: tx('Email me a link', 'أرسل لي رابطاً'), forgot: tx('Send the reset link', 'أرسل رابط إعادة التعيين'), reset: tx('Save password', 'حفظ كلمة المرور') }[mode]}
                 </Button>
               </form>
@@ -159,7 +163,6 @@ export function SignInView({ embedded = false }: { embedded?: boolean } = {}) {
 /** Where Google, Microsoft and emailed links come back to: finishes the sign-in, then opens the app. */
 export function AuthCallback() {
   const { tx } = useApp();
-  const router = useRouter();
   const params = useSearchParams();
   const [error, setError] = useState<string | null>(params.get('error_description'));
   useEffect(() => {
@@ -173,7 +176,7 @@ export function AuthCallback() {
         if ('error' in r && r.error && !(await getSession())) { setError(r.error.message); return; }
       }
       const s = await getSession();
-      if (!done) { if (s) router.replace(safeNext(params.get('next'),'/workspace')); else setError(tx('That link has expired or was already used. Sign in again.', 'انتهت صلاحية الرابط أو استُخدم من قبل. سجّل الدخول مرة أخرى.')); }
+      if (!done) { if (s) openSignedInPage(params.get('next') ?? '/workspace'); else setError(tx('That link has expired or was already used. Sign in again.', 'انتهت صلاحية الرابط أو استُخدم من قبل. سجّل الدخول مرة أخرى.')); }
     })();
     return () => { done = true; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

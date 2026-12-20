@@ -8,6 +8,7 @@
   "types": "index.ts",
   "exports": {
     ".": "./index.ts",
+    "./sign-in-providers": "./sign-in-providers.ts",
     "./motion": "./motion.ts",
     "./tokens.css": "./tokens.css",
     "./bridge.css": "./bridge.css",
@@ -19,6 +20,7 @@
   "files": [
     "index.ts",
     "motion.ts",
+    "sign-in-providers.ts",
     "tokens.css",
     "bridge.css",
     "fonts.md",

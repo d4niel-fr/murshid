@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { GraduationCap, HeartHandshake, Loader2, LogOut } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AccountCard } from './account-card';
 import { MyMascot } from '@/components/mascot/my-mascot';
 import { useApp } from '@/components/providers/app-provider';
 import { Button } from '@/components/ui/button';
@@ -24,7 +25,7 @@ import { boardStore } from '@/lib/whiteboard';
  * Live product only (sign-in on): signed-out visitors go to /sign-in, a first sign-in chooses student or parent,
  * then the app opens on the person's own data. Guests without auth use the local demo.
  */
-export function AccountGate({ children }: { children: ReactNode }) {
+export function AccountGate({ children, workspace = false }: { children: ReactNode; workspace?: boolean }) {
   const { setAccount, account, setPrefs, prefs, user, update, tx } = useApp();
   const router = useRouter();
   const [state, setState] = useState<'loading' | 'setup' | 'ready' | 'error'>('loading');
@@ -45,7 +46,8 @@ export function AccountGate({ children }: { children: ReactNode }) {
   // Legacy demo links must never enter a signed-in workspace.
   const judge = authEnabled && Boolean(prefs.persona);
   useEffect(() => {
-    if (!authEnabled || judge) { window.location.replace('/demo/student'); return; }
+    if (!authEnabled && workspace) return;
+    if (!authEnabled || (judge && !workspace)) { window.location.replace('/demo/student'); return; }
     void load();
     return onAuthChange((s) => { if (!s) { setAccount(null); router.replace('/sign-in'); } });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -55,7 +57,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
   const userSubs = useRef(new Set<() => void>());
   useEffect(() => { for (const f of userSubs.current) f(); }, [user]);
   useEffect(() => {
-    if (!authEnabled) return;
+    if (!authEnabled || workspace) return;
     const offs = [
       registerDoc({ name: 'user', get: () => userRef.current, set: (v) => update(() => ({ ...EMPTY_USER, ...(v as UserState) })), subscribe: (fn) => { userSubs.current.add(fn); return () => { userSubs.current.delete(fn); }; } }),
       registerDoc({ name: 'study', get: studyStore.get, set: (v) => studyStore.set(v as ReturnType<typeof studyStore.get>), subscribe: studyStore.subscribe }),
@@ -66,7 +68,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
     ];
     return () => { for (const off of offs) off(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const owner = state === 'ready' && account?.me.role === 'student' ? account.me.authUserId : null;
+  const owner = !workspace && state === 'ready' && account?.me.role === 'student' ? account.me.authUserId : null;
   useEffect(() => (owner ? startSync(owner) : undefined), [owner]);
 
   // a student's grade picks the age band (wording, which widgets show)
@@ -75,6 +77,17 @@ export function AccountGate({ children }: { children: ReactNode }) {
     if (grade && bandForGrade(grade) !== prefs.band) setPrefs({ band: bandForGrade(grade) });
   }, [account?.student?.grade]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The manager has its own API-backed state. Share onboarding, without syncing legacy app documents.
+  if (workspace && !authEnabled) return <>{children}</>;
+  if (workspace && state === 'ready' && (account?.needsParent || account?.me.role === 'parent')) {
+    return <main className="mx-auto max-w-xl px-4 py-12"><AccountCard /></main>;
+  }
+  if (workspace && state === 'ready' && account?.me.role === 'platform_admin') {
+    return <main className="mx-auto max-w-xl px-4 py-12">
+      <a href="/admin/login" className="underline">{tx('Open staff portal', 'افتح بوابة الموظفين')}</a>
+      <AccountCard />
+    </main>;
+  }
   if (state === 'ready') return <>{children}</>;
   return (
     <div className="grid min-h-dvh place-items-center bg-background px-4 py-10">

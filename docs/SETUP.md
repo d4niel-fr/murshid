@@ -77,7 +77,7 @@ admins sign in with the email you gave and set up teachers, students and classes
 | `RESEND_FROM` | API | e.g. `Murshid <hello@yourdomain.ae>` |
 | `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY` | API (private: server only) | Make both with `npx web-push generate-vapid-keys` |
 | `NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY` | web | The same public key |
-| `CRON_SECRET` | API | Any long random string; Vercel sends it to the daily reminder job (`vercel.json` → `crons`) |
+| `CRON_SECRET` | API | Optional for manual API job calls only. Configure [scheduled Edge Functions](../supabase/jobs/README.md) separately. |
 
 Push on iPhone and iPad works once the student adds Murshid to the Home Screen (Share → Add to Home Screen).
 

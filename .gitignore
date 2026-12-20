@@ -20,3 +20,7 @@ docs/evaluations/
 apps/api/server.mjs
 apps/api/data/
 .claude/worktrees/
+
+# Local CLI cache and generated Edge bundle
+supabase/.temp/
+supabase/functions/_shared/jobs.js

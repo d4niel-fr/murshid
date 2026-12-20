@@ -7,8 +7,7 @@ import { z } from 'zod';
 import type { Ctx } from '../lib/context';
 import type { Api } from '../lib/router';
 import { safeEqual } from '../lib/security';
-import { addDays, dubaiDate } from '../lib/time';
-import { streamItems, streamsOf, weeklyReport } from '../schools/engine';
+import { dailyReminders } from './reminders';
 import type { SchoolStore } from '../schools/store';
 import type { DemoStore } from '../v1/store';
 import type { NotificationHub } from './hub';
@@ -64,45 +63,14 @@ export function registerNotifications(api: Api, hub: NotificationHub, schools: S
     });
 
   /**
-   * Daily job (Vercel cron, Authorization: Bearer CRON_SECRET): reminds students about work due tomorrow that is not
+   * Manual job (Authorization: Bearer CRON_SECRET): reminds students about work due tomorrow that is not
    * handed in, and on Sundays sends each parent a summary of their child's week. Each reminder is sent once.
    */
   const run = async (c: Ctx) => {
     const secret = env.CRON_SECRET?.trim();
     const got = (c.req.header('authorization') ?? '').replace(/^Bearer\s+/i, '');
     if (!safeEqual(got, secret)) throw new HTTPException(401, { message: 'cron secret required' });
-    const now = c.get('deps').now(); const today = dubaiDate(now); const tomorrow = addDays(today, 1);
-    const sent = hub.sentKeys;
-    let reminders = 0; let summaries = 0;
-    for (const org of schools.orgs.filter((o) => o.real && o.kind === 'school')) {
-      const school = schools.school(org.id);
-      for (const r of school.roster.filter((x) => x.appId)) {
-        for (const st of streamsOf(school, r.id)) {
-          for (const it of streamItems(school, st, today).filter((x) => x.posted && x.dueDate === tomorrow)) {
-            if (schools.classroom.handins[it.id]?.[r.id]) continue;
-            const k = `due:${it.id}:${r.id}`; if (sent[k]) continue;
-            sent[k] = today; reminders++;
-            hub.notify(r.appId!, { kind: 'reminder', title: `Due tomorrow: ${it.title}`, body: `${st.name} · ${it.dueTime}`, url: `/app/school/assignments/${encodeURIComponent(it.id)}` });
-          }
-        }
-      }
-    }
-    // Sunday (Dubai): the week for each parent
-    if (new Date(`${today}T12:00:00Z`).getUTCDay() === 0) {
-      for (const acc of schools.accounts.filter((a) => a.role === 'parent' && a.studentIds.length)) {
-        for (const id of acc.studentIds) {
-          const k = `week:${today}:${acc.id}:${id}`; if (sent[k] || !store.has(id)) continue;
-          sent[k] = today;
-          const r = schools.rosterByApp(id);
-          const summary = r ? weeklyReport(schools.school(r.orgId), r, today, 18 * 60).summary : `${store.view(id, now).profile.preferredName}'s week is ready in Murshid.`;
-          hub.notify(acc.id, { kind: 'weekly', title: `${store.view(id, now).profile.preferredName}'s week`, body: summary, url: '/app' });
-          summaries++;
-        }
-      }
-    }
-    // forget sends older than three weeks
-    for (const [k, d] of Object.entries(sent)) if (d < addDays(today, -21)) delete sent[k];
-    return c.json({ ok: true, reminders, summaries });
+    return c.json(dailyReminders(schools, store, hub, c.get('deps').now()));
   };
   api.route({ method: 'get', path: '/cron/reminders', tag: 'notify', auth: 'custom', durable: 'tx', summary: 'Daily reminder job (cron secret)' }, run);
   api.route({ method: 'post', path: '/cron/reminders', tag: 'notify', auth: 'custom', summary: 'Daily reminder job (cron secret)' }, run);
