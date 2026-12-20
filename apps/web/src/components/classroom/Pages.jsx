@@ -527,7 +527,6 @@ export function Judges() {
       steps: [
         l("Noor asked for a check-in today. Open her row and record a follow-up.", "طلبت نور متابعة اليوم. افتح صفها وسجّل متابعة."),
         l("Reassign a class to another teacher in Class allocation.", "أسند صفًا لمعلم آخر من «إسناد الصفوف»."),
-        l("Then look at the staff portal. It has its own sample students, from Grade 5 to Grade 11, so names differ from this class.", "ثم اطّلع على بوابة الموظفين. لها طلابها التجريبيون من الصف 5 إلى 11، لذا تختلف الأسماء عن هذا الصف."),
       ],
     },
   ];
@@ -558,8 +557,8 @@ export function Judges() {
         ))}
       </div>
       <div className="judgeMore">
-        <a className="mButton white" href="/admin">
-          {l("Staff portal (separate sample data)", "بوابة الموظفين (بيانات تجريبية منفصلة)")}
+        <a className="mButton white" href="/schools">
+          {l("What schools get", "ما تحصل عليه المدارس")}
           <ArrowRight />
         </a>
         <a className="mButton white" href="/security">

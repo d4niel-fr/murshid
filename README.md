@@ -22,11 +22,10 @@ Every student, teacher and school in the demo is fictional. The demo seats only 
 ### How to test it (5 minutes)
 
 1. Open **https://murshid-beta.vercel.app/judges**. Nothing to install, no account.
-2. **Student (Aisha Siddiqui, 11B)**: her evening is already planned around a family dinner, with football twice a week. Open **Ask Murshid** and type *Dinner tomorrow at 6 pm*: tomorrow's plan moves around it. Ask *What should I do first?* or *Football moved to Wednesday 5 pm*. Mark a task done, add a task, block time, then open **Explore** for opportunities matched to her interests.
+2. **Student (Aisha Siddiqui, 11B)**: her evening is already planned around a family dinner, with football twice a week. Open **Ask Murshid** and type *Dinner tomorrow at 6 pm*: tomorrow's plan moves around it. Try *Chemistry test on Thursday, help me prepare*, *Swimming is cancelled this Saturday* or *I'm sick, clear tomorrow*. Messages about self-harm or bullying get UAE helplines and a trusted-adult route, never the planner. Mark a session done, add a task, protect time, then open **Explore** for opportunities matched to her interests.
 3. **Teacher (Dr. Leena George)**: the **deadline planner** suggests the first school day, with two days' notice, when at least 4 in 5 of 11B · Physics can fit new work, before anything is posted in Teams. Ask Murshid "How many can fit 60 minutes by Thursday?". Switch the audience to a group (such as Lab group A) or a single student. Students' calendars never appear, only how much time is free (capped at three hours a day).
 4. **Supervisor**: Noor Hassan has asked for a check-in today and two students say they are overwhelmed. Open her row to record a follow-up (what happened and a short staff note), or reassign a class in **Class allocation**.
-5. **Staff portal** (`/admin`): school overview, students, workload, leave and audit log, on its own set of sample students (Grade 5 to Grade 11). Class pages such as the gradebook need a teacher sign-in.
-6. Switch to **Arabic** in the top bar: the site and the workspace run right to left.
+5. Switch to **Arabic** in the top bar: the site and the workspace run right to left.
 
 ### How the agent works
 
