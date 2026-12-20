@@ -3,7 +3,7 @@ export function WorkspaceSkeleton({ label, ar }: { label: string; ar: boolean })
   const bar = (w: string, h = 10) => <i className="sk" style={{ width: w, height: h }} />;
   return (
     <div className="mp mw wsk" dir={ar ? 'rtl' : 'ltr'} aria-busy="true">
-      <p className="sr-only" role="status">{label}</p>
+      <h1 className="sr-only" role="status">{label}</h1>
       <aside className="wsk-rail" aria-hidden="true">
         <i className="sk wsk-logo" />
         {[72, 60, 64, 70, 84].map((w, n) => (
