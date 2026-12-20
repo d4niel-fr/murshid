@@ -117,7 +117,7 @@ export function StudentBoard({ v }: { v: Student }) {
   const status = (
     <section className="paper stack">
       <div className="row">
-        <h2>{l('How’s the load?', 'كيف تشعر اليوم؟')}</h2>
+        <h2>{l('How’s the load?', 'كيف الضغط اليوم؟')}</h2>
         <LockKeyhole />
       </div>
       <p>
@@ -597,7 +597,11 @@ export function StudentBoard({ v }: { v: Student }) {
                 </button>
               </header>
               <p>
-                <Clock3 /> {clock(p.start)} – {clock(p.end)} · {p.focus} {min}
+                <Clock3 />{' '}
+                {l(
+                  `Study window ${clock(p.start)}–${clock(p.end)}, sessions up to ${p.focus} min`,
+                  `نافذة الدراسة ${clock(p.start)}–${clock(p.end)}، جلسات حتى ${p.focus} دقيقة`,
+                )}
               </p>
               {busy.map((h) => (
                 <div className="line" key={h.id}>
@@ -613,7 +617,7 @@ export function StudentBoard({ v }: { v: Student }) {
                   </div>
                   <button
                     className="icon"
-                    aria-label={l('Release', 'إلغاء')}
+                    aria-label={l('Release', 'تحرير الوقت')}
                     onClick={() => send({ kind: 'release', id: h.id })}
                   >
                     <X />

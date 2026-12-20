@@ -119,8 +119,111 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
           add((old) => [...old, line]);
           return;
         }
-        const moving = /\b(?:moved?|moving|changed?|rescheduled|shifted|now on|instead)\b|انتقل|تغير|تأجل/i.test(text);
         const day = weekdays.findIndex((d) => d.test(text.toLowerCase()));
+        const lower = text.toLowerCase();
+        const target =
+          day !== -1
+            ? plusDay(v.now.day, (day - new Date(v.now.day + 'T00:00Z').getUTCDay() + 7) % 7 || 7)
+            : /\btomorrow\b|غد/.test(lower)
+              ? plusDay(v.now.day, 1)
+              : null;
+        const unwell =
+          /\b(?:tired|exhausted|headache|sick|unwell|ill|stressed|overwhelmed?|anxious|burn(?:t|ed) out|can'?t cope|too much|no energy|fever|sleepy)\b|متعب|تعبان|مريض|صداع|ضغط|قلق|مرهق/i.test(
+            text,
+          );
+        // "Move the proof challenge to Tuesday": start that piece of work later, never past its due date.
+        const pushing = /\b(?:move|push|postpone|delay|later|start)\b|أجّل|أجل|انقل/i.test(lower);
+        const alias = (w: string) => (w === 'maths' || w === 'math' ? 'mathematics' : w === 'bio' ? 'biology' : w === 'chem' ? 'chemistry' : w);
+        const keys = (lower.match(/[a-z]{4,}/g) ?? [])
+          .map(alias)
+          .filter((w) => !/^(move|push|postpone|delay|later|start|tonight|tomorrow|today|please|could|would|have|feel|tired|maths?|with|that|this|from|into|until|work|homework)$/.test(w) || w === 'mathematics')
+          .filter((w) => !weekdays.some((d) => d.test(w)));
+        const task =
+          pushing && target
+            ? v.jobs.find(
+                (t) =>
+                  !v.journal.finishes.some((f) => f.id === t.id) &&
+                  keys.some((w) => t.title.toLowerCase().includes(w)),
+              ) ??
+              v.jobs.find(
+                (t) =>
+                  !v.journal.finishes.some((f) => f.id === t.id) &&
+                  keys.some((w) => t.subject.toLowerCase().includes(w)),
+              )
+            : undefined;
+        if (task || unwell) {
+          const notes: string[] = [];
+          let hold: string | undefined;
+          if (task && target) {
+            if (target > task.due) {
+              notes.push(
+                l(
+                  `${task.title} is due ${when(task.due, v.now.day, ar, l)}, so I can’t start it after that. If you need more time, ask your ${task.subject} teacher for an extension.`,
+                  `${task.title} موعده ${when(task.due, v.now.day, ar, l)}، فلا يمكن البدء بعده. إن احتجت وقتًا أطول فاطلب تمديدًا من معلّم ${task.subject}.`,
+                ),
+              );
+            } else {
+              const res = await send((c) => {
+                const j = c.journals[v.actor.id];
+                if (j) j.later = { ...(j.later ?? {}), [task.id]: target };
+              });
+              if (res?.role === 'student')
+                notes.push(
+                  l(
+                    `${task.title} now starts ${when(target, v.now.day, ar, l)}. It’s still due ${when(task.due, v.now.day, ar, l)}.`,
+                    `${task.title} يبدأ الآن ${when(target, v.now.day, ar, l)}. وما زال موعده ${when(task.due, v.now.day, ar, l)}.`,
+                  ),
+                );
+            }
+          }
+          if (unwell) {
+            const from = Math.max(v.journal.prefs.start, Math.ceil(v.now.minute / 5) * 5);
+            const already = v.journal.holds.some((h) => h.date === v.now.day && h.label === l('Rest', 'راحة'));
+            if (from < v.journal.prefs.end && !already) {
+              const res = await send({
+                kind: 'hold',
+                value: { label: l('Rest', 'راحة'), date: v.now.day, start: from, end: v.journal.prefs.end, weekly: false },
+              });
+              if (res?.role === 'student') {
+                hold = res.journal.holds.at(-1)?.id;
+                const { conflicts } = arrange(res.journal, res.jobs, res.now);
+                const tight = conflicts.filter((c) => c.task.due <= plusDay(v.now.day, 1));
+                notes.unshift(
+                  l(
+                    'Sorry you’re feeling rough. I cleared the rest of tonight and spread your work over the next few days.',
+                    'سلامتك. أفرغت بقية الليلة ووزعت عملك على الأيام القادمة.',
+                  ),
+                );
+                if (tight.length)
+                  notes.push(
+                    tight
+                      .map((c) =>
+                        l(
+                          `${c.task.title} is due ${when(c.task.due, v.now.day, ar, l)} and still needs about ${c.minutes} minutes. Ask your ${c.task.subject} teacher for a day more, or undo this.`,
+                          `${c.task.title} موعده ${when(c.task.due, v.now.day, ar, l)} ويحتاج نحو ${c.minutes} دقيقة. اطلب يومًا إضافيًا من المعلم أو تراجع.`,
+                        ),
+                      )
+                      .join('\n'),
+                  );
+              }
+            } else
+              notes.unshift(
+                l('Sorry you’re feeling rough. Nothing more is planned for tonight.', 'سلامتك. لا شيء مخطط لبقية الليلة.'),
+              );
+            notes.push(
+              l(
+                'If you’d like a teacher to check in, choose “Please check in” under How’s the load. Only your class teachers see it, and it clears at midnight.',
+                'إن أردت أن يتواصل معك معلم، اختر «أحتاج دعمًا» في «كيف الضغط اليوم؟». يراه معلموك فقط ويُمسح عند منتصف الليل.',
+              ),
+            );
+          }
+          if (notes.length) {
+            reply(notes.join('\n'), hold);
+            go('home');
+            return;
+          }
+        }
+        const moving = /\b(?:moved?|moving|changed?|rescheduled|shifted|now on|instead)\b|انتقل|تغير|تأجل/i.test(text);
         if (moving && v.role === 'student') {
           // "Football moved to Wednesday 5 pm": move the activity she already has, don't add another one.
           const words = text.toLowerCase().match(/[a-z\u0600-\u06ff]{4,}/g) ?? [];
@@ -245,9 +348,9 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
           const later = [...new Set(list.slice(1).map((x) => x.task.title))].filter((t) => t !== b.task.title).slice(0, 2);
           return reply(
             l(
-              `Start with ${b.task.title} (${b.task.subject}), ${when(b.date, v.now.day, ar, l)} ${plainTime(b.at)}–${plainTime(b.end)}. It’s due ${when(b.task.due, v.now.day, ar, l)}, so it goes first.` +
+              `Start with ${b.task.title} (${b.task.subject}), ${when(b.date, v.now.day, ar, l)} ${plainTime(b.at)}–${plainTime(b.end)}. It’s due ${when(b.task.due, v.now.day, ar, l)}${topic.length ? '' : ', the soonest of what’s left'}.` +
                 (later.length ? ` After that: ${later.join(', then ')}.` : ''),
-              `ابدأ بـ ${b.task.title} (${b.task.subject})، ${when(b.date, v.now.day, ar, l)} ${plainTime(b.at)}–${plainTime(b.end)}. موعده ${when(b.task.due, v.now.day, ar, l)} لذلك يأتي أولًا.` +
+              `ابدأ بـ ${b.task.title} (${b.task.subject})، ${when(b.date, v.now.day, ar, l)} ${plainTime(b.at)}–${plainTime(b.end)}. موعده ${when(b.task.due, v.now.day, ar, l)}.` +
                 (later.length ? ` بعدها: ${later.join('، ثم ')}.` : ''),
             ),
           );

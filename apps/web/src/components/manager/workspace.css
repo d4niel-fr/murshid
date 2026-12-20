@@ -2452,3 +2452,21 @@ html.dark:has(.mw) .cookie-banner {
     animation: mw-rise 0.16s ease-out;
   }
 }
+
+/* Supervisor follow-up record under a student's progress */
+.mw .mw-follow {
+  margin-top: 10px;
+  gap: 8px;
+}
+.mw .mw-follow .row {
+  margin-top: 0;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mw .mw-follow select {
+  flex: 1 1 14rem;
+  width: auto;
+}
+.mw .mw-follow button {
+  flex: none;
+}

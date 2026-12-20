@@ -255,7 +255,7 @@ export function Demo({ view }) {
               "dates",
             ],
             [
-              l("School admin", "إدارة المدرسة"),
+              l("Supervisor", "المشرف"),
               l(
                 "Assign teachers, check progress and follow up on requests for help.",
                 "أسند الصفوف للمعلمين وراجع التقدم وتابع طلبات الدعم.",
@@ -345,7 +345,7 @@ export function Plans() {
       l("Get Single", "اختر الخطة الفردية"),
       "/checkout?plan=single&billing=" + (annual ? "yearly" : "monthly"),
       l("One student", "طالب واحد"),
-      l("Personal AI manager", "مدير شخصي ذكي"),
+      l("Personal planner with Ask Murshid", "مخطط شخصي مع «اسأل مرشد»"),
       l("Materials and deadlines", "مواد ومواعيد"),
       l("Focus sessions", "جلسات تركيز"),
     ],
@@ -525,9 +525,9 @@ export function Judges() {
       href: "/demo/admin?tour=1",
       go: l("Open the school overview", "افتح نظرة المدرسة"),
       steps: [
-        l("Noor asked for a check-in today. Open her row and mark her reviewed.", "طلبت نور متابعة اليوم. افتح صفها وعلّمها كمراجَعة."),
+        l("Noor asked for a check-in today. Open her row and record a follow-up.", "طلبت نور متابعة اليوم. افتح صفها وسجّل متابعة."),
         l("Reassign a class to another teacher in Class allocation.", "أسند صفًا لمعلم آخر من «إسناد الصفوف»."),
-        l("Then open the staff portal for the whole school: registers, gradebook and reports.", "ثم افتح بوابة الموظفين للمدرسة كاملة: السجلات والدرجات والتقارير."),
+        l("Then look at the staff portal, which runs on a larger sample school (Grades 10 to 12).", "ثم اطّلع على بوابة الموظفين، وهي تعمل على مدرسة تجريبية أكبر (الصفوف 10 إلى 12)."),
       ],
     },
   ];
@@ -559,7 +559,7 @@ export function Judges() {
       </div>
       <div className="judgeMore">
         <a className="mButton white" href="/admin">
-          {l("Staff portal for the whole school", "بوابة الموظفين للمدرسة كاملة")}
+          {l("Staff portal (larger sample school)", "بوابة الموظفين (مدرسة تجريبية أكبر)")}
           <ArrowRight />
         </a>
         <a className="mButton white" href="/security">

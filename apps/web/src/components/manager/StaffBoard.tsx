@@ -51,7 +51,11 @@ export function StaffBoard({
   }));
   // UAE schools set work for school days (Monday to Friday), so the suggestion skips the weekend.
   const schoolDay = (date: string) => ![0, 6].includes(new Date(date + 'T00:00Z').getUTCDay());
-  const best = dates.find((d) => schoolDay(d.date) && d.fits > group.length / 2);
+  // Aim for nearly the whole group (80%), with at least two days' notice; fall back to a simple majority.
+  const goal = Math.max(1, Math.ceil(group.length * 0.8));
+  const ahead = (i: number) => i >= 2;
+  const strong = dates.find((d, i) => ahead(i) && schoolDay(d.date) && d.fits >= goal);
+  const best = strong ?? dates.find((d, i) => ahead(i) && schoolDay(d.date) && d.fits > group.length / 2);
   const day = dates.find((d) => d.date === picked) ?? best ?? dates[dates.length - 1];
   const list = admin && tab === 'people' ? v.students : group;
   const workload = new Map<string, { minutes: number; count: number }>();
@@ -289,7 +293,7 @@ export function StaffBoard({
           <button
             key={d.date}
             data-row=""
-            data-fit={!known.length ? 'unknown' : d.fits > group.length / 2 ? 'majority' : 'few'}
+            data-fit={!known.length ? 'unknown' : d.fits >= goal ? 'majority' : 'few'}
             aria-pressed={d.date === day.date}
             onClick={() => pick(d.date)}
             aria-label={
@@ -329,8 +333,8 @@ export function StaffBoard({
       </div>
       <p className="mw-caption">
         {l(
-          'Estimates use the whole day, after existing work, breaks and protected time. A majority means more than half of everyone selected, including students with no estimate.',
-          'تقديرات لنهاية اليوم بعد الواجبات والاستراحات والوقت الخاص. الأغلبية تعني أكثر من نصف المجموعة بما فيها من لم يشارك تقديرًا.',
+          'Estimates use the whole day, after existing work, breaks and protected time. Green means at least 4 in 5 of the group can fit it, counting students with no estimate as not yet. Suggestions give at least two days’ notice and skip the weekend.',
+          'تقديرات لنهاية اليوم بعد الواجبات والاستراحات والوقت الخاص. الأخضر يعني أن 4 من كل 5 على الأقل يمكنهم إنجازها. الاقتراحات تمنح مهلة يومين على الأقل وتتجاوز العطلة.',
         )}
       </p>
       {!admin && (
@@ -474,10 +478,20 @@ export function StaffBoard({
                 ? best.fits +
                   ' / ' +
                   group.length +
-                  l(
-                    ' can fit the work by then. It’s the earliest majority.',
-                    ' يمكنهم الإنجاز. هذا أول موعد يناسب الأغلبية.',
-                  )
+                  (strong
+                    ? l(
+                        ' can fit the work by then, with two days’ notice.',
+                        ' يمكنهم الإنجاز مع مهلة يومين.',
+                      )
+                    : l(
+                        ' can fit it. Fewer than 4 in 5 have time this week, so consider less work or a later date.',
+                        ' يمكنهم الإنجاز. أقل من 4 من كل 5 لديهم وقت هذا الأسبوع، ففكّر بعمل أقل أو موعد لاحق.',
+                      )) +
+                  (group.some((s) => s.signal === 'support' || s.signal === 'busy')
+                    ? l(' ', ' ') +
+                      group.filter((s) => s.signal === 'support' || s.signal === 'busy').length +
+                      l(' in this group flagged a heavy load today.', ' في المجموعة أشاروا إلى ضغط اليوم.')
+                    : '')
                 : known.length
                   ? l('No majority confirmed. ', 'لم تتأكد الأغلبية. ') +
                     known.length +
@@ -609,11 +623,10 @@ export function StaffBoard({
                   l('Title: ', 'العنوان: '),
                   l('Due: ', 'التسليم: ') + stamp(day.date, ar) + ', 08:00',
                   l('Time needed: about ', 'الوقت المطلوب: حوالي ') + minutes + ' ' + l('minutes', 'دقيقة'),
-                  l('Why this date: ', 'لماذا هذا الموعد: ') +
-                    day.fits +
-                    l(' of ', ' من ') +
-                    group.length +
-                    l(' students have time for it by then.', ' طالبًا لديهم وقت له حتى ذلك الحين.'),
+                  l(
+                    'Why this date: it leaves time after the work already due, and Murshid will plan it into your evenings.',
+                    'لماذا هذا الموعد: يترك وقتًا بعد الواجبات المستحقة، وسيخطط مرشد له في أمسياتكم.',
+                  ),
                   workload.size
                     ? l('Already due before it: ', 'مستحق قبله: ') +
                       [...workload.keys()].map((x) => x.slice(0, x.lastIndexOf(' · '))).filter((x, i, a) => a.indexOf(x) === i).join(', ')

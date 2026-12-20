@@ -187,8 +187,8 @@ function FAQ() {
     [
       l("Can I explore all three views?", "هل يمكنني تجربة الأدوار الثلاثة؟"),
       l(
-        "Choose “View it myself” for a guided tour as a student, teacher or school admin. The roles share an empty sandbox on this device. The demo saves your entries in this browser.",
-        "اختر «أستكشف بنفسي» لجولة كطالب أو معلّم أو مدير مدرسة. يمكنك تغيير الدور في نهاية الجولة. استخدم بيانات افتراضية.",
+        "Open the demo for a guided tour as a student, teacher or supervisor. All three share one fictional sample school, and your changes stay in this browser until you reset the demo.",
+        "افتح العرض لجولة كطالب أو معلّم أو مشرف. الأدوار الثلاثة تشترك في مدرسة تجريبية خيالية واحدة، وتبقى تغييراتك في هذا المتصفح حتى تعيد ضبط العرض.",
       ),
     ],
   ];

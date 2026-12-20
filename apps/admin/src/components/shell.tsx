@@ -362,7 +362,17 @@ export function Shell({ children }: { children: ReactNode }) {
   if (path.startsWith('/login')) return <div className="mp mp-tools staff-app">{children}</div>;
   // The public demo shows the school's own pages; Murshid's platform pages (validation data, other schools,
   // deployment settings) are for the team, not for visitors.
-  const nav = teacher ? TEACHER_NAV : authEnabled ? ADMIN_NAV : ADMIN_NAV.filter((g) => g.section !== 'Validation' && g.section !== 'Murshid');
+  // Class pages need a teacher's own session, so a visitor without one is not sent round in circles.
+  const nav = teacher
+    ? TEACHER_NAV
+    : authEnabled
+      ? ADMIN_NAV
+      : ADMIN_NAV.filter(
+          (g) =>
+            g.section !== 'Validation' &&
+            g.section !== 'Murshid' &&
+            (session || (g.section !== 'Teaching' && g.section !== 'Class life')),
+        );
   const here =
     nav
       .flatMap((g) => g.items.map((i) => ({ ...i, section: g.section })))

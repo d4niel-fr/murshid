@@ -45,7 +45,13 @@ const action = z.discriminatedUnion('kind', [
       url: z.union([z.literal(''), z.url({ protocol: /^https$/ }).max(1200)]),
     }),
   }),
-  z.strictObject({ kind: z.enum(['complete', 'release', 'remove', 'review', 'deleteRoom']), id }),
+  z.strictObject({ kind: z.enum(['complete', 'release', 'remove', 'deleteRoom']), id }),
+  z.strictObject({
+    kind: z.literal('review'),
+    id,
+    outcome: z.string().trim().max(60).optional(),
+    note: z.string().trim().max(280).optional(),
+  }),
   z.strictObject({ kind: z.enum(['focus', 'effort']), id, minutes }),
   z.strictObject({ kind: z.literal('room'), course: id, name, members: z.array(id).min(1).max(300) }),
   z.strictObject({ kind: z.literal('assign'), course: id, teacher: id }),
@@ -168,7 +174,7 @@ export function registerCompass(
           action: 'update',
           resource: 'progress_review',
           resourceId: cmd.id,
-          summary: 'Reviewed school progress',
+          summary: 'Reviewed school progress' + ('outcome' in cmd && cmd.outcome ? ': ' + cmd.outcome : ''),
           at: now.toISOString(),
         });
       }

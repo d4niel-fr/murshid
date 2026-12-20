@@ -117,8 +117,8 @@ export function WorkloadBoard({ org }: { org: string }) {
               'Leave requests waiting',
               '/school/leave',
             ],
-            [ranked.filter((x) => x.day.percent >= 85).length, 'Heavy grade days', '#load-map'],
-          ].map(([n, title, url]) => (
+            [ranked.filter((x) => x.day.heavy > 0).length, 'Grade days with someone 85%+ booked', '#load-map'],
+          ].filter(([n]) => n !== 0).map(([n, title, url]) => (
             <Link data-row="" key={title} href={String(url)} className="rounded-2xl bg-white p-4">
               <span className="flex items-center justify-between text-xl tabular-nums">
                 {n}

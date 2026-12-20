@@ -34,7 +34,11 @@ export default function StudentsPage() {
           <Stat label="Students" value={overview.data.students} sub={Object.entries(overview.data.byGrade).map(([g, n]) => `G${g}: ${n}`).join(' · ')} />
           <Stat label="Assessments next 7 days" value={overview.data.upcomingAssessments7d} />
           <Stat label="Overdue tasks" value={overview.data.overdueTasks} />
-          <Stat label="Published opportunities" value={overview.data.catalog.published} sub={`of ${overview.data.catalog.total} in the catalogue · ${overview.data.editsToday} edit${overview.data.editsToday === 1 ? '' : 's'} today`} />
+          {overview.data.catalog.total ? (
+            <Stat label="Published opportunities" value={overview.data.catalog.published} sub={`of ${overview.data.catalog.total} in the catalogue · ${overview.data.editsToday} edit${overview.data.editsToday === 1 ? '' : 's'} today`} />
+          ) : (
+            <Stat label="Changes logged today" value={overview.data.editsToday} sub="Staff edits and Murshid's own changes, in the audit log" />
+          )}
         </div>
       )}
       <Card pad={false} title={<span>All students <span className="font-normal text-[var(--text-muted)]">({items.length})</span></span>}

@@ -46,7 +46,7 @@ export async function request(role?: Seat, cmd?: Request): Promise<ResponseView>
     if (typeof cmd === 'function') cmd(c);
     const people = role === 'teacher' ? c.teachers : role === 'student' ? c.students : [];
     const p = people.find((p) => p.id === c.selected?.[role]) ?? people[0];
-    const actor: Actor = { role, id: p?.id ?? role, name: p?.name ?? '' };
+    const actor: Actor = { role, id: p?.id ?? role, name: p?.name ?? (role === 'admin' ? 'Ms. Mariam Al Suwaidi' : '') };
     if (typeof cmd === 'object') {
       if (role === 'student' && !p) c.students.push({ id: actor.id, name: 'Me' });
       if (!change(c, actor, cmd, now, crypto.randomUUID()))

@@ -271,7 +271,7 @@ export default function Ways({ school = false }) {
           <h2>
             {l('10 ways Murshid', '١٠ طرق يعيد بها مرشد')}
             <br />
-            {l('gives kids time back.', 'للطلاب وقتهم.')}
+            {l('gives students time back.', 'للطلاب وقتهم.')}
           </h2>
           <button
             onClick={() => document.getElementById('way-1').scrollIntoView()}

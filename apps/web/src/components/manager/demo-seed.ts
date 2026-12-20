@@ -59,6 +59,12 @@ function nextWeekday(day: string, weekday: number) {
   return plusDay(day, (weekday - d + 7) % 7);
 }
 
+/** Days UAE schools are shut whatever the curriculum: National Day, and the end-of-year winter break up to New Year's Day. */
+function closed(day: string) {
+  const md = day.slice(5);
+  return md === '12-02' || md === '12-03' || md >= '12-21' || md === '01-01';
+}
+
 export function demoCampus(now: Moment): DemoBox {
   const today = now.day,
     d = (n: number) => plusDay(today, n);
@@ -68,7 +74,7 @@ export function demoCampus(now: Moment): DemoBox {
     for (let left = n; left > 0; ) {
       day = plusDay(day, 1);
       const w = new Date(day + 'T00:00Z').getUTCDay();
-      if (w !== 0 && w !== 6) left--;
+      if (w !== 0 && w !== 6 && !closed(day)) left--;
     }
     return day;
   };

@@ -197,8 +197,8 @@ export default function Workspace({ role }: { role?: Seat }) {
       student ? 'ask' : 'plan',
       student
         ? l(
-            'Tell me “Dinner tomorrow from 4 to 6 pm”. I’ll move the work and show you what changed.',
-            'أخبرني «عشاء غدا من 4 إلى 6 مساء» وسأعدّل الخطة.',
+            'Tell me “Dinner tomorrow at 6 pm”. I’ll move the work and show you what changed.',
+            'أخبرني «عشاء غدا الساعة 6 مساء» وسأعدّل الخطة.',
           )
         : admin
           ? l(
