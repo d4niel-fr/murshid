@@ -2549,27 +2549,3 @@ html.dark:has(.mw) .cookie-banner {
 .mw .getStarted li.done .gs-n svg { width: 14px; height: 14px; }
 .mw .getStarted li.done strong { color: var(--mp-dim); text-decoration: line-through; }
 @media (prefers-reduced-motion: reduce) { .mw .gs-bar i { transition: none; } }
-.mw .mw-chat .ai-access { margin-inline-start: auto; font-size: .78rem; }
-.mw .mw-chat > header .ai-access + .icon { margin-inline-start: 0; }
-.mw .mw-chat .ai-controls, .mw .mw-chat .voice-tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: .76rem;
-}
-.mw .mw-chat .ai-controls select { width: auto; padding: 6px; font-size: .78rem; }
-.mw .mw-chat .voice-tools button { padding-inline: 8px; font-size: .76rem; }
-.mw .mw-chat .voice-tools input[hidden] { display: none; }
-.mw .mw-chat .ai-notice, .mw .mw-chat .reply-origin {
-  display: block;
-  font-size: .75rem;
-  color: var(--mp-dim);
-  line-height: 1.5;
-}
-.mw .mw-chat .reply-origin { margin-bottom: 4px; font-weight: 600; }
-.mw .mw-chat .ai-error { padding: 8px 16px; font-size: .82rem; background: var(--mp-tint); }
-.mw .mw-chat .messages > div { overflow-wrap: anywhere; }
-.mw .mw-chat .composer textarea { min-width: 0; }
-.mw .mw-chat > header .ai-access { margin-inline-start: auto; }
-.mw .mw-chat > header .ai-access ~ .icon { margin-inline-start: 0; }
