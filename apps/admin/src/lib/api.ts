@@ -41,6 +41,14 @@ export function setAdminPasscode(code: string | null) {
 /** Check a passcode against the API: 'ok' (accepted, or the API needs none), 'locked' (wrong or missing), 'offline'. */
 export async function adminAccess(code: string): Promise<'ok' | 'locked' | 'offline'> {
   try {
+    if (authEnabled && !getSession()?.demo) {
+      const headers = await bearer();
+      if (!headers) return 'locked';
+      const response = await fetch(`${API_BASE}/account`, { headers, cache: 'no-store', signal: AbortSignal.timeout(10_000) });
+      if (!response.ok) return response.status === 401 || response.status === 403 ? 'locked' : 'offline';
+      const role = (await response.json()).me?.role;
+      return role === 'school_admin' || role === 'platform_admin' ? 'ok' : 'locked';
+    }
     const res = await fetch(`${API_BASE}/admin/ai-status`, { headers: { 'x-dev-role': 'admin', 'x-dev-user-id': ADMIN_USER, 'x-admin-passcode': code, ...DEMO_HEADER }, cache: 'no-store', signal: AbortSignal.timeout(10_000) });
     if (res.ok) return 'ok';
     return res.status === 401 || res.status === 403 ? 'locked' : 'offline';

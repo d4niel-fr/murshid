@@ -1,5 +1,6 @@
 'use client';
 
+import { useSignInProviders } from '@murshid/design/sign-in-providers';
 import { useRouter } from 'next/navigation';
 import { Loader2, Mail } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -13,6 +14,7 @@ interface Account { me: { name: string | null; email: string | null; role: strin
 /** Live product: staff sign in with Microsoft 365, Google or an emailed link, then go to their part of the portal. */
 export function LiveSignIn() {
   const router = useRouter();
+  const providers = useSignInProviders();
   const [state, setState] = useState<'checking' | 'out' | 'not_staff' | 'not_invited'>('checking');
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
@@ -24,6 +26,8 @@ export function LiveSignIn() {
       const s = await getSession();
       if (!s) { setState('out'); return; }
       try {
+        // A previous demo selection must not override the verified Supabase session.
+        setSession(null);
         const a = await api<Account>('/account', { as: 'staff' });
         const base = { name: a.me.name ?? a.me.email ?? '', email: a.me.email ?? '', orgId: a.me.orgId ?? '', orgName: a.licence?.orgName ?? 'Murshid', headers: {} };
         if (a.me.role === 'teacher') { setSession({ ...base, role: 'teacher' }); router.replace('/teacher'); }
@@ -57,12 +61,13 @@ export function LiveSignIn() {
       <h2 className="display mt-5 text-[3rem] leading-[0.98]">Sign in to your school</h2>
       <p className="mt-4 text-[15px] leading-relaxed text-[var(--text-muted)]">Use the account your school gave you. Murshid only shows your own school&rsquo;s classes.</p>
       <div className="mt-4"><ErrorBox error={error} /></div>
-      <button onClick={() => void go('ms', () => withProvider('azure'))} disabled={busy !== null} className="mt-8 flex h-14 w-full items-center justify-center gap-3 rounded-full border border-[var(--border)] bg-white text-[15px] font-medium text-[var(--text)] transition-colors hover:border-[var(--text)] disabled:opacity-60">
+      {providers.azure && <button onClick={() => void go('ms', () => withProvider('azure'))} disabled={busy !== null} className="mt-8 flex h-14 w-full items-center justify-center gap-3 rounded-full border border-[var(--border)] bg-white text-[15px] font-medium text-[var(--text)] transition-colors hover:border-[var(--text)] disabled:opacity-60">
         {busy === 'ms' ? <Loader2 className="size-5 animate-spin" /> : <MicrosoftMark className="size-5" />}Continue with Microsoft 365
-      </button>
-      <button onClick={() => void go('google', () => withProvider('google'))} disabled={busy !== null} className="mt-3 flex h-12 w-full items-center justify-center gap-3 rounded-full border border-[var(--border)] bg-white text-[14px] font-medium text-[var(--text)] transition-colors hover:border-[var(--text)] disabled:opacity-60">
+      </button>}
+      {providers.google && <button onClick={() => void go('google', () => withProvider('google'))} disabled={busy !== null} className="mt-3 flex h-12 w-full items-center justify-center gap-3 rounded-full border border-[var(--border)] bg-white text-[14px] font-medium text-[var(--text)] transition-colors hover:border-[var(--text)] disabled:opacity-60">
         {busy === 'google' && <Loader2 className="size-4 animate-spin" />}Continue with Google (Workspace)
-      </button>
+      </button>}
+      <a className="mt-5 block text-sm underline" href="/sign-in?next=/admin/login">Sign in with email and password</a>
       {sent ? <p className="mt-6 rounded-[var(--radius)] bg-[var(--surface)] p-4 text-sm">Check {email}: the sign-in link works once and expires in an hour.</p> : (
         <form onSubmit={(e) => { e.preventDefault(); void go('email', async () => { const r = await emailLink(email.trim()); if (!r.error) setSent(true); return r; }); }} className="mt-6 flex gap-2">
           <label className="sr-only" htmlFor="staff-email">School email</label>

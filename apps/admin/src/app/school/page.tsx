@@ -6,6 +6,7 @@ import { MicrosoftMark, PageHeader } from '@/components/shell';
 import { WorkloadBoard } from '@/components/school-workload';
 import { Badge, Button, Card, Empty, ErrorBox } from '@/components/ui';
 import { api, getSession } from '@/lib/api';
+import { authEnabled } from '@/lib/auth';
 import { useData } from '@/lib/use-data';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -19,7 +20,8 @@ const day = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}
 export default function SchoolPage() {
   const ORG = orgOf();
   const org = useData<any>(`/orgs/${ORG}`);
-  const lic = useData<any>('/licensing/overview');
+  const liveSchool = authEnabled && !getSession()?.demo;
+  const lic = useData<any>(liveSchool ? null : '/licensing/overview');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const connect = async (on: boolean) => {
@@ -50,7 +52,9 @@ export default function SchoolPage() {
               <p className="mt-4 rounded-[var(--radius-sm)] bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--text-muted)]">{o.licence.note}. Students under this licence are linked to the school; their teachers post work directly here or through Microsoft Teams.</p>
             </Card>
             <Card title={<span className="flex items-center gap-2"><MicrosoftMark className="size-4" />Microsoft 365</span>} action={ms?.connected ? <Badge tone="success"><CheckCircle2 className="size-3" />Connected</Badge> : <Badge>Not connected</Badge>}>
-              {ms?.connected ? (
+              {liveSchool ? (
+                <a href="/workspace" className="underline">Manage Teams consent and refresh assignments in your school workspace</a>
+              ) : ms?.connected ? (
                 <>
                   <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
                     {[['Classes', ms.synced?.classes], ['Teachers', ms.synced?.teachers], ['Students', ms.synced?.students], ['Assignments', ms.synced?.assignments]].map(([l, v]) => (

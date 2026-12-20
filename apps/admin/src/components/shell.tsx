@@ -10,6 +10,7 @@ import {
   usePanelSearch,
   moveInList,
 } from '@murshid/design/panels';
+import { authEnabled, signOut } from '@/lib/auth';
 import { StaffChat } from './staff-chat';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -318,7 +319,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const teacher = session?.role === 'teacher';
   const teacherPage = path.startsWith('/teacher');
   // teachers never need the admin passcode: their pages use their own session
-  const access = useAdminAccess(!teacher && !teacherPage);
+  const access = useAdminAccess(!teacher && !teacherPage && !path.startsWith('/login'));
   useEffect(() => {
     setMenu(false);
     setSearching(false);
@@ -362,7 +363,9 @@ export function Shell({ children }: { children: ReactNode }) {
   ) : access === 'ok' ? (
     children
   ) : access === 'locked' ? (
-    <PasscodeGate />
+    authEnabled && !session?.demo
+      ? <Link href="/login" className="mp-nav-item">Sign in with a school administrator account</Link>
+      : <PasscodeGate />
   ) : access === 'offline' ? (
     <ApiOffline />
   ) : null;
@@ -431,7 +434,8 @@ export function Shell({ children }: { children: ReactNode }) {
               <small title={session.orgName}>{session.orgName}</small>
             </span>
             <button
-              onClick={() => {
+              onClick={async () => {
+                if (authEnabled && !session.demo) await signOut();
                 setSession(null);
                 setAdminPasscode(null);
                 window.location.href = (process.env.NEXT_PUBLIC_BASE_PATH ?? '') + '/login';
@@ -507,10 +511,10 @@ export function Shell({ children }: { children: ReactNode }) {
             <strong>{here?.label ?? ''}</strong>
           </nav>
           <div className="mp-utils">
-            {!teacher && access === 'ok' && <AiStatus />}
+            {!teacher && access === 'ok' && (!authEnabled || session?.demo || !session?.orgId) && <AiStatus />}
             <span className="portal-source">
               <MicrosoftMark className="size-3.5" />
-              Simulated Microsoft 365
+              {authEnabled && !session?.demo ? 'Supabase Auth' : 'Simulated Microsoft 365'}
             </span>
             <button aria-label="Search" className="mp-icon portal-mobile" onClick={showSearch}>
               <Search />
