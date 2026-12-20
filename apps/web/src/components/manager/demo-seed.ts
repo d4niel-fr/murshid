@@ -53,10 +53,10 @@ const grade10 = students.slice(0, 12).map((s) => s.id);
 const grade11 = students.slice(12).map((s) => s.id);
 const [aisha, omar, sara, yusuf, mariam, rayan, noor, zayed, hana, adam, leila, karim] = grade10;
 
-/** Monday of this week (or today's weekday offset back), used to anchor weekly activities. */
-function lastWeekday(day: string, weekday: number) {
+/** The next date (today included) that falls on a weekday (0 = Sunday), so weekly activities start from here. */
+function nextWeekday(day: string, weekday: number) {
   const d = new Date(day + 'T00:00Z').getUTCDay();
-  return plusDay(day, -((d - weekday + 7) % 7));
+  return plusDay(day, (weekday - d + 7) % 7);
 }
 
 export function demoCampus(now: Moment): DemoBox {
@@ -151,11 +151,13 @@ export function demoCampus(now: Moment): DemoBox {
     return j;
   }
 
-  const tue = lastWeekday(today, 2),
-    thu = lastWeekday(today, 4),
-    sat = lastWeekday(today, 6),
-    mon = lastWeekday(today, 1),
-    wed = lastWeekday(today, 3);
+  const tue = nextWeekday(today, 2),
+    thu = nextWeekday(today, 4),
+    sat = nextWeekday(today, 6),
+    mon = nextWeekday(today, 1),
+    wed = nextWeekday(today, 3);
+  // Assignments a student already handed in, a day or two ago, so progress bars show real movement.
+  const done = (...ids: string[]) => ids.map((id, i) => ({ id, date: d(-1 - (i % 2)), earned: true }));
 
   const journals: Record<string, Journal> = {
     [aisha]: {
@@ -188,14 +190,19 @@ export function demoCampus(now: Moment): DemoBox {
     [omar]: journal({
       race: true,
       holds: [hold('demo-h-o1', 'Basketball club', mon, at(16), at(17, 30), true)],
-      finishes: history(3, ['demo-past-o1', 'demo-past-o2', 'demo-past-o3']),
+      finishes: [...history(3, ['demo-past-o1', 'demo-past-o2', 'demo-past-o3']), ...done('demo-w-kin', 'demo-w-read')],
       progress: { 'demo-w-quad': 30 },
+      signal: 'okay',
     }),
     [sara]: journal({
       race: true,
       focus: 40,
       holds: [hold('demo-h-s1', 'Art class', wed, at(16), at(18), true)],
-      finishes: history(4, ['demo-past-s1', 'demo-past-s2', 'demo-past-s3', 'demo-past-s4']),
+      finishes: [
+        ...history(4, ['demo-past-s1', 'demo-past-s2', 'demo-past-s3', 'demo-past-s4']),
+        ...done('demo-w-kin', 'demo-w-quad', 'demo-w-read', 'demo-w-period'),
+      ],
+      signal: 'okay',
     }),
     [yusuf]: journal({
       start: at(17),
@@ -213,9 +220,11 @@ export function demoCampus(now: Moment): DemoBox {
         ...history(2, ['demo-past-m1', 'demo-past-m2']),
         { id: 'demo-w-quad', date: today, earned: true },
         { id: 'demo-w-kin', date: today, earned: true },
+        ...done('demo-w-read'),
       ],
+      signal: 'okay',
     }),
-    [rayan]: journal({ share: false }),
+    [rayan]: journal({ share: false, finishes: done('demo-w-kin') }),
     [noor]: journal({
       end: at(19, 30),
       holds: [hold('demo-h-n1', 'Volunteering', today, at(15, 30), at(18))],
@@ -224,7 +233,7 @@ export function demoCampus(now: Moment): DemoBox {
     [zayed]: journal({
       race: true,
       holds: [hold('demo-h-z1', 'Robotics club', wed, at(15, 30), at(17), true)],
-      finishes: history(1, ['demo-past-z1']),
+      finishes: [...history(1, ['demo-past-z1']), ...done('demo-w-kin', 'demo-w-quad')],
     }),
     [hana]: journal({
       race: true,
@@ -232,14 +241,25 @@ export function demoCampus(now: Moment): DemoBox {
       finishes: [
         ...history(6, ['demo-past-h1', 'demo-past-h2', 'demo-past-h3', 'demo-past-h4', 'demo-past-h5', 'demo-past-h6']),
         { id: 'demo-w-kin', date: today, earned: true },
+        ...done('demo-w-quad', 'demo-w-read', 'demo-w-lab', 'demo-w-forces'),
       ],
       progress: { 'demo-w-proof': 15 },
+      signal: 'okay',
     }),
-    [adam]: journal({ holds: [hold('demo-h-ad1', 'Football practice', tue, at(17), at(18, 30), true)] }),
-    [leila]: journal({ share: false, race: true, finishes: history(2, ['demo-past-l1', 'demo-past-l2']) }),
+    [adam]: journal({
+      holds: [hold('demo-h-ad1', 'Football practice', tue, at(17), at(18, 30), true)],
+      finishes: done('demo-w-kin'),
+    }),
+    [leila]: journal({
+      share: false,
+      race: true,
+      finishes: [...history(2, ['demo-past-l1', 'demo-past-l2']), ...done('demo-w-kin', 'demo-w-quad', 'demo-w-read')],
+      signal: 'okay',
+    }),
     [karim]: journal({ signal: 'busy', progress: { 'demo-w-essay': 40 } }),
   };
-  for (const id of grade11) journals[id] = journal({ race: id === grade11[0] });
+  for (const [i, id] of grade11.entries())
+    journals[id] = journal({ race: i === 0, finishes: i % 2 ? [] : done('demo-w-circ'), signal: i === 1 ? 'okay' : undefined });
 
   const postings: Posting[] = [
     {
