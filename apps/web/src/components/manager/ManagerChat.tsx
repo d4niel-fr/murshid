@@ -1,7 +1,7 @@
 import { Clay } from '@murshid/design/learning';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, X } from 'lucide-react';
-import { arrange, clock, plusDay, inferTopics, type Student } from '@murshid/core/compass';
+import { arrange, clock, live, plusDay, inferTopics, type Student } from '@murshid/core/compass';
 import { CRISIS, HARMED, LOW, expand, readEvent, tidyLabel } from './events';
 import { Glyph, useDesk, stamp } from './workspace-kit';
 import { output } from './StudentBoard';
@@ -23,6 +23,8 @@ const weekdays = [
   /\b(?:saturday|sat)\b|السبت/,
 ];
 const plainTime = (m: number) => clock(m);
+const named = (name: string, text: string) =>
+  new RegExp('\\b' + name.split(' ')[0].replace(/[^\p{L}]/gu, '') + '\\b', 'iu').test(text);
 
 const join = (xs: string[], and: string) =>
   xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' ' + and + ' ' + xs[xs.length - 1];
@@ -78,17 +80,26 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
     const from = day === v.now.day ? Math.max(v.journal.prefs.start, Math.ceil(v.now.minute / 5) * 5) : v.journal.prefs.start;
     const already = v.journal.holds.some((h) => h.date === day && h.label === l('Rest', 'راحة'));
     // rest fills the free stretch from now until the next thing she already has (dinner, training)
+    // every free stretch of the evening, around what she already has (dinner, training)
     const free = arrange(v.journal, [], v.now).windows.find((w) => w.date === day);
-    const gap = free?.gaps.find((g) => g.end > from);
-    const until = gap ? Math.min(gap.end, v.journal.prefs.end) : v.journal.prefs.end;
-    const start = gap ? Math.max(gap.at, from) : from;
-    if (start >= until || already) {
+    const spans = (free?.gaps ?? [])
+      .filter((g) => g.end > from)
+      .map((g) => ({ start: Math.max(g.at, from), end: Math.min(g.end, v.journal.prefs.end) }))
+      .filter((g) => g.end - g.start >= 15);
+    if (!spans.length || already) {
       notes.push(l(`${opener} Nothing more is planned for that time.`, `${opener} لا شيء مخطط لذلك الوقت.`));
       return { notes, hold };
     }
-    const res = await send({ kind: 'hold', value: { label: l('Rest', 'راحة'), date: day, start, end: until, weekly: false } });
+    const start = spans[0].start,
+      until = spans[spans.length - 1].end;
+    const ids: string[] = [];
+    let res: Awaited<ReturnType<typeof send>> = undefined;
+    for (const g of spans) {
+      res = await send({ kind: 'hold', value: { label: l('Rest', 'راحة'), date: day, start: g.start, end: g.end, weekly: false } });
+      if (res?.role === 'student') ids.push(res.journal.holds.at(-1)!.id);
+    }
     if (res?.role !== 'student') return { notes, hold };
-    hold = res.journal.holds.at(-1)?.id;
+    hold = ids.join(',');
     const tight = arrange(res.journal, res.jobs, res.now).conflicts.filter((c) => c.task.due <= plusDay(day, 1));
     notes.push(
       day === v.now.day
@@ -130,17 +141,17 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
                 ? l('I’m really glad you told me. You don’t have to handle this on your own.', 'شكرًا لأنك أخبرتني. لست وحدك في هذا.')
                 : l('I’m sorry that’s happening. It isn’t your fault, and you deserve to feel safe.', 'آسف لما يحدث. ليس ذنبك، ومن حقك أن تشعر بالأمان.'),
               l(
-                'If you’re in danger right now, call 999 for the police or 998 for an ambulance.',
-                'إن كنت في خطر الآن، اتصل بالشرطة على 999 أو بالإسعاف على 998.',
+                'If you’re in danger right now, call \u2066999\u2069 for the police or \u2066998\u2069 for an ambulance.',
+                'إن كنت في خطر الآن، اتصل بالشرطة على \u2066999\u2069 أو بالإسعاف على \u2066998\u2069.',
               ),
               hurt
                 ? l(
-                    'You can talk to someone for free on the UAE support line, 800 4673 (800 HOPE), in Arabic or English.',
-                    'يمكنك التحدث مجانًا إلى خط الدعم في الإمارات 800 4673 (800 HOPE) بالعربية أو الإنجليزية.',
+                    'You can talk to someone for free on the UAE support line, \u2066800 4673\u2069, in Arabic or English. If someone is hurting you, the Child Protection line is \u2066116111\u2069.',
+                    'يمكنك التحدث مجانًا إلى خط الدعم في الإمارات \u2066800 4673\u2069 بالعربية أو الإنجليزية. وإن كان أحد يؤذيك، فخط حماية الطفل \u2066116111\u2069.',
                   )
                 : l(
-                    'The UAE Child Protection line, 116111, is there for anyone being hurt, threatened or bullied.',
-                    'خط حماية الطفل في الإمارات 116111 متاح لكل من يتعرض للأذى أو التهديد أو التنمر.',
+                    'The UAE Child Protection line, \u2066116111\u2069, is there for anyone being hurt, threatened or pressured, at home, online or at school. Don’t send anything they ask for, and keep the messages as proof.',
+                    'خط حماية الطفل في الإمارات \u2066116111\u2069 متاح لكل من يتعرض للأذى أو التهديد أو الضغط، في البيت أو على الإنترنت أو في المدرسة. لا ترسل ما يطلبونه واحتفظ بالرسائل كدليل.',
                   ),
               l(
                 'Please tell a trusted adult today: a parent, your class teacher or the school counsellor.',
@@ -162,8 +173,8 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
                 'يبدو هذا صعبًا حقًا، وأنا سعيد أنك قلته. هذا الشعور لا يعني أنك فاشل.',
               ),
               l(
-                'Talking to someone helps: a parent, your class teacher or the school counsellor. You can also call the UAE support line, 800 4673, free, in Arabic or English.',
-                'التحدث مع أحد يساعد: أحد والديك أو معلم صفك أو المرشد المدرسي. ويمكنك الاتصال بخط الدعم في الإمارات 800 4673 مجانًا بالعربية أو الإنجليزية.',
+                'Talking to someone helps: a parent, your class teacher or the school counsellor. You can also call the UAE support line, \u2066800 4673\u2069, free, in Arabic or English.',
+                'التحدث مع أحد يساعد: أحد والديك أو معلم صفك أو المرشد المدرسي. ويمكنك الاتصال بخط الدعم في الإمارات \u2066800 4673\u2069 مجانًا بالعربية أو الإنجليزية.',
               ),
               l(
                 'If you’d like, I can ask your school to check in with you. I can also keep tonight free.',
@@ -647,6 +658,21 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
             ),
           );
         }
+      } else if (v.students.some((p) => named(p.name, text))) {
+        // a question about one student: answer from what that student chose to share, never more
+        const p = v.students.find((p) => named(p.name, text))!;
+        const status = { okay: l('is doing okay', 'بخير'), busy: l('says they’re overwhelmed', 'يشعر بالضغط'), support: l('has asked for a check-in', 'طلب متابعة'), off: l('hasn’t shared a status today', 'لم يشارك حالة اليوم') }[p.signal];
+        return reply(
+          l(
+            `${p.name} ${status}, and has finished ${p.done} of ${p.total} school tasks. Murshid doesn’t record why a student asks for help or what they do in the evening; that’s theirs to tell you.` +
+              (p.signal === 'support' || p.signal === 'busy'
+                ? v.role === 'admin'
+                  ? ' Open their row in Progress checks to record a follow-up.'
+                  : ' The supervisor records the follow-up; you can talk to them in class.'
+                : ''),
+            `${p.name} ${status}، وأنجز ${p.done} من ${p.total} مهام مدرسية. لا يسجّل مرشد سبب طلب المساعدة أو ما يفعله الطالب مساءً؛ هذا له أن يخبرك به.`,
+          ),
+        );
       } else if (/(\d{2,3})\s*-?\s*(?:min|minutes?|دقيقة)/i.test(text) || /\b(?:fit|fits)\b|كم طالب/i.test(text)) {
         // "If I set a 60 minute worksheet for 11C due Wednesday, how many can fit it?"
         const minutes = Number(text.match(/(\d{2,3})\s*-?\s*(?:min|minutes?|دقيقة)/i)?.[1] ?? 30);
@@ -765,8 +791,8 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
               'أنا أخطط حول حياتك. أخبرني بما تغيّر («عشاء غدا الساعة 6»)، أو اسأل «بماذا أبدأ؟».',
             )
           : l(
-              'Ask me “Who needs support?”, “Compare deadlines”, or “How many can fit 60 minutes by Wednesday?”',
-              'اسألني «من يحتاج للدعم؟» أو «قارن المواعيد» أو «كم طالب يستطيع 60 دقيقة قبل الأربعاء؟»',
+              'Ask me “Who needs support?”, “Compare deadlines”, or “How many can fit 60 minutes by Thursday?”',
+              'اسألني «من يحتاج للدعم؟» أو «قارن المواعيد» أو «كم طالب يستطيع 60 دقيقة قبل الخميس؟»',
             ),
       );
     } catch {
@@ -839,7 +865,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
             )}
             {x.help && v.role === 'student' && (
               <button
-                disabled={v.journal.signal === 'support' && v.journal.signalDate === v.now.day}
+                disabled={live(v.journal, v.now, v.reviewed) === 'support' && !v.reviewed}
                 onClick={() =>
                   send(
                     { kind: 'status', signal: 'support' },
@@ -850,15 +876,17 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
                   )
                 }
               >
-                {v.journal.signal === 'support' && v.journal.signalDate === v.now.day
+                {live(v.journal, v.now, v.reviewed) === 'support' && !v.reviewed
                   ? l('Check-in requested', 'طُلبت المتابعة')
                   : l('Ask school to check in with me', 'اطلب من المدرسة متابعتي')}
               </button>
             )}
-            {x.undo && v.role === 'student' && v.journal.holds.some((h) => h.id === x.undo) && (
+            {x.undo && v.role === 'student' && v.journal.holds.some((h) => x.undo!.split(',').includes(h.id)) && (
               <button
                 onClick={async () => {
-                  if (await send({ kind: 'release', id: x.undo! }))
+                  let ok = false;
+                  for (const id of x.undo!.split(',')) ok = Boolean(await send({ kind: 'release', id })) || ok;
+                  if (ok)
                     reply(l('Undone. That time is back in your plan, and your work moved back with it.', 'تراجعت. عاد الوقت إلى خطتك وعاد العمل معه.'));
                 }}
               >

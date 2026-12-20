@@ -153,7 +153,10 @@ export function ProgressList({ v, list, urgent }: { v: Staff; list: People; urge
                         </p>
                       )}
                       <div className="row">
-                        <select name="outcome" aria-label={l('What happened', 'ما الذي تم')} defaultValue={l('Spoke with the student', 'تحدثت مع الطالب')}>
+                        <select name="outcome" required aria-label={l('What happened', 'ما الذي تم')} defaultValue="">
+                          <option value="" disabled>
+                            {l('Choose what happened', 'اختر ما تم')}
+                          </option>
                           {[
                             l('Spoke with the student', 'تحدثت مع الطالب'),
                             l('Asked the class teacher to check in', 'طلبت من معلم الصف المتابعة'),
@@ -183,7 +186,9 @@ export function ProgressList({ v, list, urgent }: { v: Staff; list: People; urge
           </div>
           <p className="mw-caption">
             {l(
-              'Students mark work done here and submit in Teams. Statuses clear at midnight; a check-in request stays until you record a follow-up.',
+              admin
+                ? 'Students mark work done here and submit in Teams. Statuses clear at midnight; a check-in request stays until you record a follow-up.'
+                : 'Students mark work done here and submit in Teams. Statuses clear at midnight; a check-in request stays until the supervisor records a follow-up.',
               'يضع الطلاب علامة الإتمام هنا ويسلّمون في تيمز. تنتهي مشاركة الحالة عند منتصف الليل.',
             )}
           </p>

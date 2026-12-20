@@ -165,7 +165,7 @@ function FAQ({ school = false }) {
     [
       l("What can teachers see about a student?", "ماذا يرى المعلم عن الطالب؟"),
       l(
-        "Only what the student chooses to share: how much study time is free each day, capped at three hours, and a check-in request, which stays open until staff follow up. Never their calendar or personal events.",
+        "Only what the student chooses to share: how much study time is free each day (capped at three hours), which school work is due, and a check-in request, which stays open until staff follow up. Never their calendar or personal events.",
         "ما يختار الطالب مشاركته فقط: وقت الدراسة المتاح يوميًا بحد أقصى ثلاث ساعات، وحالة تُمسح عند منتصف الليل. لا يرى جدوله أو مناسباته الخاصة.",
       ),
     ],

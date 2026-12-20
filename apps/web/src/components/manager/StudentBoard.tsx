@@ -127,9 +127,14 @@ export function StudentBoard({ v }: { v: Student }) {
       <p>
         {l(
           'Only the status you choose is shared with your teachers and supervisor. Statuses clear at midnight GST; a check-in request stays open until someone follows up.',
-          'تتم مشاركة حالتك المختارة فقط مع معلميك والمشرف حتى منتصف الليل بتوقيت الإمارات.',
+          'تتم مشاركة حالتك المختارة فقط مع معلميك والمشرف. تُمسح الحالة عند منتصف الليل بتوقيت الإمارات، ويبقى طلب المتابعة مفتوحًا حتى يتابع أحدهم.',
         )}
       </p>
+      {v.reviewed && j.signal === 'support' && v.reviewed >= j.signalDate && (
+        <p className="mw-caption">
+          {l('Your school saw your request and followed up on ', 'رأت مدرستك طلبك وتابعته في ') + stamp(v.reviewed, ar) + '.'}
+        </p>
+      )}
       <div className="choices" role="group" aria-label={l('Check-in', 'الحالة')}>
         {(['off', 'okay', 'busy', 'support'] as Signal[]).map((x, i) => (
           <button
@@ -229,8 +234,8 @@ export function StudentBoard({ v }: { v: Student }) {
       </label>
       <p>
         {l(
-          'Assigned teachers and supervisors can see daily capacity estimates, school workload and planned tasks. Your personal events, location and hours stay private. School completion counts are always visible.',
-          'يرى المعلم والمشرف تقديرات الوقت والعبء الدراسي والمهام المجدولة. تظل مناسباتك ومكانك وساعاتك خاصة. تظهر أعداد المهام المدرسية المنجزة دائمًا.',
+          'Off unless you turn it on (Aisha has, in this demo). Your own teachers and supervisor then see, for each day, how much study time you have free (capped at three hours) and which school work is due. Your personal events, place and hours stay private. How many school tasks you’ve finished is always visible to them.',
+          'متوقفة ما لم تفعّلها (فعّلتها عائشة في هذا العرض). عندها يرى معلموك ومشرفك لكل يوم كم لديك من وقت دراسة متاح (بحد أقصى ثلاث ساعات) وما المستحق من العمل المدرسي. تبقى مناسباتك ومكانك وساعاتك خاصة. ويرون دائمًا عدد المهام المدرسية التي أنجزتها.',
         )}
       </p>
       <label className="check">

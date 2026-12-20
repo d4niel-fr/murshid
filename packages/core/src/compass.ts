@@ -360,6 +360,8 @@ export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: strin
     case 'status':
       j.signal = cmd.signal;
       j.signalDate = now.day;
+      // a new request for a check-in reopens it, even if staff followed up earlier today
+      if (cmd.signal === 'support') c.reviews = c.reviews.filter((r) => r.student !== a.id);
       break;
     case 'hold':
       if (cmd.value.start >= cmd.value.end || cmd.value.date < now.day || j.holds.length >= 500) return false;
