@@ -149,6 +149,8 @@ export function arrange(j: Journal, jobs: Work[], now: Moment) {
           const until = Math.min(gap.end, date === task.due ? task.by : 1440);
           // no study scraps: a session is at least 20 minutes unless that is all that is left
           while (left > 0 && until - gap.at >= Math.min(shortest, left)) {
+            // spaced practice: the first pass gives a task one session a day, so revision spreads out
+            if (capped && !ghost && blocks.some((b) => b.task === task && b.date === date)) break;
             const room = capped ? DAILY - day.used : Infinity;
             const n = Math.min(focus, until - gap.at, left, room);
             if (n < Math.min(shortest, left)) break;
@@ -180,6 +182,12 @@ export function awards(j: Journal, today: string) {
     week: wins.filter((f) => f.date >= monday && f.date <= today).length * 10,
   };
 }
+/** A status lasts the day; a request for a check-in stays open until a member of staff follows up. */
+export function live(j: Journal, now: Moment, reviewed?: string): Signal {
+  if (j.signalDate === now.day) return j.signal;
+  if (j.signal === 'support' && j.signalDate && !(reviewed && reviewed >= j.signalDate)) return 'support';
+  return 'off';
+}
 function tasks(c: Campus, id: string) {
   const own = c.journals[id] ?? newJournal();
   const courses = new Set(c.courses.filter((k) => k.members.includes(id)).map((k) => k.id));
@@ -203,7 +211,7 @@ function progress(c: Campus, p: Person, now: Moment) {
     total: school.length,
     review: c.reviews.find((r) => r.student === p.id)?.date,
     followUp: c.reviews.find((r) => r.student === p.id),
-    signal: j.signalDate === now.day ? j.signal : ('off' as Signal),
+    signal: live(j, now, c.reviews.find((r) => r.student === p.id)?.date),
   };
   if (!j.prefs.share) return { ...base, capacity: null, load: [], planned: [] as string[], risk: 0 };
   const plan = arrange(j, jobs, now);
@@ -257,6 +265,7 @@ export function projection(c: Campus, a: Actor, now: Moment, profile?: Profile) 
       profile,
       events: studentEvents(c, a),
       jobs: tasks(c, a.id),
+      reviewed: c.reviews.find((r) => r.student === a.id)?.date,
       score,
       race,
       now,

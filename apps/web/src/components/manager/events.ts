@@ -10,7 +10,8 @@ const days = [
   /saturday|السبت/,
 ];
 /** This parser runs on device. A missing time is a suggestion, never a silent calendar write. */
-export function readEvent(text: string, now: Moment): { draft: Event; exact: boolean } | null {
+export function readEvent(raw: string, now: Moment): { draft: Event; exact: boolean } | null {
+  const text = expand(raw);
   const s = text
     .toLowerCase()
     .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
@@ -22,7 +23,7 @@ export function readEvent(text: string, now: Moment): { draft: Event; exact: boo
   )
     return null;
   const social =
-    /dinner|party|birthday|practice|football|training|appointment|lunch|family|game|gym|busy|out with|swim|basketball|wedding|concert|match|meeting|visit|trip|tuition|lesson|doctor|dentist|clinic|prayer|iftar|majlis|cousin|friend|movie|cinema|event|عشاء|غداء|عيد ميلاد|حفلة|حفل|زفاف|عرس|زيارة|طبيب|دكتور|مباراة|تمرين|موعد|مشغول|تدريب|درس خصوصي/.test(
+    /dinner|party|birthday|practice|football|training|appointment|lunch|family|game|gym|busy|out with|swim|basketball|coming over|guests|wedding|concert|match|meeting|visit|trip|tuition|lesson|doctor|dentist|clinic|prayer|iftar|majlis|cousin|friend|movie|cinema|event|عشاء|غداء|عيد ميلاد|حفلة|حفل|زفاف|عرس|زيارة|طبيب|دكتور|مباراة|تمرين|موعد|مشغول|تدريب|درس خصوصي/.test(
       s,
     );
   let date = now.day;
@@ -83,7 +84,7 @@ export function readEvent(text: string, now: Moment): { draft: Event; exact: boo
 export function tidyLabel(raw: string) {
   const words = raw
     .replace(/(?:^|\s)(?:عندي|لدي|يوم|سأذهب إلى|سأذهب|سوف)(?=\s|$)/g, ' ')
-    .replace(/\b(?:got|has been|was|is|are|i have|i've got|there's|now|evening|night|morning|afternoon|moved|moving|move|changed|changing|change|rescheduled|shifted|to|on|at|from|until|till|this|next|every|my|the|a|an|tonight|today|tomorrow)\b/gi, ' ')
+    .replace(/\b(?:so i cant study then|so i can'?t study|i can'?t study|got|has been|was|is|are|i have|i've got|there's|now|evening|night|morning|afternoon|moved|moving|move|changed|changing|change|rescheduled|shifted|to|on|at|from|until|till|this|next|every|my|the|a|an|tonight|today|tomorrow)\b/gi, ' ')
     .replace(/\b(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|tues|wed|thu|thurs|fri|sat)\b/gi, ' ')
     .replace(/[0-9:.–-]+\s*(?:am|pm)?/gi, ' ')
     .replace(/\s+/g, ' ')
@@ -97,3 +98,14 @@ export const CRISIS =
   /\b(?:suicid\w*|kill(?:ing)? my ?self|end (?:it all|my life)|want(?:ed)? to die|wanna die|(?:don'?t|do not) want to (?:live|be here|exist|wake up)|hurt(?:ing)? my ?self|harm(?:ing)? my ?self|self[- ]?harm|cut(?:ting)? my ?self|no point (?:in )?(?:living|anymore)|(?:don'?t|do not) see the point|better off without me|can'?t go on)\b|انتحار|انتحر|أقتل نفسي|اقتل نفسي|أؤذي نفسي|اؤذي نفسي|أذية نفسي|لا أريد أن أعيش|لا اريد ان اعيش|لا أريد العيش|أريد أن أموت|اريد ان اموت|أتمنى الموت/i;
 export const HARMED =
   /\b(?:bull(?:y|ies|ied|ying)|being hit|hits me|hit me|beat(?:s|ing)? me|abus\w*|touch(?:ed|es|ing) me|threaten\w*|scared to go (?:home|to school)|afraid to go (?:home|to school)|unsafe at home)\b|تنمر|يتنمر|يتنمرون|يضربني|يضربونني|تحرش|يهددني|خائف من الذهاب|أخاف الذهاب/i;
+/** Low mood, not crisis: answered with kindness, a check-in offer and a trusted adult, never with the planner. */
+export const LOW =
+  /\b(?:giving up|give up on|feel like giving up|nothing i do is (?:good|right)|not good enough|hopeless|worthless|useless|hate myself|so sad|really sad|depressed|lonely|crying|can'?t do this anymore|can'?t cope|falling apart)\b|محبط|حزين|يائس|وحيد|أبكي|لا أستطيع الاستمرار/i;
+/** Teen shorthand into words the parser knows. */
+export const expand = (text: string) =>
+  text
+    .replace(/\b(?:tmrw|tmr|tmrrw|tomoz|2moro|2mrw)\b/gi, 'tomorrow')
+    .replace(/\b(?:tonite|2nite)\b/gi, 'tonight')
+    .replace(/\b(?:tdy)\b/gi, 'today')
+    .replace(/\btill\b/gi, 'to')
+    .replace(/\b(?:wknd)\b/gi, 'weekend');

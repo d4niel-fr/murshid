@@ -2,7 +2,7 @@ import { Clay } from '@murshid/design/learning';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, X } from 'lucide-react';
 import { arrange, clock, plusDay, inferTopics, type Student } from '@murshid/core/compass';
-import { CRISIS, HARMED, readEvent, tidyLabel } from './events';
+import { CRISIS, HARMED, LOW, expand, readEvent, tidyLabel } from './events';
 import { Glyph, useDesk, stamp } from './workspace-kit';
 import { output } from './StudentBoard';
 import { dueText, skill, titleOf } from './discovery';
@@ -110,13 +110,14 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
       );
     return { notes, hold };
   }
-  async function run(text: string, quiet = false) {
-    if (!text.trim() || (busy && !quiet)) return;
+  async function run(said: string, quiet = false) {
+    if (!said.trim() || (busy && !quiet)) return;
     if (!quiet) {
       type('');
       wait(true);
-      add((old) => [...old, { text, mine: true }]);
+      add((old) => [...old, { text: said, mine: true }]);
     }
+    const text = expand(said);
     try {
       if (v.role === 'student' && (CRISIS.test(text) || HARMED.test(text))) {
         const hurt = CRISIS.test(text);
@@ -146,6 +147,30 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
                 'أخبر اليوم شخصًا بالغًا تثق به: أحد والديك أو معلم صفك أو المرشد المدرسي.',
               ),
             ].join('\n'),
+          },
+        ]);
+        return;
+      }
+      if (v.role === 'student' && LOW.test(text)) {
+        add((old) => [
+          ...old,
+          {
+            help: true,
+            text: [
+              l(
+                'That sounds really hard, and I’m glad you said it. Feeling like this doesn’t mean you’re failing.',
+                'يبدو هذا صعبًا حقًا، وأنا سعيد أنك قلته. هذا الشعور لا يعني أنك فاشل.',
+              ),
+              l(
+                'Talking to someone helps: a parent, your class teacher or the school counsellor. You can also call the UAE support line, 800 4673, free, in Arabic or English.',
+                'التحدث مع أحد يساعد: أحد والديك أو معلم صفك أو المرشد المدرسي. ويمكنك الاتصال بخط الدعم في الإمارات 800 4673 مجانًا بالعربية أو الإنجليزية.',
+              ),
+              l(
+                'If you’d like, I can ask your school to check in with you. I can also keep tonight free.',
+                'إن أردت، أطلب من مدرستك متابعتك، ويمكنني أيضًا إبقاء الليلة فارغة.',
+              ),
+            ].join('\n'),
+            offer: arrange(v.journal, v.jobs, v.now).blocks.some((b) => b.date === v.now.day) ? v.now.day : undefined,
           },
         ]);
         return;
@@ -427,7 +452,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
               );
             notes.push(
               l(
-                'If you’d like a teacher to check in, choose “Please check in” under How’s the load. Your teachers and supervisor see only that status, and it clears at midnight.',
+                'If you’d like a teacher to check in, choose “Please check in” under How’s the load. Your teachers and supervisor see only that request, and it stays open until one of them follows up.',
                 'إن أردت أن يتواصل معك معلم، اختر «أحتاج دعمًا» في «كيف الضغط اليوم؟». يرى معلموك ومشرفك هذه الحالة فقط وتُمسح عند منتصف الليل.',
               ),
             );
@@ -548,14 +573,26 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
           const gaps = arrange(result.journal, result.jobs, result.now).conflicts;
           const h = result.journal.holds.at(-1)!;
           const movedTitles = [...new Set(changed.map((x) => x.split(' · ')[0]))];
+          const on = (x: typeof h) =>
+            !x.skip?.includes(h.date) &&
+            (x.date === h.date || (x.weekly && x.date < h.date && (Date.parse(h.date) - Date.parse(x.date)) % 604800000 === 0));
+          const clash = v.journal.holds.find((x) => x.id !== h.id && on(x) && x.start < h.end && h.start < x.end);
           reply(
             l(
-              `${h.label} is protected ${when(h.date, v.now.day, ar, l)}, ${plainTime(h.start)}–${plainTime(h.end)}. `,
-              `حجزت ${h.label} ${when(h.date, v.now.day, ar, l)} ${plainTime(h.start)}–${plainTime(h.end)}. `,
+              `${h.label} is protected ${when(h.date, v.now.day, ar, l)}, ${plainTime(h.start)}–${plainTime(h.end)}. ` +
+                (clash ? `It overlaps ${clash.label} (${plainTime(clash.start)}–${plainTime(clash.end)}), so check which one stays. ` : ''),
+              `حجزت ${h.label} ${when(h.date, v.now.day, ar, l)} ${plainTime(h.start)}–${plainTime(h.end)}. ` +
+                (clash ? `يتداخل مع ${clash.label} (${plainTime(clash.start)}–${plainTime(clash.end)})، فتأكد أيهما يبقى. ` : ''),
             ) +
               (movedTitles.length
                 ? l(
-                    `I moved ${join(movedTitles.slice(0, 3), 'and')} to other free time.`,
+                    `I moved ${join(
+                      movedTitles.slice(0, 3).map((t) => {
+                        const b = arrange(result.journal, result.jobs, result.now).blocks.find((x) => x.task.title === t);
+                        return b ? `${t} to ${when(b.date, v.now.day, ar, l)} ${plainTime(b.at)}` : t;
+                      }),
+                      'and',
+                    )}.`,
                     `نقلت ${movedTitles.slice(0, 3).join('، ')} إلى وقت فراغ آخر.`,
                   )
                 : '') +
@@ -822,7 +859,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
               <button
                 onClick={async () => {
                   if (await send({ kind: 'release', id: x.undo! }))
-                    reply(l('Removed. I checked your plan again.', 'ألغيت الموعد وعدّلت الخطة.'));
+                    reply(l('Undone. That time is back in your plan, and your work moved back with it.', 'تراجعت. عاد الوقت إلى خطتك وعاد العمل معه.'));
                 }}
               >
                 {l('Undo', 'تراجع')}

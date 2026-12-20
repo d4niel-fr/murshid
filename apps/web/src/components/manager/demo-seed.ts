@@ -184,7 +184,7 @@ export function demoCampus(now: Moment): DemoBox {
           hold('demo-h-a1', 'Football practice', tue, at(17), at(18, 30), true),
           hold('demo-h-a2', 'Football practice', thu, at(17), at(18, 30), true),
           hold('demo-h-a3', 'Swimming', sat, at(16), at(17), true),
-          hold('demo-h-a4', 'Family dinner out', today, at(19), at(20, 30)),
+          hold('demo-h-a4', 'Family dinner out', today, at(18), at(19, 30)),
         ],
         personal: [
           { id: 'demo-p-a1', title: 'Pack football kit', due: school(1), by: at(21), minutes: 15, url: '', subject: 'Personal' },

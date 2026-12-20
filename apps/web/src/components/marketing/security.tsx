@@ -23,7 +23,7 @@ export function SecurityView() {
       'sharing',
       'What crosses the classroom boundary',
       'ما يصل إلى المدرسة',
-      'Personal events, study times and private task titles stay out of teacher and supervisor responses. If you turn on workload sharing, your own teachers see, for each day, how much study time you have free (capped at three hours) and which school work is due, never your calendar. Check-ins are a separate choice and clear at midnight.',
+      'Personal events, study times and private task titles stay out of teacher and supervisor responses. If you turn on workload sharing, your own teachers see, for each day, how much study time you have free (capped at three hours) and which school work is due, never your calendar. Check-ins are a separate choice: a status clears at midnight, and a request for a check-in stays open until a member of staff follows up.',
       'لا تتضمن استجابات المعلمين والمشرفين الأحداث الخاصة وساعات الدراسة وعناوين المهام الشخصية. إذا فعّلت مشاركة العبء، يرى معلموك لكل يوم كم لديك من وقت دراسة متاح (بحد أقصى ثلاث ساعات) وما المستحق من العمل المدرسي، ولا يرون جدولك أبدًا. مشاركة الحالة خيار منفصل وتُمسح عند منتصف الليل.',
     ],
     [

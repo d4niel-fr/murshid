@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CRISIS, HARMED, readEvent, tidyLabel } from './events';
+import { CRISIS, HARMED, LOW, readEvent, tidyLabel } from './events';
 import {
   arrange,
   awards,
@@ -44,7 +44,12 @@ it('recognises UAE times and asks for missing details instead of inventing a slo
 it('protects events, reflows across days, obeys due times, and preserves focus breaks', () => {
   const j = newJournal();
   j.prefs.end = 1080;
-  expect(arrange(j, [work], now).blocks.map((b) => b.at)).toEqual([960, 995, 1030]);
+  // spaced: one session a day first, then the rest where it still fits before the due time
+  expect(arrange(j, [work], now).blocks.map((b) => b.date + ' ' + b.at).sort()).toEqual([
+    '2026-12-18 960',
+    '2026-12-18 995',
+    '2026-12-19 960',
+  ]);
   j.holds.push({ id: 'e', ...readEvent('Dinner today from 4 to 6pm', now)!.draft });
   const next = arrange(j, [work], now);
   expect(next.blocks.every((b) => b.date === '2026-12-19')).toBe(true);
@@ -108,5 +113,18 @@ describe('everyday events', () => {
     expect(tidyLabel(a.draft.label)).toBe("Cousin's wedding");
     const b = readEvent('Wedding Tuesday at 7 pm', now)!;
     expect([b.exact, b.draft.start, tidyLabel(b.draft.label)]).toEqual([true, 19 * 60, 'Wedding']);
+  });
+});
+
+describe('teen phrasing', () => {
+  const now = { day: '2027-01-10', minute: 600 };
+  it('reads tmrw and till, and names the event plainly', () => {
+    const a = readEvent('my cousins are coming over tmrw from 5 till 8 so i cant study then', now)!;
+    expect([a.exact, a.draft.date, a.draft.start, a.draft.end]).toEqual([true, '2027-01-11', 17 * 60, 20 * 60]);
+    expect(tidyLabel(a.draft.label)).toBe('Cousins coming over');
+  });
+  it('hears low mood', () => {
+    expect(LOW.test('honestly i feel like giving up, nothing i do is good enough')).toBe(true);
+    expect(LOW.test('Dinner tomorrow at 6 pm')).toBe(false);
   });
 });

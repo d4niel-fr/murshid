@@ -359,7 +359,7 @@ export function Plans() {
       l("Annual school licence", "رخصة مدرسية سنوية"),
       l("Everything in Single", "كل مزايا الخطة الفردية"),
       l("Class workload previews", "معاينة أعباء الصف"),
-      l("Assignments and attendance", "الواجبات والحضور"),
+      l("Teams assignments and deadline planner", "واجبات تيمز ومخطط المواعيد"),
     ],
   ];
   return (

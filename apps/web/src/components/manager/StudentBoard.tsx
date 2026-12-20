@@ -18,7 +18,7 @@ import {
   CalendarPlus,
   X,
 } from 'lucide-react';
-import { arrange, plusDay, clock, minute, type Student, type Work, type Signal } from '@murshid/core/compass';
+import { arrange, live, plusDay, clock, minute, type Student, type Work, type Signal } from '@murshid/core/compass';
 import { Glyph, Sheet, form, val, stamp, Source, Submit, useDesk } from './workspace-kit';
 import { Explore, Suggestion } from './Explore';
 import type { Work as FileWork } from './plan';
@@ -79,7 +79,7 @@ export function StudentBoard({ v }: { v: Student }) {
   );
   const list = [...sessions, ...holds.map((h) => ({ ...h, at: h.start }))].sort((a, b) => a.at - b.at);
   const busy = j.holds.filter((h) => h.date >= now.day || h.weekly);
-  const signal = j.signalDate === now.day ? j.signal : 'off';
+  const signal = live(j, now, v.reviewed);
   async function done(task: Work, n?: number) {
     const result = await send(
       n ? { kind: 'focus', id: task.id, minutes: n } : { kind: 'complete', id: task.id },
@@ -126,7 +126,7 @@ export function StudentBoard({ v }: { v: Student }) {
       </div>
       <p>
         {l(
-          'Only the status you choose is shared with your teachers and supervisor until midnight GST.',
+          'Only the status you choose is shared with your teachers and supervisor. Statuses clear at midnight GST; a check-in request stays open until someone follows up.',
           'تتم مشاركة حالتك المختارة فقط مع معلميك والمشرف حتى منتصف الليل بتوقيت الإمارات.',
         )}
       </p>
@@ -139,7 +139,7 @@ export function StudentBoard({ v }: { v: Student }) {
               send(
                 { kind: 'status', signal: x },
                 x === 'support'
-                  ? l('Your teachers and supervisor can see you asked for a check-in today. It clears at midnight.', 'يرى معلموك ومشرفك أنك طلبت متابعة اليوم. تُمسح عند منتصف الليل.')
+                  ? l('Your teachers and supervisor can see you asked for a check-in. It stays open until one of them follows up.', 'يرى معلموك ومشرفك أنك طلبت متابعة، ويبقى الطلب مفتوحًا حتى يتابع أحدهم.')
                   : x === 'busy'
                     ? l('Your teachers can see you’re overwhelmed today. It clears at midnight.', 'يرى معلموك أنك مرهق اليوم. تُمسح عند منتصف الليل.')
                     : x === 'okay'

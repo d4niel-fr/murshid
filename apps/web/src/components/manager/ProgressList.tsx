@@ -137,10 +137,11 @@ export function ProgressList({ v, list, urgent }: { v: Staff; list: People; urge
                         const f = new FormData(e.currentTarget);
                         const outcome = String(f.get('outcome') || '');
                         const note = String(f.get('note') || '').trim();
+                        const box = e.currentTarget;
                         void send(
                           { kind: 'review', id: p.id, outcome, ...(note ? { note } : {}) },
                           l('Follow-up recorded', 'سُجلت المتابعة'),
-                        );
+                        ).then(() => box.reset());
                       }}
                     >
                       {p.followUp && (
@@ -182,7 +183,7 @@ export function ProgressList({ v, list, urgent }: { v: Staff; list: People; urge
           </div>
           <p className="mw-caption">
             {l(
-              'Students mark work done here and submit in Teams. Check-ins expire at midnight.',
+              'Students mark work done here and submit in Teams. Statuses clear at midnight; a check-in request stays until you record a follow-up.',
               'يضع الطلاب علامة الإتمام هنا ويسلّمون في تيمز. تنتهي مشاركة الحالة عند منتصف الليل.',
             )}
           </p>

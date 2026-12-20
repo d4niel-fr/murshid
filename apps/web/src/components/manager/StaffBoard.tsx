@@ -50,7 +50,12 @@ export function StaffBoard({
     fits: known.filter((p) => (p.capacity?.[i]?.minutes ?? 0) >= minutes).length,
   }));
   // UAE schools set work for school days (Monday to Friday), so the suggestion skips the weekend.
-  const schoolDay = (date: string) => ![0, 6].includes(new Date(date + 'T00:00Z').getUTCDay());
+  // ...and never on National Day or in the end-of-year winter break
+  const closed = (date: string) => {
+    const md = date.slice(5);
+    return md === '12-02' || md === '12-03' || md >= '12-21' || md === '01-01';
+  };
+  const schoolDay = (date: string) => ![0, 6].includes(new Date(date + 'T00:00Z').getUTCDay()) && !closed(date);
   // Aim for nearly the whole group (80%), with at least two days' notice; fall back to a simple majority.
   const goal = Math.max(1, Math.ceil(group.length * 0.8));
   const ahead = (i: number) => i >= 2;
@@ -480,7 +485,9 @@ export function StaffBoard({
                 ? strong
                   ? stamp(best.date, ar) + l(' works best.', ' هو الأنسب.')
                   : l('Best this week: ', 'الأفضل هذا الأسبوع: ') + stamp(best.date, ar)
-                : known.length
+                : !dates.some((d, i) => i >= 2 && schoolDay(d.date))
+                  ? l('No school days in the next week.', 'لا أيام دراسية في الأسبوع القادم.')
+                  : known.length
                   ? known.length <= group.length / 2
                     ? l('More estimates needed.', 'نحتاج تقديرات أكثر.')
                     : l('Give them more time.', 'امنحهم وقتًا أكثر.')
@@ -505,7 +512,12 @@ export function StaffBoard({
                       group.filter((s) => s.signal === 'support' || s.signal === 'busy').length +
                       l(' in this group flagged a heavy load today.', ' في المجموعة أشاروا إلى ضغط اليوم.')
                     : '')
-                : known.length
+                : !dates.some((d, i) => i >= 2 && schoolDay(d.date))
+                  ? l(
+                      'The school is on a break or weekend for the coming days, so I won’t suggest a due date in it. Pick a date after the break.',
+                      'المدرسة في عطلة خلال الأيام القادمة، لذا لن أقترح موعدًا فيها. اختر موعدًا بعد العطلة.',
+                    )
+                  : known.length
                   ? l('No majority confirmed. ', 'لم تتأكد الأغلبية. ') +
                     known.length +
                     ' / ' +

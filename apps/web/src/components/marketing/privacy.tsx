@@ -24,7 +24,7 @@ export function PrivacyView() {
       'access',
       'Who sees your plan?',
       'من يرى خطتك؟',
-      'Your workspace stores your commitments, study preferences and personal tasks to find time for your work. Teacher and supervisor views never show those details. If you turn on workload sharing, your own teachers see, for each day, how much study time you have free (capped at three hours) and which school work is due, never your calendar. Check-ins are a separate choice and clear at midnight. A supervisor assigns classes and records follow-ups.',
+      'Your workspace stores your commitments, study preferences and personal tasks to find time for your work. Teacher and supervisor views never show those details. If you turn on workload sharing, your own teachers see, for each day, how much study time you have free (capped at three hours) and which school work is due, never your calendar. Check-ins are a separate choice: a status clears at midnight, and a request for a check-in stays open until a member of staff follows up. A supervisor assigns classes and records follow-ups.',
       'تُحفظ ارتباطاتك وتفضيلاتك ومهامك الشخصية لتنظيم وقتك ولا تظهر للمعلمين أو المشرف. إذا فعّلت مشاركة العبء، يرى معلموك لكل يوم كم لديك من وقت دراسة متاح (بحد أقصى ثلاث ساعات) وما المستحق من العمل المدرسي، ولا يرون جدولك أبدًا. مشاركة الحالة خيار منفصل وتُمسح عند منتصف الليل. يسند المشرف الصفوف ويسجل المتابعة.',
     ],
     [
