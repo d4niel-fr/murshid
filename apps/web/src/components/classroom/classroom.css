@@ -2695,3 +2695,36 @@ body:has(.classroom-site) .cookie-banner > div a {
     margin: 12px auto -8%;
   }
 }
+/* /judges */
+.classroom-site .judgesPage .pick {
+  text-align: start;
+}
+.classroom-site .judgesPage .pick:hover {
+  transform: none;
+}
+.classroom-site .judgesPage .pick .kinetic {
+  width: 48%;
+  margin: 0 auto 4px;
+}
+.classroom-site .landing .judgeSteps {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 8px;
+  padding-inline-start: 1.2em;
+  list-style: decimal;
+  font: 440 17px/1.4 var(--sans);
+}
+.classroom-site .judgesPage .pick .mButton {
+  margin-top: auto;
+  align-self: flex-start;
+}
+.classroom-site .judgeMore {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.classroom-site .landing .judgeMore .mButton {
+  border: 1px solid #11130f1f;
+}

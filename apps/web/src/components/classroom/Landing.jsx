@@ -15,7 +15,7 @@ const bot = "/classroom/portrait.webp";
 import Ways from "./Ways";
 import Scene from "./Scene";
 
-import { End, Plans, Demo, ToggleMotion, Motion } from "./Pages";
+import { End, Plans, Demo, ToggleMotion, Motion, Judges } from "./Pages";
 import { SignInView } from "@/components/account/sign-in-view";
 import { enter } from "./ui";
 import "./classroom.css";
@@ -266,6 +266,8 @@ export default function Landing({ path = "/", demoView = "" }) {
         />
         {path === "/demo" ? (
           <Demo view={demoView} />
+        ) : path === "/judges" ? (
+          <Judges />
         ) : path === "/sign-in" ? (
           <section className="publicPage signInPage">
             <div className="signInIntro">

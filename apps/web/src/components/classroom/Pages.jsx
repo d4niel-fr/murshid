@@ -490,3 +490,83 @@ export function End() {
     </footer>
   );
 }
+/** /judges: a five-minute route through the three demo roles and the staff portal. */
+export function Judges() {
+  const { l } = useApp();
+  const roles = [
+    {
+      wash: "wash0",
+      pic: "study",
+      role: l("Student · Aisha", "الطالبة · عائشة"),
+      href: "/demo/student?tour=1",
+      go: l("Open Aisha’s day", "افتح يوم عائشة"),
+      steps: [
+        l("Today is already planned around football practice and a family dinner.", "يومها مخطط حول التمرين وعشاء العائلة."),
+        l("Tap Ask Murshid and type “Dinner tomorrow at 6 pm”. Watch tomorrow’s plan move around it.", "اضغط «اسأل مرشد» واكتب «عشاء غدا الساعة 6 مساء» وشاهد خطة الغد تتغير."),
+        l("Mark a task done, then open Explore for matched opportunities.", "علّم مهمة كمنجزة ثم افتح «استكشف» للفرص المناسبة."),
+      ],
+    },
+    {
+      wash: "wash1",
+      pic: "dates",
+      role: l("Teacher · Ms Haddad", "المعلمة · أ. حداد"),
+      href: "/demo/teacher?tour=1",
+      go: l("Open the deadline planner", "افتح مخطط المواعيد"),
+      steps: [
+        l("See which day most of 10B can fit new work, before posting in Teams.", "اعرف اليوم الذي يناسب أغلب طلاب 10B قبل النشر في تيمز."),
+        l("Switch the audience to Lab group A, or to one student.", "غيّر الفئة إلى مجموعة المختبر أ أو إلى طالب واحد."),
+        l("Students’ private calendars never appear. Only a capped estimate does.", "لا تظهر التقويمات الخاصة، بل تقدير محدود فقط."),
+      ],
+    },
+    {
+      wash: "wash2",
+      pic: "run",
+      role: l("Supervisor", "المشرف"),
+      href: "/demo/admin?tour=1",
+      go: l("Open the school overview", "افتح نظرة المدرسة"),
+      steps: [
+        l("Noor asked for a check-in today. Open her row and mark her reviewed.", "طلبت نور متابعة اليوم. افتح صفها وعلّمها كمراجَعة."),
+        l("Reassign a class to another teacher in Class allocation.", "أسند صفًا لمعلم آخر من «إسناد الصفوف»."),
+        l("Then open the staff portal for registers, reports and the audit log.", "ثم افتح بوابة الموظفين للسجلات والتقارير وسجل التدقيق."),
+      ],
+    },
+  ];
+  return (
+    <section className="publicPage demos judgesPage">
+      <h1>{l("Try Murshid in five minutes.", "جرّب مرشد في خمس دقائق.")}</h1>
+      <p>
+        {l(
+          "No sign-up. Everyone in the demo is fictional, and your changes stay in this browser. Each view shows the same sample school from a different seat.",
+          "بلا تسجيل. كل من في التجربة شخصيات خيالية، وتبقى تغييراتك في هذا المتصفح. كل واجهة تعرض المدرسة النموذجية نفسها من مقعد مختلف.",
+        )}
+      </p>
+      <div className="tiers">
+        {roles.map((r) => (
+          <div className={"pick " + r.wash} key={r.href}>
+            <Motion name={r.pic} />
+            <strong>{r.role}</strong>
+            <ol className="judgeSteps">
+              {r.steps.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ol>
+            <a className="mButton dark" href={r.href}>
+              {r.go}
+              <ArrowRight />
+            </a>
+          </div>
+        ))}
+      </div>
+      <div className="judgeMore">
+        <a className="mButton white" href="/admin">
+          {l("Staff portal (demo school)", "بوابة الموظفين (مدرسة تجريبية)")}
+          <ArrowRight />
+        </a>
+        <a className="mButton white" href="/security">
+          {l("How students are protected", "كيف نحمي الطلاب")}
+          <ArrowRight />
+        </a>
+      </div>
+    </section>
+  );
+}
