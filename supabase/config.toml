@@ -1,0 +1,7 @@
+project_id = "murshid"
+
+[functions.teams-sync]
+verify_jwt = true
+
+[functions.daily-reminders]
+verify_jwt = true
