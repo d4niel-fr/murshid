@@ -6,6 +6,7 @@ import { CRISIS, HARMED, LOW, expand, readEvent, tidyLabel } from './events';
 import { Glyph, useDesk, stamp } from './workspace-kit';
 import { output } from './StudentBoard';
 import { dueText, skill, titleOf } from './discovery';
+import { markStep } from './onboarding';
 type Line = { text: string; mine?: boolean; undo?: string; pick?: string; help?: boolean; offer?: string };
 function next(v: Student, ar: boolean) {
   const { blocks } = arrange(v.journal, v.jobs, v.now);
@@ -170,6 +171,7 @@ export default function ManagerChat({ hide, start = '', started }: { hide: () =>
   async function run(said: string, quiet = false) {
     if (!said.trim() || (busy && !quiet)) return;
     if (!quiet) {
+      if (v.role === 'student') markStep(v.actor.id, 'ask');
       type('');
       wait(true);
       add((old) => [...old, { text: said, mine: true }]);

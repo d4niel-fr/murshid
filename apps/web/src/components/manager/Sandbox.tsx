@@ -229,6 +229,7 @@ export function Sandbox() {
             autoFocus
             onClick={() => {
               localStorage.removeItem(key);
+              for (const k of Object.keys(localStorage)) if (k.startsWith('murshid:get-started:')) localStorage.removeItem(k);
               location.replace('/demo?view=self');
             }}
           >

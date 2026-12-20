@@ -2531,3 +2531,21 @@ html.dark:has(.mw) .cookie-banner {
 .mw .prompt.askAny:hover { color: inherit; }
 .mw .mw-chat > header .icon + .icon { margin-inline-start: 0; }
 .mw .messages .theirs button.listen { display: flex; width: fit-content; }
+
+/* get started: five first steps on Today */
+.mw .getStarted .row { align-items: center; gap: 8px; }
+.mw .getStarted .row small { color: var(--mp-dim); font-variant-numeric: tabular-nums; }
+.mw .getStarted .row .icon { margin-inline-start: auto; }
+.mw .gs-bar { height: 6px; border-radius: 999px; background: var(--mp-faint); overflow: hidden; }
+.mw .gs-bar i { display: block; height: 100%; border-radius: inherit; background: var(--mp-good); transition: width 400ms var(--mp-ease); }
+.mw .getStarted ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.mw .getStarted li button { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: start; padding: 10px 8px; border: 0; box-shadow: none; background: transparent; border-radius: 12px; }
+.mw .getStarted li button:hover { background: var(--mp-hover); }
+.mw .getStarted li button > span:last-child { display: grid; gap: 2px; }
+.mw .getStarted li strong { font-size: 0.875rem; font-weight: 600; color: var(--mp-text); }
+.mw .getStarted li small { font-size: 0.78125rem; color: var(--mp-dim); }
+.mw .gs-n { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; border: 1px solid var(--mp-edge); font-size: 0.75rem; font-weight: 600; color: var(--mp-mid); }
+.mw .getStarted li.done .gs-n { background: var(--mp-good); border-color: var(--mp-good); color: var(--mp-page); }
+.mw .getStarted li.done .gs-n svg { width: 14px; height: 14px; }
+.mw .getStarted li.done strong { color: var(--mp-dim); text-decoration: line-through; }
+@media (prefers-reduced-motion: reduce) { .mw .gs-bar i { transition: none; } }

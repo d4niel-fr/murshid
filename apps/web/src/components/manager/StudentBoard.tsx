@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { arrange, live, plusDay, clock, minute, type Student, type Work, type Signal } from '@murshid/core/compass';
 import { Glyph, Sheet, form, val, stamp, Source, Submit, useDesk } from './workspace-kit';
+import { GetStarted } from './GetStarted';
+import { markStep } from './onboarding';
 import { Explore, Suggestion } from './Explore';
 import type { Work as FileWork } from './plan';
 
@@ -119,7 +121,7 @@ export function StudentBoard({ v }: { v: Student }) {
     </div>
   );
   const status = (
-    <section className="paper stack">
+    <section className="paper stack" id="mw-load">
       <div className="row">
         <h2>{l('How’s the load?', 'كيف الضغط اليوم؟')}</h2>
         <LockKeyhole />
@@ -140,8 +142,9 @@ export function StudentBoard({ v }: { v: Student }) {
           <button
             key={x}
             aria-pressed={signal === x}
-            onClick={() =>
-              send(
+            onClick={() => {
+              markStep(v.actor.id, 'load');
+              return send(
                 { kind: 'status', signal: x },
                 x === 'support'
                   ? l('Your teachers and supervisor can see you asked for a check-in. It stays open until one of them follows up.', 'يرى معلموك ومشرفك أنك طلبت متابعة، ويبقى الطلب مفتوحًا حتى يتابع أحدهم.')
@@ -150,8 +153,8 @@ export function StudentBoard({ v }: { v: Student }) {
                     : x === 'okay'
                       ? l('Shared: you’re okay today.', 'تمت المشاركة: أنت بخير اليوم.')
                       : l('Your status is private again.', 'حالتك خاصة مجددًا.'),
-              )
-            }
+              );
+            }}
           >
             {
               [
@@ -473,6 +476,7 @@ export function StudentBoard({ v }: { v: Student }) {
         <div className="stack">
           {tab === 'home' && (
             <>
+              <GetStarted v={v} />
               <div data-point="main" className="paper brief">
                 <section className="next">
                   {timer ? (
@@ -790,6 +794,7 @@ export function StudentBoard({ v }: { v: Student }) {
                     )
                   : l('Added. It fits in your free time before the due date.', 'أُضيفت وتتسع في وقتك المتاح قبل الموعد.');
               if (await send({ kind: 'own', value }, note)) {
+                markStep(v.actor.id, 'own');
                 close();
                 go('home');
               }
