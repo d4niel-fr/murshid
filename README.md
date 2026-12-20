@@ -14,7 +14,7 @@ Murshid is an AI agent that runs a UAE high-school student's week. It reads thei
 |---|---|
 | **Live demo** | **https://murshid-beta.vercel.app/judges**: no sign-up; student, teacher and supervisor views of one fictional sample school, plus the staff portal at `/admin` |
 | **Demo video** | *Link to be added* |
-| **Test results** | 37 / 37 agent tasks pass; 1,047 automated tests pass (20 Dec 2026). Details: [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
+| **Test results** | 37 / 37 agent tasks pass; 1,057 automated tests pass (20 Dec 2026). Details: [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
 | **Code** | This repository. MIT licence ([`LICENSE`](LICENSE)) |
 
 Every student, teacher and school in the demo is fictional. The demo seats only open made-up data, never a real account. Changes made in the demo stay in the visitor's browser, and **Reset demo data** brings the sample school back.
