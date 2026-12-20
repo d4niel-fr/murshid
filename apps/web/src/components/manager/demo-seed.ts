@@ -42,7 +42,7 @@ const students: Person[] = [
   { id: 'demo-s-ibrahim', name: 'Ibrahim Saleh' },
 ];
 const teachers: Person[] = [
-  { id: 'demo-t-haddad', name: 'Ms Layla Haddad' },
+  { id: 'demo-t-haddad', name: 'Ms Rania Haddad' },
   { id: 'demo-t-qureshi', name: 'Mr Imran Qureshi' },
   { id: 'demo-t-bennett', name: 'Ms Claire Bennett' },
   { id: 'demo-t-amiri', name: 'Mr Tariq Al Amiri' },

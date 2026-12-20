@@ -8,7 +8,7 @@ describe('demo sample school', () => {
   it('gives every role something to look at', () => {
     const c = demoCampus(now);
     const student = projection(c, { role: 'student', id: c.selected!.student!, name: 'Aisha Rahman' }, now);
-    const teacher = projection(c, { role: 'teacher', id: c.selected!.teacher!, name: 'Ms Layla Haddad' }, now);
+    const teacher = projection(c, { role: 'teacher', id: c.selected!.teacher!, name: 'Ms Rania Haddad' }, now);
     const admin = projection(c, { role: 'admin', id: 'admin', name: '' }, now);
     expect(student.role).toBe('student');
     if (student.role !== 'student') return;
