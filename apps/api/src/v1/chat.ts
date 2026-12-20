@@ -4,7 +4,7 @@
  * Arabic questions) when no model is configured, and as the safety net when models fail.
  */
 import {
-  AgentChat, DEFAULT_AREAS, ModelGuard, demoPromptMatcher, Orchestrator, OPENROUTER_FREE_MODELS, parseIntent, providerFromEnv, routeByRules, type AgentTurn, type AreaVocab,
+  AgentChat, DEFAULT_AREAS, ModelGuard, demoPromptMatcher, Orchestrator, OPENROUTER_FREE_MODELS, parseIntent, providerFromEnv, openaiModels, routeByRules, type AgentTurn, type AreaVocab,
   type ChatProvider, type OrchestratorEvent, type OrchestratorResult, type UiCall,
 } from '@murshid/agent-gateway';
 import { PROGRESS_RANGES, type ChartSpec, type ChatResponse, type ChatToolCall } from '@murshid/core';
@@ -59,6 +59,9 @@ function messageText(content: unknown): string {
 export interface ChatEngine {
   provider: ChatProvider | undefined;
   models: string[];
+  /** with two named models (GATEWAY_MODE=openai): the quick one and the one for heavier asks */
+  fast?: string;
+  deep?: string;
   rules: AgentChat;
   /** daily budget + demo replay cache around the provider (when a provider is configured) */
   guard?: ModelGuard;
@@ -66,8 +69,10 @@ export interface ChatEngine {
 
 export function createChatEngine(env: Record<string, string | undefined> = process.env, provider?: ChatProvider): ChatEngine {
   const raw = provider ?? providerFromEnv(env);
+  const named = openaiModels(env);
   const models = raw?.name === 'nvidia'
     ? [env.NVIDIA_MODEL?.trim() || 'nvidia/nemotron-3-nano-30b-a3b']
+    : raw?.name === 'openai' ? named.all
     : (env.OPENROUTER_MODELS ?? '').split(',').map((m) => m.trim()).filter(Boolean);
   if (raw) console.log(`[chat] orchestrator model provider: ${raw.name} (${(models.length ? models : OPENROUTER_FREE_MODELS).join(' > ')})`);
   let guard: ModelGuard | undefined;
@@ -83,7 +88,25 @@ export function createChatEngine(env: Record<string, string | undefined> = proce
     // shipped replays apply to the env-configured provider only (an injected provider, e.g. in tests, starts empty)
     if (!provider && env.SEED_DATA === 'true' && raw.name !== 'nvidia') guard.seed(DEMO_CACHE);
   }
-  return { provider: guard ?? raw, models: models.length ? models : OPENROUTER_FREE_MODELS, rules: new AgentChat(), guard };
+  const two = raw?.name === 'openai' ? { fast: named.fast ?? named.deep, deep: named.deep ?? named.fast } : {};
+  return { provider: guard ?? raw, models: models.length ? models : OPENROUTER_FREE_MODELS, rules: new AgentChat(), guard, ...two };
+}
+
+const HEAVY_RE = /\b(plan|planning|schedule|reorgani[sz]e|essay|cv|resume|personal statement|explain|why|compare|strategy|revise|revision|exam|project|step by step|break (it|this) down)\b|خطة|جدول|اشرح|لماذا|مقال/i;
+
+/** How much effort an ask needs: short lookups and chat go to the quick model with a small reply budget; planning,
+ *  writing and explaining go to the deeper model. Saves tokens on most messages. */
+export function effortFor(message: string): 'light' | 'heavy' {
+  const words = message.trim().split(/\s+/).length;
+  return words > 40 || HEAVY_RE.test(message) ? 'heavy' : 'light';
+}
+
+/** Model order and reply budget for one ask. Without two named models, the configured chain as before. */
+export function modelsFor(engine: ChatEngine, message: string): { models: string[]; maxTokens: number; effort: 'light' | 'heavy' } {
+  const effort = effortFor(message);
+  if (!engine.fast || !engine.deep) return { models: engine.models, maxTokens: effort === 'heavy' ? 1400 : 700, effort };
+  const order = effort === 'heavy' ? [engine.deep, engine.fast] : [engine.fast, engine.deep];
+  return { models: [...new Set(order)], maxTokens: effort === 'heavy' ? 1200 : 450, effort };
 }
 
 const QUICK_INTENTS = new Set(['progress', 'compare', 'upcoming', 'tasks', 'opportunities', 'greeting']);
@@ -162,7 +185,7 @@ export async function runChat(engine: ChatEngine, store: DemoStore, v: DemoView,
   const budgetSkipped = Boolean(engine.provider) && !budgetLeft;
 
   if (body.persona === 'buddy') {
-    const b = await runBuddy(store, v, message, fullHistory, { provider, models: engine.models });
+    const b = await runBuddy(store, v, message, fullHistory, { provider, models: modelsFor(engine, message).models });
     if (b.model === null && engine.provider && budgetLeft && b.action === 'rules') engine.guard?.noteFallback();
     return {
       text: b.text, toolCalls: [], intent: 'buddy', lang: /[\u0600-\u06FF]/.test(message) ? 'ar' : 'en', generatedBy: b.model ? 'ai' : 'rules', threadId: body.threadId ?? null,
@@ -182,8 +205,9 @@ export async function runChat(engine: ChatEngine, store: DemoStore, v: DemoView,
     return { text: texts.filter(Boolean).join(' '), toolCalls, intent: turn.intent, lang: turn.lang, generatedBy: 'rules', threadId: body.threadId ?? null, route: { agents: ['quick'], reason: `rule intent: ${turn.intent}`, router: 'rules' }, agents: [], fallback: false, safety: null, trace: quickTrace(message, turn.intent, toolCalls.map((t) => t.name)) };
   }
 
+  const pick = modelsFor(engine, message);
   const orchestrator = new Orchestrator({
-    provider, models: engine.models,
+    provider, models: pick.models, maxTokens: pick.maxTokens,
     tools: createAgentTools({ store, studentId: v.profile.id, now: () => v.now, actor: 'murshid' }),
   });
   const r: OrchestratorResult = await orchestrator.run({

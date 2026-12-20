@@ -580,11 +580,29 @@ export function StudentBoard({ v }: { v: Student }) {
                     </>
                   )}
                 </section>
-                <button className="prompt" data-point="ask" onClick={ask}>
+                <form
+                  className="prompt askAny"
+                  data-point="ask"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const box = e.currentTarget.elements.namedItem('q') as HTMLInputElement;
+                    ask(box.value);
+                    box.value = '';
+                  }}
+                >
                   <Glyph />
-                  {l('Plans changed? Tell Murshid', 'تغيّرت خططك؟ أخبر مرشد')}
-                  <ArrowUpRight />
-                </button>
+                  <input
+                    name="q"
+                    dir="auto"
+                    autoComplete="off"
+                    maxLength={750}
+                    aria-label={l('Ask Murshid anything', 'اسأل مرشد أي شيء')}
+                    placeholder={l('Ask Murshid anything. Plans changed? Say so.', 'اسأل مرشد أي شيء. تغيّرت خططك؟ أخبره.')}
+                  />
+                  <button aria-label={l('Ask', 'اسأل')}>
+                    <ArrowUpRight />
+                  </button>
+                </form>
               </div>
               {conflicts.map((c) => (
                 <div className="warning" key={c.task.id}>

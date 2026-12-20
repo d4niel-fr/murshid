@@ -78,7 +78,8 @@ export type Tools = {
   send: (cmd: Request, note?: string) => Promise<View | undefined>;
   open: (name: string, draft?: Draft) => void;
   close: () => void;
-  ask: () => void;
+  /** open Ask Murshid; with a question, run it straight away */
+  ask: (question?: string) => void;
   notice: (text: string) => void;
   tab: string;
   go: (s: string) => void;

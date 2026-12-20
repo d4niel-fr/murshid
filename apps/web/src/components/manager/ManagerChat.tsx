@@ -1,6 +1,6 @@
 import { Clay } from '@murshid/design/learning';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, X } from 'lucide-react';
+import { ArrowUp, Square, Volume2, VolumeX, X } from 'lucide-react';
 import { arrange, clock, live, plusDay, inferTopics, type Student } from '@murshid/core/compass';
 import { CRISIS, HARMED, LOW, expand, readEvent, tidyLabel } from './events';
 import { Glyph, useDesk, stamp } from './workspace-kit';
@@ -23,6 +23,21 @@ const weekdays = [
   /\b(?:saturday|sat)\b|السبت/,
 ];
 const plainTime = (m: number) => clock(m);
+const ALOUD = 'murshid:read-aloud';
+/** Read text aloud with the browser's own voices (no network, no tokens). Arabic text gets an Arabic voice when one exists. */
+function say(text: string, done: () => void) {
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/[•·]/g, ', '));
+  const arabic = /[\u0600-\u06FF]/.test(text);
+  u.lang = arabic ? 'ar-AE' : 'en-GB';
+  const voice = synth.getVoices().find((x) => x.lang.toLowerCase().startsWith(arabic ? 'ar' : 'en'));
+  if (voice) u.voice = voice;
+  u.rate = 1;
+  u.onend = done;
+  u.onerror = done;
+  synth.speak(u);
+}
 const named = (name: string, text: string) =>
   new RegExp('\\b' + name.split(' ')[0].replace(/[^\p{L}]/gu, '') + '\\b', 'iu').test(text);
 
@@ -33,13 +48,44 @@ function when(day: string, today: string, ar: boolean, l: (en: string, ar: strin
   if (day === plusDay(today, 1)) return l('tomorrow', 'غدًا');
   return stamp(day, ar);
 }
-export default function ManagerChat({ hide }: { hide: () => void }) {
+export default function ManagerChat({ hide, start = '', started }: { hide: () => void; start?: string; started?: () => void }) {
   const { view: v, l, ar, send, open, go, feed } = useDesk();
   const [msg, type] = useState(''),
     [lines, add] = useState<Line[]>([]),
     [remote, allow] = useState(false),
     [busy, wait] = useState(false),
-    [cloud, setCloud] = useState(false);
+    [cloud, setCloud] = useState(false),
+    [voice, setVoice] = useState(false),
+    [aloud, setAloud] = useState(false),
+    [speaking, setSpeaking] = useState(-1);
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return;
+    setVoice(true);
+    try {
+      setAloud(localStorage.getItem(ALOUD) === '1');
+    } catch {}
+    window.speechSynthesis.getVoices();
+    return () => window.speechSynthesis.cancel();
+  }, []);
+  function listen(i: number, text: string) {
+    if (speaking === i) {
+      window.speechSynthesis.cancel();
+      setSpeaking(-1);
+      return;
+    }
+    setSpeaking(i);
+    say(text, () => setSpeaking((now) => (now === i ? -1 : now)));
+  }
+  useEffect(() => {
+    // a question typed on Today: run it as soon as the chat opens
+    if (!start) return;
+    started?.();
+    void run(start);
+  }, [start]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const last = lines.length - 1;
+    if (voice && aloud && last >= 0 && !lines[last].mine && lines[last].text) listen(last, lines[last].text);
+  }, [lines.length]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     // offer the cloud model only when this deployment actually has one
     let on = true;
@@ -818,6 +864,27 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
       <header>
         <Glyph />
         <strong>Murshid</strong>
+        {voice && (
+          <button
+            className="icon"
+            aria-pressed={aloud}
+            aria-label={aloud ? l('Stop reading replies aloud', 'أوقف قراءة الردود') : l('Read replies aloud', 'اقرأ الردود بصوت')}
+            title={aloud ? l('Reading replies aloud', 'تُقرأ الردود بصوت') : l('Read replies aloud', 'اقرأ الردود بصوت')}
+            onClick={() => {
+              const on = !aloud;
+              setAloud(on);
+              if (!on) {
+                window.speechSynthesis.cancel();
+                setSpeaking(-1);
+              }
+              try {
+                localStorage.setItem(ALOUD, on ? '1' : '0');
+              } catch {}
+            }}
+          >
+            {aloud ? <Volume2 /> : <VolumeX />}
+          </button>
+        )}
         <button className="icon" aria-label={l('Close chat', 'إغلاق المحادثة')} onClick={hide}>
           <X />
         </button>
@@ -848,6 +915,12 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
         {lines.map((x, i) => (
           <div key={i} className={x.mine ? 'mine' : 'theirs'} dir="auto">
             {x.text}
+            {voice && !x.mine && x.text && (
+              <button className="listen" onClick={() => listen(i, x.text)} aria-label={speaking === i ? l('Stop', 'إيقاف') : l('Listen', 'استمع')}>
+                {speaking === i ? <Square /> : <Volume2 />}
+                {speaking === i ? l('Stop', 'إيقاف') : l('Listen', 'استمع')}
+              </button>
+            )}
             {x.pick && (
               <button
                 onClick={() => {

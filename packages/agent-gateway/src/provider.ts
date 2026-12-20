@@ -163,6 +163,8 @@ export interface OpenAICompatibleOptions {
   catalogExtras?: number;
   /** How long a model that answered 404 / "no endpoints" is skipped (default 6 h). */
   deadModelTtlMs?: number;
+  /** When set, only these model ids are ever sent to the provider: any other id in a chain is dropped. */
+  allow?: string[];
 }
 
 /** Vendors whose free models may be added automatically as last-resort fallbacks (students are minors: no unknown labs). */
@@ -238,7 +240,9 @@ export class OpenAICompatibleProvider implements ChatProvider {
     const { models: reqModels, ...rest } = req;
     if (this.opts.catalog) await this.syncCatalog();
     const base = reqModels?.length ? reqModels : this.opts.models?.length ? this.opts.models : [req.model];
-    const chain = liveFirst([...base, ...this.catalogExtras.filter((m) => !base.includes(m))]);
+    const all = liveFirst([...base, ...this.catalogExtras.filter((m) => !base.includes(m))]);
+    const chain = this.opts.allow ? all.filter((m) => this.opts.allow!.includes(m)) : all;
+    if (!chain.length) throw Object.assign(new ProviderError('no allowed model in the chain', false), { attempts: [] });
     const sleep = this.opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
     const attempts: { model: string; ok: boolean; status?: number; ms: number }[] = [];
     this.lastAttempts = attempts;
@@ -343,8 +347,33 @@ export const FREE_MODEL = {
  *  (GET /api/v1/models). Dead models are skipped at runtime (DEAD_MODELS) and the catalogue adds trusted extras. */
 export const OPENROUTER_FREE_MODELS: string[] = [FREE_MODEL.lightning, FREE_MODEL.gemma, FREE_MODEL.super, FREE_MODEL.gemmaSmall];
 
-/** Build a provider from env: GATEWAY_MODE=openrouter uses OPENROUTER_API_KEY / OPENROUTER_MODELS. Returns undefined for rules. */
+/** The two OpenAI models Murshid may use: FAST for quick asks, DEEP for planning and writing. Nothing else is allowed. */
+export function openaiModels(env: Record<string, string | undefined> = process.env): { fast?: string; deep?: string; all: string[] } {
+  const fast = env.OPENAI_FAST_MODEL?.trim() || undefined;
+  const deep = env.OPENAI_DEEP_MODEL?.trim() || undefined;
+  return { fast, deep, all: [fast, deep].filter((m): m is string => Boolean(m)) };
+}
+
+/** Comma list in MODEL_ALLOWLIST; empty = no extra limit. */
+export function allowlistFromEnv(env: Record<string, string | undefined> = process.env): string[] | undefined {
+  const list = (env.MODEL_ALLOWLIST ?? '').split(',').map((m) => m.trim()).filter(Boolean);
+  return list.length ? list : undefined;
+}
+
+/** Build a provider from env: GATEWAY_MODE=openai uses OPENAI_API_KEY with OPENAI_FAST_MODEL / OPENAI_DEEP_MODEL only;
+ *  GATEWAY_MODE=openrouter uses OPENROUTER_API_KEY / OPENROUTER_MODELS. Returns undefined for rules. */
 export function providerFromEnv(env: Record<string, string | undefined> = process.env): ChatProvider | undefined {
+  if (env.GATEWAY_MODE === 'openai') {
+    const key = env.OPENAI_API_KEY?.trim();
+    const m = openaiModels(env);
+    if (!key || !m.all.length) return undefined;
+    const allow = allowlistFromEnv(env);
+    return new OpenAICompatibleProvider({
+      name: 'openai', baseUrl: env.OPENAI_BASE_URL?.trim() || 'https://api.openai.com/v1', apiKey: key,
+      models: m.all, allow: allow ? m.all.filter((x) => allow.includes(x)) : m.all,
+      timeoutMs: Number(env.OPENAI_TIMEOUT_MS) || 45_000, retries429: 1, catalog: false,
+    });
+  }
   if (env.GATEWAY_MODE === 'nvidia') {
     const key = env.NVIDIA_API_KEY?.trim();
     if (!key) return undefined;
@@ -365,6 +394,7 @@ export function providerFromEnv(env: Record<string, string | undefined> = proces
     timeoutMs: Number(env.OPENROUTER_TIMEOUT_MS) || 90_000,
     minIntervalMs: Number(env.OPENROUTER_MIN_INTERVAL_MS) || 1_000,
     retries429: 1,
-    catalog: env.OPENROUTER_CATALOG !== 'off',
+    catalog: env.OPENROUTER_CATALOG !== 'off' && !allowlistFromEnv(env),
+    allow: allowlistFromEnv(env),
   });
 }
