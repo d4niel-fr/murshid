@@ -178,6 +178,16 @@ export function useAdminAccess(enabled = true): 'checking' | 'ok' | 'locked' | '
 }
 
 /** The API can't be reached: say so plainly (a passcode would not help). */
+/** Shown while the portal checks access, so a cold start never looks like a blank page. */
+function PortalLoading() {
+  return (
+    <div className="mx-auto mt-16 flex w-full max-w-[460px] flex-col items-center gap-3 text-center" role="status" aria-live="polite">
+      <span className="size-6 animate-spin rounded-full border-2 border-[var(--border)] border-t-[var(--accent)]" aria-hidden="true" />
+      <p className="text-sm text-[var(--text-muted)]">Loading the portal…</p>
+    </div>
+  );
+}
+
 export function ApiOffline() {
   return (
     <div className="card mx-auto mt-16 w-full max-w-[460px] p-8" role="alert">
@@ -365,7 +375,9 @@ export function Shell({ children }: { children: ReactNode }) {
     <PasscodeGate />
   ) : access === 'offline' ? (
     <ApiOffline />
-  ) : null;
+  ) : (
+    <PortalLoading />
+  );
   const commands = nav.flatMap((group) =>
     group.items.map(({ href, label, icon: Icon }) => ({
       id: href,
