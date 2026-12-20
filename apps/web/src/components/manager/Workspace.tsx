@@ -9,6 +9,7 @@ import { useApp } from '@/components/providers/app-provider';
 import { onAuthChange } from '@/lib/auth';
 import { Context, request, key, type ResponseView, type Request, type Draft } from './workspace-kit';
 import { Sandbox } from './Sandbox';
+import { WorkspaceSkeleton } from './WorkspaceSkeleton';
 import { StudentBoard } from './StudentBoard';
 import { StaffBoard } from './StaffBoard';
 import ManagerChat from './ManagerChat';
@@ -263,6 +264,7 @@ export default function Workspace({ role }: { role?: Seat }) {
     el.scrollIntoView({ block: 'center' });
     return () => el.classList.remove('spotlight');
   }, [tour, !!v]);
+  if (!v && !error) return <WorkspaceSkeleton ar={ar} label={l('Checking your day…', 'أراجع يومك…')} />;
   if (!v)
     return (
       <div className="mp mw" dir={ar ? 'rtl' : 'ltr'}>

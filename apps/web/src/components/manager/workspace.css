@@ -2485,3 +2485,33 @@ html.dark:has(.mw) .cookie-banner {
 
 .mw .resetAsk { display: grid; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--mp-line); border-radius: 0.75rem; }
 .mw .resetAsk p { margin: 0; font-size: 0.875rem; }
+
+/* loading skeleton: the workspace's own layout in grey blocks, with a soft shimmer */
+.wsk { display: grid; grid-template-columns: var(--mp-rail) minmax(0, 1fr); }
+.wsk .sk { display: block; position: relative; overflow: hidden; border-radius: 8px; background: var(--mp-faint); }
+.wsk .sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--mp-page) 65%, transparent), transparent); animation: wsk-shine 1.5s ease-in-out infinite; }
+[dir='rtl'] .wsk .sk::after { animation-direction: reverse; }
+@keyframes wsk-shine { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .wsk .sk::after { animation: none; } }
+.wsk-rail { display: flex; flex-direction: column; gap: 14px; padding: 18px 16px; border-inline-end: 1px solid var(--mp-line); background: var(--mp-page); min-height: 100dvh; }
+.wsk-logo { width: 108px; height: 26px; margin-bottom: 14px; }
+.wsk-nav { display: flex; align-items: center; gap: 10px; }
+.wsk-dot { flex: none; width: 22px; height: 22px; border-radius: 999px !important; }
+.wsk-head { display: flex; align-items: center; justify-content: space-between; height: var(--mp-head); padding-inline: var(--mp-pad); border-bottom: 1px solid var(--mp-line); background: var(--mp-page); }
+.wsk-icons { display: flex; gap: 12px; }
+.wsk-main { max-width: 1376px; margin-inline: auto; padding: 26px var(--mp-pad) 40px; display: grid; gap: var(--mw-gutter); }
+.wsk-hero { display: grid; align-content: center; gap: 10px; min-height: 132px; padding: 22px; border-radius: 22px; }
+.wsk-hero .sk { background: var(--mp-edge); }
+.wsk-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: var(--mw-gutter); }
+.wsk-stack { display: grid; gap: var(--mw-gutter); align-content: start; }
+.wsk-card { display: grid; gap: 12px; padding: var(--mw-inset); border: 1px solid var(--mp-line); border-radius: 18px; background: var(--mp-page); }
+.wsk-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.wsk-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.wsk-days .sk { height: 52px; border-radius: 12px; }
+@media (max-width: 935px) { .wsk-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .wsk { grid-template-columns: minmax(0, 1fr); }
+  .wsk-rail { position: fixed; inset: auto 0 0; z-index: 2; min-height: 0; flex-direction: row; justify-content: space-around; padding: 12px 8px calc(12px + env(safe-area-inset-bottom)); border-inline-end: 0; border-top: 1px solid var(--mp-line); }
+  .wsk-rail .wsk-logo, .wsk-nav .sk:not(.wsk-dot) { display: none; }
+  .wsk-main { padding-bottom: 96px; }
+}
