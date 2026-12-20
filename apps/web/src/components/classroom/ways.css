@@ -399,7 +399,9 @@
 }
 .classroom-site .jumpWay {
   position: sticky;
-  top: 82px;
+  /* sits at the bottom of the screen so it never covers a story's result */
+  top: calc(100vh - 68px);
+  top: calc(100dvh - 68px);
   height: 0;
   display: flex;
   justify-content: end;
@@ -422,7 +424,7 @@
 }
 .jumpWay nav {
   position: absolute;
-  top: 52px;
+  bottom: 10px;
   inset-inline-end: 0;
   width: min(88vw, 390px);
   max-height: 64vh;
@@ -503,7 +505,7 @@
     max-width: 82%;
   }
   .classroom-site .jumpWay {
-    top: 69px;
+    top: calc(100dvh - 58px);
   }
   .classroom-site .landing .jumpWay button {
     font-size: 12px;
@@ -618,4 +620,9 @@ button.wayCaption {
   color: inherit;
   background: transparent;
   padding: 0;
+}
+
+.jumpWay a[aria-current] {
+  background: var(--paper);
+  font-weight: 600;
 }

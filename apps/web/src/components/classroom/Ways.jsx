@@ -259,16 +259,25 @@ export default function Ways({ school = false }) {
     const parts = Array.from(box.current.querySelectorAll('article'));
     const watch = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting) {
-            entry.target.classList.add('appeared');
-            select(Number(entry.target.dataset.part));
-          }
+        for (const entry of entries) if (entry.isIntersecting) entry.target.classList.add('appeared');
       },
       { rootMargin: '-22% 0px -36% 0px' },
     );
-    parts.forEach((el) => watch.observe(el));
-    return () => watch.disconnect();
+    // the counter follows the story that crosses the middle of the screen
+    const middle = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) select(Number(entry.target.dataset.part));
+      },
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    parts.forEach((el) => {
+      watch.observe(el);
+      middle.observe(el);
+    });
+    return () => {
+      watch.disconnect();
+      middle.disconnect();
+    };
   }, []);
   return (
     <section ref={box} id="how" className={'ways' + (school ? ' schoolWays' : '')}>
@@ -305,7 +314,7 @@ export default function Ways({ school = false }) {
           {open && (
             <nav>
               {list.map(({ story, i }) => (
-                <a href={'#way-' + (i + 1)} onClick={() => show(false)} key={i}>
+                <a href={'#way-' + (i + 1)} onClick={() => show(false)} key={i} aria-current={i === index ? 'true' : undefined}>
                   {String(i + 1).padStart(2, '0')} · {l(story[2], story[5])}
                 </a>
               ))}

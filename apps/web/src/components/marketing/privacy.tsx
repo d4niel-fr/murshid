@@ -59,7 +59,7 @@ export function PrivacyView() {
   return (
     <LongForm
       eyebrow={tx('Privacy and cookies', 'الخصوصية وملفات الارتباط')}
-      lines={tx('Your time,|your choices', 'وقتك|وخياراتك').split('|')}
+      lines={tx('Your time,|your choices.', 'وقتك|وخياراتك').split('|')}
       intro={tx('What your school sees and what stays in your plan.', 'ما تراه المدرسة وما يبقى في خطتك.')}
       sections={sections}
     />

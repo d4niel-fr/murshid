@@ -81,7 +81,7 @@ export function StaffBoard({
       : tab === 'tools'
         ? admin
           ? l('Classes', 'الصفوف')
-          : l('Rooms', 'الغرف')
+          : l('Groups', 'المجموعات')
         : admin
           ? l('School overview', 'نظرة على المدرسة')
           : l('Deadline planner', 'تخطيط المواعيد');
@@ -115,7 +115,7 @@ export function StaffBoard({
             {l('Whole class', 'كل الصف')} · {members.length}
           </option>
           {rooms.length > 0 && (
-            <optgroup label={l('Rooms', 'الغرف')}>
+            <optgroup label={l('Groups', 'المجموعات')}>
               {rooms.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.name}
@@ -161,13 +161,13 @@ export function StaffBoard({
     <section className="paper stack mw-manage" data-point="privacy" data-rows="">
       <header>
         <h2>
-          {admin ? l('Class allocation', 'إسناد الصفوف') : l('Team rooms', 'غرف الفرق')}
+          {admin ? l('Class allocation', 'إسناد الصفوف') : l('Groups', 'المجموعات')}
           <span className="mw-count">{admin ? v.courses.length : rooms.length}</span>
         </h2>
         {!admin && k && (
           <button onClick={() => open('room')}>
             <Plus />
-            {l('New room', 'غرفة جديدة')}
+            {l('New group', 'مجموعة جديدة')}
           </button>
         )}
       </header>
@@ -229,7 +229,7 @@ export function StaffBoard({
               'قارن مجموعة أصغر ثم اختر المستلمين أنفسهم في تيمز.',
             )}
           </p>
-          {!rooms.length && <p className="mw-small-empty">{l('No rooms yet.', 'لا توجد غرف حتى الآن.')}</p>}
+          {!rooms.length && <p className="mw-small-empty">{l('No groups yet.', 'لا توجد مجموعات حتى الآن.')}</p>}
           {rooms.map((r) => (
             <div key={r.id} className="line">
               <button
@@ -244,7 +244,7 @@ export function StaffBoard({
               </button>
               <button
                 className="icon"
-                aria-label={l('Delete room', 'حذف الغرفة')}
+                aria-label={l('Delete group', 'حذف المجموعة')}
                 onClick={() => {
                   choose('');
                   send({ kind: 'deleteRoom', id: r.id });
@@ -566,7 +566,7 @@ export function StaffBoard({
         </aside>
       </div>
       {dialog === 'room' && k && (
-        <Sheet title={l('New team room', 'غرفة فريق جديدة')}>
+        <Sheet title={l('New group', 'مجموعة جديدة')}>
           <form
             onSubmit={form(async (f) => {
               const name = val(f, 'name'),
@@ -577,7 +577,7 @@ export function StaffBoard({
                 );
               const result = await send(
                 { kind: 'room', name, course: k.id, members: ids },
-                l('Room created', 'أنشئت الغرفة'),
+                l('Group created', 'أنشئت المجموعة'),
               );
               if (result && result.role !== 'student') {
                 choose(result.rooms.at(-1)?.id || '');
@@ -586,7 +586,7 @@ export function StaffBoard({
             })}
           >
             <label>
-              {l('Room name', 'اسم الغرفة')}
+              {l('Group name', 'اسم المجموعة')}
               <input name="name" required maxLength={60} />
             </label>
             {members.map((p) => (
@@ -595,7 +595,7 @@ export function StaffBoard({
                 {p.name}
               </label>
             ))}
-            <Submit>{l('Create room', 'إنشاء غرفة')}</Submit>
+            <Submit>{l('Create group', 'إنشاء مجموعة')}</Submit>
           </form>
         </Sheet>
       )}
@@ -604,7 +604,12 @@ export function StaffBoard({
           <form
             onSubmit={form(async (f) => {
               try {
-                await navigator.clipboard.writeText(val(f, 'brief'));
+                const title = val(f, 'title').trim(),
+                  steps = val(f, 'steps').trim();
+                let text = val(f, 'brief');
+                if (title) text = text.replace(/^(Title: |العنوان: ).*$/m, (_m, a) => a + title);
+                if (steps) text = text.replace(/^(Instructions: |التعليمات: ).*$/m, (_m, a) => a + steps);
+                await navigator.clipboard.writeText(text);
                 notice(l('Brief copied', 'تم نسخ النص'));
               } catch {
                 notice(l('Select the text and copy it.', 'حدّد النص وانسخه.'));
@@ -622,13 +627,21 @@ export function StaffBoard({
             </strong>
             {room && <p>{group.map((p) => p.name).join(', ')}</p>}
             <label>
-              {l('Brief', 'التكليف')}
+              {l('Assignment title', 'عنوان المهمة')}
+              <input name="title" maxLength={120} placeholder={l('Pendulum lab: timing 20 swings', 'مختبر البندول: توقيت 20 تأرجحًا')} />
+            </label>
+            <label>
+              {l('What students should do', 'ما المطلوب من الطلاب')}
+              <textarea name="steps" rows={3} maxLength={1200} placeholder={l('Answer questions 1 to 6 and upload a photo of your table.', 'أجب عن الأسئلة 1 إلى 6 وارفع صورة لجدولك.')} />
+            </label>
+            <label>
+              {l('Brief (copied with your title and steps filled in)', 'النص (يُنسخ مع العنوان والمطلوب)')}
               <textarea
                 rows={8}
                 required
                 name="brief"
                 defaultValue={[
-                  l('Title: ', 'العنوان: ') + (k ? (k.name.split(' · ')[1] ?? k.name) + ' · ' : '') + (room ? room.name : individual ? individual.name : l('Whole class', 'الصف كاملًا')),
+                  l('Title: ', 'العنوان: '),
                   l('Due: ', 'التسليم: ') + stamp(day.date, ar) + ', 08:00',
                   l('Time needed: about ', 'الوقت المطلوب: حوالي ') + minutes + ' ' + l('minutes', 'دقيقة'),
                   l(

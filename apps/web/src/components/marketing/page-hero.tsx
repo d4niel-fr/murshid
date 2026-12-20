@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { Eyebrow } from './chrome';
-import { Lines, Rise } from './motion';
+import { Lines } from './motion';
 
 /** The opening block of every inner page, in the home page's style: a rounded green panel with the title and intro. */
 export function PageHero({ eyebrow, lines, intro, aside }: { eyebrow: string; lines: string[]; intro: ReactNode; aside?: ReactNode }) {
@@ -12,10 +12,11 @@ export function PageHero({ eyebrow, lines, intro, aside }: { eyebrow: string; li
         <Eyebrow tone="light">{eyebrow}</Eyebrow>
         <h1>{lines.join(' ')}</h1>
       </div>
-      <Rise delay={120} className="frameHeroIntro">
+      {/* the intro is part of the first view, so it shows at once rather than fading in */}
+      <div className="frameHeroIntro">
         <div>{intro}</div>
         {aside && <div className="frameHeroAside">{aside}</div>}
-      </Rise>
+      </div>
     </section>
   );
 }

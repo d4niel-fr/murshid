@@ -6,7 +6,7 @@ import { CRISIS, HARMED, readEvent, tidyLabel } from './events';
 import { Glyph, useDesk, stamp } from './workspace-kit';
 import { output } from './StudentBoard';
 import { dueText, skill, titleOf } from './discovery';
-type Line = { text: string; mine?: boolean; undo?: string; pick?: string; help?: boolean };
+type Line = { text: string; mine?: boolean; undo?: string; pick?: string; help?: boolean; offer?: string };
 function next(v: Student, ar: boolean) {
   const { blocks } = arrange(v.journal, v.jobs, v.now);
   return blocks.map(
@@ -69,6 +69,46 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
   }, [lines, busy]);
   function reply(text: string, undo?: string) {
     add((old) => [...old, { text, undo }]);
+  }
+  /** Keep the free stretch of a day as rest, replan around it and say what that means. */
+  async function rest(day: string, opener: string) {
+    const notes: string[] = [];
+    let hold: string | undefined;
+    if (v.role !== 'student') return { notes, hold };
+    const from = day === v.now.day ? Math.max(v.journal.prefs.start, Math.ceil(v.now.minute / 5) * 5) : v.journal.prefs.start;
+    const already = v.journal.holds.some((h) => h.date === day && h.label === l('Rest', 'راحة'));
+    // rest fills the free stretch from now until the next thing she already has (dinner, training)
+    const free = arrange(v.journal, [], v.now).windows.find((w) => w.date === day);
+    const gap = free?.gaps.find((g) => g.end > from);
+    const until = gap ? Math.min(gap.end, v.journal.prefs.end) : v.journal.prefs.end;
+    const start = gap ? Math.max(gap.at, from) : from;
+    if (start >= until || already) {
+      notes.push(l(`${opener} Nothing more is planned for that time.`, `${opener} لا شيء مخطط لذلك الوقت.`));
+      return { notes, hold };
+    }
+    const res = await send({ kind: 'hold', value: { label: l('Rest', 'راحة'), date: day, start, end: until, weekly: false } });
+    if (res?.role !== 'student') return { notes, hold };
+    hold = res.journal.holds.at(-1)?.id;
+    const tight = arrange(res.journal, res.jobs, res.now).conflicts.filter((c) => c.task.due <= plusDay(day, 1));
+    notes.push(
+      day === v.now.day
+        ? l(
+            `${opener} I kept ${plainTime(start)}–${plainTime(until)} free tonight and spread your work over the next few days.`,
+            `${opener} أبقيت ${plainTime(start)}–${plainTime(until)} الليلة فارغًا ووزعت عملك على الأيام القادمة.`,
+          )
+        : l(
+            `${opener} I kept ${when(day, v.now.day, ar, l)} clear and moved that day’s work to other evenings.`,
+            `${opener} أبقيت ${when(day, v.now.day, ar, l)} فارغًا ونقلت عمله إلى أمسيات أخرى.`,
+          ),
+    );
+    for (const c of tight)
+      notes.push(
+        l(
+          `${c.task.title} is due ${when(c.task.due, v.now.day, ar, l)} and still needs about ${c.minutes} minutes. Ask your ${c.task.subject} teacher for a day more, or undo this.`,
+          `${c.task.title} موعده ${when(c.task.due, v.now.day, ar, l)} ويحتاج نحو ${c.minutes} دقيقة. اطلب يومًا إضافيًا من المعلم أو تراجع.`,
+        ),
+      );
+    return { notes, hold };
   }
   async function run(text: string, quiet = false) {
     if (!text.trim() || (busy && !quiet)) return;
@@ -220,6 +260,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
         if (task || unwell) {
           const notes: string[] = [];
           let hold: string | undefined;
+          let offer: string | undefined;
           if (task && target) {
             if (target > task.due) {
               notes.push(
@@ -247,56 +288,49 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
             const opener = sick
               ? l('Sorry you’re not well.', 'سلامتك.')
               : /exam|test|امتحان|اختبار/i.test(text)
-                ? l('Exam weeks are heavy. Let’s make tonight lighter.', 'أسابيع الامتحانات ثقيلة. لنخفف الليلة.')
+                ? l('Exam stress is normal, and you’re not behind.', 'توتر الامتحانات طبيعي، وأنت لست متأخرًا.')
                 : l('That sounds like a lot.', 'يبدو هذا كثيرًا.');
-            // "I'm sick, clear tomorrow": rest on the day she named; otherwise the rest of tonight
+            // "I'm sick, clear tomorrow": rest on the day she named; otherwise the rest of tonight.
+            // Feelings alone don't rearrange anything: Murshid offers, and she decides.
             const restDay = target && !task ? target : v.now.day;
-            const from =
-              restDay === v.now.day
-                ? Math.max(v.journal.prefs.start, Math.ceil(v.now.minute / 5) * 5)
-                : v.journal.prefs.start;
-            const already = v.journal.holds.some((h) => h.date === restDay && h.label === l('Rest', 'راحة'));
-            // rest fills the free stretch from now until the next thing she already has (dinner, training)
-            const free = arrange({ ...v.journal, holds: v.journal.holds }, [], v.now).windows.find((w) => w.date === restDay);
-            const gap = free?.gaps.find((g) => g.end > from);
-            const until = gap ? Math.min(gap.end, v.journal.prefs.end) : v.journal.prefs.end;
-            const start = gap ? Math.max(gap.at, from) : from;
-            if (start < until && !already) {
-              const res = await send({
-                kind: 'hold',
-                value: { label: l('Rest', 'راحة'), date: restDay, start, end: until, weekly: false },
-              });
-              if (res?.role === 'student') {
-                hold = res.journal.holds.at(-1)?.id;
-                const { conflicts } = arrange(res.journal, res.jobs, res.now);
-                const tight = conflicts.filter((c) => c.task.due <= plusDay(restDay, 1));
-                notes.unshift(
-                  restDay === v.now.day
-                    ? l(
-                        `${opener} I kept ${plainTime(start)}–${plainTime(until)} free tonight and spread your work over the next few days.`,
-                        `${opener} أبقيت ${plainTime(start)}–${plainTime(until)} الليلة فارغًا ووزعت عملك على الأيام القادمة.`,
-                      )
-                    : l(
-                        `${opener} I kept ${when(restDay, v.now.day, ar, l)} clear and moved that day’s work to other evenings.`,
-                        `${opener} أبقيت ${when(restDay, v.now.day, ar, l)} فارغًا ونقلت عمله إلى أمسيات أخرى.`,
-                      ),
-                );
-                if (tight.length)
-                  notes.push(
-                    tight
-                      .map((c) =>
-                        l(
-                          `${c.task.title} is due ${when(c.task.due, v.now.day, ar, l)} and still needs about ${c.minutes} minutes. Ask your ${c.task.subject} teacher for a day more, or undo this.`,
-                          `${c.task.title} موعده ${when(c.task.due, v.now.day, ar, l)} ويحتاج نحو ${c.minutes} دقيقة. اطلب يومًا إضافيًا من المعلم أو تراجع.`,
-                        ),
-                      )
-                      .join('\n'),
-                  );
-              }
-            } else
-              notes.unshift(
-                l(`${opener} Nothing more is planned for tonight.`, `${opener} لا شيء مخطط لبقية الليلة.`),
+            const asked =
+              /\b(?:clear|free up|lighter|rest|cancel|skip|off|break|can'?t (?:do|study|work|focus|manage))\b|أفرغ|خفف|راحة/i.test(text) ||
+              (sick && !!target && !task);
+            if (asked) {
+              const done = await rest(restDay, opener);
+              hold = done.hold;
+              notes.unshift(...done.notes);
+            } else {
+              const { blocks } = arrange(v.journal, v.jobs, v.now);
+              const tonight = blocks.filter((b) => b.date === v.now.day);
+              const words = (lower.match(/[a-z]{4,}/g) ?? []).map(alias);
+              const exam = v.jobs.find(
+                (t) =>
+                  /test|quiz|exam|revision/i.test(t.title) &&
+                  !v.journal.finishes.some((f) => f.id === t.id) &&
+                  words.some((w) => t.subject.toLowerCase().includes(w) || t.title.toLowerCase().includes(w)),
               );
+              const sessions = exam ? blocks.filter((b) => b.task.id === exam.id).slice(0, 3) : [];
+              notes.unshift(opener);
+              if (exam)
+                notes.push(
+                  sessions.length
+                    ? l(
+                        `${exam.title} is due ${when(exam.due, v.now.day, ar, l)}. Your revision sessions: ${sessions.map((b) => when(b.date, v.now.day, ar, l) + ' ' + plainTime(b.at)).join(', ')}. Start each one with past questions, then check them against the mark scheme.`,
+                        `${exam.title} موعده ${when(exam.due, v.now.day, ar, l)}. جلسات المراجعة: ${sessions.map((b) => when(b.date, v.now.day, ar, l) + ' ' + plainTime(b.at)).join('، ')}. ابدأ كل جلسة بأسئلة سابقة ثم قارنها بنموذج الإجابة.`,
+                      )
+                    : l(`${exam.title} is due ${when(exam.due, v.now.day, ar, l)}.`, `${exam.title} موعده ${when(exam.due, v.now.day, ar, l)}.`),
+                );
+              notes.push(
+                tonight.length
+                  ? l(
+                      `Tonight has ${tonight.length} session${tonight.length === 1 ? '' : 's'}, until ${plainTime(tonight[tonight.length - 1].end)}. If you’d rather rest, I can keep tonight free and spread them out.`,
+                      `الليلة فيها ${tonight.length} جلسات حتى ${plainTime(tonight[tonight.length - 1].end)}. إن أردت الراحة أبقي الليلة فارغة وأوزعها.`,
+                    )
+                  : l('Nothing is planned for tonight.', 'لا شيء مخطط لليلة.'),
+              );
+              if (tonight.length) offer = v.now.day;
+            }
             if (sick)
               notes.push(
                 l(
@@ -312,8 +346,8 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
             );
           }
           if (notes.length) {
-            reply(notes.join('\n'), hold);
-            go('home');
+            add((old) => [...old, { text: notes.join('\n'), undo: hold, offer }]);
+            if (!offer) go('home');
             return;
           }
         }
@@ -665,6 +699,17 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
                 }}
               >
                 {x.pick === 'explore' ? l('Open Explore', 'استكشف') : l('View opportunity', 'عرض الفرصة')}
+              </button>
+            )}
+            {x.offer && v.role === 'student' && !v.journal.holds.some((h) => h.date === x.offer && h.label === l('Rest', 'راحة')) && (
+              <button
+                onClick={async () => {
+                  const done = await rest(x.offer!, '');
+                  add((old) => [...old, { text: done.notes.join('\n').trim(), undo: done.hold }]);
+                  go('home');
+                }}
+              >
+                {l('Keep tonight free', 'أبقِ الليلة فارغة')}
               </button>
             )}
             {x.help && v.role === 'student' && (

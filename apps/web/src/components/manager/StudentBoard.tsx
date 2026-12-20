@@ -628,7 +628,7 @@ export function StudentBoard({ v }: { v: Student }) {
                   </div>
                   <button
                     className="icon"
-                    aria-label={l('Release', 'تحرير الوقت')}
+                    aria-label={l('Remove', 'إزالة')}
                     onClick={() => send({ kind: 'release', id: h.id })}
                   >
                     <X />
@@ -646,7 +646,7 @@ export function StudentBoard({ v }: { v: Student }) {
         </aside>
       </div>
       {dialog === 'hold' && (
-        <Sheet title={l('Keep this time free', 'احجز هذا الوقت')}>
+        <Sheet title={l('Protect time', 'احجز وقتًا')}>
           <form
             onSubmit={form(async (d) => {
               const value = {
@@ -658,10 +658,27 @@ export function StudentBoard({ v }: { v: Student }) {
               };
               if (!value.label || value.start >= value.end)
                 return notice(l('Check the name and end time.', 'تحقق من الاسم ووقت الانتهاء.'));
+              // tell her where anything that clashed went
+              const firstBlock = (holds: typeof j.holds) => {
+                const m = new Map<string, { date: string; at: number }>();
+                for (const b of arrange({ ...j, holds }, jobs, now).blocks) if (!m.has(b.task.id)) m.set(b.task.id, b);
+                return m;
+              };
+              const was = firstBlock(j.holds);
+              const will = firstBlock([...j.holds, { ...value, id: 'new' }]);
+              const moved = jobs
+                .filter((t) => {
+                  const a = was.get(t.id), b = will.get(t.id);
+                  return a && b && (a.date !== b.date || a.at !== b.at) && a.date === value.date;
+                })
+                .slice(0, 2)
+                .map((t) => t.title + ' → ' + stamp(will.get(t.id)!.date, ar) + ' ' + clock(will.get(t.id)!.at));
               if (
                 await send(
                   { kind: 'hold', value },
-                  l('Time protected. Your plan is up to date.', 'حجزت الوقت وعدّلت الخطة.'),
+                  moved.length
+                    ? l('Time protected. Moved: ', 'حجزت الوقت. نقلت: ') + moved.join(', ')
+                    : l('Time protected. Nothing else had to move.', 'حجزت الوقت ولم يلزم نقل شيء.'),
                 )
               ) {
                 close();
@@ -733,8 +750,8 @@ export function StudentBoard({ v }: { v: Student }) {
                   )
                 : pushed.length
                   ? l(
-                      `Added. To fit it, I started ${pushed.slice(0, 2).join(' and ')} on a later day. Everything is still before its due date.`,
-                      `أُضيفت. لتتسع، أخّرت بدء ${pushed.slice(0, 2).join(' و')} إلى يوم لاحق، وكل شيء ما زال قبل موعده.`,
+                      `Added. To fit it, I moved ${pushed.slice(0, 2).join(' and ')} to a later day. Everything is still before its due date.`,
+                      `أُضيفت. لتتسع، نقلت ${pushed.slice(0, 2).join(' و')} إلى يوم لاحق، وكل شيء ما زال قبل موعده.`,
                     )
                   : l('Added. It fits in your free time before the due date.', 'أُضيفت وتتسع في وقتك المتاح قبل الموعد.');
               if (await send({ kind: 'own', value }, note)) {

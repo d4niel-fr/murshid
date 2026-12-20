@@ -532,7 +532,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <strong>{here?.label ?? ''}</strong>
           </nav>
           <div className="mp-utils">
-            {!teacher && access === 'ok' && <AiStatus />}
+            {!teacher && access === 'ok' && authEnabled && <AiStatus />}
             <span className="portal-source">
               <MicrosoftMark className="size-3.5" />
               Simulated Microsoft 365
