@@ -32,4 +32,22 @@ describe('arrange', () => {
     const { blocks } = arrange(j, [work('a', '2027-01-15', 60)], now);
     expect(blocks[0]?.date).toBe('2027-01-13');
   });
+
+  it('spreads work over the days before it is due instead of filling one evening', () => {
+    const j = newJournal();
+    j.prefs = { ...j.prefs, start: 900, end: 1320, focus: 45 };
+    const { blocks } = arrange(j, [work('a', '2027-01-18', 400)], now);
+    const perDay = new Map<string, number>();
+    for (const b of blocks) perDay.set(b.date, (perDay.get(b.date) ?? 0) + b.end - b.at);
+    expect(Math.max(...perDay.values())).toBeLessThanOrEqual(150);
+    expect(perDay.size).toBeGreaterThan(2);
+  });
+
+  it('skips a weekly activity on a day it is cancelled', () => {
+    const j = newJournal();
+    j.prefs = { ...j.prefs, start: 960, end: 1080, focus: 30 };
+    j.holds.push({ id: 'h', label: 'Swim', date: '2027-01-04', start: 960, end: 1080, weekly: true, skip: [now.day] });
+    const { blocks } = arrange(j, [work('a', '2027-01-12', 30)], now);
+    expect(blocks[0]?.date).toBe(now.day);
+  });
 });

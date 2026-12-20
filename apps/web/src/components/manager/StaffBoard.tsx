@@ -68,7 +68,10 @@ export function StaffBoard({
       item.minutes += w.minutes;
       workload.set(key, item);
     }
-  const urgent = v.students.filter((s) => s.signal === 'support' || s.signal === 'busy' || s.risk > 0);
+  // once a supervisor has followed up today, the student leaves the "needs attention" count
+  const urgent = v.students.filter(
+    (s) => (s.signal === 'support' || s.signal === 'busy' || s.risk > 0) && s.review !== v.now.day,
+  );
   const work = v.work.filter(
     (w) => w.course === k?.id && group.some((p) => !w.recipients || w.recipients.includes(p.id)),
   );
@@ -378,8 +381,11 @@ export function StaffBoard({
                 </p>
               </div>
               <span>
-                {audience.filter((p) => p.planned.includes(w.id)).length} / {audience.length}{' '}
-                {l('scheduled', 'مجدول')}
+                {audience.filter((p) => p.finished.includes(w.id)).length
+                  ? audience.filter((p) => p.finished.includes(w.id)).length + ' ' + l('done', 'منجز') + ' · '
+                  : ''}
+                {audience.filter((p) => p.planned.includes(w.id)).length} /{' '}
+                {audience.filter((p) => !p.finished.includes(w.id)).length} {l('scheduled', 'مجدول')}
               </span>
             </div>
           );
@@ -466,7 +472,9 @@ export function StaffBoard({
           <div>
             <h2>
               {best
-                ? stamp(best.date, ar) + l(' works best.', ' هو الأنسب.')
+                ? strong
+                  ? stamp(best.date, ar) + l(' works best.', ' هو الأنسب.')
+                  : l('Best this week: ', 'الأفضل هذا الأسبوع: ') + stamp(best.date, ar)
                 : known.length
                   ? known.length <= group.length / 2
                     ? l('More estimates needed.', 'نحتاج تقديرات أكثر.')
@@ -620,7 +628,7 @@ export function StaffBoard({
                 required
                 name="brief"
                 defaultValue={[
-                  l('Title: ', 'العنوان: '),
+                  l('Title: ', 'العنوان: ') + (k ? (k.name.split(' · ')[1] ?? k.name) + ' · ' : '') + (room ? room.name : individual ? individual.name : l('Whole class', 'الصف كاملًا')),
                   l('Due: ', 'التسليم: ') + stamp(day.date, ar) + ', 08:00',
                   l('Time needed: about ', 'الوقت المطلوب: حوالي ') + minutes + ' ' + l('minutes', 'دقيقة'),
                   l(

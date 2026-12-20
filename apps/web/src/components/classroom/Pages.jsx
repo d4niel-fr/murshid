@@ -527,7 +527,7 @@ export function Judges() {
       steps: [
         l("Noor asked for a check-in today. Open her row and record a follow-up.", "طلبت نور متابعة اليوم. افتح صفها وسجّل متابعة."),
         l("Reassign a class to another teacher in Class allocation.", "أسند صفًا لمعلم آخر من «إسناد الصفوف»."),
-        l("Then look at the staff portal, which runs on a larger sample school (Grades 10 to 12).", "ثم اطّلع على بوابة الموظفين، وهي تعمل على مدرسة تجريبية أكبر (الصفوف 10 إلى 12)."),
+        l("Then look at the staff portal. It has its own sample students, from Grade 5 to Grade 11, so names differ from this class.", "ثم اطّلع على بوابة الموظفين. لها طلابها التجريبيون من الصف 5 إلى 11، لذا تختلف الأسماء عن هذا الصف."),
       ],
     },
   ];
@@ -559,7 +559,7 @@ export function Judges() {
       </div>
       <div className="judgeMore">
         <a className="mButton white" href="/admin">
-          {l("Staff portal (larger sample school)", "بوابة الموظفين (مدرسة تجريبية أكبر)")}
+          {l("Staff portal (separate sample data)", "بوابة الموظفين (بيانات تجريبية منفصلة)")}
           <ArrowRight />
         </a>
         <a className="mButton white" href="/security">

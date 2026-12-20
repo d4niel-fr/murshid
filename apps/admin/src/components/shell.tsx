@@ -634,7 +634,7 @@ export function AiStatus({ detailed = false }: { detailed?: boolean }) {
           ? 'Rules (daily AI budget used)'
           : s.mode === 'degraded'
             ? 'AI degraded: rules fallback'
-            : 'Rules engine only';
+            : 'Cloud AI off · planner rules';
   const dot = {
     success: 'bg-[var(--success)]',
     warning: 'bg-[var(--warning)]',

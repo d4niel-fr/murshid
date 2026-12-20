@@ -106,7 +106,7 @@ const stories = [
     'أنشئ ملف PDF',
   ],
 ];
-function Play({ i, active, role }) {
+function Play({ i, active, role, onTry }) {
   const { l } = useApp();
   const options = [
     [l('My class', 'صفّي'), l('My week', 'أسبوعي'), l('My hobbies', 'هواياتي')],
@@ -178,18 +178,24 @@ function Play({ i, active, role }) {
           <span className="wayTag tagR">{options[2]}</span>
         </>
       )}
-      <span className="wayCaption" aria-live="polite">
-        {active ? (
-          <>
-            <Check size={14} />
-            {result}
-          </>
-        ) : (
-          <>
-            {l('Try it', 'جرّب')} <ArrowDown size={14} />
-          </>
-        )}
-      </span>
+      {active || !onTry ? (
+        <span className="wayCaption" aria-live="polite">
+          {active ? (
+            <>
+              <Check size={14} />
+              {result}
+            </>
+          ) : (
+            <>
+              {l('Try it', 'جرّب')} <ArrowDown size={14} />
+            </>
+          )}
+        </span>
+      ) : (
+        <button type="button" className="wayCaption" onClick={onTry}>
+          {l('Try it', 'جرّب')} <ArrowDown size={14} />
+        </button>
+      )}
       {i === 6 && active && (
         <a className="wayGo" href="/demo/student?tab=explore">
           {l('Explore opportunities', 'استكشف الفرص')} <ArrowRight size={17} />
@@ -237,7 +243,7 @@ function Way({ i, story, n })  {
           </button>
         )}
       </div>
-      <Play i={i} active={active} role={role} />
+      <Play i={i} active={active} role={role} onTry={i === 9 ? undefined : () => change(true)} />
     </article>
   );
 }

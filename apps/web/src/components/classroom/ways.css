@@ -612,3 +612,10 @@
 @keyframes wayMatch { from {opacity:0;transform:translateY(4cqw) rotate(4deg)} to {opacity:1;transform:none} }
 @media(prefers-reduced-motion:reduce){.stage6 .waySchedule span{animation:none;}}
 .landing.halt .stage6 .waySchedule span{animation:none;}
+button.wayCaption {
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+}

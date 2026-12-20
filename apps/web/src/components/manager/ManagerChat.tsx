@@ -23,6 +23,8 @@ const weekdays = [
   /\b(?:saturday|sat)\b|السبت/,
 ];
 const plainTime = (m: number) => clock(m);
+const join = (xs: string[], and: string) =>
+  xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' ' + and + ' ' + xs[xs.length - 1];
 function when(day: string, today: string, ar: boolean, l: (en: string, ar: string) => string) {
   if (day === today) return l('today', 'اليوم');
   if (day === plusDay(today, 1)) return l('tomorrow', 'غدًا');
@@ -56,19 +58,38 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
     : prompt;
   const suggestions = student
     ? [example, firstQuestion, l('Football moved to Wednesday 5 pm', 'التمرين انتقل إلى الأربعاء 5 مساء'), l('Find opportunities', 'اكتشف الفرص')]
-    : [l('Who needs support?', 'من يحتاج للدعم؟'), l('Compare deadlines', 'قارن المواعيد')];
+    : [
+        l('Who needs support?', 'من يحتاج للدعم؟'),
+        l('How many can fit 60 minutes by Thursday?', 'كم طالب يستطيع 60 دقيقة قبل الخميس؟'),
+        l('Compare deadlines', 'قارن المواعيد'),
+      ];
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [lines, busy]);
   function reply(text: string, undo?: string) {
     add((old) => [...old, { text, undo }]);
   }
-  async function run(text: string) {
-    if (!text.trim() || busy) return;
-    type('');
-    wait(true);
-    add((old) => [...old, { text, mine: true }]);
+  async function run(text: string, quiet = false) {
+    if (!text.trim() || (busy && !quiet)) return;
+    if (!quiet) {
+      type('');
+      wait(true);
+      add((old) => [...old, { text, mine: true }]);
+    }
     try {
+      // "Swimming is cancelled this Saturday, and I have the dentist Wednesday 4–5 pm": one change at a time
+      if (!quiet && v.role === 'student') {
+        const parts = text
+          .split(/\s*(?:;|\.\s+|,?\s+and\s+(?=(?:i|i'm|i’ve|i've|my|also|then|there's|we)\b)|,\s+(?=(?:i|my|also)\b))\s*/i)
+          .map((x) => x.trim())
+          .filter((x) => x.length > 5);
+        const dated = (x: string) =>
+          weekdays.some((d) => d.test(x.toLowerCase())) || /\b(?:today|tonight|tomorrow|\d{1,2}(?::\d{2})?\s*(?:am|pm))\b|غد|اليوم|الليلة/i.test(x);
+        if (parts.length > 1 && parts.filter(dated).length > 1) {
+          for (const part of parts) await run(part, true);
+          return;
+        }
+      }
       const find =
         /\b(?:opportunit(?:y|ies)|competitions?|tournaments?|hackathons?|mun|model un|tryouts?)\b|فرص|مسابق|بطول|هاكاثون|نموذج الأمم/i.test(
           text,
@@ -189,22 +210,32 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
             }
           }
           if (unwell) {
-            const from = Math.max(v.journal.prefs.start, Math.ceil(v.now.minute / 5) * 5);
-            const already = v.journal.holds.some((h) => h.date === v.now.day && h.label === l('Rest', 'راحة'));
+            // "I'm sick, clear tomorrow": rest on the day she named; otherwise the rest of tonight
+            const restDay = target && !task ? target : v.now.day;
+            const from =
+              restDay === v.now.day
+                ? Math.max(v.journal.prefs.start, Math.ceil(v.now.minute / 5) * 5)
+                : v.journal.prefs.start;
+            const already = v.journal.holds.some((h) => h.date === restDay && h.label === l('Rest', 'راحة'));
             if (from < v.journal.prefs.end && !already) {
               const res = await send({
                 kind: 'hold',
-                value: { label: l('Rest', 'راحة'), date: v.now.day, start: from, end: v.journal.prefs.end, weekly: false },
+                value: { label: l('Rest', 'راحة'), date: restDay, start: from, end: v.journal.prefs.end, weekly: false },
               });
               if (res?.role === 'student') {
                 hold = res.journal.holds.at(-1)?.id;
                 const { conflicts } = arrange(res.journal, res.jobs, res.now);
-                const tight = conflicts.filter((c) => c.task.due <= plusDay(v.now.day, 1));
+                const tight = conflicts.filter((c) => c.task.due <= plusDay(restDay, 1));
                 notes.unshift(
-                  l(
-                    'Sorry you’re feeling rough. I cleared the rest of tonight and spread your work over the next few days.',
-                    'سلامتك. أفرغت بقية الليلة ووزعت عملك على الأيام القادمة.',
-                  ),
+                  restDay === v.now.day
+                    ? l(
+                        'Sorry you’re feeling rough. I cleared the rest of tonight and spread your work over the next few days.',
+                        'سلامتك. أفرغت بقية الليلة ووزعت عملك على الأيام القادمة.',
+                      )
+                    : l(
+                        `Sorry you’re feeling rough. I kept ${when(restDay, v.now.day, ar, l)} clear and moved that day’s work to other evenings.`,
+                        `سلامتك. أبقيت ${when(restDay, v.now.day, ar, l)} فارغًا ونقلت عمله إلى أمسيات أخرى.`,
+                      ),
                 );
                 if (tight.length)
                   notes.push(
@@ -224,8 +255,8 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
               );
             notes.push(
               l(
-                'If you’d like a teacher to check in, choose “Please check in” under How’s the load. Only your class teachers see it, and it clears at midnight.',
-                'إن أردت أن يتواصل معك معلم، اختر «أحتاج دعمًا» في «كيف الضغط اليوم؟». يراه معلموك فقط ويُمسح عند منتصف الليل.',
+                'If you’d like a teacher to check in, choose “Please check in” under How’s the load. Your teachers and supervisor see only that status, and it clears at midnight.',
+                'إن أردت أن يتواصل معك معلم، اختر «أحتاج دعمًا» في «كيف الضغط اليوم؟». يرى معلموك ومشرفك هذه الحالة فقط وتُمسح عند منتصف الليل.',
               ),
             );
           }
@@ -233,6 +264,45 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
             reply(notes.join('\n'), hold);
             go('home');
             return;
+          }
+        }
+        if (/\b(?:cancel(?:l?ed)?|called off|is off|isn'?t on|not happening)\b|ألغي|أُلغي|ملغ/i.test(lower)) {
+          const words = lower.match(/[a-z\u0600-\u06ff]{4,}/g) ?? [];
+          const hold = v.journal.holds.find((h) =>
+            words.some((w) => h.label.toLowerCase().includes(w) && !weekdays.some((d) => d.test(w))),
+          );
+          if (hold) {
+            const next = (() => {
+              if (target) return target;
+              if (!hold.weekly) return hold.date;
+              for (let i = 0; i < 7; i++) {
+                const d = plusDay(v.now.day, i);
+                if (d >= hold.date && (Date.parse(d) - Date.parse(hold.date)) % 604800000 === 0) return d;
+              }
+              return hold.date;
+            })();
+            const res = await send((c) => {
+              const j = c.journals[v.actor.id];
+              const h = j?.holds.find((x) => x.id === hold.id);
+              if (!j || !h) return;
+              if (h.weekly) h.skip = [...new Set([...(h.skip ?? []), next])];
+              else j.holds = j.holds.filter((x) => x !== h);
+            });
+            if (res?.role === 'student') {
+              reply(
+                hold.weekly
+                  ? l(
+                      `${hold.label} is off ${when(next, v.now.day, ar, l)} only. That time is free for study, and the weekly slot stays.`,
+                      `${hold.label} ملغى ${when(next, v.now.day, ar, l)} فقط. صار الوقت متاحًا للدراسة ويبقى الموعد الأسبوعي.`,
+                    )
+                  : l(
+                      `Removed ${hold.label} ${when(next, v.now.day, ar, l)}. That time is free for study again.`,
+                      `ألغيت ${hold.label} ${when(next, v.now.day, ar, l)} وصار الوقت متاحًا.`,
+                    ),
+              );
+              go('home');
+              return;
+            }
           }
         }
         const moving = /\b(?:moved?|moving|changed?|rescheduled|shifted|now on|instead)\b|انتقل|تغير|تأجل/i.test(text);
@@ -313,7 +383,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
             ) +
               (movedTitles.length
                 ? l(
-                    `I moved ${movedTitles.slice(0, 3).join(', ')} to other free time.`,
+                    `I moved ${join(movedTitles.slice(0, 3), 'and')} to other free time.`,
                     `نقلت ${movedTitles.slice(0, 3).join('، ')} إلى وقت فراغ آخر.`,
                   )
                 : '') +
@@ -367,6 +437,57 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
             ),
           );
         }
+      } else if (/(\d{2,3})\s*-?\s*(?:min|minutes?|دقيقة)/i.test(text) || /\b(?:fit|fits)\b|كم طالب/i.test(text)) {
+        // "If I set a 60 minute worksheet for 11C due Wednesday, how many can fit it?"
+        const minutes = Number(text.match(/(\d{2,3})\s*-?\s*(?:min|minutes?|دقيقة)/i)?.[1] ?? 30);
+        const lower = text.toLowerCase();
+        const dayIx = weekdays.findIndex((d) => d.test(lower));
+        const ahead =
+          dayIx !== -1
+            ? (dayIx - new Date(v.now.day + 'T00:00Z').getUTCDay() + 7) % 7 || 7
+            : /\btomorrow\b|غد/.test(lower)
+              ? 1
+              : -1;
+        const course =
+          v.courses.find((k) => {
+            const tag = k.name.toLowerCase().split(' · ')[0];
+            return lower.includes(tag);
+          }) ?? v.courses.find((k) => lower.includes((k.name.split(' · ')[1] ?? '').toLowerCase())) ?? v.courses[0];
+        if (!course) return reply(l('Link a class first.', 'اربط صفًا أولاً.'));
+        const people = v.students.filter((p) => course.members.includes(p.id));
+        const shared = people.filter((p) => p.capacity);
+        const fit = (i: number) => shared.filter((p) => (p.capacity?.[i]?.minutes ?? 0) >= minutes).length;
+        const goodDay = Array.from({ length: 7 }, (_, i) => i).find(
+          (i) => i >= 2 && ![0, 6].includes(new Date(plusDay(v.now.day, i) + 'T00:00Z').getUTCDay()) && fit(i) >= Math.ceil(people.length * 0.8),
+        );
+        const lines: string[] = [];
+        if (ahead >= 0 && ahead < 7)
+          lines.push(
+            l(
+              `${course.name}: ${fit(ahead)} of ${people.length} students can fit ${minutes} minutes by ${stamp(plusDay(v.now.day, ahead), ar)}.`,
+              `${course.name}: ${fit(ahead)} من ${people.length} يمكنهم إنجاز ${minutes} دقيقة قبل ${stamp(plusDay(v.now.day, ahead), ar)}.`,
+            ),
+          );
+        lines.push(
+          goodDay !== undefined
+            ? l(
+                `${stamp(plusDay(v.now.day, goodDay), ar)} is the first school day when at least 4 in 5 can fit it (${fit(goodDay)} of ${people.length}).`,
+                `${stamp(plusDay(v.now.day, goodDay), ar)} أول يوم دراسي يستطيع فيه 4 من كل 5 إنجازها (${fit(goodDay)} من ${people.length}).`,
+              )
+            : l(
+                `No school day this week works for 4 in 5 of them. Try less work or a date next week.`,
+                `لا يوجد يوم دراسي هذا الأسبوع يناسب 4 من كل 5. جرّب عملًا أقل أو موعدًا في الأسبوع القادم.`,
+              ),
+        );
+        if (shared.length < people.length)
+          lines.push(
+            l(
+              `${people.length - shared.length} keep their estimates private, so they count as not yet.`,
+              `${people.length - shared.length} يبقون تقديراتهم خاصة، فلا يُحتسبون بعد.`,
+            ),
+          );
+        go('home');
+        return reply(lines.join('\n'));
       } else if (/support|help|الدعم|مساعدة/i.test(text)) {
         const flagged = v.students.filter((s) => s.signal === 'busy' || s.signal === 'support');
         return reply(
@@ -420,13 +541,23 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
           ),
         );
       }
+      if (quiet)
+        return reply(
+          l(
+            `I didn’t catch “${text}”. Say it with a day and a time, like “Dentist Wednesday 4 to 5 pm”.`,
+            `لم أفهم «${text}». اذكر اليوم والوقت، مثل «طبيب الأسنان الأربعاء من 4 إلى 5».`,
+          ),
+        );
       reply(
         student
           ? l(
               'I plan around your life. Tell me what changed (“Dinner tomorrow at 6 pm”, “Football moved to Wednesday”), or ask “What should I do first?”',
               'أنا أخطط حول حياتك. أخبرني بما تغيّر («عشاء غدا الساعة 6»)، أو اسأل «بماذا أبدأ؟».',
             )
-          : l('Try “Compare deadlines” or “Who needs support?”', 'جرّب «قارن المواعيد» أو «من يحتاج للدعم؟»'),
+          : l(
+              'Ask me “Who needs support?”, “Compare deadlines”, or “How many can fit 60 minutes by Wednesday?”',
+              'اسألني «من يحتاج للدعم؟» أو «قارن المواعيد» أو «كم طالب يستطيع 60 دقيقة قبل الأربعاء؟»',
+            ),
       );
     } catch {
       reply(
@@ -436,7 +567,7 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
         ),
       );
     } finally {
-      wait(false);
+      if (!quiet) wait(false);
     }
   }
   return (
@@ -537,8 +668,12 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
         ) : (
           <p className="mw-caption">
             {l(
-              'Murshid answers from your plan on this device. Nothing you type here leaves the browser.',
-              'يجيب مرشد من خطتك على هذا الجهاز، ولا يغادر ما تكتبه المتصفح.',
+              student
+                ? 'Murshid answers from your plan on this device. Nothing you type here leaves the browser.'
+                : 'Murshid answers from your classes’ shared estimates on this device. Nothing you type here leaves the browser.',
+              student
+                ? 'يجيب مرشد من خطتك على هذا الجهاز، ولا يغادر ما تكتبه المتصفح.'
+                : 'يجيب مرشد من تقديرات صفوفك المشتركة على هذا الجهاز، ولا يغادر ما تكتبه المتصفح.',
             )}
           </p>
         )}

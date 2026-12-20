@@ -2,8 +2,8 @@ import { redirect } from 'next/navigation';
 import Classroom from '@/components/classroom/Landing';
 
 export const metadata = {
-  title: 'Student, teacher and school admin demos',
-  description: 'Try Murshid from a student, teacher or school administrator’s perspective.',
+  title: 'Student, teacher and supervisor demos',
+  description: 'Try Murshid from a student, teacher or supervisor’s seat.',
   alternates: { canonical: '/demo' },
 };
 export default async function Page({

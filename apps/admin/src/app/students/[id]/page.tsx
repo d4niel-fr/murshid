@@ -19,6 +19,20 @@ import { BuddySwitch } from '@/components/buddy-switch';
 type Editor = { def: FormDef; title: string; initial?: Record<string, unknown>; submit: (data: any) => Promise<unknown> } | null;
 
 const statusTone = (s: string) => (s === 'accepted' || s === 'done' || s === 'graded' ? 'success' : s === 'rejected' ? 'danger' : s === 'submitted' || s === 'upcoming' ? 'info' : 'neutral') as 'success' | 'danger' | 'info' | 'neutral';
+/** "indian_cbse" → "Indian CBSE", "in_progress" → "In progress", "2026-12-18" → "18 Dec 2026" */
+const ACRONYMS = new Set(['cbse', 'ib', 'igcse', 'uk', 'us', 'moe', 'cv', 'ap', 'sat']);
+function human(v: unknown): string {
+  if (v === null || v === undefined || v === '') return '–';
+  const t = String(v);
+  const iso = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) return `${Number(iso[3])} ${MONTHS[Number(iso[2]) - 1]} ${iso[1]}`;
+  if (t === 'todo') return 'To do';
+  if (t === 'generated') return 'Planned by Murshid';
+  if (!/^[a-z0-9_]+$/.test(t)) return t;
+  const words = t.split('_').map((w) => (ACRONYMS.has(w) ? w.toUpperCase() : w));
+  const out = words.join(' ');
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export default function StudentPage() {
@@ -57,7 +71,7 @@ export default function StudentPage() {
       <Link href="/" className="mb-3 inline-flex items-center gap-1 text-sm text-[var(--text-muted)] hover:text-[var(--text)]"><ArrowLeft className="size-4" />Students</Link>
       <PageHeader
         title={<span className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent)]">{s.initials}</span>{s.name}<Badge>Demo student</Badge></span>}
-        sub={`${s.classLabel} · ${s.school} · ${s.curriculumLabel} · ${s.emirateLabel} · age ${s.age} · ${s.id}`}
+        sub={`${s.classLabel} · ${s.school} · ${s.curriculumLabel} · ${s.emirateLabel} · age ${s.age}`}
         action={<div className="flex gap-2">
           <a className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] px-3 text-sm hover:bg-[var(--surface-2)]" href={studentUrl(`/student/cv/linkedin.pdf`)} onClick={(e) => { e.preventDefault(); void openPdf(id); }}><FileText className="size-4" />CV PDF</a>
           {s.createdBy === 'admin' && <Button variant="danger" onClick={() => { if (window.confirm('Delete this student?')) void api(base, { method: 'DELETE' }).then(() => router.push('/')); }}><Trash2 className="size-4" />Delete</Button>}
@@ -78,7 +92,7 @@ export default function StudentPage() {
           <Card title="Profile" action={<Button size="sm" variant="outline" onClick={() => open(profileForm, 'Edit profile', (b) => api(base, { method: 'PATCH', body: b }), d.profile)}><Pencil className="size-3.5" />Edit</Button>}>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
               {Object.entries(d.profile).map(([k, v]) => (
-                <div key={k}><dt className="eyebrow">{profileLabel(k)}</dt><dd className="mt-0.5">{Array.isArray(v) ? v.join(', ') || '–' : String(v || '–')}</dd></div>
+                <div key={k}><dt className="eyebrow">{profileLabel(k)}</dt><dd className="mt-0.5">{Array.isArray(v) ? v.map(human).join(', ') || '–' : k === 'id' || k === 'slug' ? String(v || '–') : human(v)}</dd></div>
               ))}
             </dl>
           </Card>
@@ -102,7 +116,7 @@ export default function StudentPage() {
                 <table className="tbl"><thead><tr><th>Date</th><th>Subject</th><th>Title</th><th>Kind</th><th>Score</th><th>Status</th><th /></tr></thead><tbody>
                   {d.assessments.slice(0, 150).map((a: any) => (
                     <tr key={a.id}><td className="whitespace-nowrap tabular-nums">{a.date}</td><td>{a.subject}</td><td>{a.title}{a.source !== 'generated' && <Badge tone="accent" className="ml-1.5">{a.source}</Badge>}</td><td>{a.kindLabel}</td>
-                      <td className="tabular-nums">{a.score === null ? '–' : `${a.score}/${a.maxScore} (${a.percent}%)`}</td><td><Badge tone={statusTone(a.status)}>{a.status}</Badge></td>
+                      <td className="tabular-nums">{a.score === null ? '–' : `${a.score}/${a.maxScore} (${a.percent}%)`}</td><td><Badge tone={statusTone(a.status)}>{human(a.status)}</Badge></td>
                       <td className="text-right"><RowActions onEdit={() => open(assessmentForm(d.subjects), 'Edit assessment', (b) => api(`${base}/assessments/${a.id}`, { method: 'PATCH', body: b }), a)} onDelete={() => del(`${base}/assessments/${a.id}`, a.title)} /></td></tr>
                   ))}
                 </tbody></table>
@@ -149,7 +163,7 @@ export default function StudentPage() {
                 <table className="tbl"><thead><tr><th>Due</th><th>Title</th><th>Kind</th><th>Source</th><th>Status</th><th /></tr></thead><tbody>
                   {d.tasks.custom.map((t: any) => (
                     <tr key={t.id}><td className="whitespace-nowrap tabular-nums">{t.date} {t.time}</td><td>{t.title}{t.notes && <div className="text-xs text-[var(--text-muted)]">{t.notes}</div>}</td><td>{t.kind}</td>
-                      <td><Badge tone={t.source === 'murshid' ? 'accent' : t.source === 'admin' ? 'info' : 'neutral'}>{t.source}</Badge></td><td><Badge tone={statusTone(t.status)}>{t.status}</Badge></td>
+                      <td><Badge tone={t.source === 'murshid' ? 'accent' : t.source === 'admin' ? 'info' : 'neutral'}>{t.source === 'murshid' ? 'Murshid' : human(t.source)}</Badge></td><td><Badge tone={statusTone(t.status)}>{human(t.status)}</Badge></td>
                       <td className="whitespace-nowrap text-right">
                         <Button size="sm" variant="ghost" onClick={() => run(() => api(`${base}/tasks/${t.id}`, { method: 'PATCH', body: { status: t.status === 'done' ? 'todo' : 'done' } }))}><Check className="size-3.5" />{t.status === 'done' ? 'Reopen' : 'Done'}</Button>
                         <RowActions onEdit={() => open(taskForm(d.subjects), 'Edit task', (b) => { const { kind: _k, subjectId: _s, ...rest } = b; return api(`${base}/tasks/${t.id}`, { method: 'PATCH', body: rest }); }, t)} onDelete={() => del(`${base}/tasks/${t.id}`, t.title)} />
@@ -161,7 +175,7 @@ export default function StudentPage() {
             <Card title="What the student sees for the next 7 days" pad={false}>
               <table className="tbl text-xs"><thead><tr><th>Date</th><th>Time</th><th>Task</th><th>Source</th><th>Status</th></tr></thead><tbody>
                 {[...d.tasks.overdue, ...d.tasks.week].map((t: any) => (
-                  <tr key={t.id + t.date}><td className="tabular-nums">{t.date}</td><td>{t.time}</td><td>{t.title}</td><td>{t.source ?? 'generated'}</td><td>{t.overdue ? <Badge tone="danger">overdue</Badge> : <Badge tone={statusTone(t.status)}>{t.status}</Badge>}</td></tr>
+                  <tr key={t.id + t.date}><td className="tabular-nums">{human(t.date)}</td><td>{t.time}</td><td>{t.title}</td><td>{human(t.source ?? 'generated')}</td><td>{t.overdue ? <Badge tone="danger">overdue</Badge> : <Badge tone={statusTone(t.status)}>{human(t.status)}</Badge>}</td></tr>
                 ))}
               </tbody></table>
             </Card>
@@ -197,7 +211,7 @@ export default function StudentPage() {
               <table className="tbl"><thead><tr><th>Applied</th><th>Title</th><th>Status</th><th>Outcome</th><th /></tr></thead><tbody>
                 {d.applications.map((a: any) => (
                   <tr key={a.id}><td className="whitespace-nowrap tabular-nums">{a.appliedAt ?? '–'}</td><td><div className="font-medium">{a.title}</div><div className="text-xs text-[var(--text-muted)]">{a.organizer}</div></td>
-                    <td><Badge tone={statusTone(a.status)}>{a.status}</Badge></td><td>{a.outcome ?? '–'}</td>
+                    <td><Badge tone={statusTone(a.status)}>{human(a.status)}</Badge></td><td>{a.outcome ?? '–'}</td>
                     <td className="text-right"><Button size="sm" variant="ghost" aria-label="Edit" onClick={() => open(applicationForm, 'Update application', (b) => api(`${base}/applications/${a.id}`, { method: 'PATCH', body: { status: b.status, outcome: b.outcome, appliedAt: b.appliedAt } }), a)}><Pencil className="size-3.5" /></Button></td></tr>
                 ))}
               </tbody></table>
@@ -211,7 +225,7 @@ export default function StudentPage() {
             {d.projects.map((p: any) => (
               <Card key={p.id} title={<span>{p.name} <span className="font-normal text-[var(--text-muted)]">· {p.role} · {p.tagline}</span></span>}
                 action={<>
-                  <Badge tone={p.status === 'active' ? 'success' : 'neutral'}>{p.status}</Badge>
+                  <Badge tone={p.status === 'active' ? 'success' : 'neutral'}>{human(p.status)}</Badge>
                   <Button size="sm" onClick={() => open(milestoneForm, 'Add milestone', (b) => api(`${base}/projects/${p.id}/milestones`, { method: 'POST', body: b }), { done: false })}><Plus className="size-3.5" />Milestone</Button>
                   <RowActions onEdit={() => open(projectForm, `Edit ${p.name}`, (b) => api(`${base}/projects/${p.id}`, { method: 'PATCH', body: b }), p)} onDelete={() => del(`${base}/projects/${p.id}`, p.name)} />
                 </>}>

@@ -78,8 +78,8 @@ function OrganizerCredit() {
         ? l('Checking for new events…', 'جارٍ البحث عن فعاليات…')
         : !sources.games || !sources.club || !sources.mun
           ? l(
-              'Some feeds are unavailable. Showing the listings I could check.',
-              'بعض المصادر غير متاحة. أعرض الفرص التي تمكّنت من جلبها.',
+              'Showing the latest saved listings; one source didn’t answer just now. Check eligibility and fees with each organizer.',
+              'أعرض آخر الفرص المحفوظة؛ أحد المصادر لم يستجب الآن. راجع الشروط والرسوم مع كل منظّم.',
             )
           : l('Check eligibility and fees with each organizer.', 'راجع الشروط والرسوم مع كل منظّم.')}
     </p>

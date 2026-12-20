@@ -25,7 +25,16 @@ export type Work = {
   subject: string;
 };
 export type Imported = Work & { course: string; recipients: string[] | null };
-export type Hold = { id: string; label: string; date: string; start: number; end: number; weekly: boolean };
+export type Hold = {
+  id: string;
+  label: string;
+  date: string;
+  start: number;
+  end: number;
+  weekly: boolean;
+  /** dates a weekly activity is off ("swimming is cancelled this Saturday") */
+  skip?: string[];
+};
 export type Settings = {
   start: number;
   end: number;
@@ -86,7 +95,9 @@ export const clock = (m: number) =>
 export const minute = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
 export type Slot = { date: string; at: number; end: number; task: Work };
 const REST = 15,
-  MIN_BLOCK = 20;
+  MIN_BLOCK = 20,
+  /** minutes of planned study a day before Murshid spreads work to other days */
+  DAILY = 150;
 export function arrange(j: Journal, jobs: Work[], now: Moment) {
   const { start, end, focus } = j.prefs;
   const days = Array.from({ length: 31 }, (_, i) => plusDay(now.day, i));
@@ -98,8 +109,9 @@ export function arrange(j: Journal, jobs: Work[], now: Moment) {
     for (const h of j.holds
       .filter(
         (h) =>
-          h.date === date ||
-          (h.weekly && date > h.date && (Date.parse(date) - Date.parse(h.date)) % 604800000 === 0),
+          !h.skip?.includes(date) &&
+          (h.date === date ||
+            (h.weekly && date > h.date && (Date.parse(date) - Date.parse(h.date)) % 604800000 === 0)),
       )
       .sort((a, b) => a.start - b.start)) {
       if (h.start > at) gaps.push({ at, end: Math.min(end, h.start) });
@@ -107,7 +119,7 @@ export function arrange(j: Journal, jobs: Work[], now: Moment) {
       at = Math.max(at, h.end + REST);
     }
     if (at < end) gaps.push({ at, end });
-    return { date, gaps };
+    return { date, gaps, used: 0 };
   });
   const finished = new Set(j.finishes.map((f) => f.id));
   // Work finished today keeps the time it was planned to take today, so finishing early gives the
@@ -122,17 +134,25 @@ export function arrange(j: Journal, jobs: Work[], now: Moment) {
     const ghost = finished.has(task.id);
     let left = task.minutes - (j.progress[task.id] || 0);
     const from = j.later?.[task.id];
-    for (const { date, gaps } of ghost ? windows.slice(0, 1) : windows) {
-      if (date > task.due || left <= 0) break;
-      if (from && date < from && from <= task.due) continue;
-      for (const gap of gaps) {
-        const until = Math.min(gap.end, date === task.due ? task.by : 1440);
-        // no study scraps: a session is at least 20 minutes unless that is all that is left
-        while (left > 0 && until - gap.at >= Math.min(shortest, left)) {
-          const n = Math.min(focus, until - gap.at, left);
-          if (!ghost) blocks.push({ date, at: gap.at, end: gap.at + n, task });
-          gap.at += n + 5;
-          left -= n;
+    // First keep each day under a sensible load and spread work toward the due date; only if the work
+    // still doesn't fit does a day go over the cap.
+    for (const capped of ghost ? [true] : [true, false]) {
+      for (const day of ghost ? windows.slice(0, 1) : windows) {
+        const { date, gaps } = day;
+        if (date > task.due || left <= 0) break;
+        if (from && date < from && from <= task.due) continue;
+        for (const gap of gaps) {
+          const until = Math.min(gap.end, date === task.due ? task.by : 1440);
+          // no study scraps: a session is at least 20 minutes unless that is all that is left
+          while (left > 0 && until - gap.at >= Math.min(shortest, left)) {
+            const room = capped ? DAILY - day.used : Infinity;
+            const n = Math.min(focus, until - gap.at, left, room);
+            if (n < Math.min(shortest, left)) break;
+            if (!ghost) blocks.push({ date, at: gap.at, end: gap.at + n, task });
+            gap.at += n + 5;
+            day.used += n;
+            left -= n;
+          }
         }
       }
     }
@@ -170,10 +190,12 @@ function progress(c: Campus, p: Person, now: Moment) {
   const j = c.journals[p.id] ?? newJournal();
   const jobs = tasks(c, p.id),
     school = jobs.filter((t) => !j.personal.some((x) => x.id === t.id));
-  const done = school.filter((t) => j.finishes.some((f) => f.id === t.id)).length;
+  const finished = school.filter((t) => j.finishes.some((f) => f.id === t.id)).map((t) => t.id);
+  const done = finished.length;
   const base = {
     ...p,
     done,
+    finished,
     total: school.length,
     review: c.reviews.find((r) => r.student === p.id)?.date,
     followUp: c.reviews.find((r) => r.student === p.id),

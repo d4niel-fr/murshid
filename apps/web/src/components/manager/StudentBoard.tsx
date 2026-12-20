@@ -609,7 +609,7 @@ export function StudentBoard({ v }: { v: Student }) {
                     <strong>{h.label}</strong>
                     <p>
                       {h.weekly
-                        ? l('Every ', 'كل ') +
+                        ? l('Every ', 'كل يوم ') +
                           new Date(h.date + 'T12:00:00').toLocaleDateString(ar ? 'ar-AE' : 'en-GB', { weekday: 'long' })
                         : dayLabel(h.date)}{' '}
                       · {clock(h.start)}–{clock(h.end)}
@@ -704,9 +704,29 @@ export function StudentBoard({ v }: { v: Student }) {
                 return notice(
                   l('Use a title and an optional HTTPS link.', 'أضف عنوانًا ورابطًا آمنًا اختياريًا.'),
                 );
-              if (
-                await send({ kind: 'own', value }, l('Added. I fitted it into your free time before the due date.', 'أُضيفت. وضعتها في وقتك المتاح قبل موعد التسليم.'))
-              ) {
+              // say honestly what adding it does to the rest of the plan
+              const firstDay = (blocks: { date: string; task: Work }[]) => {
+                const m = new Map<string, string>();
+                for (const b of blocks) if (!m.has(b.task.id)) m.set(b.task.id, b.date);
+                return m;
+              };
+              const before = firstDay(arrange(v.journal, v.jobs, now).blocks);
+              const trial = arrange(v.journal, [...v.jobs, { ...value, id: 'new' }], now);
+              const after = firstDay(trial.blocks);
+              const short = trial.conflicts.find((c) => c.task.id === 'new');
+              const pushed = v.jobs.filter((t) => (after.get(t.id) ?? '') > (before.get(t.id) ?? '\uffff')).map((t) => t.title);
+              const note = short
+                ? l(
+                    `Added, but about ${short.minutes} minutes won’t fit before it’s due. Try a later date or less time.`,
+                    `أُضيفت، لكن نحو ${short.minutes} دقيقة لن تتسع قبل الموعد. جرّب موعدًا لاحقًا أو وقتًا أقل.`,
+                  )
+                : pushed.length
+                  ? l(
+                      `Added. To fit it, I started ${pushed.slice(0, 2).join(' and ')} on a later day. Everything is still before its due date.`,
+                      `أُضيفت. لتتسع، أخّرت بدء ${pushed.slice(0, 2).join(' و')} إلى يوم لاحق، وكل شيء ما زال قبل موعده.`,
+                    )
+                  : l('Added. It fits in your free time before the due date.', 'أُضيفت وتتسع في وقتك المتاح قبل الموعد.');
+              if (await send({ kind: 'own', value }, note)) {
                 close();
                 go('home');
               }
