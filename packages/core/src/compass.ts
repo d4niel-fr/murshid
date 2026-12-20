@@ -25,7 +25,16 @@ export type Work = {
   subject: string;
 };
 export type Imported = Work & { course: string; recipients: string[] | null };
-export type Hold = { id: string; label: string; date: string; start: number; end: number; weekly: boolean };
+export type Hold = {
+  id: string;
+  label: string;
+  date: string;
+  start: number;
+  end: number;
+  weekly: boolean;
+  /** dates a weekly activity is off ("swimming is cancelled this Saturday") */
+  skip?: string[];
+};
 export type Settings = {
   start: number;
   end: number;
@@ -45,12 +54,14 @@ export type Journal = {
   signalDate: string;
   effort: Record<string, number>;
   progress: Record<string, number>;
+  /** Task id → the first day the student wants to work on it ("move the essay to Tuesday"). */
+  later?: Record<string, string>;
 };
 export type Compass = {
   postings?: Posting[];
   journals: Record<string, Journal>;
   rooms: Room[];
-  reviews: { student: string; date: string; admin: string }[];
+  reviews: { student: string; date: string; admin: string; outcome?: string; note?: string }[];
 };
 export type Campus = Directory & Compass & { work: Imported[] };
 export const blankCampus = (): Campus => ({
@@ -83,6 +94,10 @@ export const clock = (m: number) =>
   String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 export const minute = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
 export type Slot = { date: string; at: number; end: number; task: Work };
+const REST = 15,
+  MIN_BLOCK = 20,
+  /** minutes of planned study a day before Murshid spreads work to other days */
+  DAILY = 150;
 export function arrange(j: Journal, jobs: Work[], now: Moment) {
   const { start, end, focus } = j.prefs;
   const days = Array.from({ length: 31 }, (_, i) => plusDay(now.day, i));
@@ -94,35 +109,60 @@ export function arrange(j: Journal, jobs: Work[], now: Moment) {
     for (const h of j.holds
       .filter(
         (h) =>
-          h.date === date ||
-          (h.weekly && date > h.date && (Date.parse(date) - Date.parse(h.date)) % 604800000 === 0),
+          !h.skip?.includes(date) &&
+          (h.date === date ||
+            (h.weekly && date > h.date && (Date.parse(date) - Date.parse(h.date)) % 604800000 === 0)),
       )
       .sort((a, b) => a.start - b.start)) {
       if (h.start > at) gaps.push({ at, end: Math.min(end, h.start) });
-      at = Math.max(at, h.end);
+      // a short breather after anything protected (dinner, training) before study starts again
+      at = Math.max(at, h.end + REST);
     }
     if (at < end) gaps.push({ at, end });
-    return { date, gaps };
+    return { date, gaps, used: 0 };
   });
   const finished = new Set(j.finishes.map((f) => f.id));
-  const open = jobs
-    .filter((w) => !finished.has(w.id))
-    .sort((a, b) => a.due.localeCompare(b.due) || a.by - b.by || a.id.localeCompare(b.id));
-  for (const task of open) {
+  // Work finished today keeps the time it was planned to take today, so finishing early gives the
+  // evening back instead of pulling later work forward.
+  const doneToday = new Set(j.finishes.filter((f) => f.date === now.day).map((f) => f.id));
+  // Teacher-set work goes first: a personal task is placed as if it were due two days later (it is
+  // still planned before its real due date when there is room).
+  const own = new Set(j.personal.map((w) => w.id));
+  const rank = (w: Work) => (own.has(w.id) ? plusDay(w.due, 2) : w.due);
+  const queue = jobs
+    .filter((w) => !finished.has(w.id) || doneToday.has(w.id))
+    .sort((a, b) => rank(a).localeCompare(rank(b)) || a.by - b.by || a.id.localeCompare(b.id));
+  const open = queue.filter((w) => !finished.has(w.id));
+  const shortest = Math.min(MIN_BLOCK, focus);
+  for (const task of queue) {
+    const ghost = finished.has(task.id);
     let left = task.minutes - (j.progress[task.id] || 0);
-    for (const { date, gaps } of windows) {
-      if (date > task.due || left <= 0) break;
-      for (const gap of gaps) {
-        const until = Math.min(gap.end, date === task.due ? task.by : 1440);
-        while (left > 0 && until - gap.at >= Math.min(5, left)) {
-          const n = Math.min(focus, until - gap.at, left);
-          blocks.push({ date, at: gap.at, end: gap.at + n, task });
-          gap.at += n + 5;
-          left -= n;
+    const from = j.later?.[task.id];
+    // First keep each day under a sensible load and spread work toward the due date; only if the work
+    // still doesn't fit does a day go over the cap.
+    for (const capped of ghost ? [true] : [true, false]) {
+      for (const day of ghost ? windows.slice(0, 1) : windows) {
+        const { date, gaps } = day;
+        if (date > task.due || left <= 0) break;
+        if (from && date < from && from <= task.due) continue;
+        for (const gap of gaps) {
+          const until = Math.min(gap.end, date === task.due ? task.by : 1440);
+          // no study scraps: a session is at least 20 minutes unless that is all that is left
+          while (left > 0 && until - gap.at >= Math.min(shortest, left)) {
+            // spaced practice: the first pass gives a task one session a day, so revision spreads out
+            if (capped && !ghost && blocks.some((b) => b.task === task && b.date === date)) break;
+            const room = capped ? DAILY - day.used : Infinity;
+            const n = Math.min(focus, until - gap.at, left, room);
+            if (n < Math.min(shortest, left)) break;
+            if (!ghost) blocks.push({ date, at: gap.at, end: gap.at + n, task });
+            gap.at += n + 5;
+            day.used += n;
+            left -= n;
+          }
         }
       }
     }
-    if (left > 0) conflicts.push({ task, minutes: left });
+    if (left > 0 && !ghost) conflicts.push({ task, minutes: left });
   }
   return { blocks, conflicts, open, windows };
 }
@@ -142,6 +182,12 @@ export function awards(j: Journal, today: string) {
     week: wins.filter((f) => f.date >= monday && f.date <= today).length * 10,
   };
 }
+/** A status lasts the day; a request for a check-in stays open until a member of staff follows up. */
+export function live(j: Journal, now: Moment, reviewed?: string): Signal {
+  if (j.signalDate === now.day) return j.signal;
+  if (j.signal === 'support' && j.signalDate && !(reviewed && reviewed >= j.signalDate)) return 'support';
+  return 'off';
+}
 function tasks(c: Campus, id: string) {
   const own = c.journals[id] ?? newJournal();
   const courses = new Set(c.courses.filter((k) => k.members.includes(id)).map((k) => k.id));
@@ -156,13 +202,16 @@ function progress(c: Campus, p: Person, now: Moment) {
   const j = c.journals[p.id] ?? newJournal();
   const jobs = tasks(c, p.id),
     school = jobs.filter((t) => !j.personal.some((x) => x.id === t.id));
-  const done = school.filter((t) => j.finishes.some((f) => f.id === t.id)).length;
+  const finished = school.filter((t) => j.finishes.some((f) => f.id === t.id)).map((t) => t.id);
+  const done = finished.length;
   const base = {
     ...p,
     done,
+    finished,
     total: school.length,
     review: c.reviews.find((r) => r.student === p.id)?.date,
-    signal: j.signalDate === now.day ? j.signal : ('off' as Signal),
+    followUp: c.reviews.find((r) => r.student === p.id),
+    signal: live(j, now, c.reviews.find((r) => r.student === p.id)?.date),
   };
   if (!j.prefs.share) return { ...base, capacity: null, load: [], planned: [] as string[], risk: 0 };
   const plan = arrange(j, jobs, now);
@@ -216,6 +265,7 @@ export function projection(c: Campus, a: Actor, now: Moment, profile?: Profile) 
       profile,
       events: studentEvents(c, a),
       jobs: tasks(c, a.id),
+      reviewed: c.reviews.find((r) => r.student === a.id)?.date,
       score,
       race,
       now,
@@ -249,7 +299,8 @@ export type Action =
   | { kind: 'settings'; prefs: Settings }
   | { kind: 'status'; signal: Signal }
   | { kind: 'hold'; value: Omit<Hold, 'id'> }
-  | { kind: 'release' | 'complete' | 'remove' | 'review' | 'deleteRoom'; id: string }
+  | { kind: 'release' | 'complete' | 'remove' | 'deleteRoom'; id: string }
+  | { kind: 'review'; id: string; outcome?: string; note?: string }
   | { kind: 'own'; value: Omit<Work, 'id'> }
   | { kind: 'focus' | 'effort'; id: string; minutes: number }
   | { kind: 'room'; course: string; name: string; members: string[] }
@@ -266,7 +317,13 @@ export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: strin
     }
     if (cmd.kind === 'review' && c.students.some((p) => p.id === cmd.id)) {
       c.reviews = [
-        { student: cmd.id, date: now.day, admin: a.id },
+        {
+          student: cmd.id,
+          date: now.day,
+          admin: a.name || a.id,
+          ...(cmd.outcome ? { outcome: cmd.outcome.slice(0, 60) } : {}),
+          ...(cmd.note ? { note: cmd.note.slice(0, 280) } : {}),
+        },
         ...c.reviews.filter((r) => r.student !== cmd.id),
       ];
       return true;
@@ -303,6 +360,8 @@ export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: strin
     case 'status':
       j.signal = cmd.signal;
       j.signalDate = now.day;
+      // a new request for a check-in reopens it, even if staff followed up earlier today
+      if (cmd.signal === 'support') c.reviews = c.reviews.filter((r) => r.student !== a.id);
       break;
     case 'hold':
       if (cmd.value.start >= cmd.value.end || cmd.value.date < now.day || j.holds.length >= 500) return false;

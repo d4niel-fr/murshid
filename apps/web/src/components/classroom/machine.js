@@ -614,17 +614,28 @@ export function buildMachine(canvas, still = false) {
     cal.rotation.z = ack * 0.03;
     renderer.render(scene, camera);
   }
+  // Render on every display frame up to 60 fps. If the device can't keep up (several slow
+  // renders in a row), step down to 30 fps rather than stutter. Time restarts cleanly after a
+  // pause or scroll-away, so the scene never jumps.
+  let budget = 1000 / 60 - 1,
+    slow = 0;
   function tick(now) {
     if (!inView || paused || disposed) return;
-    if (now - prev > 1000 / 30 - 1) {
-      elapsed += Math.min(0.08, (now - prev) / 1000);
+    if (!prev) prev = now;
+    if (now - prev >= budget) {
+      elapsed += Math.min(0.05, (now - prev) / 1000);
       prev = now;
+      const t0 = performance.now();
       render();
+      const cost = performance.now() - t0;
+      slow = cost > 14 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 20 && budget < 20) budget = 1000 / 30 - 1;
     }
     frame = requestAnimationFrame(tick);
   }
   function run() {
     cancelAnimationFrame(frame);
+    prev = 0;
     if (inView && !paused) frame = requestAnimationFrame(tick);
     else render();
   }
@@ -636,7 +647,7 @@ export function buildMachine(canvas, still = false) {
   function resize() {
     let w = Math.min(
       2464,
-      Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio)),
+      Math.round(canvas.clientWidth * Math.min(1.75, devicePixelRatio)),
     );
     if (w > 0) {
       renderer.setSize(w, Math.round((w * 9) / 22), false);

@@ -106,7 +106,7 @@ const stories = [
     'أنشئ ملف PDF',
   ],
 ];
-function Play({ i, active, role }) {
+function Play({ i, active, role, onTry }) {
   const { l } = useApp();
   const options = [
     [l('My class', 'صفّي'), l('My week', 'أسبوعي'), l('My hobbies', 'هواياتي')],
@@ -178,18 +178,24 @@ function Play({ i, active, role }) {
           <span className="wayTag tagR">{options[2]}</span>
         </>
       )}
-      <span className="wayCaption" aria-live="polite">
-        {active ? (
-          <>
-            <Check size={14} />
-            {result}
-          </>
-        ) : (
-          <>
-            {l('Try it', 'جرّب')} <ArrowDown size={14} />
-          </>
-        )}
-      </span>
+      {active || !onTry ? (
+        <span className="wayCaption" aria-live="polite">
+          {active ? (
+            <>
+              <Check size={14} />
+              {result}
+            </>
+          ) : (
+            <>
+              {l('Try it', 'جرّب')} <ArrowDown size={14} />
+            </>
+          )}
+        </span>
+      ) : (
+        <button type="button" className="wayCaption" onClick={onTry}>
+          {l('Try it', 'جرّب')} <ArrowDown size={14} />
+        </button>
+      )}
       {i === 6 && active && (
         <a className="wayGo" href="/demo/student?tab=explore">
           {l('Explore opportunities', 'استكشف الفرص')} <ArrowRight size={17} />
@@ -204,13 +210,13 @@ function Play({ i, active, role }) {
     </div>
   );
 }
-function Way({ i, story }) {
+function Way({ i, story, n })  {
   const { l } = useApp(),
     [active, change] = useState(false);
   const [obj, role, heading, copy, button, ar, arCopy, arButton] = story;
   return (
     <article className="way" id={'way-' + (i + 1)} data-part={i}>
-      <div className="wayCount">{String(i + 1).padStart(2, '0')}</div>
+      <div className="wayCount">{String((n ?? i) + 1).padStart(2, '0')}</div>
       <div className="wayCopy">
         <small>
           {role === 'teacher'
@@ -237,7 +243,7 @@ function Way({ i, story }) {
           </button>
         )}
       </div>
-      <Play i={i} active={active} role={role} />
+      <Play i={i} active={active} role={role} onTry={i === 9 ? undefined : () => change(true)} />
     </article>
   );
 }
@@ -253,16 +259,25 @@ export default function Ways({ school = false }) {
     const parts = Array.from(box.current.querySelectorAll('article'));
     const watch = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting) {
-            entry.target.classList.add('appeared');
-            select(Number(entry.target.dataset.part));
-          }
+        for (const entry of entries) if (entry.isIntersecting) entry.target.classList.add('appeared');
       },
       { rootMargin: '-22% 0px -36% 0px' },
     );
-    parts.forEach((el) => watch.observe(el));
-    return () => watch.disconnect();
+    // the counter follows the story that crosses the middle of the screen
+    const middle = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) select(Number(entry.target.dataset.part));
+      },
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    parts.forEach((el) => {
+      watch.observe(el);
+      middle.observe(el);
+    });
+    return () => {
+      watch.disconnect();
+      middle.disconnect();
+    };
   }, []);
   return (
     <section ref={box} id="how" className={'ways' + (school ? ' schoolWays' : '')}>
@@ -271,7 +286,7 @@ export default function Ways({ school = false }) {
           <h2>
             {l('10 ways Murshid', '١٠ طرق يعيد بها مرشد')}
             <br />
-            {l('gives kids time back.', 'للطلاب وقتهم.')}
+            {l('gives students time back.', 'للطلاب وقتهم.')}
           </h2>
           <button
             onClick={() => document.getElementById('way-1').scrollIntoView()}
@@ -299,7 +314,7 @@ export default function Ways({ school = false }) {
           {open && (
             <nav>
               {list.map(({ story, i }) => (
-                <a href={'#way-' + (i + 1)} onClick={() => show(false)} key={i}>
+                <a href={'#way-' + (i + 1)} onClick={() => show(false)} key={i} aria-current={i === index ? 'true' : undefined}>
                   {String(i + 1).padStart(2, '0')} · {l(story[2], story[5])}
                 </a>
               ))}
@@ -307,8 +322,8 @@ export default function Ways({ school = false }) {
           )}
         </div>
       )}
-      {list.map(({ story, i }) => (
-        <Way i={i} key={i} story={story} />
+      {list.map(({ story, i }, n) => (
+        <Way i={i} n={school ? n : i} key={i} story={story} />
       ))}
     </section>
   );

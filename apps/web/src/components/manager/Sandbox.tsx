@@ -4,6 +4,7 @@ import { minute, plusDay, type Person } from '@murshid/core/compass';
 export function Sandbox() {
   const { view: v, l, send, open, close, notice, dialog } = useDesk();
   const [box] = useState(read);
+  const [sure, ask] = useState(false);
   const students = box.students,
     teachers = box.teachers,
     roles = ['student', 'teacher', 'admin'];
@@ -220,24 +221,29 @@ export function Sandbox() {
         </button>
       )}
       <a className="action" href="/">{l('Murshid home','صفحة مرشد الرئيسية')}</a>
-      <button
-        className="quiet"
-        onClick={() => {
-          if (
-            confirm(
-              l(
-                'Clear all demo roles and schedules from this browser?',
-                'هل تريد مسح بيانات التجربة من الجهاز؟',
-              ),
-            )
-          ) {
-            localStorage.removeItem(key);
-            location.replace('/demo?view=self');
-          }
-        }}
-      >
-        {l('Clear demo data', 'مسح التجربة')}
-      </button>
+      {sure ? (
+        <div className="resetAsk" role="group" aria-label={l('Reset the demo', 'إعادة ضبط التجربة')}>
+          <p>{l('Go back to the sample school? Changes made in this browser will be lost.', 'هل تريد العودة إلى المدرسة النموذجية؟ ستُفقد التغييرات في هذا المتصفح.')}</p>
+          <button
+            className="action"
+            autoFocus
+            onClick={() => {
+              localStorage.removeItem(key);
+              for (const k of Object.keys(localStorage)) if (k.startsWith('murshid:get-started:')) localStorage.removeItem(k);
+              location.replace('/demo?view=self');
+            }}
+          >
+            {l('Reset', 'إعادة الضبط')}
+          </button>
+          <button className="quiet" onClick={() => ask(false)}>
+            {l('Keep my changes', 'أبقِ تغييراتي')}
+          </button>
+        </div>
+      ) : (
+        <button className="quiet" onClick={() => ask(true)}>
+          {l('Reset demo data', 'إعادة ضبط التجربة')}
+        </button>
+      )}
     </Sheet>
   );
 }

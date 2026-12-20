@@ -74,7 +74,7 @@ export function WorkspaceNav({
         { id: 'people', label: l('Students', 'الطلاب'), icon: Users },
         {
           id: 'tools',
-          label: admin ? l('Classes', 'الصفوف') : l('Rooms', 'الغرف'),
+          label: admin ? l('Classes', 'الصفوف') : l('Groups', 'المجموعات'),
           icon: admin ? BookOpen : Columns2,
         },
         { id: 'explore', label: l('Explore', 'استكشف'), icon: Compass },
@@ -92,7 +92,7 @@ export function WorkspaceNav({
   if (student) {
     actions.push(
       { id: 'own', label: l('Add task', 'إضافة مهمة'), icon: <CirclePlus />, run: () => quick('own') },
-      { id: 'hold', label: l('Block time', 'حجز وقت'), icon: <CalendarPlus />, run: () => quick('hold') },
+      { id: 'hold', label: l('Protect time', 'احجز وقتًا'), icon: <CalendarPlus />, run: () => quick('hold') },
     );
   } else if (admin && demo) {
     actions.push({
@@ -104,7 +104,7 @@ export function WorkspaceNav({
   } else if (!admin && classes.length) {
     actions.push({
       id: 'room',
-      label: l('Create room', 'إنشاء غرفة'),
+      label: l('Create group', 'إنشاء مجموعة'),
       icon: <UsersRound />,
       run: () => quick('room'),
     });
@@ -286,7 +286,7 @@ export function WorkspaceNav({
               title={ar ? 'English' : 'العربية'}
               onClick={() => setPrefs({ locale: ar ? 'en' : 'ar' })}
             >
-              {ar ? 'EN' : 'ع'}
+              {ar ? 'English' : 'العربية'}
             </button>
             <button
               className="mp-icon"

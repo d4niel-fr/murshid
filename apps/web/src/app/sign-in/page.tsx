@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import { SignInView } from '@/components/account/sign-in-view';
+import Landing from '@/components/classroom/Landing';
 
 export const metadata: Metadata = {
   title: 'Sign in',
@@ -10,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function SignInPage() {
-  return <Suspense fallback={null}><SignInView /></Suspense>;
+  return <Landing path="/sign-in" />;
 }

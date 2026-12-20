@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import {
   ArrowRight,
   Moon,
@@ -15,10 +15,11 @@ const bot = "/classroom/portrait.webp";
 import Ways from "./Ways";
 import Scene from "./Scene";
 
-import { End, Plans, Demo, ToggleMotion, Motion } from "./Pages";
+import { End, Plans, Demo, ToggleMotion, Motion, Judges } from "./Pages";
+import { SignInView } from "@/components/account/sign-in-view";
 import { enter } from "./ui";
 import "./classroom.css";
-function Mast({ path, night, toggleNight }) {
+export function Mast({ path, night, toggleNight }) {
   const { a, l, update } = useApp(),
     [menu, set] = useState(false);
   useEffect(() => {
@@ -137,10 +138,47 @@ function Hero({ enter, kick, K, night }) {
     </section>
   );
 }
-function FAQ() {
+function FAQ({ school = false }) {
   const { l } = useApp();
+  const forSchools = [
+    [
+      l("What does a school get?", "ماذا تحصل المدرسة؟"),
+      l(
+        "Every student’s planner, the teacher deadline planner, the supervisor view with follow-ups, and Microsoft Teams sign-in with assignment import. Teachers keep posting work in Teams.",
+        "مخطط لكل طالب، ومخطط المواعيد للمعلمين، وواجهة المشرف مع المتابعات، وتسجيل الدخول عبر تيمز مع استيراد الواجبات. يواصل المعلمون نشر الواجبات في تيمز.",
+      ),
+    ],
+    [
+      l("What does it cost?", "كم التكلفة؟"),
+      l(
+        "The School plan is AED 150 per student per year. A pilot can start with one grade, so you can see the effect before a whole-school licence.",
+        "خطة المدارس 150 درهمًا للطالب سنويًا. يمكن أن تبدأ التجربة بصف دراسي واحد لترى الأثر قبل ترخيص المدرسة كاملة.",
+      ),
+    ],
+    [
+      l("How does setup work?", "كيف يتم الإعداد؟"),
+      l(
+        "Your IT admin approves Murshid in Microsoft 365 once. Classes, members and published assignments then come in from Teams, so nobody types a class list.",
+        "يوافق مسؤول تقنية المعلومات على مرشد في مايكروسوفت 365 مرة واحدة، ثم تُستورد الصفوف والأعضاء والواجبات المنشورة من تيمز دون إدخال يدوي.",
+      ),
+    ],
+    [
+      l("What can teachers see about a student?", "ماذا يرى المعلم عن الطالب؟"),
+      l(
+        "Only what the student chooses to share: how much study time is free each day (capped at three hours), which school work is due, and a check-in request, which stays open until staff follow up. Never their calendar or personal events.",
+        "ما يختار الطالب مشاركته فقط: وقت الدراسة المتاح يوميًا بحد أقصى ثلاث ساعات، وحالة تُمسح عند منتصف الليل. لا يرى جدوله أو مناسباته الخاصة.",
+      ),
+    ],
+    [
+      l("How are wellbeing concerns handled?", "كيف تُعالج مخاوف الرفاه؟"),
+      l(
+        "A student can ask for a check-in, and a supervisor records what happened. If a student writes about self-harm or bullying, Murshid answers with UAE helplines and points them to a trusted adult. It never plans around it.",
+        "يمكن للطالب طلب متابعة ويسجّل المشرف ما تم. وإذا كتب الطالب عن إيذاء النفس أو التنمر، يرد مرشد بأرقام الدعم في الإمارات ويوجهه إلى شخص بالغ يثق به، ولا يخطط حول ذلك.",
+      ),
+    ],
+  ];
 
-  const questions = [
+  const students = [
     [
       l("Can my teachers see my plans?", "هل يرى معلّمي خططي؟"),
       l("Your events and study hours stay private. Teachers see school progress. You can share an estimate of how much work fits and, separately, tell staff if you’d like a check-in.", "تظل مناسباتك وساعات دراستك خاصة. يرى المعلم التقدم الدراسي ويمكنك مشاركة تقدير الوقت أو طلب المتابعة بشكل منفصل."),
@@ -186,11 +224,12 @@ function FAQ() {
     [
       l("Can I explore all three views?", "هل يمكنني تجربة الأدوار الثلاثة؟"),
       l(
-        "Choose “View it myself” for a guided tour as a student, teacher or school admin. The roles share an empty sandbox on this device. The demo saves your entries in this browser.",
-        "اختر «أستكشف بنفسي» لجولة كطالب أو معلّم أو مدير مدرسة. يمكنك تغيير الدور في نهاية الجولة. استخدم بيانات افتراضية.",
+        "Open the demo for a guided tour as a student, teacher or supervisor. All three share one fictional sample school, and your changes stay in this browser until you reset the demo.",
+        "افتح العرض لجولة كطالب أو معلّم أو مشرف. الأدوار الثلاثة تشترك في مدرسة تجريبية خيالية واحدة، وتبقى تغييراتك في هذا المتصفح حتى تعيد ضبط العرض.",
       ),
     ],
   ];
+  const questions = school ? forSchools : students;
   return (
     <>
       <section id="faq" className="faq">
@@ -265,6 +304,26 @@ export default function Landing({ path = "/", demoView = "" }) {
         />
         {path === "/demo" ? (
           <Demo view={demoView} />
+        ) : path === "/judges" ? (
+          <Judges />
+        ) : path === "/sign-in" ? (
+          <section className="publicPage signInPage">
+            <div className="signInIntro">
+              <h1>{l("Your week, in one place.", "أسبوعك في مكان واحد.")}</h1>
+              <p>
+                {l(
+                  "Students and teachers at pilot schools sign in with their school Microsoft account. Everyone else can try the full demo right now, no account needed.",
+                  "يسجّل طلاب ومعلمو مدارس التجربة الدخول بحساب مايكروسوفت المدرسي. ويمكن لأي شخص آخر تجربة العرض الكامل الآن بلا حساب.",
+                )}
+              </p>
+              <Motion name="study" />
+            </div>
+            <div className="signInCard">
+              <Suspense fallback={<div className="signInWait" />}>
+                <SignInView embedded />
+              </Suspense>
+            </div>
+          </section>
         ) : (
           <>
             {path === "/pricing" ? (
@@ -324,11 +383,24 @@ export default function Landing({ path = "/", demoView = "" }) {
                 <ArrowRight />
               </a>
             </aside>
-            <FAQ />
+            <FAQ school={path === "/schools"} />
             <End />
           </>
         )}
         <ToggleMotion paused={paused} toggle={() => stop(!paused)} />
+      </div>
+    </main>
+  );
+}
+
+/** The home page's header and footer around another page's content (FAQ, safety, privacy, get Murshid...). */
+export function SiteFrame({ path = "", children }) {
+  return (
+    <main className="classroom-site" id="main">
+      <div className="landing insideSite framed">
+        <Mast path={path} night={false} toggleNight={() => {}} />
+        <div className="frameBody">{children}</div>
+        <End />
       </div>
     </main>
   );

@@ -1,29 +1,21 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Eyebrow, WeekColumns } from './chrome';
-import { Lines, Rise } from './motion';
+import { Eyebrow } from './chrome';
+import { Lines } from './motion';
 
-/**
- * The opening block of every inner page: an ink band under the site nav, the week columns behind,
- * a big uppercase title and the intro opposite it. The guide rests on its corner.
- */
+/** The opening block of every inner page, in the home page's style: a rounded green panel with the title and intro. */
 export function PageHero({ eyebrow, lines, intro, aside }: { eyebrow: string; lines: string[]; intro: ReactNode; aside?: ReactNode }) {
   return (
-    <section className="mk-band is-ink relative isolate flex min-h-[26rem] flex-col overflow-hidden bg-[var(--deep)] text-white">
-      <WeekColumns labelTop="1.75rem" />
-      <i className="perch perch--mk-hero" data-perch data-size="48" data-size-m="40" data-mood="happy" data-look="down-left" />
-      <div className="mt-auto grid gap-[2.5rem] px-[1.5rem] pb-[2.5rem] pt-[6rem] sm:px-[2.5rem] lg:grid-cols-12 lg:items-end">
-        <div className="lg:col-span-8">
-          <Eyebrow tone="light">{eyebrow}</Eyebrow>
-          <h1 className="mk-title mt-[1.5rem] text-[3.75rem] leading-[0.88] sm:text-[7.5rem]">
-            <Lines lines={lines} stagger={110} delay={80} from="115%" />
-          </h1>
-        </div>
-        <Rise delay={320} className="lg:col-span-4 lg:text-right">
-          <div className="text-[1rem] leading-relaxed text-white/70 lg:ml-auto lg:max-w-[26rem]">{intro}</div>
-          {aside && <div className="mt-[1.5rem] lg:flex lg:justify-end">{aside}</div>}
-        </Rise>
+    <section className="frameHero">
+      <div className="frameHeroTitle">
+        <Eyebrow tone="light">{eyebrow}</Eyebrow>
+        <h1>{lines.join(' ')}</h1>
+      </div>
+      {/* the intro is part of the first view, so it shows at once rather than fading in */}
+      <div className="frameHeroIntro">
+        <div>{intro}</div>
+        {aside && <div className="frameHeroAside">{aside}</div>}
       </div>
     </section>
   );

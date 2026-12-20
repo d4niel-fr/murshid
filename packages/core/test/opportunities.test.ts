@@ -108,7 +108,7 @@ describe('student choices and access', () => {
     const j = c.journals.s!;
     expect(arrange(j, c.work, now).blocks[0]?.at).toBe(960);
     expect(run(student, { op: 'join', id, reserve: true })).toBe(true);
-    expect(arrange(j, c.work, now).blocks[0]?.at).toBe(1020);
+    expect(arrange(j, c.work, now).blocks[0]?.at).toBe(1035);
     expect(run(student, { op: 'join', id, reserve: true })).toBe(false);
     expect(run(student, { op: 'forget', id })).toBe(false);
     expect(run(peer, { op: 'join', id, reserve: false })).toBe(false);

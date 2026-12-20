@@ -128,7 +128,7 @@ export default function Desk({ role }: { role: Role }) {
   const names = {
     student: l('Student', 'طالب'),
     teacher: l('Teacher', 'معلّم'),
-    admin: l('School admin', 'الإدارة'),
+    admin: l('Supervisor', 'المشرف'),
   };
   const action = student
     ? l('Add schoolwork', 'إضافة مهمة')

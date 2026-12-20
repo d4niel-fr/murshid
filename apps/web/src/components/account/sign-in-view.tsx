@@ -40,7 +40,7 @@ function friendly(message: string, tx: (en: string, ar: string) => string): stri
   return message;
 }
 
-export function SignInView() {
+export function SignInView({ embedded = false }: { embedded?: boolean } = {}) {
   const { tx, hydrated } = useApp();
   const providers = useSignInProviders();
   const params = useSearchParams();
@@ -82,17 +82,20 @@ export function SignInView() {
 
   const title = { signin: tx('Sign in to Murshid', 'تسجيل الدخول إلى مرشد'), signup: tx('Create your account', 'أنشئ حسابك'), link: tx('Get a sign-in link', 'احصل على رابط دخول'), forgot: tx('Forgot your password?', 'نسيت كلمة المرور؟'), reset: tx('Set a new password', 'عيّن كلمة مرور جديدة') }[mode];
 
-  return (
-    <main className="grid min-h-dvh place-items-center bg-[var(--bg)] px-4 py-10">
+  const body = (
       <div className="w-full max-w-[26rem]">
-        <Link href="/" className="mb-8 flex items-center justify-center" aria-label={tx('Murshid home', 'الصفحة الرئيسية لمرشد')}><MurshidMark className="h-8" /></Link>
+        {!embedded && <Link href="/" className="mb-8 flex items-center justify-center" aria-label={tx('Murshid home', 'الصفحة الرئيسية لمرشد')}><MurshidMark className="h-8" /></Link>}
         <div className="card p-6 sm:p-8">
-          <div className="mb-5 flex items-center gap-3"><span className="text-[var(--deep)]"><MyMascot size={44} mood={error ? 'thinking' : 'happy'} /></span><h1 className="text-[1.5rem] font-medium leading-tight">{title}</h1></div>
+          <div className="mb-5 flex items-center gap-3"><span className="text-[var(--deep)]"><MyMascot size={44} mood={error ? 'thinking' : 'happy'} /></span>{embedded ? <h2 className="text-[1.5rem] font-medium leading-tight">{title}</h2> : <h1 className="text-[1.5rem] font-medium leading-tight">{title}</h1>}</div>
           {!authEnabled ? (
             <div className="flex flex-col gap-4 text-sm">
-              <p className="text-muted-foreground">{tx('The demo starts empty and saves work in this browser.', 'تبدأ التجربة فارغة ويتم حفظ العمل في المتصفح.')}</p>
-              <Button asChild size="lg"><Link href="/demo">{tx('Open the demo', 'افتح العرض التجريبي')}</Link></Button>
-              <Button asChild variant="secondary"><Link href="/welcome">{tx('How to get Murshid', 'كيف تحصل على مرشد')}</Link></Button>
+              <div className="flex flex-col gap-2.5" aria-describedby="si-pilot">
+                <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-full border border-border bg-[var(--popover)] text-[0.9375rem] font-medium opacity-60"><MicrosoftMark className="size-5" />{tx('Continue with Microsoft (school)', 'المتابعة باستخدام Microsoft (المدرسة)')}</button>
+                <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-full border border-border bg-[var(--popover)] text-[0.9375rem] font-medium opacity-60"><GoogleMark className="size-5" />{tx('Continue with Google', 'المتابعة باستخدام Google')}</button>
+                <p id="si-pilot" className="text-center text-xs text-muted-foreground">{tx('Accounts open with our first pilot schools. The demo below has everything else.', 'تُفتح الحسابات مع أول مدارس التجربة. والعرض التجريبي فيه كل شيء آخر.')}</p>
+              </div>
+              <Button asChild size="lg"><Link href="/judges">{tx('Open the demo, no sign-up', 'افتح العرض بلا تسجيل')}</Link></Button>
+              <Button asChild variant="outline"><Link href="/welcome">{tx('How to get Murshid', 'كيف تحصل على مرشد')}</Link></Button>
             </div>
           ) : sent ? (
             <div className="flex flex-col items-start gap-3">
@@ -141,18 +144,20 @@ export function SignInView() {
             </>
           )}
           {/* judges and visitors: the local workspace, no account needed */}
-          <div className="mt-6 border-t border-border pt-5 text-center">
+          {authEnabled && <div className="mt-6 border-t border-border pt-5 text-center">
             <p className="text-sm text-muted-foreground">{tx('Just looking?', 'تتصفّح فقط؟')}</p>
             <a href="/demo" data-testid="signin-demo" className="mt-2 inline-flex h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-medium hover:border-foreground">{tx('Try the demo, no sign-up', 'جرّب العرض بلا تسجيل')}</a>
             <p className="mt-2 text-xs text-muted-foreground"><Link href="/judges" className="underline underline-offset-2">{tx('What to try (for judges)', 'ماذا تجرّب (للحكّام)')}</Link></p>
-          </div>
+          </div>}
         </div>
         <p className={cn('mt-6 text-center text-xs leading-relaxed text-muted-foreground')}>
-          {tx('By continuing you agree to how Murshid uses data, explained in plain words in our ', 'بالمتابعة توافق على طريقة استخدام مرشد للبيانات، الموضّحة بكلمات بسيطة في ')}<Link href="/privacy" className="underline underline-offset-2">{tx('privacy page', 'صفحة الخصوصية')}</Link>.
+          {authEnabled ? tx('By continuing you agree to how Murshid uses data, explained in plain words in our ', 'بالمتابعة توافق على طريقة استخدام مرشد للبيانات، الموضّحة بكلمات بسيطة في ') : tx('How Murshid uses student data is explained in plain words on our ', 'نشرح طريقة استخدام مرشد لبيانات الطلاب بكلمات بسيطة في ')}<Link href="/privacy" className="underline underline-offset-2">{tx('privacy page', 'صفحة الخصوصية')}</Link>.
         </p>
       </div>
-    </main>
   );
+  // Embedded inside the public site shell (see Landing), which supplies the page chrome.
+  if (embedded) return body;
+  return <main className="grid min-h-dvh place-items-center bg-[var(--bg)] px-4 py-10">{body}</main>;
 }
 
 /** Where Google, Microsoft and emailed links come back to: finishes the sign-in, then opens the app. */

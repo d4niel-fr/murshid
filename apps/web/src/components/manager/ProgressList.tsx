@@ -15,6 +15,7 @@ export function ProgressList({ v, list, urgent }: { v: Staff; list: People; urge
     okay: l('Doing okay', 'بخير'),
     busy: l('Overwhelmed', 'مرهق'),
     support: l('Check-in requested', 'طلب متابعة'),
+    followed: l('Followed up today', 'تمت المتابعة اليوم'),
     off: l('No check-in', 'لا مشاركة'),
   };
   const needsHelp = new Set(urgent.map((s) => s.id));
@@ -94,9 +95,9 @@ export function ProgressList({ v, list, urgent }: { v: Staff; list: People; urge
                       </span>
                     )}
                   </span>
-                  <span className="mw-signal" data-kind={p.signal}>
+                  <span className="mw-signal" data-kind={p.review === v.now.day && (p.signal === 'support' || p.signal === 'busy') ? 'okay' : p.signal}>
                     <i />
-                    {signals[p.signal]}
+                    {p.review === v.now.day && p.signal !== 'okay' && p.signal !== 'off' ? signals.followed : signals[p.signal]}
                   </span>
                   <span className="mw-done">
                     <span className="mw-track">
@@ -129,22 +130,55 @@ export function ProgressList({ v, list, urgent }: { v: Staff; list: People; urge
                     </div>
                   ))}
                   {admin && (
-                    <div className="row">
-                      {p.review && (
-                        <span>
-                          {l('Reviewed', 'تمت المراجعة')} · {stamp(p.review, ar)}
-                        </span>
+                    <form
+                      className="stack mw-follow"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const f = new FormData(e.currentTarget);
+                        const outcome = String(f.get('outcome') || '');
+                        const note = String(f.get('note') || '').trim();
+                        const box = e.currentTarget;
+                        void send(
+                          { kind: 'review', id: p.id, outcome, ...(note ? { note } : {}) },
+                          l('Follow-up recorded', 'سُجلت المتابعة'),
+                        ).then(() => box.reset());
+                      }}
+                    >
+                      {p.followUp && (
+                        <p className="mw-caption">
+                          {l('Last follow-up', 'آخر متابعة')} · {stamp(p.followUp.date, ar)}
+                          {p.followUp.admin && p.followUp.admin !== 'admin' ? ' · ' + p.followUp.admin : ''}
+                          {p.followUp.outcome ? ' · ' + p.followUp.outcome : ''}
+                          {p.followUp.note ? ': ' + p.followUp.note : ''}
+                        </p>
                       )}
-                      <button
-                        disabled={p.review === v.now.day}
-                        onClick={() =>
-                          send({ kind: 'review', id: p.id }, l('Review recorded', 'سُجلت المراجعة'))
-                        }
-                      >
-                        <Check />
-                        {l('Mark reviewed', 'سجّل المراجعة')}
-                      </button>
-                    </div>
+                      <div className="row">
+                        <select name="outcome" required aria-label={l('What happened', 'ما الذي تم')} defaultValue="">
+                          <option value="" disabled>
+                            {l('Choose what happened', 'اختر ما تم')}
+                          </option>
+                          {[
+                            l('Spoke with the student', 'تحدثت مع الطالب'),
+                            l('Asked the class teacher to check in', 'طلبت من معلم الصف المتابعة'),
+                            l('Referred to the school counsellor', 'أحلت إلى المرشد المدرسي'),
+                            l('Contacted parent or guardian', 'تواصلت مع ولي الأمر'),
+                            l('Reviewed, no action needed', 'تمت المراجعة دون إجراء'),
+                          ].map((o) => (
+                            <option key={o}>{o}</option>
+                          ))}
+                        </select>
+                        <button type="submit" disabled={p.review === v.now.day}>
+                          <Check />
+                          {p.review === v.now.day ? l('Recorded today', 'سُجلت اليوم') : l('Record follow-up', 'سجّل المتابعة')}
+                        </button>
+                      </div>
+                      <input
+                        name="note"
+                        maxLength={280}
+                        aria-label={l('Short note (staff only)', 'ملاحظة قصيرة (للطاقم فقط)')}
+                        placeholder={l('Short note, staff only. Avoid health details.', 'ملاحظة قصيرة للطاقم فقط، دون تفاصيل صحية.')}
+                      />
+                    </form>
                   )}
                 </div>
               </details>
@@ -152,7 +186,9 @@ export function ProgressList({ v, list, urgent }: { v: Staff; list: People; urge
           </div>
           <p className="mw-caption">
             {l(
-              'Students mark work done here and submit in Teams. Check-ins expire at midnight.',
+              admin
+                ? 'Students mark work done here and submit in Teams. Statuses clear at midnight; a check-in request stays until you record a follow-up.'
+                : 'Students mark work done here and submit in Teams. Statuses clear at midnight; a check-in request stays until the supervisor records a follow-up.',
               'يضع الطلاب علامة الإتمام هنا ويسلّمون في تيمز. تنتهي مشاركة الحالة عند منتصف الليل.',
             )}
           </p>

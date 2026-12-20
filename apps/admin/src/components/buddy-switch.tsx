@@ -12,7 +12,7 @@ const REASON: Record<string, string> = { on: 'Available', school_off: 'Off (scho
 export function BuddySwitch({ studentId }: { studentId: string }) {
   const [st, setSt] = useState<Status | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const headers = () => ({ 'content-type': 'application/json', 'x-dev-user': studentId, 'x-dev-role': 'admin', 'x-dev-user-id': 'dev-admin', ...(getAdminPasscode() ? { 'x-admin-passcode': getAdminPasscode()! } : {}) });
+  const headers = () => ({ 'content-type': 'application/json', 'x-dev-user': studentId, 'x-dev-role': 'admin', 'x-dev-user-id': 'dev-admin', 'x-murshid-demo': '1', ...(getAdminPasscode() ? { 'x-admin-passcode': getAdminPasscode()! } : {}) });
   useEffect(() => {
     fetch(`${API_BASE}/buddy`, { headers: headers(), cache: 'no-store' }).then(async (r) => (r.ok ? setSt(await r.json()) : setErr(`HTTP ${r.status}`))).catch(() => setErr('API unreachable'));
     // eslint-disable-next-line react-hooks/exhaustive-deps

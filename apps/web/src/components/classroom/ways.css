@@ -399,7 +399,9 @@
 }
 .classroom-site .jumpWay {
   position: sticky;
-  top: 82px;
+  /* sits at the bottom of the screen so it never covers a story's result */
+  top: calc(100vh - 68px);
+  top: calc(100dvh - 68px);
   height: 0;
   display: flex;
   justify-content: end;
@@ -422,7 +424,7 @@
 }
 .jumpWay nav {
   position: absolute;
-  top: 52px;
+  bottom: 10px;
   inset-inline-end: 0;
   width: min(88vw, 390px);
   max-height: 64vh;
@@ -436,9 +438,6 @@
 }
 .jumpWay a:hover {
   background: var(--paper);
-}
-.classroom-site .landing .wayStage .newObject {
-  background-size: 400% 400%;
 }
 @media (prefers-reduced-motion: no-preference) {
   .landing:not(.halt) .way.appeared .wayStage {
@@ -506,7 +505,7 @@
     max-width: 82%;
   }
   .classroom-site .jumpWay {
-    top: 69px;
+    top: calc(100dvh - 58px);
   }
   .classroom-site .landing .jumpWay button {
     font-size: 12px;
@@ -535,12 +534,6 @@
   .wayStage * {
     transition: none !important;
   }
-  .classroom-site .landing .wayStage .newObject {
-    background-size: contain;
-  }
-}
-.landing.halt .wayStage .newObject {
-  background-size: contain;
 }
 .waySchedule {
   position: absolute;
@@ -621,3 +614,15 @@
 @keyframes wayMatch { from {opacity:0;transform:translateY(4cqw) rotate(4deg)} to {opacity:1;transform:none} }
 @media(prefers-reduced-motion:reduce){.stage6 .waySchedule span{animation:none;}}
 .landing.halt .stage6 .waySchedule span{animation:none;}
+button.wayCaption {
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+}
+
+.jumpWay a[aria-current] {
+  background: var(--paper);
+  font-weight: 600;
+}

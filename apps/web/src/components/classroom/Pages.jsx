@@ -17,33 +17,33 @@ export function Motion({ name }) {
   useEffect(() => {
     const el = ref.current,
       media = matchMedia("(prefers-reduced-motion: reduce)");
-    let timer,
-      visible = false,
-      i = 0;
+    let visible = false;
+    // The flipbook itself runs in CSS (see .kinetic). Here we only decide when it plays,
+    // so off-screen and paused illustrations cost nothing.
     function play() {
-      clearInterval(timer);
-      if (media.matches || !visible || document.hidden || el.closest(".halt"))
-        return;
-      timer = setInterval(() => {
-        el.style.backgroundPosition =
-          fresh ? ((i%4)*100/3)+"% "+(Math.floor(i/4)*100/3)+"%" : ((i % 8) * 100) / 7 + "% " + Math.floor(i / 8) * 20 + "%";
-        i = (i + 1) % (fresh ? 16 : 48);
-      }, 100);
+      el.classList.toggle(
+        "playing",
+        !media.matches && visible && !document.hidden && !el.closest(".halt"),
+      );
     }
-    const eye = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      play();
-    });
+    const eye = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        play();
+      },
+      { rootMargin: "120px 0px" },
+    );
     eye.observe(el);
+    const host = el.closest(".landing");
     const controls = new MutationObserver(play);
-    controls.observe(el.closest(".landing"), {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
+    if (host)
+      controls.observe(host, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
     media.addEventListener("change", play);
     document.addEventListener("visibilitychange", play);
     return () => {
-      clearInterval(timer);
       eye.disconnect();
       controls.disconnect();
       media.removeEventListener("change", play);
@@ -229,8 +229,8 @@ export function Demo({ view }) {
               "لفرق المدارس والزوار البالغين.",
             )
           : l(
-              "Start with an empty demo on this device. Try a change of plans, then switch roles to see what stays private. Use sample details only.",
-              "ابدأ بتجربة فارغة على هذا الجهاز وغيّر خططك ثم بدّل الدور لترى ما يبقى خاصاً. استخدم معلومات تجريبية فقط.",
+              "Step into a sample school with a full week of classes and deadlines. Try a change of plans, then switch roles to see what stays private. Your changes stay on this device.",
+              "ادخل مدرسة نموذجية فيها أسبوع كامل من الحصص والمواعيد. غيّر خططك ثم بدّل الدور لترى ما يبقى خاصاً. تبقى تغييراتك على هذا الجهاز.",
             )}
       </p>
       {view === "call" ? (
@@ -255,7 +255,7 @@ export function Demo({ view }) {
               "dates",
             ],
             [
-              l("School admin", "إدارة المدرسة"),
+              l("Supervisor", "المشرف"),
               l(
                 "Assign teachers, check progress and follow up on requests for help.",
                 "أسند الصفوف للمعلمين وراجع التقدم وتابع طلبات الدعم.",
@@ -345,7 +345,7 @@ export function Plans() {
       l("Get Single", "اختر الخطة الفردية"),
       "/checkout?plan=single&billing=" + (annual ? "yearly" : "monthly"),
       l("One student", "طالب واحد"),
-      l("Personal AI manager", "مدير شخصي ذكي"),
+      l("Personal planner with Ask Murshid", "مخطط شخصي مع «اسأل مرشد»"),
       l("Materials and deadlines", "مواد ومواعيد"),
       l("Focus sessions", "جلسات تركيز"),
     ],
@@ -359,7 +359,7 @@ export function Plans() {
       l("Annual school licence", "رخصة مدرسية سنوية"),
       l("Everything in Single", "كل مزايا الخطة الفردية"),
       l("Class workload previews", "معاينة أعباء الصف"),
-      l("Assignments and attendance", "الواجبات والحضور"),
+      l("Teams assignments and deadline planner", "واجبات تيمز ومخطط المواعيد"),
     ],
   ];
   return (
@@ -488,5 +488,84 @@ export function End() {
         <a href="/survey">{l("Book a school pilot", "احجز تجربة للمدرسة")}</a>
       </div>
     </footer>
+  );
+}
+/** /judges: a five-minute route through the three demo roles and the staff portal. */
+export function Judges() {
+  const { l } = useApp();
+  const roles = [
+    {
+      wash: "wash0",
+      pic: "study",
+      role: l("Student · Aisha", "الطالبة · عائشة"),
+      href: "/demo/student?tour=1",
+      go: l("Open Aisha’s day", "افتح يوم عائشة"),
+      steps: [
+        l("Her evening is already planned around a family dinner, with football twice a week.", "مساؤها مخطط حول عشاء العائلة، مع التمرين مرتين في الأسبوع."),
+        l("Tap Ask Murshid and type “Dinner tomorrow at 6 pm”. Watch tomorrow’s plan move around it.", "اضغط «اسأل مرشد» واكتب «عشاء غدا الساعة 6 مساء» وشاهد خطة الغد تتغير."),
+        l("Mark a task done, then open Explore for matched opportunities.", "علّم مهمة كمنجزة ثم افتح «استكشف» للفرص المناسبة."),
+      ],
+    },
+    {
+      wash: "wash1",
+      pic: "dates",
+      role: l("Teacher · Dr. George", "المعلمة · د. جورج"),
+      href: "/demo/teacher?tour=1",
+      go: l("Open the deadline planner", "افتح مخطط المواعيد"),
+      steps: [
+        l("See which day most of 11B can fit new work, before you post it in Teams.", "اعرف اليوم الذي يناسب أغلب طلاب 11B قبل النشر في تيمز."),
+        l("Switch the audience to Lab group A, or to one student.", "غيّر الفئة إلى مجموعة المختبر أ أو إلى طالب واحد."),
+        l("Students’ calendars never appear. Teachers see only how much time is free, capped at three hours a day.", "لا تظهر تقويمات الطلاب، بل الوقت المتاح فقط وبحد أقصى ثلاث ساعات يوميًا."),
+      ],
+    },
+    {
+      wash: "wash2",
+      pic: "run",
+      role: l("Supervisor", "المشرف"),
+      href: "/demo/admin?tour=1",
+      go: l("Open the school overview", "افتح نظرة المدرسة"),
+      steps: [
+        l("Noor asked for a check-in today. Open her row and record a follow-up.", "طلبت نور متابعة اليوم. افتح صفها وسجّل متابعة."),
+        l("Reassign a class to another teacher in Class allocation.", "أسند صفًا لمعلم آخر من «إسناد الصفوف»."),
+      ],
+    },
+  ];
+  return (
+    <section className="publicPage demos judgesPage">
+      <h1>{l("Try Murshid in five minutes.", "جرّب مرشد في خمس دقائق.")}</h1>
+      <p>
+        {l(
+          "No sign-up. Everyone here is fictional, and your changes stay in this browser. The three views show one Grade 11 class at the same school from different seats.",
+          "بلا تسجيل. كل من هنا شخصيات خيالية، وتبقى تغييراتك في هذا المتصفح. تعرض الواجهات الثلاث صفًا واحدًا من الصف الحادي عشر في المدرسة نفسها من مقاعد مختلفة.",
+        )}
+      </p>
+      <div className="tiers">
+        {roles.map((r) => (
+          <div className={"pick " + r.wash} key={r.href}>
+            <Motion name={r.pic} />
+            <strong>{r.role}</strong>
+            <ol className="judgeSteps">
+              {r.steps.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ol>
+            <a className="mButton dark" href={r.href}>
+              {r.go}
+              <ArrowRight />
+            </a>
+          </div>
+        ))}
+      </div>
+      <div className="judgeMore">
+        <a className="mButton white" href="/schools">
+          {l("What schools get", "ما تحصل عليه المدارس")}
+          <ArrowRight />
+        </a>
+        <a className="mButton white" href="/security">
+          {l("How students are protected", "كيف نحمي الطلاب")}
+          <ArrowRight />
+        </a>
+      </div>
+    </section>
   );
 }

@@ -2,7 +2,6 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import {
-  blankCampus,
   projection,
   change,
   gst,
@@ -16,12 +15,21 @@ import {
 } from '@murshid/core/compass';
 import { getSession } from '@/lib/auth';
 import { pretty } from './plan';
-export const key = 'murshid:private-sandbox:v3';
+import { demoCampus } from './demo-seed';
+// v5 starts every browser on the built-in sample school.
+export const key = 'murshid:private-sandbox:v6';
 export type Draft = Omit<Hold, 'id'>;
 type Box = Campus & { selected?: Partial<Record<Seat, string>> };
 export function read(): Box {
   const s = localStorage.getItem(key);
-  return s ? JSON.parse(s) : blankCampus();
+  if (s) return JSON.parse(s);
+  const sample = demoCampus(gst(new Date()));
+  try {
+    localStorage.setItem(key, JSON.stringify(sample));
+  } catch {
+    /* Private mode: the sample still shows, it just isn't kept. */
+  }
+  return sample;
 }
 export type Request = Action | 'sync' | ((c: Box) => void);
 export type Connection = {
@@ -38,7 +46,7 @@ export async function request(role?: Seat, cmd?: Request): Promise<ResponseView>
     if (typeof cmd === 'function') cmd(c);
     const people = role === 'teacher' ? c.teachers : role === 'student' ? c.students : [];
     const p = people.find((p) => p.id === c.selected?.[role]) ?? people[0];
-    const actor: Actor = { role, id: p?.id ?? role, name: p?.name ?? '' };
+    const actor: Actor = { role, id: p?.id ?? role, name: p?.name ?? (role === 'admin' ? 'Ms. Mariam Al Suwaidi' : '') };
     if (typeof cmd === 'object') {
       if (role === 'student' && !p) c.students.push({ id: actor.id, name: 'Me' });
       if (!change(c, actor, cmd, now, crypto.randomUUID()))
@@ -70,7 +78,8 @@ export type Tools = {
   send: (cmd: Request, note?: string) => Promise<View | undefined>;
   open: (name: string, draft?: Draft) => void;
   close: () => void;
-  ask: () => void;
+  /** open Ask Murshid; with a question, run it straight away */
+  ask: (question?: string) => void;
   notice: (text: string) => void;
   tab: string;
   go: (s: string) => void;

@@ -1235,10 +1235,54 @@ html:has(.classroom-site) {
   border-radius: 10px;
 }
 .classroom-site .kinetic {
+  /* Flipbook sprites: 8 x 6 frames at 10 fps (4 x 4 for the small loops). The sheet moves with
+     transforms in whole-frame steps, so the browser composites it instead of repainting. */
+  --cols: 8;
+  --rows: 6;
+  --frame: 0.1s;
+  position: relative;
+  overflow: hidden;
   aspect-ratio: 1;
   width: 100%;
-  background: var(--moving) 0 0 /800% 600% no-repeat;
   pointer-events: none;
+  contain: paint;
+}
+.classroom-site .kinetic.newObject {
+  --cols: 4;
+  --rows: 4;
+}
+.classroom-site .kinetic::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(var(--cols) * 100%);
+  height: calc(var(--rows) * 100%);
+  background: var(--moving) 0 0 / 100% 100% no-repeat;
+  animation:
+    kinetic-x calc(var(--frame) * var(--cols)) steps(var(--cols)) infinite,
+    kinetic-y calc(var(--frame) * var(--cols) * var(--rows)) steps(var(--rows)) infinite;
+  animation-play-state: paused;
+  backface-visibility: hidden;
+  will-change: transform, translate;
+}
+.classroom-site .kinetic.playing::before {
+  animation-play-state: running;
+}
+@keyframes kinetic-x {
+  to {
+    translate: -100% 0;
+  }
+}
+@keyframes kinetic-y {
+  to {
+    transform: translateY(-100%);
+  }
+}
+.classroom-site .landing.halt .kinetic::before {
+  display: none;
+}
+.classroom-site .landing.halt .kinetic {
+  background: var(--still) center / contain no-repeat;
 }
 .classroom-site .landing .toggleMotion {
   position: fixed;
@@ -1888,8 +1932,10 @@ html:has(.classroom-site) {
     margin-bottom: 18px;
   }
   .classroom-site .kinetic {
-    background-image: var(--still);
-    background-size: contain;
+    background: var(--still) center / contain no-repeat;
+  }
+  .classroom-site .kinetic::before {
+    display: none;
   }
   .classroom-site .toggleMotion {
     display: none;
@@ -2411,7 +2457,7 @@ html:has(.classroom-site) {
     padding-inline: 3px;
   }
 }
-.classroom-site .schoolTitle {
+.classroom-site .landing .schoolTitle {
   margin: auto;
   max-width: 14em;
   font-size: clamp(43px, 5vw, 84px);
@@ -2420,7 +2466,7 @@ html:has(.classroom-site) {
   line-height: 1.05;
   text-wrap: balance;
 }
-.classroom-site .schoolIntro {
+.classroom-site .landing .schoolIntro {
   max-width: 630px;
   width: 88%;
   margin: 24px auto 40px;
@@ -2567,4 +2613,196 @@ body:has(.classroom-site) .cookie-banner > div a {
  .classroom-site .demos.publicPage{padding-top:96px}
  .classroom-site .demos>p{font-size:17px;margin-block:15px 24px}
  .classroom-site .demos.publicPage h1{font-size:clamp(38px,10vw,55px)}
+}
+/* Sign-in, inside the same shell as the home page */
+.classroom-site .signInPage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 18px;
+  align-items: stretch;
+  text-align: start;
+  max-width: 1210px;
+}
+.classroom-site .signInIntro {
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  background: var(--green);
+  color: #fff;
+  padding: clamp(28px, 4vw, 56px);
+  overflow: hidden;
+}
+.classroom-site .landing .signInIntro h1 {
+  font: 550 clamp(44px, 4.6vw, 76px)/0.99 var(--sans);
+  letter-spacing: -0.065em;
+}
+.classroom-site .landing .signInIntro p {
+  margin-top: 18px;
+  max-width: 30em;
+  font: 420 clamp(17px, 1.35vw, 20px)/1.45 var(--sans);
+  color: #ffffffd9;
+}
+.classroom-site .signInIntro .kinetic {
+  width: min(62%, 300px);
+  margin: auto auto -6%;
+}
+.classroom-site .signInCard {
+  display: grid;
+  place-items: center;
+  border-radius: 26px;
+  background: var(--paper);
+  padding: clamp(20px, 3vw, 44px);
+  font-family: var(--sans);
+}
+.classroom-site .signInCard .card {
+  border-radius: 22px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px #0000000d,
+    0 12px 32px #2b241414;
+}
+/* The site shell styles bare text elements for the marketing pages. Inside the form card,
+   hand them back to the form's own (layered) styles. */
+.classroom-site .landing .signInCard :is(h1, h2, h3, p, em, a) {
+  font: revert-layer;
+  color: revert-layer;
+  letter-spacing: revert-layer;
+  display: revert-layer;
+  text-decoration: revert-layer;
+}
+.classroom-site .landing .signInCard :is(h1, p, a, button, input, label) {
+  font-family: var(--sans);
+}
+.classroom-site .landing .signInCard h1 {
+  letter-spacing: -0.04em;
+}
+.classroom-site .signInCard :is(button, a[data-slot="button"], input) {
+  border-radius: 12px;
+}
+.classroom-site .signInWait {
+  width: min(100%, 26rem);
+  min-height: 340px;
+  border-radius: 22px;
+  background: #fff;
+}
+@media (max-width: 830px) {
+  .classroom-site .signInPage {
+    grid-template-columns: 1fr;
+    padding-top: 96px;
+  }
+  .classroom-site .signInIntro .kinetic {
+    width: 38%;
+    margin: 12px auto -8%;
+  }
+}
+/* /judges */
+.classroom-site .judgesPage .pick {
+  text-align: start;
+}
+.classroom-site .judgesPage .pick:hover {
+  transform: none;
+}
+.classroom-site .judgesPage .pick .kinetic {
+  width: 48%;
+  margin: 0 auto 4px;
+}
+.classroom-site .landing .judgeSteps {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 8px;
+  padding-inline-start: 1.2em;
+  list-style: decimal;
+  font: 440 17px/1.4 var(--sans);
+}
+.classroom-site .judgesPage .pick .mButton {
+  margin-top: auto;
+  align-self: flex-start;
+}
+.classroom-site .judgeMore {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.classroom-site .landing .judgeMore .mButton {
+  border: 1px solid #11130f1f;
+}
+/* Other public pages (FAQ, safety, privacy, get Murshid...) inside the home page's frame */
+.classroom-site .framed .frameBody {
+  width: var(--max);
+  margin: 0 auto;
+  padding-top: clamp(104px, 8.5vw, 140px);
+  font-family: var(--sans);
+}
+.classroom-site .landing .frameBody :is(h1, h2, h3, p, em, a) {
+  font: revert-layer;
+  color: revert-layer;
+  letter-spacing: revert-layer;
+  display: revert-layer;
+  text-decoration: revert-layer;
+}
+.classroom-site .frameBody .mk {
+  --font-sans: var(--sans);
+  --font-display: var(--sans);
+  font-family: var(--sans);
+}
+.classroom-site .frameBody .mk-page > :not(.frameHero) {
+  padding-inline: 0 !important;
+}
+.classroom-site .landing .frameBody :is(.mk-title, .mk-h2) {
+  font-family: var(--sans);
+  font-weight: 550;
+  text-transform: none;
+  letter-spacing: -0.05em;
+  line-height: 1.02;
+}
+.classroom-site .frameBody .mk-eyebrow {
+  letter-spacing: 0.08em;
+}
+.classroom-site .frameBody .mk-pill {
+  text-transform: none;
+  letter-spacing: -0.01em;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 560;
+}
+.classroom-site .frameBody .perch,
+.classroom-site .frameBody .mk-week {
+  display: none;
+}
+.classroom-site .frameHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: end;
+  border-radius: 26px;
+  background: var(--green);
+  color: #fff;
+  padding: clamp(28px, 4.2vw, 60px);
+}
+.classroom-site .landing .frameBody .frameHero h1 {
+  margin-top: 16px;
+  font: 550 clamp(44px, 5vw, 80px)/1 var(--sans);
+  letter-spacing: -0.06em;
+  color: #fff;
+  text-wrap: balance;
+}
+.classroom-site .frameHeroIntro {
+  font: 420 clamp(16px, 1.3vw, 19px)/1.5 var(--sans);
+  color: #ffffffd9;
+}
+.classroom-site .frameHeroAside {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 830px) {
+  .classroom-site .frameHero {
+    grid-template-columns: 1fr;
+  }
+  .classroom-site .framed .frameBody {
+    padding-top: 96px;
+  }
 }

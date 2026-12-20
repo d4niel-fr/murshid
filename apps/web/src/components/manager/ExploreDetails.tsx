@@ -347,7 +347,7 @@ function Detail({ v, x, rec }: { v: Student; x: Listing; rec?: RecordItem }) {
 
   if (stage === 'calendar')
     return (
-      <Sheet key={stage} title={l('Keep this time free', 'احجز هذا الوقت')}>
+      <Sheet key={stage} title={l('Protect time', 'احجز وقتًا')}>
         <p>
           {l(
             'Use the time on your confirmation, in Dubai time. This only changes your private plan.',

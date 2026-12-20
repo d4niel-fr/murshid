@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Plus, Search, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { EntityForm } from '@/components/entity-form';
-import { AiStatus, PageHeader } from '@/components/shell';
+import { PageHeader } from '@/components/shell';
 import { Badge, Bar, Button, Card, Empty, ErrorBox, Modal, Stat } from '@/components/ui';
 import { api } from '@/lib/api';
 import { studentForm } from '@/lib/forms';
@@ -34,10 +34,13 @@ export default function StudentsPage() {
           <Stat label="Students" value={overview.data.students} sub={Object.entries(overview.data.byGrade).map(([g, n]) => `G${g}: ${n}`).join(' · ')} />
           <Stat label="Assessments next 7 days" value={overview.data.upcomingAssessments7d} />
           <Stat label="Overdue tasks" value={overview.data.overdueTasks} />
-          <Stat label="Published opportunities" value={overview.data.catalog.published} sub={`of ${overview.data.catalog.total} in the catalogue · ${overview.data.editsToday} edit${overview.data.editsToday === 1 ? '' : 's'} today`} />
+          {overview.data.catalog.total ? (
+            <Stat label="Published opportunities" value={overview.data.catalog.published} sub={`of ${overview.data.catalog.total} in the catalogue · ${overview.data.editsToday} edit${overview.data.editsToday === 1 ? '' : 's'} today`} />
+          ) : (
+            <Stat label="Changes logged today" value={overview.data.editsToday} sub="Staff edits and Murshid's own changes, in the audit log" />
+          )}
         </div>
       )}
-      <div className="mb-5"><AiStatus detailed /></div>
       <Card pad={false} title={<span>All students <span className="font-normal text-[var(--text-muted)]">({items.length})</span></span>}
         action={
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
@@ -61,8 +64,8 @@ export default function StudentsPage() {
                     <Link data-row="" href={`/students/${s.id}`} className="flex items-center gap-2.5" onClick={(e) => e.stopPropagation()}>
                       <Initials name={s.name}/>
                       <span>
-                        <span className="flex items-center gap-1.5 font-medium">{s.name}{s.flagship && <Star className="size-3.5 fill-[var(--warning)] text-[var(--warning)]" aria-label="Flagship persona" />}</span>
-                        <span className="text-xs text-[var(--text-muted)]">{s.id}{s.createdBy === 'admin' ? ' · added by staff' : ''}</span>
+                        <span className="flex items-center gap-1.5 font-medium">{s.name}</span>
+                        <span className="text-xs text-[var(--text-muted)]">{s.preferredName && s.preferredName !== s.name.split(' ')[0] ? 'Goes by ' + s.preferredName : s.emirateLabel ?? ''}{s.createdBy === 'admin' ? ' · added by staff' : ''}</span>
                       </span>
                     </Link>
                   </td>

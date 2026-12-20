@@ -179,6 +179,16 @@ export function useAdminAccess(enabled = true): 'checking' | 'ok' | 'locked' | '
 }
 
 /** The API can't be reached: say so plainly (a passcode would not help). */
+/** Shown while the portal checks access, so a cold start never looks like a blank page. */
+function PortalLoading() {
+  return (
+    <div className="mx-auto mt-16 flex w-full max-w-[460px] flex-col items-center gap-3 text-center" role="status" aria-live="polite">
+      <span className="size-6 animate-spin rounded-full border-2 border-[var(--border)] border-t-[var(--accent)]" aria-hidden="true" />
+      <p className="text-sm text-[var(--text-muted)]">Loading the portal…</p>
+    </div>
+  );
+}
+
 export function ApiOffline() {
   return (
     <div className="card mx-auto mt-16 w-full max-w-[460px] p-8" role="alert">
@@ -350,7 +360,19 @@ export function Shell({ children }: { children: ReactNode }) {
     };
   }, [menu]);
   if (path.startsWith('/login')) return <div className="mp mp-tools staff-app">{children}</div>;
-  const nav = teacher ? TEACHER_NAV : ADMIN_NAV;
+  // The public demo shows the school's own pages; Murshid's platform pages (validation data, other schools,
+  // deployment settings) are for the team, not for visitors.
+  // Class pages need a teacher's own session, so a visitor without one is not sent round in circles.
+  const nav = teacher
+    ? TEACHER_NAV
+    : authEnabled
+      ? ADMIN_NAV
+      : ADMIN_NAV.filter(
+          (g) =>
+            g.section !== 'Validation' &&
+            g.section !== 'Murshid' &&
+            (session || (g.section !== 'Teaching' && g.section !== 'Class life')),
+        );
   const here =
     nav
       .flatMap((g) => g.items.map((i) => ({ ...i, section: g.section })))
@@ -368,7 +390,9 @@ export function Shell({ children }: { children: ReactNode }) {
       : <PasscodeGate />
   ) : access === 'offline' ? (
     <ApiOffline />
-  ) : null;
+  ) : (
+    <PortalLoading />
+  );
   const commands = nav.flatMap((group) =>
     group.items.map(({ href, label, icon: Icon }) => ({
       id: href,
@@ -613,7 +637,7 @@ export function AiStatus({ detailed = false }: { detailed?: boolean }) {
           ? 'Rules (daily AI budget used)'
           : s.mode === 'degraded'
             ? 'AI degraded: rules fallback'
-            : 'Rules engine only';
+            : 'Cloud AI off · planner rules';
   const dot = {
     success: 'bg-[var(--success)]',
     warning: 'bg-[var(--warning)]',

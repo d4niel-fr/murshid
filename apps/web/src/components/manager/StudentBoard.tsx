@@ -18,8 +18,10 @@ import {
   CalendarPlus,
   X,
 } from 'lucide-react';
-import { arrange, plusDay, clock, minute, type Student, type Work, type Signal } from '@murshid/core/compass';
+import { arrange, live, plusDay, clock, minute, type Student, type Work, type Signal } from '@murshid/core/compass';
 import { Glyph, Sheet, form, val, stamp, Source, Submit, useDesk } from './workspace-kit';
+import { GetStarted } from './GetStarted';
+import { markStep } from './onboarding';
 import { Explore, Suggestion } from './Explore';
 import type { Work as FileWork } from './plan';
 
@@ -74,11 +76,12 @@ export function StudentBoard({ v }: { v: Student }) {
   const sessions = blocks.filter((b) => b.date === date);
   const holds = j.holds.filter(
     (h) =>
-      h.date === date || (h.weekly && h.date < date && new Date(date).getDay() === new Date(h.date).getDay()),
+      !h.skip?.includes(date) &&
+      (h.date === date || (h.weekly && h.date < date && new Date(date).getDay() === new Date(h.date).getDay())),
   );
   const list = [...sessions, ...holds.map((h) => ({ ...h, at: h.start }))].sort((a, b) => a.at - b.at);
   const busy = j.holds.filter((h) => h.date >= now.day || h.weekly);
-  const signal = j.signalDate === now.day ? j.signal : 'off';
+  const signal = live(j, now, v.reviewed);
   async function done(task: Work, n?: number) {
     const result = await send(
       n ? { kind: 'focus', id: task.id, minutes: n } : { kind: 'complete', id: task.id },
@@ -90,7 +93,10 @@ export function StudentBoard({ v }: { v: Student }) {
           ? l('+10 XP · Remember to submit in Teams.', '+10 نقاط · تذكّر التسليم في تيمز.')
           : finished
             ? l('+5 XP · Personal task complete.', '+5 نقاط · تمت المهمة الشخصية.')
-            : l('Session saved. I adjusted the rest.', 'حفظت الجلسة وعدّلت بقية الخطة.'),
+            : l(
+                `Session saved. ${task.title} has about ${task.minutes - (result.journal.progress[task.id] || 0)} minutes left, already in your plan.`,
+                `حفظت الجلسة. تبقّى من ${task.title} نحو ${task.minutes - (result.journal.progress[task.id] || 0)} دقيقة وهي في خطتك.`,
+              ),
       );
       if (timer?.task.id === task.id) start(null);
     }
@@ -115,23 +121,40 @@ export function StudentBoard({ v }: { v: Student }) {
     </div>
   );
   const status = (
-    <section className="paper stack">
+    <section className="paper stack" id="mw-load">
       <div className="row">
-        <h2>{l('How’s the load?', 'كيف تشعر اليوم؟')}</h2>
+        <h2>{l('How’s the load?', 'كيف الضغط اليوم؟')}</h2>
         <LockKeyhole />
       </div>
       <p>
         {l(
-          'Only the status you choose is shared with your teachers and supervisor until midnight GST.',
-          'تتم مشاركة حالتك المختارة فقط مع معلميك والمشرف حتى منتصف الليل بتوقيت الإمارات.',
+          'Only the status you choose is shared with your teachers and supervisor. Statuses clear at midnight GST; a check-in request stays open until someone follows up.',
+          'تتم مشاركة حالتك المختارة فقط مع معلميك والمشرف. تُمسح الحالة عند منتصف الليل بتوقيت الإمارات، ويبقى طلب المتابعة مفتوحًا حتى يتابع أحدهم.',
         )}
       </p>
+      {v.reviewed && j.signal === 'support' && v.reviewed >= j.signalDate && (
+        <p className="mw-caption">
+          {l('Your school saw your request and followed up on ', 'رأت مدرستك طلبك وتابعته في ') + stamp(v.reviewed, ar) + '.'}
+        </p>
+      )}
       <div className="choices" role="group" aria-label={l('Check-in', 'الحالة')}>
         {(['off', 'okay', 'busy', 'support'] as Signal[]).map((x, i) => (
           <button
             key={x}
             aria-pressed={signal === x}
-            onClick={() => send({ kind: 'status', signal: x }, l('Status updated', 'تم تحديث الحالة'))}
+            onClick={() => {
+              markStep(v.actor.id, 'load');
+              return send(
+                { kind: 'status', signal: x },
+                x === 'support'
+                  ? l('Your teachers and supervisor can see you asked for a check-in. It stays open until one of them follows up.', 'يرى معلموك ومشرفك أنك طلبت متابعة، ويبقى الطلب مفتوحًا حتى يتابع أحدهم.')
+                  : x === 'busy'
+                    ? l('Your teachers can see you’re overwhelmed today. It clears at midnight.', 'يرى معلموك أنك مرهق اليوم. تُمسح عند منتصف الليل.')
+                    : x === 'okay'
+                      ? l('Shared: you’re okay today.', 'تمت المشاركة: أنت بخير اليوم.')
+                      : l('Your status is private again.', 'حالتك خاصة مجددًا.'),
+              );
+            }}
           >
             {
               [
@@ -214,8 +237,8 @@ export function StudentBoard({ v }: { v: Student }) {
       </label>
       <p>
         {l(
-          'Assigned teachers and supervisors can see daily capacity estimates, school workload and planned tasks. Your personal events, location and hours stay private. School completion counts are always visible.',
-          'يرى المعلم والمشرف تقديرات الوقت والعبء الدراسي والمهام المجدولة. تظل مناسباتك ومكانك وساعاتك خاصة. تظهر أعداد المهام المدرسية المنجزة دائمًا.',
+          'Off unless you turn it on (Aisha has, in this demo). Your own teachers and supervisor then see, for each day, how much study time you have free (capped at three hours) and which school work is due. Your personal events, place and hours stay private. How many school tasks you’ve finished is always visible to them.',
+          'متوقفة ما لم تفعّلها (فعّلتها عائشة في هذا العرض). عندها يرى معلموك ومشرفك لكل يوم كم لديك من وقت دراسة متاح (بحد أقصى ثلاث ساعات) وما المستحق من العمل المدرسي. تبقى مناسباتك ومكانك وساعاتك خاصة. ويرون دائمًا عدد المهام المدرسية التي أنجزتها.',
         )}
       </p>
       <label className="check">
@@ -288,7 +311,7 @@ export function StudentBoard({ v }: { v: Student }) {
                 <div>
                   <strong>{b.task.title}</strong>
                   <p>
-                    {b.task.subject} {p.place}
+                    {[b.task.subject, p.place].filter(Boolean).join(' · ')}
                   </p>
                 </div>
                 <Source task={b.task} />
@@ -453,6 +476,7 @@ export function StudentBoard({ v }: { v: Student }) {
         <div className="stack">
           {tab === 'home' && (
             <>
+              <GetStarted v={v} />
               <div data-point="main" className="paper brief">
                 <section className="next">
                   {timer ? (
@@ -503,10 +527,18 @@ export function StudentBoard({ v }: { v: Student }) {
                           <ChevronRight />
                         </button>
                         <Source task={next.task} />
-                        <button onClick={() => done(next.task)}>
-                          <Check />
-                          {l('Done', 'تم')}
-                        </button>
+                        {next.task.minutes - (j.progress[next.task.id] || 0) > next.end - next.at ? (
+                          // a long task is finished one session at a time
+                          <button onClick={() => done(next.task, next.end - next.at)}>
+                            <Check />
+                            {l('Session done', 'أنهيت الجلسة')}
+                          </button>
+                        ) : (
+                          <button onClick={() => done(next.task)}>
+                            <Check />
+                            {l('Done', 'تم')}
+                          </button>
+                        )}
                       </div>
                     </>
                   ) : (
@@ -552,11 +584,29 @@ export function StudentBoard({ v }: { v: Student }) {
                     </>
                   )}
                 </section>
-                <button className="prompt" data-point="ask" onClick={ask}>
+                <form
+                  className="prompt askAny"
+                  data-point="ask"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const box = e.currentTarget.elements.namedItem('q') as HTMLInputElement;
+                    ask(box.value);
+                    box.value = '';
+                  }}
+                >
                   <Glyph />
-                  {l('Plans changed? Tell Murshid', 'تغيّرت خططك؟ أخبر مرشد')}
-                  <ArrowUpRight />
-                </button>
+                  <input
+                    name="q"
+                    dir="auto"
+                    autoComplete="off"
+                    maxLength={750}
+                    aria-label={l('Ask Murshid anything', 'اسأل مرشد أي شيء')}
+                    placeholder={l('Ask Murshid anything. Plans changed? Say so.', 'اسأل مرشد أي شيء. تغيّرت خططك؟ أخبره.')}
+                  />
+                  <button aria-label={l('Ask', 'اسأل')}>
+                    <ArrowUpRight />
+                  </button>
+                </form>
               </div>
               {conflicts.map((c) => (
                 <div className="warning" key={c.task.id}>
@@ -597,19 +647,27 @@ export function StudentBoard({ v }: { v: Student }) {
                 </button>
               </header>
               <p>
-                <Clock3 /> {clock(p.start)} – {clock(p.end)} · {p.focus} {min}
+                <Clock3 />{' '}
+                {l(
+                  `Study window ${clock(p.start)}–${clock(p.end)}, sessions up to ${p.focus} min`,
+                  `نافذة الدراسة ${clock(p.start)}–${clock(p.end)}، جلسات حتى ${p.focus} دقيقة`,
+                )}
               </p>
               {busy.map((h) => (
                 <div className="line" key={h.id}>
                   <div>
                     <strong>{h.label}</strong>
                     <p>
-                      {dayLabel(h.date)} · {clock(h.start)}–{clock(h.end)} {h.weekly ? '↻' : ''}
+                      {h.weekly
+                        ? l('Every ', 'كل يوم ') +
+                          new Date(h.date + 'T12:00:00').toLocaleDateString(ar ? 'ar-AE' : 'en-GB', { weekday: 'long' })
+                        : dayLabel(h.date)}{' '}
+                      · {clock(h.start)}–{clock(h.end)}
                     </p>
                   </div>
                   <button
                     className="icon"
-                    aria-label={l('Release', 'إلغاء')}
+                    aria-label={l('Remove', 'إزالة')}
                     onClick={() => send({ kind: 'release', id: h.id })}
                   >
                     <X />
@@ -627,7 +685,7 @@ export function StudentBoard({ v }: { v: Student }) {
         </aside>
       </div>
       {dialog === 'hold' && (
-        <Sheet title={l('Keep this time free', 'احجز هذا الوقت')}>
+        <Sheet title={l('Protect time', 'احجز وقتًا')}>
           <form
             onSubmit={form(async (d) => {
               const value = {
@@ -639,10 +697,27 @@ export function StudentBoard({ v }: { v: Student }) {
               };
               if (!value.label || value.start >= value.end)
                 return notice(l('Check the name and end time.', 'تحقق من الاسم ووقت الانتهاء.'));
+              // tell her where anything that clashed went
+              const firstBlock = (holds: typeof j.holds) => {
+                const m = new Map<string, { date: string; at: number }>();
+                for (const b of arrange({ ...j, holds }, jobs, now).blocks) if (!m.has(b.task.id)) m.set(b.task.id, b);
+                return m;
+              };
+              const was = firstBlock(j.holds);
+              const will = firstBlock([...j.holds, { ...value, id: 'new' }]);
+              const moved = jobs
+                .filter((t) => {
+                  const a = was.get(t.id), b = will.get(t.id);
+                  return a && b && (a.date !== b.date || a.at !== b.at) && a.date === value.date;
+                })
+                .slice(0, 2)
+                .map((t) => t.title + ' → ' + stamp(will.get(t.id)!.date, ar) + ' ' + clock(will.get(t.id)!.at));
               if (
                 await send(
                   { kind: 'hold', value },
-                  l('Time protected. Your plan is up to date.', 'حجزت الوقت وعدّلت الخطة.'),
+                  moved.length
+                    ? l('Time protected. Moved: ', 'حجزت الوقت. نقلت: ') + moved.join(', ')
+                    : l('Time protected. Nothing else had to move.', 'حجزت الوقت ولم يلزم نقل شيء.'),
                 )
               ) {
                 close();
@@ -696,9 +771,30 @@ export function StudentBoard({ v }: { v: Student }) {
                 return notice(
                   l('Use a title and an optional HTTPS link.', 'أضف عنوانًا ورابطًا آمنًا اختياريًا.'),
                 );
-              if (
-                await send({ kind: 'own', value }, l('I checked your free time.', 'تحقّقت من وقتك المتاح.'))
-              ) {
+              // say honestly what adding it does to the rest of the plan
+              const firstDay = (blocks: { date: string; task: Work }[]) => {
+                const m = new Map<string, string>();
+                for (const b of blocks) if (!m.has(b.task.id)) m.set(b.task.id, b.date);
+                return m;
+              };
+              const before = firstDay(arrange(v.journal, v.jobs, now).blocks);
+              const trial = arrange(v.journal, [...v.jobs, { ...value, id: 'new' }], now);
+              const after = firstDay(trial.blocks);
+              const short = trial.conflicts.find((c) => c.task.id === 'new');
+              const pushed = v.jobs.filter((t) => (after.get(t.id) ?? '') > (before.get(t.id) ?? '\uffff')).map((t) => t.title);
+              const note = short
+                ? l(
+                    `Added, but about ${short.minutes} minutes won’t fit before it’s due. Try a later date or less time.`,
+                    `أُضيفت، لكن نحو ${short.minutes} دقيقة لن تتسع قبل الموعد. جرّب موعدًا لاحقًا أو وقتًا أقل.`,
+                  )
+                : pushed.length
+                  ? l(
+                      `Added. To fit it, I moved ${pushed.slice(0, 2).join(' and ')} to a later day. Everything is still before its due date.`,
+                      `أُضيفت. لتتسع، نقلت ${pushed.slice(0, 2).join(' و')} إلى يوم لاحق، وكل شيء ما زال قبل موعده.`,
+                    )
+                  : l('Added. It fits in your free time before the due date.', 'أُضيفت وتتسع في وقتك المتاح قبل الموعد.');
+              if (await send({ kind: 'own', value }, note)) {
+                markStep(v.actor.id, 'own');
                 close();
                 go('home');
               }

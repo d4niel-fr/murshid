@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { CheckoutView } from '@/components/marketing/checkout';
 
@@ -10,5 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function CheckoutPage() {
+  // accounts open with the first pilot schools; until then the plan page explains how to get Murshid
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) redirect('/welcome');
   return <Suspense fallback={null}><CheckoutView /></Suspense>;
 }

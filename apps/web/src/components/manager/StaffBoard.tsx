@@ -49,7 +49,23 @@ export function StaffBoard({
     date: plusDay(v.now.day, i),
     fits: known.filter((p) => (p.capacity?.[i]?.minutes ?? 0) >= minutes).length,
   }));
-  const best = dates.find((d) => d.fits > group.length / 2);
+  // UAE schools set work for school days (Monday to Friday), so the suggestion skips the weekend.
+  // ...and never on National Day or in the end-of-year winter break
+  const closed = (date: string) => {
+    const md = date.slice(5);
+    return md === '12-02' || md === '12-03' || md >= '12-21' || md === '01-01';
+  };
+  const schoolDay = (date: string) => ![0, 6].includes(new Date(date + 'T00:00Z').getUTCDay()) && !closed(date);
+  // Aim for nearly the whole group (80%), with at least two days' notice; fall back to a simple majority.
+  const goal = Math.max(1, Math.ceil(group.length * 0.8));
+  const ahead = (i: number) => i >= 2;
+  const strong = dates.find((d, i) => ahead(i) && schoolDay(d.date) && d.fits >= goal);
+  // otherwise the school day (with notice) that fits the most students, earliest on a tie
+  const best =
+    strong ??
+    dates
+      .filter((d, i) => ahead(i) && schoolDay(d.date) && d.fits > group.length / 2)
+      .reduce<(typeof dates)[number] | undefined>((a, d) => (!a || d.fits > a.fits ? d : a), undefined);
   const day = dates.find((d) => d.date === picked) ?? best ?? dates[dates.length - 1];
   const list = admin && tab === 'people' ? v.students : group;
   const workload = new Map<string, { minutes: number; count: number }>();
@@ -62,7 +78,10 @@ export function StaffBoard({
       item.minutes += w.minutes;
       workload.set(key, item);
     }
-  const urgent = v.students.filter((s) => s.signal === 'support' || s.signal === 'busy' || s.risk > 0);
+  // once a supervisor has followed up today, the student leaves the "needs attention" count
+  const urgent = v.students.filter(
+    (s) => (s.signal === 'support' || s.signal === 'busy' || s.risk > 0) && s.review !== v.now.day,
+  );
   const work = v.work.filter(
     (w) => w.course === k?.id && group.some((p) => !w.recipients || w.recipients.includes(p.id)),
   );
@@ -72,7 +91,7 @@ export function StaffBoard({
       : tab === 'tools'
         ? admin
           ? l('Classes', 'الصفوف')
-          : l('Rooms', 'الغرف')
+          : l('Groups', 'المجموعات')
         : admin
           ? l('School overview', 'نظرة على المدرسة')
           : l('Deadline planner', 'تخطيط المواعيد');
@@ -106,7 +125,7 @@ export function StaffBoard({
             {l('Whole class', 'كل الصف')} · {members.length}
           </option>
           {rooms.length > 0 && (
-            <optgroup label={l('Rooms', 'الغرف')}>
+            <optgroup label={l('Groups', 'المجموعات')}>
               {rooms.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.name}
@@ -152,13 +171,13 @@ export function StaffBoard({
     <section className="paper stack mw-manage" data-point="privacy" data-rows="">
       <header>
         <h2>
-          {admin ? l('Class allocation', 'إسناد الصفوف') : l('Team rooms', 'غرف الفرق')}
+          {admin ? l('Class allocation', 'إسناد الصفوف') : l('Groups', 'المجموعات')}
           <span className="mw-count">{admin ? v.courses.length : rooms.length}</span>
         </h2>
         {!admin && k && (
           <button onClick={() => open('room')}>
             <Plus />
-            {l('New room', 'غرفة جديدة')}
+            {l('New group', 'مجموعة جديدة')}
           </button>
         )}
       </header>
@@ -220,7 +239,7 @@ export function StaffBoard({
               'قارن مجموعة أصغر ثم اختر المستلمين أنفسهم في تيمز.',
             )}
           </p>
-          {!rooms.length && <p className="mw-small-empty">{l('No rooms yet.', 'لا توجد غرف حتى الآن.')}</p>}
+          {!rooms.length && <p className="mw-small-empty">{l('No groups yet.', 'لا توجد مجموعات حتى الآن.')}</p>}
           {rooms.map((r) => (
             <div key={r.id} className="line">
               <button
@@ -235,7 +254,7 @@ export function StaffBoard({
               </button>
               <button
                 className="icon"
-                aria-label={l('Delete room', 'حذف الغرفة')}
+                aria-label={l('Delete group', 'حذف المجموعة')}
                 onClick={() => {
                   choose('');
                   send({ kind: 'deleteRoom', id: r.id });
@@ -287,7 +306,7 @@ export function StaffBoard({
           <button
             key={d.date}
             data-row=""
-            data-fit={!known.length ? 'unknown' : d.fits > group.length / 2 ? 'majority' : 'few'}
+            data-fit={!schoolDay(d.date) ? 'weekend' : !known.length ? 'unknown' : d.fits >= goal ? 'majority' : 'few'}
             aria-pressed={d.date === day.date}
             onClick={() => pick(d.date)}
             aria-label={
@@ -327,8 +346,8 @@ export function StaffBoard({
       </div>
       <p className="mw-caption">
         {l(
-          'Estimates use the whole day, after existing work, breaks and protected time. A majority means more than half of everyone selected, including students with no estimate.',
-          'تقديرات لنهاية اليوم بعد الواجبات والاستراحات والوقت الخاص. الأغلبية تعني أكثر من نصف المجموعة بما فيها من لم يشارك تقديرًا.',
+          'Estimates use the whole day, after existing work, breaks and protected time. Green means at least 4 in 5 of the group can fit it, counting students with no estimate as not yet. Suggestions give at least two days’ notice and skip the weekend.',
+          'تقديرات لنهاية اليوم بعد الواجبات والاستراحات والوقت الخاص. الأخضر يعني أن 4 من كل 5 على الأقل يمكنهم إنجازها. الاقتراحات تمنح مهلة يومين على الأقل وتتجاوز العطلة.',
         )}
       </p>
       {!admin && (
@@ -372,8 +391,11 @@ export function StaffBoard({
                 </p>
               </div>
               <span>
-                {audience.filter((p) => p.planned.includes(w.id)).length} / {audience.length}{' '}
-                {l('scheduled', 'مجدول')}
+                {audience.filter((p) => p.finished.includes(w.id)).length
+                  ? audience.filter((p) => p.finished.includes(w.id)).length + ' ' + l('done', 'منجز') + ' · '
+                  : ''}
+                {audience.filter((p) => p.planned.includes(w.id)).length} /{' '}
+                {audience.filter((p) => !p.finished.includes(w.id)).length} {l('scheduled', 'مجدول')}
               </span>
             </div>
           );
@@ -460,8 +482,12 @@ export function StaffBoard({
           <div>
             <h2>
               {best
-                ? stamp(best.date, ar) + l(' works best.', ' هو الأنسب.')
-                : known.length
+                ? strong
+                  ? stamp(best.date, ar) + l(' works best.', ' هو الأنسب.')
+                  : l('Best this week: ', 'الأفضل هذا الأسبوع: ') + stamp(best.date, ar)
+                : !dates.some((d, i) => i >= 2 && schoolDay(d.date))
+                  ? l('No school days in the next week.', 'لا أيام دراسية في الأسبوع القادم.')
+                  : known.length
                   ? known.length <= group.length / 2
                     ? l('More estimates needed.', 'نحتاج تقديرات أكثر.')
                     : l('Give them more time.', 'امنحهم وقتًا أكثر.')
@@ -472,11 +498,26 @@ export function StaffBoard({
                 ? best.fits +
                   ' / ' +
                   group.length +
-                  l(
-                    ' can fit the work by then. It’s the earliest majority.',
-                    ' يمكنهم الإنجاز. هذا أول موعد يناسب الأغلبية.',
-                  )
-                : known.length
+                  (strong
+                    ? l(
+                        ' can fit the work by then, with two days’ notice.',
+                        ' يمكنهم الإنجاز مع مهلة يومين.',
+                      )
+                    : l(
+                        ' can fit it. Fewer than 4 in 5 have time this week, so consider less work or a later date.',
+                        ' يمكنهم الإنجاز. أقل من 4 من كل 5 لديهم وقت هذا الأسبوع، ففكّر بعمل أقل أو موعد لاحق.',
+                      )) +
+                  (group.some((s) => s.signal === 'support' || s.signal === 'busy')
+                    ? l(' ', ' ') +
+                      group.filter((s) => s.signal === 'support' || s.signal === 'busy').length +
+                      l(' in this group flagged a heavy load today.', ' في المجموعة أشاروا إلى ضغط اليوم.')
+                    : '')
+                : !dates.some((d, i) => i >= 2 && schoolDay(d.date))
+                  ? l(
+                      'The school is on a break or weekend for the coming days, so I won’t suggest a due date in it. Pick a date after the break.',
+                      'المدرسة في عطلة خلال الأيام القادمة، لذا لن أقترح موعدًا فيها. اختر موعدًا بعد العطلة.',
+                    )
+                  : known.length
                   ? l('No majority confirmed. ', 'لم تتأكد الأغلبية. ') +
                     known.length +
                     ' / ' +
@@ -542,7 +583,7 @@ export function StaffBoard({
         </aside>
       </div>
       {dialog === 'room' && k && (
-        <Sheet title={l('New team room', 'غرفة فريق جديدة')}>
+        <Sheet title={l('New group', 'مجموعة جديدة')}>
           <form
             onSubmit={form(async (f) => {
               const name = val(f, 'name'),
@@ -553,7 +594,7 @@ export function StaffBoard({
                 );
               const result = await send(
                 { kind: 'room', name, course: k.id, members: ids },
-                l('Room created', 'أنشئت الغرفة'),
+                l('Group created', 'أنشئت المجموعة'),
               );
               if (result && result.role !== 'student') {
                 choose(result.rooms.at(-1)?.id || '');
@@ -562,7 +603,7 @@ export function StaffBoard({
             })}
           >
             <label>
-              {l('Room name', 'اسم الغرفة')}
+              {l('Group name', 'اسم المجموعة')}
               <input name="name" required maxLength={60} />
             </label>
             {members.map((p) => (
@@ -571,7 +612,7 @@ export function StaffBoard({
                 {p.name}
               </label>
             ))}
-            <Submit>{l('Create room', 'إنشاء غرفة')}</Submit>
+            <Submit>{l('Create group', 'إنشاء مجموعة')}</Submit>
           </form>
         </Sheet>
       )}
@@ -580,7 +621,12 @@ export function StaffBoard({
           <form
             onSubmit={form(async (f) => {
               try {
-                await navigator.clipboard.writeText(val(f, 'brief'));
+                const title = val(f, 'title').trim(),
+                  steps = val(f, 'steps').trim();
+                let text = val(f, 'brief');
+                if (title) text = text.replace(/^(Title: |العنوان: ).*$/m, (_m, a) => a + title);
+                if (steps) text = text.replace(/^(Instructions: |التعليمات: ).*$/m, (_m, a) => a + steps);
+                await navigator.clipboard.writeText(text);
                 notice(l('Brief copied', 'تم نسخ النص'));
               } catch {
                 notice(l('Select the text and copy it.', 'حدّد النص وانسخه.'));
@@ -598,14 +644,34 @@ export function StaffBoard({
             </strong>
             {room && <p>{group.map((p) => p.name).join(', ')}</p>}
             <label>
-              {l('Brief', 'التكليف')}
+              {l('Assignment title', 'عنوان المهمة')}
+              <input name="title" maxLength={120} placeholder={l('Pendulum lab: timing 20 swings', 'مختبر البندول: توقيت 20 تأرجحًا')} />
+            </label>
+            <label>
+              {l('What students should do', 'ما المطلوب من الطلاب')}
+              <textarea name="steps" rows={3} maxLength={1200} placeholder={l('Answer questions 1 to 6 and upload a photo of your table.', 'أجب عن الأسئلة 1 إلى 6 وارفع صورة لجدولك.')} />
+            </label>
+            <label>
+              {l('Brief (copied with your title and steps filled in)', 'النص (يُنسخ مع العنوان والمطلوب)')}
               <textarea
-                rows={5}
+                rows={8}
                 required
                 name="brief"
-                defaultValue={
-                  l('Due by ', 'التسليم قبل ') + stamp(day.date, ar) + ' · ' + minutes + ' ' + l('min', 'د')
-                }
+                defaultValue={[
+                  l('Title: ', 'العنوان: '),
+                  l('Due: ', 'التسليم: ') + stamp(day.date, ar) + ', 08:00',
+                  l('Time needed: about ', 'الوقت المطلوب: حوالي ') + minutes + ' ' + l('minutes', 'دقيقة'),
+                  l(
+                    'Why this date: it leaves time after the work already due, and Murshid will plan it into your evenings.',
+                    'لماذا هذا الموعد: يترك وقتًا بعد الواجبات المستحقة، وسيخطط مرشد له في أمسياتكم.',
+                  ),
+                  workload.size
+                    ? l('Already due before it: ', 'مستحق قبله: ') +
+                      [...workload.keys()].map((x) => x.slice(0, x.lastIndexOf(' · '))).filter((x, i, a) => a.indexOf(x) === i).join(', ')
+                    : l('Nothing else is due before it.', 'لا شيء آخر مستحق قبله.'),
+                  '',
+                  l('Instructions: ', 'التعليمات: '),
+                ].join('\n')}
               />
             </label>
             <Submit>

@@ -9,6 +9,7 @@ import { useApp } from '@/components/providers/app-provider';
 import { onAuthChange } from '@/lib/auth';
 import { Context, request, key, type ResponseView, type Request, type Draft } from './workspace-kit';
 import { Sandbox } from './Sandbox';
+import { WorkspaceSkeleton } from './WorkspaceSkeleton';
 import { StudentBoard } from './StudentBoard';
 import { StaffBoard } from './StaffBoard';
 import ManagerChat from './ManagerChat';
@@ -26,7 +27,8 @@ export default function Workspace({ role }: { role?: Seat }) {
     [tab, select] = useState('home'),
     [dialog, show] = useState(''),
     [draft, fill] = useState<Draft>(),
-    [chat, talk] = useState(false);
+    [chat, talk] = useState(false),
+    [question, pose] = useState('');
   const [scope, setScope] = useState(defaultScope);
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
@@ -197,8 +199,8 @@ export default function Workspace({ role }: { role?: Seat }) {
       student ? 'ask' : 'plan',
       student
         ? l(
-            'Tell me “Dinner tomorrow from 4 to 6 pm”. I’ll move the work and show you what changed.',
-            'أخبرني «عشاء غدا من 4 إلى 6 مساء» وسأعدّل الخطة.',
+            'Ask me anything here, like “Dinner tomorrow at 6 pm”, “What should I do first?” or “Find a debate competition”. I’ll make the change and show you what moved.',
+            'اسألني أي شيء هنا، مثل «عشاء غدا الساعة 6 مساء» أو «بماذا أبدأ؟» أو «ابحث عن مسابقة مناظرة». سأنفّذ وأريك ما تغيّر.',
           )
         : admin
           ? l(
@@ -263,6 +265,7 @@ export default function Workspace({ role }: { role?: Seat }) {
     el.scrollIntoView({ block: 'center' });
     return () => el.classList.remove('spotlight');
   }, [tour, !!v]);
+  if (!v && !error) return <WorkspaceSkeleton ar={ar} label={l('Checking your day…', 'أراجع يومك…')} />;
   if (!v)
     return (
       <div className="mp mw" dir={ar ? 'rtl' : 'ltr'}>
@@ -286,7 +289,8 @@ export default function Workspace({ role }: { role?: Seat }) {
         </div>
       </div>
     );
-  const ask = () => {
+  const ask = (q?: unknown) => {
+    pose(typeof q === 'string' ? q.trim() : '');
     const active = document.activeElement;
     if (!chat) {
       chatTrigger.current =
@@ -358,7 +362,7 @@ export default function Workspace({ role }: { role?: Seat }) {
             </main>
           </WorkspaceNav>
         </div>
-        {chat && <ManagerChat key={v.actor.id} hide={() => talk(false)} />}
+        {chat && <ManagerChat key={v.actor.id} hide={() => talk(false)} start={question} started={() => pose('')} />}
         {demo && ['course', 'sandbox', 'source'].includes(dialog) && <Sandbox key={dialog} />}
         {tour >= 0 && (
           <aside className="guide" aria-live="polite">
