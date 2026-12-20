@@ -701,7 +701,7 @@ export function StudentBoard({ v }: { v: Student }) {
                   l('Use a title and an optional HTTPS link.', 'أضف عنوانًا ورابطًا آمنًا اختياريًا.'),
                 );
               if (
-                await send({ kind: 'own', value }, l('I checked your free time.', 'تحقّقت من وقتك المتاح.'))
+                await send({ kind: 'own', value }, l('Added. I fitted it into your free time before the due date.', 'أُضيفت. وضعتها في وقتك المتاح قبل موعد التسليم.'))
               ) {
                 close();
                 go('home');

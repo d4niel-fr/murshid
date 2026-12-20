@@ -43,7 +43,7 @@ export default function SchoolWellbeingPage() {
             </ul>
           )}
         </Card>
-        <Card className="lg:col-span-12" title="Attendance this term" action={a.data && <span className="text-xs text-[var(--text-muted)]">{a.data.classes.filter((c: any) => !c.takenToday).length} registers not taken today</span>} pad={false}>
+        <Card className="lg:col-span-12" title="Attendance this term" action={a.data && <span className="text-xs text-[var(--text-muted)]">{[0, 6].includes(new Date().getDay()) ? 'Weekend, no registers due' : `${a.data.classes.filter((c: any) => !c.takenToday).length} registers not taken today`}</span>} pad={false}>
           {!a.data ? <SkeletonRows rows={6} /> : (
             <ul className="grid divide-y divide-[var(--border)] sm:grid-cols-2 sm:divide-y-0">
               {a.data.classes.map((c: any) => (
