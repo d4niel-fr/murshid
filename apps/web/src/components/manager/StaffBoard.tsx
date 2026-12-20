@@ -296,7 +296,7 @@ export function StaffBoard({
           <button
             key={d.date}
             data-row=""
-            data-fit={!known.length ? 'unknown' : d.fits >= goal ? 'majority' : 'few'}
+            data-fit={!schoolDay(d.date) ? 'weekend' : !known.length ? 'unknown' : d.fits >= goal ? 'majority' : 'few'}
             aria-pressed={d.date === day.date}
             onClick={() => pick(d.date)}
             aria-label={

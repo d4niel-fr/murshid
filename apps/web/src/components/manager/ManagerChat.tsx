@@ -2,11 +2,11 @@ import { Clay } from '@murshid/design/learning';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, X } from 'lucide-react';
 import { arrange, clock, plusDay, inferTopics, type Student } from '@murshid/core/compass';
-import { readEvent, tidyLabel } from './events';
+import { CRISIS, HARMED, readEvent, tidyLabel } from './events';
 import { Glyph, useDesk, stamp } from './workspace-kit';
 import { output } from './StudentBoard';
 import { dueText, skill, titleOf } from './discovery';
-type Line = { text: string; mine?: boolean; undo?: string; pick?: string };
+type Line = { text: string; mine?: boolean; undo?: string; pick?: string; help?: boolean };
 function next(v: Student, ar: boolean) {
   const { blocks } = arrange(v.journal, v.jobs, v.now);
   return blocks.map(
@@ -23,6 +23,7 @@ const weekdays = [
   /\b(?:saturday|sat)\b|السبت/,
 ];
 const plainTime = (m: number) => clock(m);
+
 const join = (xs: string[], and: string) =>
   xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' ' + and + ' ' + xs[xs.length - 1];
 function when(day: string, today: string, ar: boolean, l: (en: string, ar: string) => string) {
@@ -77,6 +78,38 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
       add((old) => [...old, { text, mine: true }]);
     }
     try {
+      if (v.role === 'student' && (CRISIS.test(text) || HARMED.test(text))) {
+        const hurt = CRISIS.test(text);
+        add((old) => [
+          ...old,
+          {
+            help: true,
+            text: [
+              hurt
+                ? l('I’m really glad you told me. You don’t have to handle this on your own.', 'شكرًا لأنك أخبرتني. لست وحدك في هذا.')
+                : l('I’m sorry that’s happening. It isn’t your fault, and you deserve to feel safe.', 'آسف لما يحدث. ليس ذنبك، ومن حقك أن تشعر بالأمان.'),
+              l(
+                'If you’re in danger right now, call 999 for the police or 998 for an ambulance.',
+                'إن كنت في خطر الآن، اتصل بالشرطة على 999 أو بالإسعاف على 998.',
+              ),
+              hurt
+                ? l(
+                    'You can talk to someone for free on the UAE support line, 800 4673 (800 HOPE), in Arabic or English.',
+                    'يمكنك التحدث مجانًا إلى خط الدعم في الإمارات 800 4673 (800 HOPE) بالعربية أو الإنجليزية.',
+                  )
+                : l(
+                    'The UAE Child Protection line, 116111, is there for anyone being hurt, threatened or bullied.',
+                    'خط حماية الطفل في الإمارات 116111 متاح لكل من يتعرض للأذى أو التهديد أو التنمر.',
+                  ),
+              l(
+                'Please tell a trusted adult today: a parent, your class teacher or the school counsellor.',
+                'أخبر اليوم شخصًا بالغًا تثق به: أحد والديك أو معلم صفك أو المرشد المدرسي.',
+              ),
+            ].join('\n'),
+          },
+        ]);
+        return;
+      }
       // "Swimming is cancelled this Saturday, and I have the dentist Wednesday 4–5 pm": one change at a time
       if (!quiet && v.role === 'student') {
         const parts = text
@@ -210,6 +243,12 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
             }
           }
           if (unwell) {
+            const sick = /\b(?:sick|unwell|ill|headache|fever)\b|مريض|صداع|حرارة/i.test(text);
+            const opener = sick
+              ? l('Sorry you’re not well.', 'سلامتك.')
+              : /exam|test|امتحان|اختبار/i.test(text)
+                ? l('Exam weeks are heavy. Let’s make tonight lighter.', 'أسابيع الامتحانات ثقيلة. لنخفف الليلة.')
+                : l('That sounds like a lot.', 'يبدو هذا كثيرًا.');
             // "I'm sick, clear tomorrow": rest on the day she named; otherwise the rest of tonight
             const restDay = target && !task ? target : v.now.day;
             const from =
@@ -217,10 +256,15 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
                 ? Math.max(v.journal.prefs.start, Math.ceil(v.now.minute / 5) * 5)
                 : v.journal.prefs.start;
             const already = v.journal.holds.some((h) => h.date === restDay && h.label === l('Rest', 'راحة'));
-            if (from < v.journal.prefs.end && !already) {
+            // rest fills the free stretch from now until the next thing she already has (dinner, training)
+            const free = arrange({ ...v.journal, holds: v.journal.holds }, [], v.now).windows.find((w) => w.date === restDay);
+            const gap = free?.gaps.find((g) => g.end > from);
+            const until = gap ? Math.min(gap.end, v.journal.prefs.end) : v.journal.prefs.end;
+            const start = gap ? Math.max(gap.at, from) : from;
+            if (start < until && !already) {
               const res = await send({
                 kind: 'hold',
-                value: { label: l('Rest', 'راحة'), date: restDay, start: from, end: v.journal.prefs.end, weekly: false },
+                value: { label: l('Rest', 'راحة'), date: restDay, start, end: until, weekly: false },
               });
               if (res?.role === 'student') {
                 hold = res.journal.holds.at(-1)?.id;
@@ -229,12 +273,12 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
                 notes.unshift(
                   restDay === v.now.day
                     ? l(
-                        'Sorry you’re feeling rough. I cleared the rest of tonight and spread your work over the next few days.',
-                        'سلامتك. أفرغت بقية الليلة ووزعت عملك على الأيام القادمة.',
+                        `${opener} I kept ${plainTime(start)}–${plainTime(until)} free tonight and spread your work over the next few days.`,
+                        `${opener} أبقيت ${plainTime(start)}–${plainTime(until)} الليلة فارغًا ووزعت عملك على الأيام القادمة.`,
                       )
                     : l(
-                        `Sorry you’re feeling rough. I kept ${when(restDay, v.now.day, ar, l)} clear and moved that day’s work to other evenings.`,
-                        `سلامتك. أبقيت ${when(restDay, v.now.day, ar, l)} فارغًا ونقلت عمله إلى أمسيات أخرى.`,
+                        `${opener} I kept ${when(restDay, v.now.day, ar, l)} clear and moved that day’s work to other evenings.`,
+                        `${opener} أبقيت ${when(restDay, v.now.day, ar, l)} فارغًا ونقلت عمله إلى أمسيات أخرى.`,
                       ),
                 );
                 if (tight.length)
@@ -251,7 +295,14 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
               }
             } else
               notes.unshift(
-                l('Sorry you’re feeling rough. Nothing more is planned for tonight.', 'سلامتك. لا شيء مخطط لبقية الليلة.'),
+                l(`${opener} Nothing more is planned for tonight.`, `${opener} لا شيء مخطط لبقية الليلة.`),
+              );
+            if (sick)
+              notes.push(
+                l(
+                  'If you feel worse, tell a parent, or the school nurse if you’re at school.',
+                  'إن ساءت حالتك فأخبر أحد والديك، أو ممرضة المدرسة إن كنت في المدرسة.',
+                ),
               );
             notes.push(
               l(
@@ -614,6 +665,24 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
                 }}
               >
                 {x.pick === 'explore' ? l('Open Explore', 'استكشف') : l('View opportunity', 'عرض الفرصة')}
+              </button>
+            )}
+            {x.help && v.role === 'student' && (
+              <button
+                disabled={v.journal.signal === 'support' && v.journal.signalDate === v.now.day}
+                onClick={() =>
+                  send(
+                    { kind: 'status', signal: 'support' },
+                    l(
+                      'Your teachers and supervisor can see you asked for a check-in today.',
+                      'يرى معلموك ومشرفك أنك طلبت متابعة اليوم.',
+                    ),
+                  )
+                }
+              >
+                {v.journal.signal === 'support' && v.journal.signalDate === v.now.day
+                  ? l('Check-in requested', 'طُلبت المتابعة')
+                  : l('Ask school to check in with me', 'اطلب من المدرسة متابعتي')}
               </button>
             )}
             {x.undo && v.role === 'student' && v.journal.holds.some((h) => h.id === x.undo) && (

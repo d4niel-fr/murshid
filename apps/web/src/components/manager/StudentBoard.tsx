@@ -131,7 +131,18 @@ export function StudentBoard({ v }: { v: Student }) {
           <button
             key={x}
             aria-pressed={signal === x}
-            onClick={() => send({ kind: 'status', signal: x }, l('Status updated', 'تم تحديث الحالة'))}
+            onClick={() =>
+              send(
+                { kind: 'status', signal: x },
+                x === 'support'
+                  ? l('Your teachers and supervisor can see you asked for a check-in today. It clears at midnight.', 'يرى معلموك ومشرفك أنك طلبت متابعة اليوم. تُمسح عند منتصف الليل.')
+                  : x === 'busy'
+                    ? l('Your teachers can see you’re overwhelmed today. It clears at midnight.', 'يرى معلموك أنك مرهق اليوم. تُمسح عند منتصف الليل.')
+                    : x === 'okay'
+                      ? l('Shared: you’re okay today.', 'تمت المشاركة: أنت بخير اليوم.')
+                      : l('Your status is private again.', 'حالتك خاصة مجددًا.'),
+              )
+            }
           >
             {
               [

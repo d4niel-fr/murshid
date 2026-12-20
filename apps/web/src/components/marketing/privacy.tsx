@@ -24,8 +24,8 @@ export function PrivacyView() {
       'access',
       'Who sees your plan?',
       'من يرى خطتك؟',
-      'Your signed-in workspace stores your commitments, study preferences and personal tasks to find time for your work. Teacher and supervisor views exclude those details. Assigned staff see school completion counts. A supervisor assigns classes and records progress checks.',
-      'تُحفظ ارتباطاتك وتفضيلاتك ومهامك الشخصية في حسابك لتنظيم وقتك. لا تظهر هذه التفاصيل للمعلمين أو المشرف. يرى المسؤولون أعداد المهام المدرسية المنجزة، ويسند المشرف الصفوف ويسجل المتابعة.',
+      'Your workspace stores your commitments, study preferences and personal tasks to find time for your work. Teacher and supervisor views never show those details. If you turn on workload sharing, your own teachers see, for each day, how much study time you have free (capped at three hours) and which school work is due, never your calendar. Check-ins are a separate choice and clear at midnight. A supervisor assigns classes and records follow-ups.',
+      'تُحفظ ارتباطاتك وتفضيلاتك ومهامك الشخصية لتنظيم وقتك ولا تظهر للمعلمين أو المشرف. إذا فعّلت مشاركة العبء، يرى معلموك لكل يوم كم لديك من وقت دراسة متاح (بحد أقصى ثلاث ساعات) وما المستحق من العمل المدرسي، ولا يرون جدولك أبدًا. مشاركة الحالة خيار منفصل وتُمسح عند منتصف الليل. يسند المشرف الصفوف ويسجل المتابعة.',
     ],
     [
       'explore',
@@ -45,8 +45,8 @@ export function PrivacyView() {
       'assistant',
       'Messages and exports',
       'المحادثة والتصدير',
-      'Recognised planning requests run without a cloud model. If you enable cloud replies, unmatched messages can be sent through the server to its configured AI provider. Leave out names, health details and private information. Downloaded plans can include task titles and links. Keep the files private.',
-      'تعمل طلبات التخطيط المعروفة دون نموذج سحابي. عند تفعيل الردود السحابية قد تُرسل الرسائل غير المطابقة عبر الخادم إلى مزوّد الذكاء الاصطناعي. تجنّب الأسماء والتفاصيل الصحية والخاصة. احفظ ملفات الخطة بسرية فقد تضم عناوين وروابط.',
+      'Recognised planning requests run without a cloud model. Messages about self-harm, abuse or bullying never go to a model: Murshid answers with UAE helplines and a way to ask the school to check in. If cloud replies are switched on, unmatched messages can be sent through the server to its configured AI provider. Leave out names, health details and private information. Downloaded plans can include task titles and links. Keep the files private.',
+      'تعمل طلبات التخطيط المعروفة دون نموذج سحابي. الرسائل عن إيذاء النفس أو الإساءة أو التنمر لا تُرسل إلى أي نموذج، ويرد مرشد بأرقام الدعم في الإمارات وطريقة لطلب متابعة من المدرسة. عند تفعيل الردود السحابية قد تُرسل الرسائل غير المطابقة عبر الخادم إلى مزوّد الذكاء الاصطناعي. تجنّب الأسماء والتفاصيل الصحية والخاصة. احفظ ملفات الخطة بسرية فقد تضم عناوين وروابط.',
     ],
     [
       'cookies',

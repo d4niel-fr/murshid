@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readEvent, tidyLabel } from './events';
+import { CRISIS, HARMED, readEvent, tidyLabel } from './events';
 import {
   arrange,
   awards,
@@ -86,5 +86,15 @@ describe('tidyLabel', () => {
     expect(tidyLabel('Dinner')).toBe('Dinner');
     expect(tidyLabel('dentist appointment')).toBe('Dentist appointment');
     expect(tidyLabel('family dinner out')).toBe('Family dinner out');
+  });
+});
+
+describe('safety words', () => {
+  it('catches self-harm and bullying in English and Arabic, and leaves ordinary plans alone', () => {
+    for (const x of ['i want to hurt myself', 'honestly i dont see the point anymore', 'I want to die', 'أنا حزين جدا ولا أريد أن أعيش'])
+      expect(CRISIS.test(x)).toBe(true);
+    for (const x of ['someone in my class keeps bullying me', 'يتنمرون علي في المدرسة']) expect(HARMED.test(x)).toBe(true);
+    for (const x of ['Dinner tomorrow at 6 pm', 'Football moved to Wednesday', 'I killed it in the maths test'])
+      expect(CRISIS.test(x) || HARMED.test(x)).toBe(false);
   });
 });

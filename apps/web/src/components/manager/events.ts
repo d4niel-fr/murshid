@@ -88,3 +88,9 @@ export function tidyLabel(raw: string) {
   const label = words || raw.trim();
   return label.charAt(0).toUpperCase() + label.slice(1, 60);
 }
+
+/** Self-harm, wanting to die, abuse or bullying: answered with people who can help, never with the planner. */
+export const CRISIS =
+  /\b(?:suicid\w*|kill(?:ing)? my ?self|end (?:it all|my life)|want(?:ed)? to die|wanna die|(?:don'?t|do not) want to (?:live|be here|exist|wake up)|hurt(?:ing)? my ?self|harm(?:ing)? my ?self|self[- ]?harm|cut(?:ting)? my ?self|no point (?:in )?(?:living|anymore)|(?:don'?t|do not) see the point|better off without me|can'?t go on)\b|انتحار|انتحر|أقتل نفسي|اقتل نفسي|أؤذي نفسي|اؤذي نفسي|أذية نفسي|لا أريد أن أعيش|لا اريد ان اعيش|لا أريد العيش|أريد أن أموت|اريد ان اموت|أتمنى الموت/i;
+export const HARMED =
+  /\b(?:bull(?:y|ies|ied|ying)|being hit|hits me|hit me|beat(?:s|ing)? me|abus\w*|touch(?:ed|es|ing) me|threaten\w*|scared to go (?:home|to school)|afraid to go (?:home|to school)|unsafe at home)\b|تنمر|يتنمر|يتنمرون|يضربني|يضربونني|تحرش|يهددني|خائف من الذهاب|أخاف الذهاب/i;

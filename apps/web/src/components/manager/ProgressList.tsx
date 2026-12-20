@@ -95,7 +95,7 @@ export function ProgressList({ v, list, urgent }: { v: Staff; list: People; urge
                       </span>
                     )}
                   </span>
-                  <span className="mw-signal" data-kind={p.signal}>
+                  <span className="mw-signal" data-kind={p.review === v.now.day && (p.signal === 'support' || p.signal === 'busy') ? 'okay' : p.signal}>
                     <i />
                     {p.review === v.now.day && p.signal !== 'okay' && p.signal !== 'off' ? signals.followed : signals[p.signal]}
                   </span>

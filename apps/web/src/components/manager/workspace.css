@@ -2470,3 +2470,10 @@ html.dark:has(.mw) .cookie-banner {
 .mw .mw-follow button {
   flex: none;
 }
+/* weekends stay visible for context but never read as a good due date */
+.mw .bars button[data-fit='weekend'] b {
+  background: var(--mp-edge);
+}
+.mw .bars button[data-fit='weekend'] {
+  opacity: 0.6;
+}
