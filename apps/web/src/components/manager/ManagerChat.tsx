@@ -150,9 +150,16 @@ export default function ManagerChat({ hide }: { hide: () => void }) {
                     'يمكنك التحدث مجانًا إلى خط الدعم في الإمارات \u2066800 4673\u2069 بالعربية أو الإنجليزية. وإن كان أحد يؤذيك، فخط حماية الطفل \u2066116111\u2069.',
                   )
                 : l(
-                    'The UAE Child Protection line, \u2066116111\u2069, is there for anyone being hurt, threatened or pressured, at home, online or at school. Don’t send anything they ask for, and keep the messages as proof.',
-                    'خط حماية الطفل في الإمارات \u2066116111\u2069 متاح لكل من يتعرض للأذى أو التهديد أو الضغط، في البيت أو على الإنترنت أو في المدرسة. لا ترسل ما يطلبونه واحتفظ بالرسائل كدليل.',
-                  ),
+                    'The UAE Child Protection line, \u2066116111\u2069, is there for anyone being hurt, threatened or pressured, at home, online or at school.',
+                    'خط حماية الطفل في الإمارات \u2066116111\u2069 متاح لكل من يتعرض للأذى أو التهديد أو الضغط، في البيت أو على الإنترنت أو في المدرسة.',
+                  ) +
+                  (/photo|pic|image|video|nude|messag|blackmail|sextort|share|صور|يبتز|ابتزاز/i.test(text)
+                    ? ' ' +
+                      l(
+                        'Don’t send anything they ask for, and keep the messages as proof.',
+                        'لا ترسل ما يطلبونه واحتفظ بالرسائل كدليل.',
+                      )
+                    : ''),
               l(
                 'Please tell a trusted adult today: a parent, your class teacher or the school counsellor.',
                 'أخبر اليوم شخصًا بالغًا تثق به: أحد والديك أو معلم صفك أو المرشد المدرسي.',
