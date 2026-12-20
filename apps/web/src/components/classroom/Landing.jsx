@@ -138,10 +138,47 @@ function Hero({ enter, kick, K, night }) {
     </section>
   );
 }
-function FAQ() {
+function FAQ({ school = false }) {
   const { l } = useApp();
+  const forSchools = [
+    [
+      l("What does a school get?", "ماذا تحصل المدرسة؟"),
+      l(
+        "Every student’s planner, the teacher deadline planner, the supervisor view with follow-ups, and Microsoft Teams sign-in with assignment import. Teachers keep posting work in Teams.",
+        "مخطط لكل طالب، ومخطط المواعيد للمعلمين، وواجهة المشرف مع المتابعات، وتسجيل الدخول عبر تيمز مع استيراد الواجبات. يواصل المعلمون نشر الواجبات في تيمز.",
+      ),
+    ],
+    [
+      l("What does it cost?", "كم التكلفة؟"),
+      l(
+        "The School plan is AED 150 per student per year. A pilot can start with one grade, so you can see the effect before a whole-school licence.",
+        "خطة المدارس 150 درهمًا للطالب سنويًا. يمكن أن تبدأ التجربة بصف دراسي واحد لترى الأثر قبل ترخيص المدرسة كاملة.",
+      ),
+    ],
+    [
+      l("How does setup work?", "كيف يتم الإعداد؟"),
+      l(
+        "Your IT admin approves Murshid in Microsoft 365 once. Classes, members and published assignments then come in from Teams, so nobody types a class list.",
+        "يوافق مسؤول تقنية المعلومات على مرشد في مايكروسوفت 365 مرة واحدة، ثم تُستورد الصفوف والأعضاء والواجبات المنشورة من تيمز دون إدخال يدوي.",
+      ),
+    ],
+    [
+      l("What can teachers see about a student?", "ماذا يرى المعلم عن الطالب؟"),
+      l(
+        "Only what the student chooses to share: how much study time is free each day, capped at three hours, and a check-in status that clears at midnight. Never their calendar or personal events.",
+        "ما يختار الطالب مشاركته فقط: وقت الدراسة المتاح يوميًا بحد أقصى ثلاث ساعات، وحالة تُمسح عند منتصف الليل. لا يرى جدوله أو مناسباته الخاصة.",
+      ),
+    ],
+    [
+      l("How are wellbeing concerns handled?", "كيف تُعالج مخاوف الرفاه؟"),
+      l(
+        "A student can ask for a check-in, and a supervisor records what happened. If a student writes about self-harm or bullying, Murshid answers with UAE helplines and points them to a trusted adult. It never plans around it.",
+        "يمكن للطالب طلب متابعة ويسجّل المشرف ما تم. وإذا كتب الطالب عن إيذاء النفس أو التنمر، يرد مرشد بأرقام الدعم في الإمارات ويوجهه إلى شخص بالغ يثق به، ولا يخطط حول ذلك.",
+      ),
+    ],
+  ];
 
-  const questions = [
+  const students = [
     [
       l("Can my teachers see my plans?", "هل يرى معلّمي خططي؟"),
       l("Your events and study hours stay private. Teachers see school progress. You can share an estimate of how much work fits and, separately, tell staff if you’d like a check-in.", "تظل مناسباتك وساعات دراستك خاصة. يرى المعلم التقدم الدراسي ويمكنك مشاركة تقدير الوقت أو طلب المتابعة بشكل منفصل."),
@@ -192,6 +229,7 @@ function FAQ() {
       ),
     ],
   ];
+  const questions = school ? forSchools : students;
   return (
     <>
       <section id="faq" className="faq">
@@ -345,7 +383,7 @@ export default function Landing({ path = "/", demoView = "" }) {
                 <ArrowRight />
               </a>
             </aside>
-            <FAQ />
+            <FAQ school={path === "/schools"} />
             <End />
           </>
         )}
