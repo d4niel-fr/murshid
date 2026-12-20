@@ -22,9 +22,9 @@ export function GetStarted({ v }: { v: Student }) {
   if (!state || state.hidden) return null;
   const items: Record<Step, { title: string; body: string; act: () => void }> = {
     ask: {
-      title: l('Ask Murshid anything', 'اسأل مرشد أي شيء'),
-      body: l('Try “What should I do first?” or “Dinner tomorrow at 6 pm”.', 'جرّب «بماذا أبدأ؟» أو «عشاء غدا الساعة 6 مساء».'),
-      act: () => ask(l('What should I do first?', 'بماذا أبدأ؟')),
+      title: l('Try asking Murshid AI a question', 'جرّب أن تسأل مرشد سؤالًا'),
+      body: l('Anything about school, study or your week, in your own words.', 'أي شيء عن المدرسة أو الدراسة أو أسبوعك، بكلماتك.'),
+      act: () => ask(),
     },
     own: {
       title: l('Add something on your plate', 'أضف مهمة عليك'),
