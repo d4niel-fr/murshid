@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, Bookmark, CalendarPlus, Check, EyeOff, LockKeyhole } from 'lucide-react';
 import {
+  allHolds,
   arrange,
   clock,
   ended,
@@ -167,7 +168,7 @@ function conflictPreview(v: Student, item: Listing) {
     );
   const extra =
     after.conflicts.reduce((n, c) => n + c.minutes, 0) - before.conflicts.reduce((n, c) => n + c.minutes, 0);
-  return { work, next, extra, clash: v.journal.holds.some((h) => overlaps(item, h)) };
+  return { work, next, extra, clash: allHolds(v.journal).some((h) => overlaps(item, h)) };
 }
 export function StudentSheets({ v }: { v: Student }) {
   const { dialog, feed, l } = useDesk();
@@ -360,7 +361,7 @@ function Detail({ v, x, rec }: { v: Student; x: Listing; rec?: RecordItem }) {
               end = minute(val(f, 'to'));
             if (start >= end || date < v.now.day || (date === v.now.day && start <= v.now.minute))
               return notice(l('Choose a future time range.', 'حدّد فترة زمنية قادمة.'));
-            if (v.journal.holds.some((h) => overlaps({ ...x, date, start, end }, h)))
+            if (allHolds(v.journal).some((h) => overlaps({ ...x, date, start, end }, h)))
               return notice(
                 l(
                   'That overlaps a personal commitment. Try a different time.',

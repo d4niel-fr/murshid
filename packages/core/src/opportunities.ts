@@ -1,6 +1,7 @@
 /** Opportunities are separate from assignments. Only an explicit school entry
  * shares a student ID with the school. All other decisions live in the private journal. */
 import type { Actor, Campus, Hold, Journal, Moment } from './compass';
+import { allHolds, protectedForCampus } from './routines';
 
 export const topics = [
   'mun',
@@ -169,6 +170,7 @@ export function rankListings(items: Listing[], j: Journal, now: Moment, profile?
   const goal = inferTopics(prefs.goal);
   const log = new Map(j.discovery?.history.map((h) => [h.item.id, h]));
   const interest = new Set(prefs.topics);
+  const protectedTime = allHolds(j);
   const viewer =
     profile?.grade || !prefs.grade ? profile : { interests: [], goals: [], ...profile, grade: prefs.grade };
   return items
@@ -178,7 +180,7 @@ export function rankListings(items: Listing[], j: Journal, now: Moment, profile?
         list.includes(item.topic) || (item.topic === 'basketball' && list.includes('sports'));
       const byGoal = related(goal),
         byInterest = interest.has(item.topic) || related(prefs.topics);
-      const conflict = j.holds.some((h) => overlaps(item, h));
+      const conflict = protectedTime.some((h) => overlaps(item, h));
       const school = item.source === 'school';
       const days = item.deadline ? (Date.parse(item.deadline) - Date.parse(now.day)) / 86400000 : null;
       const score =
@@ -277,6 +279,7 @@ export function updateDiscovery(
   }
   if (!c.students.some((s) => s.id === a.id)) return false;
   const j = c.journals[a.id] ?? blank();
+  const protectedTime = allHolds(protectedForCampus(c, a.id, now, j));
   const d: Discovery = j.discovery ?? { history: [] };
   const id = 'item' in cmd ? cmd.item.id : 'id' in cmd ? cmd.id : '';
   const old = d.history.find((h) => h.item.id === id);
@@ -366,7 +369,7 @@ export function updateDiscovery(
       if (unavailable(item, now) || (post.seats !== null && roster(c, post).length >= post.seats))
         return false;
       if (cmd.reserve) {
-        if (j.holds.length >= 500 || j.holds.some((h) => overlaps(item, h))) return false;
+        if (j.holds.length >= 500 || protectedTime.some((h) => overlaps(item, h))) return false;
         j.holds.push({
           id: uid,
           label: post.title,
@@ -390,7 +393,7 @@ export function updateDiscovery(
         (old.item.date && (cmd.date < old.item.date || cmd.date > (old.item.lastDay ?? old.item.date))) ||
         (old.status === 'joined' && (old.item.start !== cmd.start || old.item.end !== cmd.end)) ||
         j.holds.length >= 500 ||
-        j.holds.some(
+        protectedTime.some(
           (h) =>
             h.id === old.holdId ||
             overlaps({ ...old.item, date: cmd.date, start: cmd.start, end: cmd.end }, h),

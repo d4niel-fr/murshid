@@ -1,9 +1,12 @@
 import { eventFields, type Proposal } from './proposals';
+import { priorityReason } from './priority';
 import { dayFacts, dueLabel, remaining } from './day';
 import { Decision, LighterEvening, Overdue, Recap, RecentChanges, WorkTiming } from './DayPanels';
 import { PlanPreview } from './PlanPreview';
+import { PersonalTask, PriorityMark, SeriesActions, WorkPriority } from './Routines';
+import { CalendarAccess, CalendarCenter, DayReminder, upcomingClasses } from './CalendarAccess';
 import { PanelScene } from '@murshid/design/panels';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   ArrowUpRight,
   Check,
@@ -23,6 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  allHolds,
   arrange,
   plusDay,
   clock,
@@ -103,6 +107,8 @@ export function StudentBoard({ v }: { v: Student }) {
     week(Math.floor(diff / 7));
   }, [selectedDay, now.day]);
   const next = d.sessions[0];
+  const taskCount = new Set(d.sessions.map((b) => b.task.id)).size;
+  const protectedDeadline = d.priorityCost.find((c) => c.task.id === next?.task.id);
   const eveningRecap =
     !next && !conflicts.length && !timer && (d.completed.length > 0 || !!d.upcoming.length);
   const dayLabel = (date: string) =>
@@ -114,7 +120,57 @@ export function StudentBoard({ v }: { v: Student }) {
   const min = l('min', 'د');
   const date = plusDay(now.day, offset + page * 7);
   const sessions = blocks.filter((b) => b.date === date);
-  const holds = j.holds.filter((h) => occurs(h, date));
+  const protectedTime = useMemo(() => allHolds(j), [j]);
+  const nextClass = useMemo(() => upcomingClasses(protectedTime, v)[0], [protectedTime, v]);
+  const lessonRow = useRef<HTMLDivElement>(null);
+  const [showLesson, jumpToLesson] = useState(false);
+  useEffect(() => {
+    if (!showLesson) return;
+    lessonRow.current?.focus({ preventScroll: true });
+    lessonRow.current?.scrollIntoView({ block: 'center' });
+    jumpToLesson(false);
+  }, [showLesson]);
+  const holds = protectedTime.filter((h) => occurs(h, date));
+  const clashes = new Set(
+    holds
+      .filter((h) => holds.some((k) => h.id !== k.id && h.start < k.end && k.start < h.end))
+      .map((h) => h.id),
+  );
+  const [expanded, expand] = useState<string[]>([]);
+  const [targetTask, focusTask] = useState<string>();
+  const dueTask = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (!targetTask || tab !== 'work') return;
+    const card = dueTask.current;
+    if (card) {
+      card.open = true;
+      card.querySelector('summary')?.focus({ preventScroll: true });
+      card.scrollIntoView({ block: 'start' });
+    }
+    focusTask(undefined);
+  }, [targetTask, tab]);
+  function reviewDeadline(task: Work) {
+    const group = task.series?.id;
+    if (group && !expanded.includes(group)) expand([...expanded, group]);
+    focusTask(task.id);
+    go('work');
+  }
+  const finished = new Set(j.finishes.map((f) => f.id));
+  const horizon = plusDay(now.day, 30);
+  const later = jobs
+    .filter((t) => t.due > horizon && !finished.has(t.id) && (t.series || t.sourceId))
+    .sort((a, b) => a.due.localeCompare(b.due) || a.by - b.by);
+  const allPending = [...pending, ...later];
+  const series = new Map<string, Work[]>();
+  for (const task of allPending) {
+    if (!task.series) continue;
+    const id = task.series.id;
+    if (!series.has(id)) series.set(id, []);
+    series.get(id)!.push(task);
+  }
+  const visibleTasks = allPending.filter(
+    (t) => !t.series || series.get(t.series.id)?.[0] === t || expanded.includes(t.series.id),
+  );
   const list = [...sessions, ...holds.map((h) => ({ ...h, at: h.start }))].sort((a, b) => a.at - b.at);
   const busy = j.holds.filter((h) => h.date >= now.day || h.weekly);
   const signal = j.signalDate === now.day ? j.signal : 'off';
@@ -146,7 +202,7 @@ export function StudentBoard({ v }: { v: Student }) {
       </button>
       <button onClick={() => saveFile('calendar')}>
         <CalendarPlus />
-        {l('Calendar', 'التقويم')}
+        {l('Export calendar', 'تصدير التقويم')}
       </button>
     </div>
   );
@@ -298,6 +354,38 @@ export function StudentBoard({ v }: { v: Student }) {
           </button>
         </div>
       </header>
+      {tab === 'week' && (
+        <div className="week-shortcuts">
+          {nextClass ? (
+            <button
+              className="next-lesson"
+              onClick={() => {
+                const diff = Math.round((Date.parse(nextClass.date) - Date.parse(now.day)) / 86400000);
+                day(diff % 7);
+                week(Math.floor(diff / 7));
+                jumpToLesson(true);
+              }}
+            >
+              <CalendarClock />
+              <span>
+                <small>
+                  {nextClass.date === now.day && nextClass.start <= now.minute
+                    ? l('In class', 'حصة الآن')
+                    : l('Next class', 'الحصة القادمة')}{' '}
+                  · {dayLabel(nextClass.date)}
+                </small>
+                <bdi>{nextClass.label}</bdi> ·{' '}
+                <bdi dir="ltr">
+                  {clock(nextClass.start)}–{clock(nextClass.end)}
+                </bdi>
+              </span>
+            </button>
+          ) : (
+            <span>{l('Add class times or link a calendar.', 'أضف مواعيد الحصص أو اربط تقويمًا.')}</span>
+          )}
+          <CalendarAccess v={v} />
+        </div>
+      )}
       <div className="days" role="group" aria-label={l('Day', 'اليوم')} data-rows="horizontal">
         {Array.from({ length: 7 }, (_, i) => {
           const d = plusDay(now.day, page * 7 + i);
@@ -313,7 +401,15 @@ export function StudentBoard({ v }: { v: Student }) {
                 {new Date(d + 'T12:00').toLocaleDateString(ar ? 'ar-AE' : 'en-GB', { weekday: 'short' })}
               </small>
               {+d.slice(-2)}
-              <i className={blocks.some((b) => b.date === d) ? 'dot' : ''} />
+              <i
+                className={
+                  blocks.some((b) => b.date === d)
+                    ? 'dot'
+                    : protectedTime.some((h) => occurs(h, d))
+                      ? 'dot reserved'
+                      : ''
+                }
+              />
             </button>
           );
         })}
@@ -332,58 +428,91 @@ export function StudentBoard({ v }: { v: Student }) {
           </div>
         )}
       {list.length ? (
-        list.map((b) => (
-          <div
-            className="line"
-            data-entry={
-              'task' in b
-                ? activeId === b.task.id && b === d.sessions.find((slot) => slot.task.id === activeId)
-                  ? 'current'
-                  : 'study'
-                : 'protected'
-            }
-            key={b.at + ('task' in b ? b.task.id : b.id)}
-          >
-            <time dir="ltr">
-              {clock(b.at)} – {clock(b.end)}
-            </time>
-            {'task' in b ? (
-              <>
-                <div>
-                  <strong>{b.task.title}</strong>
-                  <p>
-                    {activeId === b.task.id && b === d.sessions.find((slot) => slot.task.id === activeId)
-                      ? l('In focus · ', 'تركيز · ')
-                      : ''}
-                    {b.task.subject} {p.place}
-                  </p>
-                </div>
-                <Source task={b.task} />
-              </>
-            ) : (
-              <>
-                <div>
-                  <strong>{b.label}</strong>
-                  <p>{l('Protected · Only you', 'محجوز · خاص بك')}</p>
-                </div>
-                <button
-                  aria-label={l('Edit event', 'تعديل الموعد') + ' · ' + b.label}
-                  className="icon"
-                  onClick={() => editHold(b)}
-                >
-                  <Pencil />
-                </button>
-                <button
-                  aria-label={l('Remove event', 'حذف الموعد') + ' · ' + b.label}
-                  className="icon"
-                  onClick={() => release(b)}
-                >
-                  <X />
-                </button>
-              </>
-            )}
-          </div>
-        ))
+        list.map((b) => {
+          const isNextClass = !('task' in b) && nextClass?.id === b.id && nextClass.date === date;
+          return (
+            <div
+              key={`${date}:${b.at}:${'task' in b ? 'work:' + b.task.id : 'hold:' + b.id}`}
+              className="line"
+              data-entry={
+                'task' in b
+                  ? activeId === b.task.id && b === d.sessions.find((slot) => slot.task.id === activeId)
+                    ? 'current'
+                    : 'study'
+                  : 'protected'
+              }
+              ref={isNextClass ? lessonRow : undefined}
+              tabIndex={isNextClass ? -1 : undefined}
+            >
+              <time dir="ltr">
+                {clock(b.at)} – {clock(b.end)}
+              </time>
+              {'task' in b ? (
+                <>
+                  <div>
+                    <strong>
+                      {b.task.title} <PriorityMark v={v} task={b.task} />
+                    </strong>
+                    <p>
+                      {activeId === b.task.id && b === d.sessions.find((slot) => slot.task.id === activeId)
+                        ? l('In focus · ', 'تركيز · ')
+                        : ''}
+                      {b.task.subject} {p.place}
+                    </p>
+                  </div>
+                  <Source task={b.task} />
+                </>
+              ) : (
+                <>
+                  <div>
+                    <strong>{b.label}</strong>
+                    <p>
+                      {b.lesson
+                        ? isNextClass
+                          ? date === now.day && b.start <= now.minute
+                            ? l('In class', 'حصة الآن')
+                            : l('Next class', 'الحصة القادمة')
+                          : l('Class', 'حصة')
+                        : l('Protected · Only you', 'محجوز · خاص بك')}
+                      {b.sourceId &&
+                        b.sourceId !== 'school' &&
+                        j.sources?.find((s) => s.id === b.sourceId)?.name !== b.label && (
+                          <> · {j.sources?.find((s) => s.id === b.sourceId)?.name}</>
+                        )}
+                      {clashes.has(b.id) && <span className="overlap-note"> · {l('Overlap', 'تداخل')}</span>}
+                    </p>
+                  </div>
+                  {b.sourceId ? (
+                    <button
+                      className="icon"
+                      onClick={() => open('calendars')}
+                      aria-label={l('Calendar details', 'تفاصيل التقويم') + ' · ' + b.label}
+                    >
+                      <LockKeyhole />
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        aria-label={l('Edit event', 'تعديل الموعد') + ' · ' + b.label}
+                        className="icon"
+                        onClick={() => editHold(b)}
+                      >
+                        <Pencil />
+                      </button>
+                      <button
+                        aria-label={l('Remove event', 'حذف الموعد') + ' · ' + b.label}
+                        className="icon"
+                        onClick={() => release(b)}
+                      >
+                        <X />
+                      </button>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })
       ) : (
         <p className="mw-free">
           <CalendarClock />
@@ -403,10 +532,13 @@ export function StudentBoard({ v }: { v: Student }) {
     <section className="paper stack mw-tasks" data-rows="">
       <header>
         <h2>{l('Your work', 'مهامك')}</h2>
-        <button onClick={() => open('own')}>
-          <Plus />
-          {l('Personal task', 'مهمة شخصية')}
-        </button>
+        <div className="row">
+          {tab === 'work' && <CalendarAccess v={v} />}
+          <button onClick={() => open('own')}>
+            <Plus />
+            {l('Personal task', 'مهمة شخصية')}
+          </button>
+        </div>
       </header>
       {demo && (
         <button className="tint" onClick={() => open('source')}>
@@ -414,23 +546,38 @@ export function StudentBoard({ v }: { v: Student }) {
           <ArrowUpRight />
         </button>
       )}
-      <p>
-        {l(
-          'Teams is where you submit. Marking done updates your plan here.',
-          'سلّم في تيمز. الإتمام هنا يحدّث خطتك فقط.',
-        )}
-      </p>
+      {jobs.some((w) => !j.personal.some((t) => t.id === w.id)) && (
+        <p>
+          {l(
+            'Teams is where you submit. Marking done updates your plan here.',
+            'سلّم في تيمز. الإتمام هنا يحدّث خطتك فقط.',
+          )}
+        </p>
+      )}
       {!jobs.length && (
         <div className="mw-empty">
           <ListChecks />
           <h3>{l('No tasks yet', 'لا مهام حتى الآن')}</h3>
         </div>
       )}
-      {pending.map((w) => (
-        <details key={w.id}>
+      {visibleTasks.map((w) => (
+        <details key={w.id} ref={w.id === targetTask ? dueTask : undefined}>
           <summary data-row="">
             <Circle />
-            <strong>{w.title}</strong>
+            <strong>
+              {w.title} <PriorityMark v={v} task={w} />
+              {w.series && (
+                <small className="task-origin">
+                  ↻ {l('Repeats', 'تتكرر')}
+                  {series.get(w.series.id)?.[0] === w &&
+                    (series.get(w.series.id)?.length ?? 0) > 1 &&
+                    ' · ' + series.get(w.series.id)!.length + l(' left', ' متبقية')}
+                </small>
+              )}
+              {w.sourceId && (
+                <small className="task-origin">{j.sources?.find((s) => s.id === w.sourceId)?.name}</small>
+              )}
+            </strong>
             <span>
               {dayLabel(w.due)} · {clock(w.by)}
             </span>
@@ -440,6 +587,14 @@ export function StudentBoard({ v }: { v: Student }) {
             {w.subject && <>{w.subject} · </>}
             {remaining(v, w)} {l('min left of ', 'د متبقية من ')}
             {w.minutes} {min}
+            {w.available && (
+              <>
+                {' '}
+                · {l('Available ', 'متاح من ')}
+                {dayLabel(w.available.day)}
+                {w.available.minute ? ' · ' + clock(w.available.minute) : ''}
+              </>
+            )}
             {j.timing?.[w.id] && (
               <>
                 {' '}
@@ -454,18 +609,51 @@ export function StudentBoard({ v }: { v: Student }) {
               </>
             )}
           </p>
+          {w.sourceId && (
+            <small>
+              {l(
+                'Read-only import. Done is recorded here only.',
+                'استيراد للقراءة فقط. يُسجَّل الإتمام هنا فقط.',
+              )}
+            </small>
+          )}
+          {w.due > horizon && (w.series || w.sourceId) && (
+            <small>
+              {l(
+                'Scheduled when the deadline enters your next 31 days.',
+                'ستُجدول عند دخول موعد التسليم في الأيام الـ٣١ القادمة.',
+              )}
+            </small>
+          )}
+          {w.series && series.get(w.series.id)?.[0] === w && series.get(w.series.id)!.length > 1 && (
+            <button
+              className="tint"
+              aria-expanded={expanded.includes(w.series.id)}
+              onClick={() => {
+                const id = w.series!.id;
+                expand(expanded.includes(id) ? expanded.filter((x) => x !== id) : [...expanded, id]);
+              }}
+            >
+              {expanded.includes(w.series.id)
+                ? l('Hide other dates', 'إخفاء التواريخ الأخرى')
+                : l('Show all dates', 'عرض كل التواريخ')}{' '}
+              ({series.get(w.series.id)!.length})
+            </button>
+          )}
           <div className="row">
             <Source task={w} />
             <button onClick={() => done(w)} disabled={activeId === w.id}>
               <Check />
               {l('Done', 'تم')}
             </button>
-            {j.personal.some((k) => k.id === w.id) && (
+            {!w.series && !w.sourceId && j.personal.some((k) => k.id === w.id) && (
               <button disabled={activeId === w.id} onClick={() => send({ kind: 'remove', id: w.id })}>
                 {l('Remove', 'حذف')}
               </button>
             )}
           </div>
+          {w.series && <SeriesActions v={v} task={w} />}
+          {activeId !== w.id && <WorkPriority v={v} task={w} />}
           <form
             className="row"
             onSubmit={form((f) =>
@@ -516,17 +704,20 @@ export function StudentBoard({ v }: { v: Student }) {
           </form>
           {activeId === w.id ? (
             <button onClick={() => go('home')}>{l('Return to timer', 'العودة للمؤقت')}</button>
-          ) : (
+          ) : w.due <= horizon ? (
             <WorkTiming v={v} task={w} />
-          )}
+          ) : null}
         </details>
       ))}
       {jobs
-        .filter((t) => !pending.includes(t))
+        .filter((t) => finished.has(t.id))
         .map((t) => (
           <div className="line" key={t.id}>
             <Check />
-            <s>{t.title}</s>
+            <s>
+              {t.title}
+              {t.series && ' · ' + stamp(t.due, ar)}
+            </s>
             <Source task={t} />
           </div>
         ))}
@@ -567,10 +758,13 @@ export function StudentBoard({ v }: { v: Student }) {
                         ? d.todayMinutes +
                           l(' min today', ' د اليوم') +
                           ' · ' +
-                          new Set(d.sessions.map((b) => b.task.id)).size +
                           l(
-                            new Set(d.sessions.map((b) => b.task.id)).size === 1 ? ' task' : ' tasks',
-                            ' مهام',
+                            taskCount + (taskCount === 1 ? ' task' : ' tasks'),
+                            taskCount === 1
+                              ? 'مهمة واحدة'
+                              : taskCount === 2
+                                ? 'مهمتان'
+                                : taskCount + (taskCount <= 10 ? ' مهام' : ' مهمة'),
                           )
                         : d.overdue.length
                           ? d.overdue.length + l(' past due', ' بعد الموعد')
@@ -630,7 +824,9 @@ export function StudentBoard({ v }: { v: Student }) {
                           <CalendarClock />
                           {l('Up next', 'التالي')} · {dayLabel(next.date)} · {clock(next.at)}
                         </small>
-                        <h2>{next.task.title}</h2>
+                        <h2>
+                          {next.task.title} <PriorityMark v={v} task={next.task} />
+                        </h2>
                         <p>
                           {[next.task.subject, next.end - next.at + ' ' + min, p.place]
                             .filter(Boolean)
@@ -641,6 +837,9 @@ export function StudentBoard({ v }: { v: Student }) {
                           {dueLabel(next.task, now.day, ar)} · {remaining(v, next.task)}{' '}
                           {l('min left', 'د متبقية')}
                         </p>
+                        {protectedDeadline && (
+                          <p className="next-deadline">{priorityReason(protectedDeadline, now.day, ar)}</p>
+                        )}
                         <div className="row">
                           <button className="primary" onClick={() => start(next.task, next.end - next.at)}>
                             {l('Start focus', 'ابدأ التركيز')}
@@ -700,15 +899,18 @@ export function StudentBoard({ v }: { v: Student }) {
                 </div>
               )}
               <Overdue d={d} v={v} />
+              <DayReminder v={v} holds={protectedTime} sessions={d.sessions} review={reviewDeadline} />
               <div ref={dock} data-point="ask" className="manager-dock" />
               <RecentChanges v={v} />
               {!eveningRecap && !!d.completed.length && !d.sessions.length && <Recap d={d} v={v} />}
             </>
           )}
+          <CalendarCenter key={v.actor.id} v={v} />
           {tab === 'settings' ? (
             <section className="paper stack">
               <h2>{l('Study preferences', 'تفضيلات الدراسة')}</h2>
               {rhythm}
+              <CalendarAccess v={v} />
             </section>
           ) : tab === 'work' ? (
             workList
@@ -766,6 +968,7 @@ export function StudentBoard({ v }: { v: Student }) {
                   </button>
                 </div>
               ))}
+              {tab === 'home' && <CalendarAccess v={v} summary />}
               <button onClick={() => open('hold')}>
                 <Plus />
                 {l('Protect time', 'احجز وقتًا')}
@@ -853,62 +1056,7 @@ export function StudentBoard({ v }: { v: Student }) {
           )}
         </Sheet>
       )}
-      {dialog === 'own' && (
-        <Sheet title={l('Personal task', 'مهمة شخصية')}>
-          <form
-            onSubmit={form(async (f) => {
-              const value = {
-                title: val(f, 'title'),
-                subject: val(f, 'subject'),
-                due: val(f, 'due'),
-                by: minute(val(f, 'by')),
-                minutes: +val(f, 'minutes'),
-                url: val(f, 'url'),
-              };
-              if (!value.title || (value.url && !/^https:\/\//i.test(value.url)))
-                return notice(
-                  l('Use a title and an optional HTTPS link.', 'أضف عنوانًا ورابطًا آمنًا اختياريًا.'),
-                );
-              if (
-                await send({ kind: 'own', value }, l('I checked your free time.', 'تحقّقت من وقتك المتاح.'))
-              ) {
-                close();
-                go('home');
-              }
-            })}
-          >
-            <label>
-              {l('What needs doing?', 'ما المهمة؟')}
-              <input name="title" required maxLength={100} />
-            </label>
-            <div className="pair">
-              <label>
-                {l('By', 'تاريخ الإنجاز')}
-                <input name="due" required type="date" min={now.day} defaultValue={plusDay(now.day, 2)} />
-              </label>
-              <label>
-                {l('Time', 'الوقت')}
-                <input name="by" type="time" required defaultValue="20:00" />
-              </label>
-            </div>
-            <div className="pair">
-              <label>
-                {l('Minutes', 'الدقائق')}
-                <input name="minutes" type="number" required min={5} max={600} defaultValue={45} />
-              </label>
-              <label>
-                {l('Subject', 'المادة')}
-                <input name="subject" maxLength={60} />
-              </label>
-            </div>
-            <label>
-              {l('Material link (optional)', 'رابط المواد (اختياري)')}
-              <input name="url" type="url" maxLength={1200} />
-            </label>
-            <Submit>{l('Find time', 'ابحث عن وقت')}</Submit>
-          </form>
-        </Sheet>
-      )}
+      {dialog === 'own' && <PersonalTask v={v} />}
     </>
   );
 }

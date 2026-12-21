@@ -39,3 +39,19 @@ it('keeps the anonymous scheduling instruction within the Edge message limit', (
   expect(staff?.history?.[0].content).not.toContain('[[PLAN]]');
   expect(staff?.history?.[0].content).not.toContain('deadlines');
 });
+
+it('routes a request to start gently without any prior plan, dates or deadline payload', () => {
+  const message =
+    'I feel stuck opening my biology report. Can you give me just one tiny first step to make it easier to begin, without changing my schedule?';
+  const q = upstreamMessage({
+    message,
+    role: 'student',
+    history: [{ role: 'user', content: 'Plan an essay due Wednesday.' }],
+    context: { deadlines: [['2026-12-21', 660, 40]] },
+  });
+  expect(q?.mode).toBe('quick');
+  expect(q?.history).toHaveLength(1);
+  expect(JSON.stringify(q?.history)).not.toMatch(/essay|Wednesday|2026|\[\[PLAN\]\]|\[\[DAY\]\]/);
+  expect(routeMessage('I’m distracted. Can you reschedule the rest of my evening?')).toBe('plan');
+  expect(routeMessage('أريد خطوة بسيطة لأبدأ تقريري بدون تغيير جدولي')).toBe('quick');
+});

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { clearCalendarLinks } from '../../lib/calendar-session';
 import { Sheet, Submit, form, val, read, key, useDesk } from './workspace-kit';
 import { minute, plusDay, type Person } from '@murshid/core/compass';
 export function Sandbox() {
@@ -232,6 +233,7 @@ export function Sandbox() {
             )
           ) {
             localStorage.removeItem(key);
+            clearCalendarLinks(true);
             location.replace('/demo?view=self');
           }
         }}

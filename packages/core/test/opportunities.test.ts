@@ -297,3 +297,38 @@ it('uses grade preferences only when the school profile has no verified grade', 
   j.discovery.interests!.grade = 11;
   expect(rankListings(options, j, now, { grade: 6, goals: [], interests: [] })).toHaveLength(0);
 });
+
+it('uses the same enrolled and imported busy times in Explore and when reserving a place', () => {
+  const { c, run, publish } = schoolSetup();
+  const id = publish();
+  c.lessons = { class: [{ day: 5, start: 950, end: 990 }] };
+  expect(run(student, { op: 'join', id, reserve: true })).toBe(false);
+  c.lessons = {};
+  const journal = newJournal();
+  journal.sources = [
+    {
+      id: crypto.randomUUID(),
+      name: 'Clubs',
+      mode: 'busy',
+      through: now.day,
+      showNames: false,
+      version: crypto.randomUUID(),
+      linked: false,
+      allDay: false,
+      tasks: [],
+      events: [{ key: 'e'.repeat(32), date: now.day, start: 1000, end: 1060, label: '' }],
+    },
+  ];
+  c.journals.s = journal;
+  const listing = {
+    ...external,
+    date: school.date,
+    deadline: school.date,
+    start: school.start,
+    end: school.end,
+  };
+  expect(rankListings([listing], journal, now)[0]?.conflict).toBe(true);
+  expect(run(student, { op: 'join', id, reserve: true })).toBe(false);
+  journal.sources = [];
+  expect(run(student, { op: 'join', id, reserve: true })).toBe(true);
+});

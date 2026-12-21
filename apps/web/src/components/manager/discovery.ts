@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  allHolds,
   clock,
   ended,
   overlaps,
@@ -196,7 +197,7 @@ export function nextNudge(feed: FeedView, v: Student, l: L, ar: boolean) {
         h.item.deadline &&
         h.item.deadline <= end &&
         !unavailable(h.item, v.now) &&
-        !v.journal.holds.some((t) => overlaps(h.item, t)) &&
+        !allHolds(v.journal).some((t) => overlaps(h.item, t)) &&
         feed.items.some((x) => x.id === h.item.id),
     )
     .sort((a, b) => a.item.deadline!.localeCompare(b.item.deadline!))[0];

@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
       microphone: true, camera: true,
     }) }];
   },
-  transpilePackages: ['@murshid/core', '@murshid/design', '@murshid/grade-bands', '@murshid/survey', '@murshid/study'],
+  transpilePackages: ['@murshid/connectors', '@murshid/core', '@murshid/design', '@murshid/grade-bands', '@murshid/survey', '@murshid/study'],
   ...(siteUrl ? { env: { NEXT_PUBLIC_SITE_URL: siteUrl } } : {}),
   async rewrites() {
     if (onVercel) return []; // Vercel routes /api and /admin to their own services before this app sees them

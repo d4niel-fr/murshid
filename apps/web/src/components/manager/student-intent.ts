@@ -1,4 +1,5 @@
 import {
+  allHolds,
   arrange,
   clock,
   occurs,
@@ -10,14 +11,23 @@ import {
   type StudyWindow,
   type Work,
 } from '@murshid/core/compass';
-import { isPlanLookup } from '../../lib/manager-ai';
+import { isPlanLookup, isStartHelp } from '../../lib/manager-ai';
 import { clockValue, mentionedDay, normalizeText, readEvent } from './events';
 import { answerFromPlan, dayFacts, dayName, lighterOption, remaining, type Question } from './day';
+import { priorityRequest } from './priority';
+import { routineRequest, type RoutineDraft } from './routine-request';
 import { calendarQuestion } from './calendar-questions';
 import { eventFields, schedulePreview, parsePlan, type Proposal } from './proposals';
 
 type Option = { label: string; proposal: Proposal };
-export type Suggestion = { text: string; proposal?: Proposal; choices?: Option[]; edit?: Omit<Hold, 'id'> };
+export type Suggestion = {
+  text: string;
+  routine?: RoutineDraft;
+  fallback?: boolean;
+  proposal?: Proposal;
+  choices?: Option[];
+  edit?: Omit<Hold, 'id'>;
+};
 const timePattern = /(\d{1,2})(?::([0-5]\d))?\s*(am|pm|صباحا?|مساء|ص|م)?(?=$|\s|[.,،?!؟-])/;
 const changeVerb =
   /\b(move|reschedule|push(?:ed)?(?: back)?|shift|postpone|delay(?:ed)?|change|replace|swap|shorten|cut|reduce|cancel(?:led|ed)?|delete|remove|extend|defer|put (?:.{1,75} )?off)\b|أجل|أجّل|انقل|غير|اختصر|ألغ|الغ|احذف|استبدل/;
@@ -75,7 +85,7 @@ export function studyWindow(text: string, v: Student): StudyWindow | undefined {
   const only = /\bonly\b|فقط/.test(positive);
   if (after) {
     const holds = matches(
-      v.journal.holds.filter((h) => (day ? occurs(h, day) : h.date >= v.now.day || h.weekly)),
+      allHolds(v.journal).filter((h) => (day ? occurs(h, day) : h.date >= v.now.day || h.weekly)),
       (h) => h.label,
       after,
     );
@@ -86,7 +96,9 @@ export function studyWindow(text: string, v: Student): StudyWindow | undefined {
         (h.date >= v.now.day
           ? h.date
           : Array.from({ length: 8 }, (_, i) => plusDay(v.now.day, i)).find((d) => occurs(h, d)));
-      if (date) return { date, from: h.end, only, afterId: h.id };
+      // Read-only sources can change independently. Keep the reviewed earliest
+      // start even if the feed disappears, and let availability handle delays.
+      if (date && h.end < 1440) return { date, from: h.end, only, ...(h.sourceId ? {} : { afterId: h.id }) };
     }
     const t = getTime(after);
     if (Number.isFinite(t)) return { date: day || v.now.day, from: t, only };
@@ -206,6 +218,8 @@ function changeEvent(h: Hold, s: string, now: Moment): Proposal | undefined {
 
 function taskChange(v: Student, s: string, ar: boolean, targets: Work[]): Suggestion | undefined {
   const l = (en: string, arabic: string) => (ar ? arabic : en);
+  const which = (t: Work) =>
+    targets.length > 1 ? t.title + ' · ' + dayName(t.due, v.now.day, ar) + ' · ' + clock(t.by) : t.title;
   const progress = s.match(
     /(?:did|done|got(?= \d+ (?:minutes?|mins?) .+ done)|worked (?:on .+? )?for|spent|finished|logged|log|completed|studied|save|أنجزت|درست|اشتغلت|سجل|خلصت)\s+(?:another |about |the first )?(\d+)\s*(?:minutes?|mins?|دقيقة|دقائق)/,
   );
@@ -248,7 +262,7 @@ function taskChange(v: Student, s: string, ar: boolean, targets: Work[]): Sugges
             remaining(v, t) +
             l(' min left. Please check the minutes you worked.', ' د متبقية. تحقق من الدقائق التي أنجزتها.'),
         };
-      options.push({ label: t.title, proposal: { kind: 'log', id: t.id, from, to } });
+      options.push({ label: which(t), proposal: { kind: 'log', id: t.id, from, to } });
     }
     return pick(options, ar);
   }
@@ -263,7 +277,7 @@ function taskChange(v: Student, s: string, ar: boolean, targets: Work[]): Sugges
   ) {
     return pick(
       targets.map((t) => ({
-        label: t.title,
+        label: which(t),
         proposal: { kind: 'log', id: t.id, from: v.journal.progress[t.id] || 0, to: t.minutes },
       })),
       ar,
@@ -280,7 +294,7 @@ function taskChange(v: Student, s: string, ar: boolean, targets: Work[]): Sugges
       };
     return pick(
       targets.map((t) => ({
-        label: t.title,
+        label: which(t),
         proposal: { kind: 'shift', id: t.id, before: v.journal.timing?.[t.id] ?? null, window },
       })),
       ar,
@@ -341,9 +355,14 @@ export function localRequest(
   const s = normalizeText(text);
   const ar = /[\u0600-\u06ff]/.test(text) || (!/[a-z]/i.test(text) && arabic);
   const l = (en: string, arabic: string) => (ar ? arabic : en);
+  if (isStartHelp(text)) return;
   const calendar = forecast ?? v;
   const d = dayFacts(calendar);
   const targets = matches(d.open, (t) => t.title, s);
+  const routine = routineRequest(v, text, ar, d.open);
+  if (routine) return routine;
+  const priority = priorityRequest(v, s, ar, targets, d.open);
+  if (priority) return priority;
   const isEdit =
     changeVerb.test(s) &&
     !/\b(don't|do not|never|should i|can i|could i|what if)\b|لا تغير|هل يمكنني/.test(s);
@@ -361,13 +380,27 @@ export function localRequest(
     return { text: l('Nothing changed.', 'لم يتغير شيء.') };
   if (targets.length && postpone.test(s) && /\b(should i|can i|could i|what if)\b|هل يمكنني/.test(s))
     return { text: answerFromPlan(calendar, 'delay', ar) };
-  const task = taskChange(v, s, ar, targets);
+  const targetDay = mentionedDay(s, v.now);
+  const selectedDate = targets.length > 1 && targetDay && (!postpone.test(s) || /\bdue\b|تسليم/.test(s));
+  const task = taskChange(v, s, ar, selectedDate ? targets.filter((t) => t.due === targetDay) : targets);
   if (task && (isEdit || !postpone.test(s))) return task;
   if (/\b(?:do not|don't|not going|no longer|never)\b|لا تغير|لا تحجز/.test(s) && changeVerb.test(s))
     return { text: l('Nothing changed.', 'لم يتغير شيء.') };
   if (isEdit) {
+    const managed = matches(
+      allHolds(v.journal).filter((h) => h.sourceId && (h.weekly || h.date >= v.now.day)),
+      (h) => h.label,
+      s,
+    );
     const holds = v.journal.holds.filter((h) => h.weekly || h.date >= v.now.day);
     let selected = matches(holds, (h) => h.label, s);
+    if (managed.length && !selected.length)
+      return {
+        text: l(
+          'This comes from a calendar or your school. Change it at the source, then refresh Calendars in Week.',
+          'هذا الموعد من التقويم أو المدرسة. عدّله في المصدر ثم حدّث التقويم في «الأسبوع».',
+        ),
+      };
     if (
       !selected.length &&
       /\b(it|event|appointment|commitment|that block)\b|الموعد/.test(s) &&
@@ -485,12 +518,43 @@ export function checkedDraft(v: Student, plan: PlanAction, text: string, ar: boo
           ? ' موجودة بالفعل. يمكنك نقلها أو تسجيل الدقائق المنجزة.'
           : ' is already on your list. You can move it or log minutes instead.'),
     };
+  const specified =
+    /\b(?:due|deadline|hand in|submit|by (?:today|tomorrow|[a-z]+day|\d))\b|تسليم|موعد|بحلول/.test(
+      normalizeText(text),
+    );
   return {
-    text: ar
-      ? 'راجِع مواعيد الدراسة المحسوبة قبل الاعتماد.'
-      : 'Check the scheduled times below before saving.',
+    text: specified
+      ? ar
+        ? 'راجِع مواعيد الدراسة المحسوبة قبل الاعتماد.'
+        : 'Check the scheduled times below before saving.'
+      : ar
+        ? 'موعد التسليم مقترح. راجعه أو عدّله قبل اعتماد الخطة.'
+        : 'This is a suggested deadline. Check or edit each due date before saving.',
     proposal: constrained,
   };
+}
+
+// One concrete starter is still useful with the private connection locked,
+// or if the upstream answer is an agenda, a mutation, or an empty control token.
+export function startingStep(text: string) {
+  const ar = /[\u0600-\u06ff]/.test(text);
+  const l = (en: string, arabic: string) => (ar ? arabic : en);
+  if (/\b(?:report|essay|paper|draft)\b|تقرير|مقال/i.test(text))
+    return l(
+      'Open your report and write a rough title. You can change it later.',
+      'افتح ملف التقرير واكتب عنوانًا مؤقتًا. يمكنك تغييره لاحقًا.',
+    );
+  if (/\b(?:slides?|presentation)\b|عرض/i.test(text))
+    return l('Open a blank slide and type a working title.', 'افتح شريحة فارغة واكتب عنوانًا مؤقتًا.');
+  if (/\b(?:revise|study|review|exam|quiz)\b|اختبار|مراجعة/i.test(text))
+    return l(
+      'Open your notes and circle one heading to review.',
+      'افتح ملاحظاتك وضع دائرة حول عنوان واحد لمراجعته.',
+    );
+  return l(
+    'Open the assignment and underline the first thing it asks you to do.',
+    'افتح الواجب وضع خطًا تحت أول شيء مطلوب منك.',
+  );
 }
 
 // Treat model-only control tokens as hints. Only the verified calendar can state
@@ -498,20 +562,32 @@ export function checkedDraft(v: Student, plan: PlanAction, text: string, ar: boo
 export function modelReply(v: Student, text: string, raw: string): Suggestion {
   const ar = /[\u0600-\u06ff]/.test(text);
   const parsed = parsePlan(raw, v.now.day);
-  if (parsed.plan) return checkedDraft(v, parsed.plan, text, ar);
-  if (/\[\[\s*PLAN\s*\]\]/i.test(raw))
-    return {
-      text: ar
-        ? 'تعذّر التحقق من الخطة. اذكر الاسم والدقائق وموعد التسليم.'
-        : 'I couldn’t verify this draft. Try the task name, minutes and due date.',
-    };
   const clean = parsed.text
     .replace(/\[\[[^\]\n]{1,40}\]\]/g, '')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .trim();
   const claim =
     /\b(?:i(?:'ve| have)? (?:scheduled|changed|moved|saved|updated|added|submitted|booked|cancelled|rescheduled)|(?:you(?:'ll| will)|your plan) (?:finish|start)|(?:is|are|was|been) (?:now )?(?:scheduled|moved|submitted|saved|added|booked)|\d{1,2}:\d\d|\d{1,2}\s*(?:am|pm))\b|تم (?:تسجيل|تعديل|حفظ|نقل)|عدلت جدولك|نقلت الموعد/i;
-  if (!clean || claim.test(normalizeText(clean)) || /\[\[DAY\]\]/i.test(raw))
+  const unsupported = !clean || claim.test(normalizeText(clean)) || /\[\[DAY\]\]/i.test(raw);
+  const planMarker = /\[\[\s*PLAN\s*\]\]/i.test(raw);
+  if (isStartHelp(text)) {
+    if (
+      unsupported ||
+      planMarker ||
+      clean.length > 340 ||
+      /\b(?:finish by|next deadline|i (?:have )?(?:moved|scheduled|changed))\b/i.test(clean)
+    )
+      return { text: startingStep(text), fallback: true };
+    return { text: clean };
+  }
+  if (parsed.plan) return checkedDraft(v, parsed.plan, text, ar);
+  if (planMarker)
+    return {
+      text: ar
+        ? 'تعذّر التحقق من الخطة. اذكر الاسم والدقائق وموعد التسليم.'
+        : 'I couldn’t verify this draft. Try the task name, minutes and due date.',
+    };
+  if (unsupported)
     return {
       text: answerFromPlan(v, knownQuestion(normalizeText(text)) ?? 'brief', ar),
       proposal: dayFacts(v).fix,

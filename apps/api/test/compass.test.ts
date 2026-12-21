@@ -82,7 +82,7 @@ async function setup() {
   const boot = (schools: SchoolStore, storage = true) =>
     createSeededApp({ ...base, schools, stateBackend: storage ? backend : undefined });
   let built = await boot(s);
-  async function req(sub: string, body?: unknown, path = '/workspace') {
+  async function req(sub: string, body?: unknown, path = '/workspace', method = body ? 'POST' : 'GET') {
     const token = await sign(
       {
         sub,
@@ -95,7 +95,7 @@ async function setup() {
       'HS256',
     );
     return built.app.request(path, {
-      method: body ? 'POST' : 'GET',
+      method,
       headers: {
         authorization: 'Bearer ' + token,
         'content-type': 'application/json',
@@ -114,6 +114,151 @@ async function setup() {
   };
 }
 describe('role and data boundaries', () => {
+  it('reads the current teacher timetable without templates, other classes or private links', async () => {
+    const { req, restart } = await setup();
+    const read = async (user = 'studenteast') => (await (await req(user)).json()).view.journal.school;
+    expect(await read()).toBeUndefined();
+    const update = (start: string) =>
+      req(
+        'teachereast',
+        {
+          lessons: [
+            { day: 5, start, end: '17:45', room: 'Secret place', link: 'https://example.test/private' },
+          ],
+        },
+        '/teacher/classes/classeast/timetable',
+        'PUT',
+      );
+    expect((await update('16:00')).status).toBe(200);
+    const rows = await read();
+    expect(rows).toMatchObject([
+      { label: 'Maths east', date: '2026-12-18', start: 960, end: 1065, weekly: true },
+    ]);
+    expect(JSON.stringify(rows)).not.toMatch(/Secret|private/);
+    expect(await read('studentwest')).toBeUndefined();
+    expect(
+      (
+        await req('studenteast', {
+          kind: 'hold',
+          value: { date: '2026-12-18', label: 'Private', start: 960, end: 980, weekly: false },
+        })
+      ).status,
+    ).toBe(403);
+    expect((await update('17:00')).status).toBe(200);
+    await restart();
+    expect(await read()).toMatchObject([{ start: 1020 }]);
+  });
+
+  it('persists priorities, repeats and private sources through the scoped HTTP API', async () => {
+    const { req, restart } = await setup();
+    const id = crypto.randomUUID(),
+      version = crypto.randomUUID();
+    const value = {
+      id,
+      version,
+      name: 'Private cello',
+      mode: 'busy',
+      showNames: false,
+      allDay: false,
+      linked: false,
+      through: '2026-12-30',
+      tasks: [],
+      events: [{ key: 'a'.repeat(32), date: '2026-12-18', label: '', start: 960, end: 990 }],
+    };
+    const source = { kind: 'source', id, before: null, value };
+    const set = (cmd: unknown) => req('studenteast', cmd);
+    expect((await set({ ...source, value: { ...value, url: 'https://example.test/feed' } })).status).toBe(
+      400,
+    );
+    expect((await set(source)).status).toBe(200);
+    expect((await set(source)).status).toBe(403);
+    expect((await req('teachereast', source)).status).toBe(403);
+    expect((await set({ kind: 'priority', id: 'jobeast', before: 'medium', value: 'asap' })).status).toBe(
+      200,
+    );
+    const repeating = {
+      kind: 'own',
+      value: { title: 'Private sketch', by: 1200, due: '2026-12-18', minutes: 15, url: '', subject: '' },
+      repeat: { days: [5], interval: 1, until: '2027-01-02' },
+      priority: 'high',
+    };
+    expect((await set(repeating)).status).toBe(200);
+    expect((await set(repeating)).status).toBe(403);
+    await restart();
+    const student = (await (await req('studenteast')).json()).view;
+    expect(student.journal.priorities).toEqual({ jobeast: 'asap' });
+    expect(student.journal.sources).toEqual([value]);
+    expect(student.journal.personal).toHaveLength(3);
+    expect((await set({ kind: 'stopRepeat', id: student.journal.personal[1].id })).status).toBe(200);
+    for (const actor of ['studentwest', 'teachereast', 'school_admineast']) {
+      expect(await (await req(actor)).text()).not.toMatch(/Private cello|Private sketch|asap/);
+    }
+  });
+
+  it('validates imported task windows and keeps progress across a reviewed feed replacement and restart', async () => {
+    const { req, restart } = await setup();
+    const id = crypto.randomUUID(),
+      version = crypto.randomUUID();
+    const record = {
+      key: 'b'.repeat(32),
+      title: 'Private science draft',
+      available: { day: '2026-12-18', minute: 1040 },
+      due: '2026-12-19',
+      by: 1200,
+      minutes: 40,
+      priority: 'high',
+    };
+    const value = {
+      id,
+      version,
+      name: 'Personal export',
+      mode: 'tasks',
+      showNames: false,
+      linked: true,
+      allDay: false,
+      through: '2026-12-30',
+      events: [],
+      tasks: [record],
+    };
+    const cmd = { kind: 'source', id, before: null, value };
+    const set = (c: unknown) => req('studenteast', c);
+    expect(
+      (
+        await set({
+          ...cmd,
+          value: { ...value, tasks: [{ ...record, available: { day: '2026-12-20', minute: 0 } }] },
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await set({
+          ...cmd,
+          value: { ...value, tasks: [{ ...record, available: { day: '2026-12-18', minute: 1440 } }] },
+        })
+      ).status,
+    ).toBe(400);
+    const res = await set(cmd);
+    expect(res.status).toBe(200);
+    const imported = (await res.json()).view.journal.personal[0];
+    expect(imported).toMatchObject({ available: record.available, sourceId: id, minutes: 40 });
+    expect((await set({ kind: 'log', id: imported.id, from: 0, to: 15 })).status).toBe(200);
+    const changed = {
+      ...cmd,
+      before: version,
+      value: { ...value, version: crypto.randomUUID(), tasks: [{ ...record, due: '2026-12-20' }] },
+    };
+    expect((await set(changed)).status).toBe(200);
+    expect((await set(changed)).status).toBe(403);
+    await restart();
+    const { journal } = (await (await req('studenteast')).json()).view;
+    expect(journal.personal).toMatchObject([{ id: imported.id, due: '2026-12-20' }]);
+    expect(journal.progress[imported.id]).toBe(15);
+    for (const actor of ['teachereast', 'school_admineast', 'studentwest']) {
+      expect(await (await req(actor)).text()).not.toMatch(/Private science draft|Personal export|feed:/);
+    }
+  });
+
   it('hides private work, labels and times even when capacity is shared. Reopens persisted state.', async () => {
     const { req, restart } = await setup();
     const student = 'studenteast';

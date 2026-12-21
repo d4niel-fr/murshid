@@ -9,6 +9,26 @@ import {
   type Profile,
 } from './opportunities';
 export * from './opportunities';
+import {
+  allHolds,
+  civilDay,
+  plusDay,
+  priorityOf,
+  priorities,
+  projectSource,
+  protectedForCampus,
+  personalItems,
+  routineStart,
+  removable,
+  removePersonal,
+  type SourceAction,
+  type LessonTime,
+  type PersonalAction,
+  type PlannerSource,
+  type Priority,
+  type Repeat,
+} from './routines';
+export * from './routines';
 export type Seat = 'student' | 'teacher' | 'admin';
 export type Actor = { role: Seat; id: string; name: string };
 export type Person = { id: string; name: string };
@@ -16,6 +36,12 @@ export type Course = Person & { teacher: string; members: string[] };
 export type Room = Person & { course: string; members: string[] };
 export type Directory = { students: Person[]; teachers: Person[]; courses: Course[] };
 export type Work = {
+  priority?: Priority;
+  sourceId?: string;
+  /** Earliest start from a linked assignment, independent of the preferred study window. */
+  available?: Moment;
+  recurring?: boolean;
+  series?: Repeat & { id: string };
   id: string;
   title: string;
   due: string;
@@ -37,6 +63,10 @@ export type Settings = {
 export type Signal = 'okay' | 'busy' | 'support' | 'off';
 export type StudyWindow = { date: string; from: number; only: boolean; afterId?: string };
 export type Journal = {
+  /** Current, enrolled lessons only. Derived at read time, never accepted as a student edit. */
+  school?: Hold[];
+  sources?: PlannerSource[];
+  priorities?: Record<string, Priority>;
   timing?: Record<string, StudyWindow>;
   tonight?: { date: string; end: number };
   breakUntil?: { date: string; minute: number; id: string };
@@ -56,7 +86,7 @@ export type Compass = {
   rooms: Room[];
   reviews: { student: string; date: string; admin: string }[];
 };
-export type Campus = Directory & Compass & { work: Imported[] };
+export type Campus = Directory & Compass & { work: Imported[]; lessons?: Record<string, LessonTime[]> };
 export const blankCampus = (): Campus => ({
   students: [],
   teachers: [],
@@ -76,8 +106,6 @@ export const newJournal = (): Journal => ({
   effort: {},
   progress: {},
 });
-export const plusDay = (d: string, n: number) =>
-  new Date(Date.parse(d + 'T00:00Z') + 86400000 * n).toISOString().slice(0, 10);
 export const gst = (now: Date) => {
   const t = new Date(+now + 14400000);
   return { day: t.toISOString().slice(0, 10), minute: t.getUTCHours() * 60 + t.getUTCMinutes() };
@@ -109,9 +137,17 @@ export const pastDue = (task: Pick<Work, 'due' | 'by'>, now: Moment) =>
 export function arrange(j: Journal, jobs: Work[], now: Moment) {
   const { start, focus } = j.prefs;
   const days = Array.from({ length: 31 }, (_, i) => plusDay(now.day, i));
-  const blocks: Slot[] = [],
-    conflicts: { task: Work; minutes: number }[] = [];
-  const windows = days.map((date, i) => {
+  const holds = allHolds(j);
+  const byDay = new Map<string, Hold[]>();
+  const weekly: Hold[] = [];
+  for (const h of holds) {
+    if (h.weekly) weekly.push(h);
+    else {
+      if (!byDay.has(h.date)) byDay.set(h.date, []);
+      byDay.get(h.date)!.push(h);
+    }
+  }
+  const free = days.map((date, i) => {
     const end = endOn(j, date);
     const gaps: { at: number; end: number }[] = [];
     let at = Math.max(
@@ -119,7 +155,9 @@ export function arrange(j: Journal, jobs: Work[], now: Moment) {
       i ? 0 : Math.ceil(now.minute / 5) * 5,
       j.breakUntil?.date === date ? j.breakUntil.minute : 0,
     );
-    for (const h of j.holds.filter((h) => occurs(h, date)).sort((a, b) => a.start - b.start)) {
+    for (const h of [...(byDay.get(date) ?? []), ...weekly.filter((h) => occurs(h, date))].sort(
+      (a, b) => a.start - b.start,
+    )) {
       if (at < end && h.start > at) gaps.push({ at, end: Math.min(end, h.start) });
       at = Math.max(at, h.end);
     }
@@ -127,9 +165,13 @@ export function arrange(j: Journal, jobs: Work[], now: Moment) {
     return { date, gaps };
   });
   const finished = new Set(j.finishes.map((f) => f.id));
+  const horizon = days[days.length - 1]!;
+  // A new series receives its permanent id only when saved. Keep equal
+  // deadlines in creation order so the preview and the saved starts agree.
+  const tie = (task: Work) => (task.series ? 'repeat:' : task.id);
   const open = jobs
-    .filter((w) => !finished.has(w.id))
-    .sort((a, b) => a.due.localeCompare(b.due) || a.by - b.by || a.id.localeCompare(b.id));
+    .filter((w) => !finished.has(w.id) && (!(w.series || w.sourceId) || w.due <= horizon))
+    .sort((a, b) => a.due.localeCompare(b.due) || a.by - b.by || tie(a).localeCompare(tie(b)));
   const limit = (w: Work) => {
     const t = j.timing?.[w.id];
     return t?.only && t.date < w.due ? t.date : w.due;
@@ -140,50 +182,109 @@ export function arrange(j: Journal, jobs: Work[], now: Moment) {
       limit(a).localeCompare(limit(b)) ||
       (limit(a) === a.due ? a.by : 1440) - (limit(b) === b.due ? b.by : 1440),
   );
-  for (const task of queue) {
-    let left = task.minutes - (j.progress[task.id] || 0);
-    const timing = j.timing?.[task.id];
-    for (const { date, gaps } of windows) {
-      if (date > limit(task) || left <= 0) break;
-      if (timing && date < timing.date) continue;
-      const earliest = timing?.date === date ? timing.from : 0;
-      const unused: typeof gaps = [];
-      for (const gap of gaps) {
-        const until = Math.min(gap.end, date === task.due ? task.by : 1440);
-        if (left <= 0 || until - Math.max(gap.at, earliest) < Math.min(5, left)) continue;
-        // A delayed start must leave the earlier part of this gap usable by other tasks.
-        if (gap.at < earliest) {
-          if (earliest - gap.at > 5) unused.push({ at: gap.at, end: earliest - 5 });
-          gap.at = earliest;
+  const allocate = (order: Work[]) => {
+    const blocks: Slot[] = [],
+      conflicts: { task: Work; minutes: number }[] = [];
+    const windows = free.map(({ date, gaps }) => ({ date, gaps: gaps.map((g) => ({ ...g })) }));
+    for (const task of order) {
+      let left = task.minutes - (j.progress[task.id] || 0);
+      const timing = j.timing?.[task.id];
+      // Prefer the occurrence's own day. If it is already full, use only
+      // the preceding study day for the overflow. An explicit window or a
+      // provider's release time is always a hard constraint.
+      let candidates = windows;
+      if (!timing && (task.series || task.recurring)) {
+        const preferred = routineStart(j, task);
+        const previous = plusDay(preferred, -1);
+        candidates = windows.filter((w) => w.date >= preferred && w.date <= task.due);
+        const fallback = windows.find((w) => w.date === previous);
+        if (fallback) candidates.push(fallback);
+      }
+      for (const { date, gaps } of candidates) {
+        if (date > limit(task) || left <= 0) break;
+        if ((timing && date < timing.date) || (task.available && date < task.available.day)) continue;
+        const earliest = Math.max(
+          timing?.date === date ? timing.from : 0,
+          task.available?.day === date ? task.available.minute : 0,
+        );
+        const unused: typeof gaps = [];
+        for (const gap of gaps) {
+          const until = Math.min(gap.end, date === task.due ? task.by : 1440);
+          if (left <= 0 || until - Math.max(gap.at, earliest) < Math.min(5, left)) continue;
+          // A delayed start must leave the earlier part of this gap usable by other tasks.
+          if (gap.at < earliest) {
+            if (earliest - gap.at > 5) unused.push({ at: gap.at, end: earliest - 5 });
+            gap.at = earliest;
+          }
+          const first = gap.at;
+          while (left > 0 && until - gap.at >= Math.min(5, left)) {
+            const n = Math.min(focus, until - gap.at, left);
+            blocks.push({ date, at: gap.at, end: gap.at + n, task });
+            gap.at += n + 5;
+            left -= n;
+          }
+          // A short commitment might separate free intervals by less than a break.
+          // Pad both sides so a later task can safely fill an earlier interval.
+          for (const other of gaps) {
+            if (other === gap) continue;
+            if (other.end <= first) other.end = Math.min(other.end, first - 5);
+            else if (other.at >= gap.end) other.at = Math.max(other.at, gap.at);
+          }
         }
-        const first = gap.at;
-        while (left > 0 && until - gap.at >= Math.min(5, left)) {
-          const n = Math.min(focus, until - gap.at, left);
-          blocks.push({ date, at: gap.at, end: gap.at + n, task });
-          gap.at += n + 5;
-          left -= n;
-        }
-        // A short commitment might separate free intervals by less than a break.
-        // Pad both sides so a later task can safely fill an earlier interval.
-        for (const other of gaps) {
-          if (other === gap) continue;
-          if (other.end <= first) other.end = Math.min(other.end, first - 5);
-          else if (other.at >= gap.end) other.at = Math.max(other.at, gap.at);
+        if (unused.length) {
+          gaps.push(...unused);
+          gaps.sort((a, b) => a.at - b.at);
         }
       }
-      if (unused.length) {
-        gaps.push(...unused);
-        gaps.sort((a, b) => a.at - b.at);
-      }
+      if (left > 0) conflicts.push({ task, minutes: left });
     }
-    if (left > 0) conflicts.push({ task, minutes: left });
+    return { blocks, conflicts, windows };
+  };
+  // Protect each task's attainable minutes, not just the total for the day.
+  // If a promotion steals a deadline, keep the necessary deadline-first prefix
+  // and retry with the remaining flexible tasks. Bound work on large calendars.
+  const baseline = allocate(queue);
+  let selected = baseline;
+  let byPriority: typeof baseline.conflicts = [];
+  const rank = (w: Work) => priorities.indexOf(priorityOf(j, w));
+  if (queue.some((w, i) => i > 0 && rank(w) < rank(queue[i - 1]!))) {
+    const allowed = new Map(baseline.conflicts.map((x) => [x.task.id, x.minutes]));
+    let pinned = 0;
+    for (let retry = 0; retry < 4 && pinned < queue.length; retry++) {
+      const order = [...queue.slice(0, pinned), ...queue.slice(pinned).sort((a, b) => rank(a) - rank(b))];
+      const trial = allocate(order);
+      const misses = trial.conflicts.filter((c) => c.minutes > (allowed.get(c.task.id) ?? 0));
+      if (!misses.length) {
+        selected = trial;
+        break;
+      }
+      // Retain the first, strictly priority-sorted result for a factual
+      // explanation of the trade-off. Later retries protect more deadlines.
+      if (retry === 0) byPriority = misses;
+      for (const { task } of misses) pinned = Math.max(pinned, queue.indexOf(task) + 1);
+    }
   }
+  const { blocks, conflicts, windows } = selected;
+  if (selected !== baseline) conflicts.sort((a, b) => queue.indexOf(a.task) - queue.indexOf(b.task));
   blocks.sort((a, b) => a.date.localeCompare(b.date) || a.at - b.at);
   // Keep every unfinished minute in the totals and exports. Past deadlines cannot
   // consume future time or veto a safe change to work that is still due.
   const overdue = open.filter((t) => pastDue(t, now));
   const shortfalls = conflicts.filter((c) => !pastDue(c.task, now));
-  return { blocks, conflicts, shortfalls, overdue, open, windows };
+  const priorityCost = byPriority.map(({ task, minutes }) => ({
+    task,
+    minutes: minutes - (conflicts.find((c) => c.task.id === task.id)?.minutes ?? 0),
+  }));
+  return {
+    blocks,
+    conflicts,
+    shortfalls,
+    overdue,
+    open,
+    windows,
+    priorityLimited: !!priorityCost.length,
+    priorityCost,
+  };
 }
 export function awards(j: Journal, today: string) {
   const wins = j.finishes.filter((f) => f.earned);
@@ -212,7 +313,7 @@ function tasks(c: Campus, id: string) {
   ];
 }
 function progress(c: Campus, p: Person, now: Moment) {
-  const j = c.journals[p.id] ?? newJournal();
+  const j = protectedForCampus(c, p.id, now, c.journals[p.id] ?? newJournal());
   const jobs = tasks(c, p.id),
     school = jobs.filter((t) => !j.personal.some((x) => x.id === t.id));
   const done = school.filter((t) => j.finishes.some((f) => f.id === t.id)).length;
@@ -260,7 +361,7 @@ export function projection(c: Campus, a: Actor, now: Moment, profile?: Profile) 
   const peers = new Set(courses.flatMap((k) => k.members));
   const roomIds = new Set(courses.map((k) => k.id));
   if (student) {
-    const journal = c.journals[a.id] ?? newJournal();
+    const journal = protectedForCampus(c, a.id, now, c.journals[a.id] ?? newJournal());
     const score = awards(journal, now.day);
     const others = [...peers]
       .filter((id) => id !== a.id && c.journals[id]?.prefs.race)
@@ -318,6 +419,7 @@ export function planItems(cmd: PlanAction): Work[] {
 }
 export type ScheduleEdit =
   | PlanAction
+  | { kind: 'priority'; id: string; before: Priority; value: Priority }
   | { kind: 'hold'; value: Omit<Hold, 'id'>; restoreFor?: { id: string; date: string; only: boolean }[] }
   | { kind: 'revise'; before: Hold; value: Omit<Hold, 'id'> | null }
   | { kind: 'shift'; id: string; before: StudyWindow | null; window: StudyWindow | null }
@@ -330,13 +432,12 @@ export type Action =
   | { kind: 'settings'; prefs: Settings }
   | { kind: 'status'; signal: Signal }
   | { kind: 'release' | 'complete' | 'remove' | 'review' | 'deleteRoom'; id: string }
-  | { kind: 'own'; value: Omit<Work, 'id'> }
+  | PersonalAction
+  | SourceAction
+  | { kind: 'stopRepeat'; id: string }
   | { kind: 'focus' | 'effort'; id: string; minutes: number }
   | { kind: 'room'; course: string; name: string; members: string[] }
   | { kind: 'assign'; course: string; teacher: string };
-function civilDay(d: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && plusDay(d, 0) === d;
-}
 function validWindow(t: StudyWindow, due: string, now: Moment, holds: Hold[]) {
   return (
     civilDay(t.date) &&
@@ -388,7 +489,7 @@ export function projectEdit(j: Journal, jobs: Work[], cmd: ScheduleEdit, now: Mo
           h.start < 0 ||
           h.end > 1439 ||
           h.start >= h.end ||
-          collides(j.holds, h, before?.id))
+          collides(allHolds(j), h, before?.id))
       )
         return;
       next.holds = j.holds.filter((x) => x.id !== before?.id);
@@ -427,6 +528,21 @@ export function projectEdit(j: Journal, jobs: Work[], cmd: ScheduleEdit, now: Mo
           };
         }
       }
+      break;
+    }
+    case 'priority': {
+      const task = jobs.find((w) => w.id === cmd.id);
+      if (
+        !task ||
+        j.finishes.some((f) => f.id === cmd.id) ||
+        priorityOf(j, task) !== cmd.before ||
+        cmd.before === cmd.value ||
+        !priorities.includes(cmd.value)
+      )
+        return;
+      next.priorities = { ...j.priorities };
+      if (cmd.value === (task.priority ?? 'medium')) delete next.priorities[cmd.id];
+      else next.priorities[cmd.id] = cmd.value;
       break;
     }
     case 'extend': {
@@ -586,9 +702,10 @@ export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: strin
     case 'shift':
     case 'log':
     case 'extend':
+    case 'priority':
     case 'plan': {
       const current = tasks(c, a.id);
-      const edit = projectEdit(j, current, cmd, now, uid);
+      const edit = projectEdit(protectedForCampus(c, a.id, now, j), current, cmd, now, uid);
       if (!edit) return false;
       if (
         (cmd.kind === 'plan' ||
@@ -597,6 +714,7 @@ export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: strin
         arrange(edit.journal, edit.jobs, now).shortfalls.length
       )
         return false;
+      delete edit.journal.school;
       c.journals[a.id] = edit.journal;
       return true;
     }
@@ -605,17 +723,40 @@ export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: strin
       const items = j.personal.filter((t) => t.id.startsWith('plan:' + cmd.batch + ':'));
       if (!items.length || items.some((t) => j.progress[t.id] || j.finishes.some((f) => f.id === t.id)))
         return false;
-      j.personal = j.personal.filter((t) => !items.includes(t));
-      for (const item of items) if (j.timing) delete j.timing[item.id];
+      removePersonal(j, new Set(items.map((t) => t.id)));
       break;
     }
-    case 'own':
-      if (cmd.value.due < now.day || j.personal.length >= 300) return false;
-      j.personal.push({ ...cmd.value, id: uid });
+    case 'source': {
+      const update = projectSource(j, cmd, now);
+      if (!update) return false;
+      c.journals[a.id] = update;
+      return true;
+    }
+    case 'own': {
+      const items = personalItems(j, cmd, now, uid);
+      if (!items) return false;
+      j.personal.push(...items);
       break;
+    }
+    case 'stopRepeat': {
+      if (!task?.series || !j.personal.includes(task)) return false;
+      const untouched = j.personal.filter(
+        (w) => w.series?.id === task.series!.id && w.due >= task.due && removable(j, w, now.day),
+      );
+      if (!untouched.length) return false;
+      removePersonal(j, new Set(untouched.map((w) => w.id)));
+      break;
+    }
     case 'remove':
-      j.personal = j.personal.filter((w) => w.id !== cmd.id);
-      if (j.timing) delete j.timing[cmd.id];
+      if (
+        !task ||
+        !j.personal.includes(task) ||
+        task.sourceId ||
+        j.finishes.some((f) => f.id === task.id) ||
+        (task.series && j.progress[task.id])
+      )
+        return false;
+      removePersonal(j, new Set([cmd.id]));
       break;
     case 'effort':
       if (!task || cmd.minutes <= (j.progress[task.id] || 0)) return false;

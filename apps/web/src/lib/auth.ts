@@ -2,6 +2,7 @@
 
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { safeRedirect } from './safe-redirect';
+import { clearCalendarLinks } from './calendar-session';
 
 /**
  * Sign-in for the real product (Supabase Auth: email and password, an emailed link, Google, Microsoft).
@@ -82,12 +83,19 @@ export async function setNewPassword(password: string) {
   const s = await supabase()!; return s.auth.updateUser({ password });
 }
 export async function signOut() {
+  clearCalendarLinks(false);
   const s = supabase(); if (!s) return;
   await (await s).auth.signOut();
 }
 export function onAuthChange(fn: (session: Session | null) => void): () => void {
   const s = supabase(); if (!s) return () => {};
   let unsub = () => {};
-  void s.then((c) => { const { data } = c.auth.onAuthStateChange((_e, session) => fn(session)); unsub = () => data.subscription.unsubscribe(); });
+  void s.then((c) => {
+    const { data } = c.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') clearCalendarLinks(false);
+      fn(session);
+    });
+    unsub = () => data.subscription.unsubscribe();
+  });
   return () => unsub();
 }

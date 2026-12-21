@@ -14,6 +14,32 @@ import { adjustment, schedulePreview } from './proposals';
 export const sumMinutes = (slots: Slot[]) => slots.reduce((s, b) => s + b.end - b.at, 0);
 export const remaining = (v: Student, t: Work) => Math.max(0, t.minutes - (v.journal.progress[t.id] || 0));
 
+// An external deadline or release may have moved since the student picked a
+// date. Constrain the editor to the new range without writing over their choice.
+export function studyWindowDefaults(v: Student, task: Work) {
+  const saved = v.journal.timing?.[task.id];
+  const today = v.now.day;
+  const first = task.available && task.available.day > today ? task.available.day : today;
+  const last = task.due < plusDay(today, 30) ? task.due : plusDay(today, 30);
+  const date = saved && saved.date >= first && saved.date <= last ? saved.date : first;
+  const earliest = task.available?.day === date ? task.available.minute : 0;
+  const from = Math.max(
+    earliest,
+    saved?.date === date && (date !== task.due || saved.from < task.by) ? saved.from : v.journal.prefs.start,
+  );
+  return { first, last, date, from };
+}
+
+// Due alerts follow local school time and disappear after a completion.
+export function nextDeadlineReminder(v: Student) {
+  const done = new Set(v.journal.finishes.map((f) => f.id));
+  return v.jobs
+    .filter(
+      (t) => !done.has(t.id) && t.due === v.now.day && t.by > v.now.minute && t.by - v.now.minute <= 120,
+    )
+    .sort((a, b) => a.by - b.by)[0];
+}
+
 export function dayFacts(v: Student) {
   const { journal: j, jobs, now } = v;
   const today = now.day,
@@ -32,6 +58,18 @@ export function dayFacts(v: Student) {
   const must = later.conflicts.filter((c) => !pastDue(c.task, now));
   const upcomingDeadlines = schedule.open.filter((t) => !pastDue(t, now));
   const flexible = upcomingDeadlines.filter((t) => !must.some((c) => t.id === c.task.id));
+  // A series can contain dozens of dates. Keep the briefing on the nearest
+  // occurrence, while date-specific lookups and totals still cover all dates.
+  const seen = new Set<string>();
+  const nextDeadlines = upcomingDeadlines.filter((t) => {
+    const key = t.series?.id ?? (t.recurring && t.sourceId ? t.sourceId + ':' + t.title : undefined);
+    if (!key) return true;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const canWait = new Set(later.blocks.filter((b) => b.date === tomorrow).map((b) => b.task.id));
+  const tomorrowWork = flexible.filter((w) => canWait.has(w.id));
   const fix = schedule.shortfalls.length ? adjustment(v) : undefined;
   // An earlier request may no longer fit after a missed day or a moved event.
   const blockedId = schedule.shortfalls[0]?.task.id;
@@ -46,6 +84,8 @@ export function dayFacts(v: Student) {
     ...schedule,
     conflicts: schedule.shortfalls,
     upcomingDeadlines,
+    nextDeadlines,
+    tomorrowWork,
     today,
     tomorrow,
     sessions,
@@ -117,8 +157,15 @@ export function dayName(d: string, day: string, ar: boolean) {
 }
 export const dueLabel = (w: Work, day: string, ar: boolean) => dayName(w.due, day, ar) + ' · ' + clock(w.by);
 
-export type Question = 'next' | 'brief' | 'recap' | 'load' | 'delay' | 'submission' | 'changes';
-export function answerFromPlan(v: Student, intent: Question, ar: boolean, change?: string) {
+export type Question =
+  'today' | 'dueToday' | 'next' | 'brief' | 'recap' | 'load' | 'delay' | 'submission' | 'changes';
+export function answerFromPlan(
+  v: Student,
+  intent: Question,
+  ar: boolean,
+  change?: string,
+  requestedDeadlines?: Work[],
+) {
   const d = dayFacts(v);
   const l = (en: string, arabic: string) => (ar ? arabic : en);
   const min = l(' min', ' د');
@@ -198,11 +245,11 @@ export function answerFromPlan(v: Student, intent: Question, ar: boolean, change
             l(', after the morning deadline.', '، بعد موعد التسليم الصباحي.'),
         );
     }
-    if (d.flexible.length)
+    if (d.tomorrowWork.length)
       lines.push(
         l('Can wait until tomorrow', 'يمكن تأجيلها للغد') +
           ' · ' +
-          d.flexible.map((t) => t.title + ' (' + remaining(v, t) + min + ')').join(l(', ', '، ')),
+          d.tomorrowWork.map((t) => t.title + ' (' + remaining(v, t) + min + ')').join(l(', ', '، ')),
       );
     if (!d.must.length && d.upcomingDeadlines.length && !d.overdue.length)
       lines.push(l('Everything still fits if you stop for tonight.', 'يتّسع جدولك للباقي إذا توقفت الليلة.'));
@@ -253,28 +300,44 @@ export function answerFromPlan(v: Student, intent: Question, ar: boolean, change
           '.',
       );
     }
-    if (d.upcomingDeadlines.length && intent !== 'recap') {
-      lines.push(
-        l('Next deadline', 'أقرب موعد') +
-          ' · ' +
-          d.upcomingDeadlines[0].title +
-          ' · ' +
-          due(d.upcomingDeadlines[0]),
-      );
-      for (const t of d.upcomingDeadlines.slice(1, 5))
+    const scoped = intent === 'today' || intent === 'dueToday';
+    const deadlines =
+      requestedDeadlines ??
+      (scoped
+        ? d.upcomingDeadlines.filter(
+            (t) => t.due === d.today || (intent === 'today' && d.sessions.some((b) => b.task.id === t.id)),
+          )
+        : d.nextDeadlines);
+    if (intent === 'dueToday' && !deadlines.length && !d.overdue.some((t) => t.due === d.today))
+      lines.unshift(l('Nothing due today.', 'لا يوجد تسليم اليوم.'));
+    if (intent === 'today' && !d.sessions.length)
+      lines.push(l('No study sessions today.', 'لا توجد جلسات دراسة اليوم.'));
+    if (deadlines.length && intent !== 'recap') {
+      lines.push(l('Next deadline', 'أقرب موعد') + ' · ' + deadlines[0].title + ' · ' + due(deadlines[0]));
+      for (const t of deadlines.slice(
+        1,
+        requestedDeadlines || scoped ? deadlines.length : intent === 'submission' ? 1 : 5,
+      ))
         lines.push(t.title + ' · ' + remaining(v, t) + min + ' · ' + due(t));
-      if (d.blocks.length)
-        lines.push(
-          l('Start with ', 'ابدأ بـ ') +
-            d.blocks[0].task.title +
-            ' · ' +
-            dayName(d.blocks[0].date, d.today, ar) +
-            ' · ' +
-            clock(d.blocks[0].at),
-        );
     }
+    if (intent !== 'recap' && intent !== 'dueToday' && (scoped ? d.sessions.length : d.blocks.length))
+      lines.push(
+        l('Start with ', 'ابدأ بـ ') +
+          d.blocks[0].task.title +
+          ' · ' +
+          dayName(d.blocks[0].date, d.today, ar) +
+          ' · ' +
+          clock(d.blocks[0].at),
+      );
   }
-  if (d.fix || intent === 'delay' || intent === 'brief' || intent === 'changes') {
+  if (
+    d.fix ||
+    intent === 'delay' ||
+    intent === 'brief' ||
+    intent === 'changes' ||
+    intent === 'dueToday' ||
+    intent === 'today'
+  ) {
     const start = lastStart(v, d);
     if (start !== undefined) {
       const delayed = !d.fix && d.sessions[0] && start > d.sessions[0].at;
@@ -311,12 +374,38 @@ export function describeChange(before: Student, after: Student, ar: boolean) {
     ),
   );
   const removed = before.jobs.filter((t) => !after.jobs.some((next) => next.id === t.id));
+  const timetable =
+    JSON.stringify(before.journal.school ?? []) !== JSON.stringify(after.journal.school ?? []);
+  function changes(work: Work[], verb: string, duration = false) {
+    const groups = new Map<string, Work[]>();
+    for (const t of work) {
+      const key = t.series?.id ?? t.id;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key)!.push(t);
+    }
+    return Array.from(
+      groups.values(),
+      (ts) =>
+        verb +
+        ts[0].title +
+        (ts.length > 1
+          ? ' · ' + ts.length + (ar ? ' مواعيد' : ' dates')
+          : duration
+            ? ' · ' + ts[0].minutes + (ar ? ' د' : ' min')
+            : ''),
+    );
+  }
   const pieces = [
-    ...added.map((t) => (ar ? 'أُضيفت ' : 'Added ') + t.title + ' · ' + t.minutes + (ar ? ' د' : ' min')),
+    ...(timetable ? [ar ? 'تغيّر جدول المدرسة' : 'School timetable updated'] : []),
+    ...changes(added, ar ? 'أُضيفت ' : 'Added ', true),
     ...changed.map((t) => (ar ? 'تغيّرت ' : 'Updated ') + t.title),
-    ...removed.map((t) => (ar ? 'حُذفت ' : 'Removed ') + t.title),
+    ...changes(removed, ar ? 'حُذفت ' : 'Removed '),
   ];
   if (!pieces.length) return '';
+  if (pieces.length > 3) {
+    const n = pieces.length - 3;
+    pieces.splice(3, n, '+' + n + (ar ? ' تغييرات أخرى' : ' more changes'));
+  }
   const was = dayFacts(before).finish,
     current = dayFacts(after),
     now = current.conflicts.length ? undefined : current.finish;

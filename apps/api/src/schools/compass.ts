@@ -1,7 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
-import { change, projection, minute, gst, type Action, type Actor, type Campus } from '@murshid/core/compass';
+import {
+  change,
+  projection,
+  minute,
+  gst,
+  priorities,
+  type Action,
+  type Actor,
+  type Campus,
+} from '@murshid/core/compass';
 import type { Api } from '../lib/router';
 import type { Ctx } from '../lib/context';
 import { safeEqual } from '../lib/security';
@@ -19,8 +28,53 @@ const date = z.iso.date();
 const studyWindow = z.strictObject({ date, from: time, only: z.boolean(), afterId: id.optional() });
 const holdFields = { label: name, date, start: time, end: time, weekly: z.boolean() };
 const progress = z.number().int().min(0).max(600);
+const priority = z.enum(priorities);
+const rowKey = z.string().regex(/^[0-9a-f]{24,64}$/);
+const source = z.strictObject({
+  id: z.uuid(),
+  version: z.uuid(),
+  name: name.max(60),
+  mode: z.enum(['busy', 'classes', 'tasks']),
+  linked: z.boolean(),
+  showNames: z.boolean(),
+  allDay: z.boolean(),
+  through: date,
+  events: z
+    .array(
+      z.strictObject({
+        key: rowKey,
+        date,
+        start: time,
+        end: z.number().int().min(1).max(1440),
+        label: z.string().trim().max(100),
+      }),
+    )
+    .max(600),
+  tasks: z
+    .array(
+      z.strictObject({
+        key: rowKey,
+        title: name,
+        due: date,
+        by: time,
+        minutes,
+        priority,
+        recurring: z.boolean().optional(),
+        available: z.strictObject({ day: date, minute: time }).optional(),
+      }),
+    )
+    .max(150),
+});
 const action = z.discriminatedUnion('kind', [
   discoveryAction,
+  z.strictObject({ kind: z.literal('priority'), id, before: priority, value: priority }),
+  z.strictObject({ kind: z.literal('stopRepeat'), id }),
+  z.strictObject({
+    kind: z.literal('source'),
+    id: z.uuid(),
+    before: z.uuid().nullable(),
+    value: source.nullable(),
+  }),
   z.strictObject({ kind: z.literal('extend'), date, from: time, end: time }),
   z.strictObject({
     kind: z.literal('log'),
@@ -71,6 +125,14 @@ const action = z.discriminatedUnion('kind', [
   }),
   z.strictObject({
     kind: z.literal('own'),
+    priority: priority.optional(),
+    repeat: z
+      .strictObject({
+        days: z.array(z.number().int().min(1).max(7)).min(1).max(7),
+        interval: z.union([z.literal(1), z.literal(2)]),
+        until: date,
+      })
+      .optional(),
     value: z.strictObject({
       title: name,
       due: date,
@@ -177,7 +239,19 @@ export function registerCompass(
         minutes: w.minutes,
       }));
     const state = (schools.compass[org.id] ??= { journals: {}, rooms: [], reviews: [] });
-    const campus: Campus = { ...state, students, teachers, courses, work };
+    // Only actual, active class timetables are authoritative. Do not synthesize
+    // lessons from a demo template or copy meeting links into the planner.
+    const lessons = Object.fromEntries(
+      courses.map(({ id }) => [
+        id,
+        (schools.life.timetable[id] ?? []).map((l) => ({
+          day: l.day,
+          start: minute(l.start),
+          end: minute(l.end),
+        })),
+      ]),
+    );
+    const campus: Campus = { ...state, students, teachers, courses, work, lessons };
     if (cmd && cmd !== 'sync') {
       if (!change(campus, actor, cmd, gst(now), randomUUID()))
         throw new HTTPException(403, { message: 'Unavailable action or record.' });

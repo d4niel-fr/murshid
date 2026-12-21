@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { PanelScene } from '@murshid/design/panels';
 import {
   BookOpen,
@@ -16,8 +17,8 @@ import {
 } from 'lucide-react';
 import { ProgressList } from './ProgressList';
 import type { Scope } from './WorkspaceNav';
-import { plusDay, type Staff } from '@murshid/core/compass';
-import { Glyph, Sheet, form, val, Submit, useDesk, stamp } from './workspace-kit';
+import { plusDay, clock, minute, type Course, type Staff } from '@murshid/core/compass';
+import { Glyph, Sheet, form, val, Submit, useDesk, stamp, read } from './workspace-kit';
 export function StaffBoard({
   v,
   scope,
@@ -161,6 +162,12 @@ export function StaffBoard({
           </button>
         )}
       </header>
+      {demo && !admin && k && (
+        <button onClick={() => open('lessons')}>
+          <CalendarDays />
+          {l('Class timetable', 'جدول الصف')}
+        </button>
+      )}
       {admin && !k && (
         <div className="mw-empty">
           <Glyph name="bag" />
@@ -541,6 +548,7 @@ export function StaffBoard({
           {k ? load : privacy}
         </aside>
       </div>
+      {demo && !admin && k && dialog === 'lessons' && <DemoLessons key={k.id} course={k} />}
       {dialog === 'room' && k && (
         <Sheet title={l('New team room', 'غرفة فريق جديدة')}>
           <form
@@ -619,5 +627,101 @@ export function StaffBoard({
         </Sheet>
       )}
     </>
+  );
+}
+
+// The connected workspace reads the school's teacher timetable API. This editor
+// supplies the same lesson shape for the locally shared role sandbox only.
+function DemoLessons({ course }: { course: Course }) {
+  const { l, ar, send, close, notice, view, busy } = useDesk();
+  const [initial] = useState(() => read().lessons?.[course.id] ?? []);
+  const [lessons, update] = useState(initial);
+  const label = (day: number) =>
+    new Intl.DateTimeFormat(ar ? 'ar-AE' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }).format(
+      new Date(Date.UTC(2024, 0, day)),
+    );
+  const add = (d: FormData) => {
+    const day = +val(d, 'day'),
+      start = minute(val(d, 'start')),
+      end = minute(val(d, 'end'));
+    if (start >= end || lessons.some((h) => h.day === day && h.start < end && h.end > start))
+      return notice(l('Choose a free lesson time and a later end.', 'اختر فترة متاحة ووقت نهاية لاحقًا.'));
+    notice('');
+    update([...lessons, { day, start, end }].sort((a, b) => a.day - b.day || a.start - b.start));
+  };
+  const save = async () => {
+    if (
+      await send(
+        (c) => {
+          if (
+            !c.courses.some((k) => k.id === course.id && k.teacher === view.actor.id) ||
+            JSON.stringify(c.lessons?.[course.id] ?? []) !== JSON.stringify(initial)
+          )
+            throw new Error(l('The class changed. Reopen the timetable.', 'تغيّر الصف. أعد فتح الجدول.'));
+          c.lessons = { ...c.lessons, [course.id]: lessons };
+        },
+        l('Timetable updated.', 'تم تحديث الجدول.'),
+      )
+    )
+      close();
+  };
+  return (
+    <Sheet title={l('Class timetable', 'جدول الصف')}>
+      <p>
+        {course.name} ·{' '}
+        {l(
+          'Weekly lessons in Gulf time. Enrolled students see saved changes in their plan.',
+          'حصص أسبوعية بتوقيت الإمارات. تظهر التغييرات للطلاب المسجّلين عند الحفظ.',
+        )}
+      </p>
+      {lessons.map(({ day, start, end }, i) => (
+        <div key={day + '-' + start} className="line">
+          <strong>{label(day)}</strong>
+          <bdi dir="ltr">
+            {clock(start)}–{clock(end)}
+          </bdi>
+          <button
+            className="icon"
+            aria-label={l('Remove lesson', 'حذف الحصة') + ' · ' + label(day) + ' ' + clock(start)}
+            onClick={() => update(lessons.filter((_, k) => i !== k))}
+          >
+            <X />
+          </button>
+        </div>
+      ))}
+      <form onSubmit={form(add)}>
+        <label>
+          {l('Weekday', 'اليوم')}
+          <select name="day">
+            {[1, 2, 3, 4, 5].map((d) => (
+              <option key={d} value={d}>
+                {label(d)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="pair">
+          <label>
+            {l('From', 'من')}
+            <input name="start" type="time" defaultValue="08:00" required />
+          </label>
+          <label>
+            {l('Until', 'حتى')}
+            <input name="end" type="time" defaultValue="08:45" required />
+          </label>
+        </div>
+        <button type="submit">
+          <Plus />
+          {l('Add lesson', 'أضف حصة')}
+        </button>
+      </form>
+      <button
+        className="primary"
+        disabled={busy || JSON.stringify(initial) === JSON.stringify(lessons)}
+        onClick={save}
+      >
+        {l('Save timetable', 'حفظ الجدول')}
+      </button>
+    </Sheet>
   );
 }

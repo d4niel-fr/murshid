@@ -17,6 +17,7 @@ import {
 import { getSession } from '@/lib/auth';
 import { pretty } from './plan';
 import type { Proposal, Receipt } from './proposals';
+import type { RoutineDraft } from './routine-request';
 export const key = 'murshid:private-sandbox:v3';
 export type Draft = Omit<Hold, 'id'>;
 type Box = Campus & { selected?: Partial<Record<Seat, string>> };
@@ -78,6 +79,8 @@ export type Tools = {
   recent: Receipt[];
   latestChange: string;
   open: (name: string, draft?: Draft) => void;
+  prepareRoutine: (draft: RoutineDraft) => void;
+  routineDraft?: RoutineDraft;
   close: () => void;
   ask: () => void;
   dock: (node: HTMLDivElement | null) => void;

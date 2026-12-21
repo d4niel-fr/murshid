@@ -4,7 +4,28 @@ export type Turn = { role: 'user' | 'assistant'; content: string };
 
 const planning =
   /\b(plan(?:ning)?|schedule|timetable|organize|organise|arrange|prioriti[sz]e|balance|compare|split|divide|rearrange|deadlines?|conflicts?|reschedule|make time|fit in|add (?:a )?task|postpone|replan|organize my|make room|work around|move|priorities)\b|خطة|خطط|جدول|أقسّم|أقسم|قسم|وزع|تعارض|أولوية|رتب|نظم|أضف مهمة/i;
+// "Without changing my schedule" is a constraint on the kind of help
+// requested. A tiny first step needs no schedule summary or previous draft.
+export function isStartHelp(text: string) {
+  const q = text.toLowerCase().replace(/[ً-ْ]/g, '');
+  if (
+    /(?:\b(?:i (?:only )?have|i've got|free for|spare)|عندي|معي)\s+(?:just |only )?[0-9٠-٩]+\s*(?:minutes?|mins?|دقيقة|دقائق)/.test(
+      q,
+    )
+  )
+    return false;
+  if (
+    /\b(?:reschedule|move|postpone|deadline|when is|what(?:'s| is) due|how much time|what time)\b|متى|موعد تسليم|أجل /.test(
+      q,
+    )
+  )
+    return false;
+  return /\b(?:(?:tiny|small|easy|simple|one|quick) (?:first )?step|first (?:tiny |small |simple )?step|help me (?:get started|begin)|how (?:do|can) i (?:get started|begin)|where (?:do|can|should) i (?:begin|start))\b|خطوة (?:بسيطة|صغيرة|واحدة|أولى)|أول خطوة|كيف أبدأ/.test(
+    q,
+  );
+}
 export function routeMessage(text: string, history: Turn[] = []) {
+  if (isStartHelp(text)) return 'quick';
   const followUp =
     /\b(instead|actually|make it|what if|shorter|earlier|later|change it|only|more time)\b|بدلا|فقط|أقل|بدل|غيرها|وماذا/i.test(
       text,
@@ -37,6 +58,19 @@ export function upstreamMessage(q: Record<string, unknown>) {
   )
     return;
   const mode = routeMessage(message, history);
+  if (role === 'student' && isStartHelp(message))
+    return {
+      role,
+      mode,
+      message,
+      history: [
+        {
+          role: 'user',
+          content:
+            'The student wants one small way to begin. Give one concrete action in a short sentence in their language. No scheduling, times, changes, answers to homework or control tokens.',
+        },
+      ],
+    };
   const turns = history.slice(-2).map(({ role, content }) => ({ role, content }));
   const fields =
     role === 'student'

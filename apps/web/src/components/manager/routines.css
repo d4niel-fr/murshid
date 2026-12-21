@@ -1,0 +1,418 @@
+/* The same foregrounds, type scale and surfaces as the student workspace. */
+.mw .routine-hidden {
+  display: none !important;
+}
+.mw .priority-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 0.73rem;
+  font-weight: 570;
+  letter-spacing: 0;
+  line-height: 1.3;
+  background: var(--mp-hover);
+  color: var(--mp-mid);
+  white-space: nowrap;
+  margin-inline-start: 3px;
+}
+.mw .priority-mark[data-priority='high'] {
+  color: var(--mp-blue);
+  background: var(--mp-tint);
+}
+.mw .priority-mark[data-priority='asap'],
+.mw .overlap-note {
+  color: var(--mp-warn);
+}
+.mw .mw-tasks summary .priority-mark svg,
+.mw .priority-mark svg {
+  width: 12px;
+  height: 12px;
+  color: currentColor;
+}
+.mw .task-origin {
+  display: block;
+  color: var(--mp-mid);
+  font-size: 0.75rem;
+  font-weight: 450;
+  margin-top: 4px;
+}
+.mw .work-priority,
+.mw .routine-confirm {
+  padding: 12px;
+  background: var(--mp-canvas);
+  border: 1px solid var(--mp-faint);
+  border-radius: 10px;
+  display: grid;
+  gap: 8px;
+}
+.mw .work-priority > label {
+  max-width: 18rem;
+}
+.mw .work-priority .plan-preview {
+  margin: 0;
+  max-width: 100%;
+}
+.mw .routine-review strong,
+.mw .calendar-saved {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.mw .routine-days,
+.mw .source-modes,
+.mw .source-methods,
+.mw .source-starts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.mw .pair.repeat-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(11.5rem, 100%), 1fr));
+}
+.mw .routine-days {
+  grid-template-columns: repeat(auto-fit, minmax(47px, 1fr));
+}
+.mw .routine-days button {
+  padding-inline: 4px;
+}
+.mw .routine-days button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.mw .source-starts,
+.mw .source-methods:has(:nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mw .source-methods {
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--mp-canvas);
+  gap: 3px;
+}
+.mw .source-methods button {
+  padding: 6px;
+  border: 0;
+  box-shadow: none;
+  background: none;
+}
+.mw .source-methods button[aria-pressed='true'] {
+  background: var(--mp-page);
+  color: var(--mp-text);
+  box-shadow: var(--mp-press);
+}
+.mw .source-modes button {
+  min-height: 65px;
+  flex-direction: column;
+  padding: 9px 4px;
+}
+.mw :is(.source-modes, .routine-days) button[aria-pressed='true'] {
+  color: var(--mp-blue);
+  background: var(--mp-tint);
+  border-color: var(--mp-blue);
+}
+.mw .routine-dates {
+  max-height: min(26vh, 230px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mw .routine-dates .line,
+.mw .calendar-hub details .line {
+  padding: 9px 2px;
+  display: flex;
+  justify-content: space-between;
+  gap: 5px 10px;
+  font-size: 0.8125rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--mp-faint);
+}
+.mw .routine-dates span {
+  font-size: 0.78rem;
+  color: var(--mp-mid);
+}
+.mw .routine-dates strong {
+  font-size: 0.8125rem;
+}
+.mw .calendar-sheet {
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.mw .mw-sheet .calendar-sheet > .stack {
+  gap: 13px;
+}
+.mw .calendar-sheet small,
+.mw .work-priority small,
+.mw .routine-review small {
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--mp-mid);
+}
+.mw .calendar-sheet details {
+  border-block: 1px solid var(--mp-edge);
+}
+.mw .calendar-sheet details + details {
+  border-top: none;
+}
+.mw .calendar-sheet summary {
+  padding: 10px 0;
+  min-height: 40px;
+}
+.mw .calendar-sheet summary::after {
+  content: '+';
+  margin-inline-start: auto;
+  font-size: 1.2rem;
+  color: var(--mp-mid);
+}
+.mw .calendar-sheet details[open] summary::after {
+  content: '−';
+}
+.mw .calendar-format code,
+.mw .calendar-format small {
+  display: block;
+  font-size: 0.75rem;
+}
+.mw .calendar-form input[type='file'] {
+  height: auto;
+  line-height: 1.5;
+  max-width: 100%;
+  padding: 8px;
+  cursor: pointer;
+  font-size: 0.78rem !important;
+}
+.mw .calendar-form input::file-selector-button {
+  background: var(--mp-hover);
+  color: var(--mp-text);
+  border-radius: 6px;
+  margin-inline-end: 10px;
+  border: 1px solid var(--mp-edge);
+  font: inherit;
+  cursor: pointer;
+  padding: 6px 9px;
+}
+.mw .calendar-form input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+}
+.mw .source-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mw .source-heading svg {
+  color: var(--mp-blue);
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.mw .source-record {
+  display: grid;
+  gap: 10px;
+  padding-block: 14px;
+  border-block-start: 1px solid var(--mp-faint);
+}
+.mw .source-record .row {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.mw .source-record small,
+.mw .calendar-reminders small {
+  display: block;
+}
+.mw .source-summary {
+  background: var(--mp-canvas);
+  border-radius: 11px;
+  display: grid;
+  gap: 6px;
+  padding: 13px;
+}
+.mw .source-summary span {
+  font-size: 0.83rem;
+  color: var(--mp-mid);
+}
+.mw .calendar-sheet .calendar-saved {
+  color: var(--mp-good);
+}
+.mw .calendar-access {
+  justify-content: flex-start;
+}
+.mw .calendar-access svg:last-child {
+  margin-inline-start: auto;
+  color: var(--mp-mid);
+}
+.mw .mw-week .days .dot.reserved {
+  background: var(--mp-dim);
+}
+.mw .calendar-reminders {
+  padding-block: 8px;
+}
+.mw .calendar-reminders button,
+.mw .calendar-update {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: start;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 9px 4px;
+}
+.mw .calendar-reminders button + button {
+  border-top: 1px solid var(--mp-faint);
+}
+.mw .calendar-reminders button:hover {
+  background: var(--mp-hover);
+}
+.mw .calendar-reminders span,
+.mw .calendar-update span {
+  flex: 1;
+}
+.mw .calendar-reminders small {
+  font-size: 0.76rem;
+  font-weight: 450;
+  color: var(--mp-mid);
+  margin-bottom: 3px;
+}
+.mw .calendar-reminders button > svg:first-child {
+  width: 20px;
+  height: 20px;
+  color: var(--mp-blue);
+}
+.mw .calendar-update {
+  padding: 13px;
+  background: var(--mp-tint);
+  color: var(--mp-blue);
+}
+.mw[dir='rtl']
+  :is(.calendar-access, .calendar-reminders, .calendar-update, .calendar-form)
+  :is(.lucide-chevron-right, .lucide-arrow-left) {
+  transform: scaleX(-1);
+}
+@media (max-width: 600px) {
+  .mw :is(.calendar-sheet, .routine-review, .routine-confirm, .routine-days, .work-priority) button {
+    min-height: 42px;
+  }
+  .mw .calendar-form .source-modes button {
+    min-height: 64px;
+    font-size: 0.775rem;
+  }
+  .mw .source-record .row button {
+    padding-inline: 9px;
+  }
+  .mw .calendar-form .source-methods button {
+    font-size: 0.8rem;
+  }
+  .mw .mw-tasks header > .row {
+    gap: 6px;
+  }
+  .mw .mw-tasks header > .row button {
+    padding-inline: 9px;
+  }
+  .mw .source-starts button {
+    min-height: 48px;
+    white-space: normal;
+  }
+  .mw .mw-tasks summary .priority-mark {
+    margin: 4px 0 0;
+  }
+  .mw .work-priority > label {
+    max-width: none;
+  }
+}
+
+.mw .routine-moves {
+  border-block: 1px solid var(--mp-faint);
+}
+.mw .routine-moves summary {
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 560;
+  padding-block: 12px;
+}
+.mw .routine-moves .routine-dates > div {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--mp-faint);
+}
+.mw .routine-moves .routine-dates > div > span {
+  display: grid;
+  grid-template-columns: 4.4em 1fr;
+  gap: 3px 6px;
+}
+.mw .routine-moves .routine-dates > div > span > bdi {
+  grid-column: 2;
+}
+.mw .routine-moves .routine-dates > div > span:last-child {
+  color: var(--mp-ink);
+}
+.mw .routine-moves .routine-dates > div > span:last-child > bdi {
+  font-weight: 550;
+}
+
+.mw .mw-tasks details {
+  scroll-margin-block-start: 96px;
+}
+.mw .calendar-reminders button span {
+  display: grid;
+  gap: 3px;
+}
+.mw .calendar-reminders strong {
+  overflow-wrap: anywhere;
+}
+
+.mw .week-shortcuts {
+  display: flex;
+  gap: 6px 15px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 0.81rem;
+  color: var(--mp-mid);
+}
+.mw .week-shortcuts .next-lesson {
+  display: flex;
+  justify-content: flex-start;
+  text-align: start;
+  border: 0;
+  box-shadow: none;
+  gap: 9px;
+  flex: 1;
+  padding: 6px;
+  margin-inline-start: -6px;
+  min-width: min(184px, 100%);
+  color: var(--mp-blue);
+  background: transparent;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mw .week-shortcuts .next-lesson bdi[dir='ltr'],
+.mw .calendar-reminders bdi[dir='ltr'] {
+  white-space: nowrap;
+}
+.mw .week-shortcuts .next-lesson:hover {
+  background: var(--mp-hover);
+}
+.mw .week-shortcuts .next-lesson small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 420;
+  color: var(--mp-mid);
+  margin-bottom: 2px;
+}
+@media (max-width: 410px) {
+  .mw .week-shortcuts > button:last-child {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+.mw .mw-week .line[tabindex='-1']:focus {
+  background: var(--mp-tint);
+  outline: 2px solid var(--mp-blue);
+  outline-offset: 2px;
+  border-radius: 8px;
+}

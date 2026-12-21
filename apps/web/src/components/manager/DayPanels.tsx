@@ -1,10 +1,17 @@
 import { useState } from 'react';
 import { CalendarClock, Check, ChevronRight, Clock3, History, Moon, Sunrise, Undo2 } from 'lucide-react';
-import { clock, endOn, minute, plusDay, type Student, type Work } from '@murshid/core/compass';
+import { clock, endOn, minute, type Student, type Work } from '@murshid/core/compass';
 import { PlanPreview } from './PlanPreview';
 import { form, Source, useDesk, val } from './workspace-kit';
 import { canUndo, type Proposal } from './proposals';
-import { answerFromPlan, dueLabel, lastStart, lighterOption, type dayFacts } from './day';
+import {
+  answerFromPlan,
+  dueLabel,
+  lastStart,
+  lighterOption,
+  studyWindowDefaults,
+  type dayFacts,
+} from './day';
 type Facts = ReturnType<typeof dayFacts>;
 type Props = { v: Student; d: Facts };
 
@@ -225,8 +232,8 @@ export function WorkTiming({ v, task }: { v: Student; task: Work }) {
   const [proposal, preview] = useState<Proposal>();
   const before = v.journal.timing?.[task.id] ?? null;
   const anchor = v.journal.holds.find((h) => h.id === before?.afterId);
-  const last = plusDay(v.now.day, 30);
-  if (focus.activeId === task.id || task.due < v.now.day) return null;
+  const initial = studyWindowDefaults(v, task);
+  if (focus.activeId === task.id || task.due < v.now.day || initial.first > initial.last) return null;
   if (!editing)
     return (
       <button className="quiet-link" onClick={() => edit(true)}>
@@ -280,19 +287,14 @@ export function WorkTiming({ v, task }: { v: Student; task: Work }) {
                 required
                 type="date"
                 name="day"
-                min={v.now.day}
-                max={task.due < last ? task.due : last}
-                defaultValue={before && before.date > v.now.day ? before.date : v.now.day}
+                min={initial.first}
+                max={initial.last}
+                defaultValue={initial.date}
               />
             </label>
             <label>
               {l('Start after', 'ابدأ بعد')}
-              <input
-                required
-                type="time"
-                name="from"
-                defaultValue={clock(before?.from || v.journal.prefs.start)}
-              />
+              <input required type="time" name="from" defaultValue={clock(initial.from)} />
             </label>
           </div>
           <label className="check">

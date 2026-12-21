@@ -41,15 +41,35 @@ export function afterUndo(items: Receipt[], cancelled: Receipt, result: Student)
     });
 }
 
+export function changedSessions(before: Slot[], after: Slot[]) {
+  const key = (b: Slot) => JSON.stringify([b.task.id, b.date, b.at, b.end]);
+  const existing = new Set(before.map(key)),
+    upcoming = new Set(after.map(key));
+  return {
+    added: after.filter((b) => !existing.has(key(b))),
+    removed: before.filter((b) => !upcoming.has(key(b))),
+  };
+}
+
+// Show every moved session of existing work, even when a longer block was
+// split into two shorter ones or no longer fits after a calendar change.
+export function planImpact(before: Slot[], after: Slot[]) {
+  const { removed, added } = changedSessions(before, after);
+  const impacted = new Set(removed.map((b) => b.task.id));
+  const moved = Array.from(impacted, (id) => ({
+    id,
+    title: removed.find((b) => b.task.id === id)!.task.title,
+    before: removed.filter((b) => b.task.id === id),
+    after: added.filter((b) => b.task.id === id),
+  }));
+  return { moved, added: added.filter((b) => !impacted.has(b.task.id)) };
+}
+
 export function schedulePreview(v: Student, p: Proposal) {
   const before = arrange(v.journal, v.jobs, v.now);
   const update = projectEdit(v.journal, v.jobs, p, v.now, 'preview');
   const after = update ? arrange(update.journal, update.jobs, v.now) : before;
-  const key = (b: Slot) => JSON.stringify([b.task.id, b.date, b.at, b.end]);
-  const existing = new Set(before.blocks.map(key)),
-    upcoming = new Set(after.blocks.map(key));
-  const added = after.blocks.filter((b) => !existing.has(key(b)));
-  const removed = before.blocks.filter((b) => !upcoming.has(key(b)));
+  const { added, removed } = changedSessions(before.blocks, after.blocks);
   const firstDay =
     p.kind === 'hold'
       ? p.value.date
@@ -60,7 +80,19 @@ export function schedulePreview(v: Student, p: Proposal) {
     !update ||
     ((p.kind === 'plan' || p.kind === 'extend' || (p.kind === 'shift' && p.window !== null)) &&
       after.shortfalls.length > 0);
-  return { added, removed, conflicts: after.shortfalls, firstDay, blocked, valid: !!update };
+  return {
+    added,
+    removed,
+    conflicts: after.shortfalls,
+    firstDay,
+    blocked,
+    valid: !!update,
+    priorityLimited: after.priorityLimited,
+    priorityCost: after.priorityCost,
+    newPriorityCost: after.priorityCost.find(
+      (c) => !before.priorityCost.some((old) => old.task.id === c.task.id && old.minutes === c.minutes),
+    ),
+  };
 }
 
 // Keep the exception local to this evening. Don't propose a change that leaves a shortfall.
@@ -81,6 +113,8 @@ export function inverse(p: Proposal, result: Student, previous?: Student): Undo 
   switch (p.kind) {
     case 'plan':
       return { kind: 'undoPlan', batch: p.batch };
+    case 'priority':
+      return { ...p, before: p.value, value: p.before };
     case 'shift':
       return { ...p, before: p.window, window: p.before };
     case 'log':

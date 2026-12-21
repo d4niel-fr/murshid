@@ -5,6 +5,7 @@ import { ArrowRight, X } from 'lucide-react';
 import { PanelMark, moveInList } from '@murshid/design/panels';
 import { WorkspaceNav, defaultScope } from './WorkspaceNav';
 import { describeChange } from './day';
+import type { RoutineDraft } from './routine-request';
 import { inverse, canUndo, afterUndo, type Receipt, type Proposal } from './proposals';
 import type { Seat, View } from '@murshid/core/compass';
 import { useApp } from '@/components/providers/app-provider';
@@ -21,6 +22,7 @@ import { SchoolEvents } from './SchoolEvents';
 import './workspace.css';
 import './explore.css';
 import './student-day.css';
+import './routines.css';
 
 export default function Workspace({ role }: { role?: Seat }) {
   const { tx: l, locale, setPrefs } = useApp();
@@ -32,6 +34,7 @@ export default function Workspace({ role }: { role?: Seat }) {
     [draft, fill] = useState<Draft>(),
     [chat, talk] = useState(false);
   const [dockNode, dock] = useState<HTMLDivElement | null>(null);
+  const [routineDraft, setRoutineDraft] = useState<RoutineDraft>();
   const [selectedDay, pickDay] = useState<{ date: string }>();
   const [effort, size] = useState(30);
   const [session, resetSession] = useState(0);
@@ -95,6 +98,7 @@ export default function Workspace({ role }: { role?: Seat }) {
     sequence = useRef(0);
   const open = (name: string, d?: Draft) => {
     fill(d);
+    setRoutineDraft(undefined);
     show(name);
     step(-1);
     notice('');
@@ -102,6 +106,7 @@ export default function Workspace({ role }: { role?: Seat }) {
   const close = () => {
     show('');
     fill(undefined);
+    setRoutineDraft(undefined);
   };
   const go = (name: string) => {
     select(name);
@@ -385,6 +390,12 @@ export default function Workspace({ role }: { role?: Seat }) {
     tab,
     go,
     open,
+    routineDraft,
+    prepareRoutine: (seed: RoutineDraft) => {
+      talk(false);
+      open('own');
+      setRoutineDraft(seed);
+    },
     close,
     ask,
     dock,

@@ -12,7 +12,14 @@ import {
   type PlanAction,
 } from '@murshid/core/compass';
 import { localRequest, checkedDraft, studyWindow, modelReply } from './student-intent';
-import { answerFromPlan, dayFacts, describeChange, lastStart, focusForecast } from './day';
+import {
+  answerFromPlan,
+  dayFacts,
+  describeChange,
+  lastStart,
+  focusForecast,
+  nextDeadlineReminder,
+} from './day';
 import { inverse, canUndo, schedulePreview } from './proposals';
 const day = '2026-12-21',
   tue = plusDay(day, 1),
@@ -506,4 +513,306 @@ it('restores a dependency on undo and leaves a later manual change alone', () =>
     window: { date: tue, from: 960, only: true },
   });
   expect(f.apply(restore).journal.timing![id]).toEqual({ date: tue, from: 960, only: true });
+});
+
+describe('priorities, recurrence and timetable chat', () => {
+  it('sets a task priority with a preview, a safe undo and no title disclosure to planning context', () => {
+    const f = setup();
+    const p = f.ask('Make Biology high priority')?.proposal!;
+    expect(p).toEqual({ kind: 'priority', id: 'b', before: 'medium', value: 'high' });
+    expect(f.view().journal.priorities).toBeUndefined();
+    const preview = schedulePreview(f.view(), p);
+    expect(preview.blocked).toBe(false);
+    expect(preview.added[0]?.task.id).toBe('b');
+    const saved = f.apply(p);
+    expect(f.ask('What priority is Biology?')?.text).toContain('High');
+    const undo = inverse(p, saved)!;
+    expect(canUndo(saved, undo)).toBe(true);
+    expect(f.ask('لا تغير أولوية Biology')?.proposal).toBeUndefined();
+    f.apply(undo as ScheduleEdit);
+    expect(f.ask('اجعل أولوية Biology عالية')?.proposal).toMatchObject({ id: 'b', value: 'high' });
+    expect(canUndo(f.view(), undo)).toBe(false);
+  });
+  it('asks for a date on repeating names, understands named dates and does not guess', () => {
+    const f = setup([
+      { ...biology, title: 'Reading' },
+      { ...english, title: 'Reading' },
+    ]);
+    const pick = f.ask('Make Reading high priority');
+    expect(pick?.choices?.map((x) => x.label)).toEqual([
+      'Reading · Today · 20:00',
+      'Reading · Tomorrow · 09:00',
+    ]);
+    expect(f.ask('Make Reading due tomorrow high priority')?.proposal).toMatchObject({
+      id: 'b',
+      value: 'high',
+    });
+    expect(f.ask('Make Geography high priority')?.proposal).toBeUndefined();
+  });
+  it('uses enrolled times in both languages, for after-class windows and for a changed timetable', () => {
+    const f = setup();
+    const old = f.view();
+    f.c.lessons = {
+      '10': [
+        { day: 1, start: 480, end: 540 },
+        { day: 2, start: 555, end: 600 },
+      ],
+    };
+    expect(f.ask('When is my next class?')?.text).toContain('10B · 08:00–09:00');
+    expect(f.ask('متى حصتي غدا؟')?.text).toContain('09:15');
+    expect(studyWindow('Study after 10B today', f.view())).toMatchObject({ date: day, from: 540 });
+    expect(f.ask('Cancel 10B today')?.text).toContain('source');
+    expect(describeChange(old, f.view(), false)).toContain('timetable');
+    expect(f.ask('What is on tomorrow?')?.text).toContain('10B');
+  });
+});
+
+it('answers a two-day morning request without dropping the first deadline or finish time', () => {
+  const f = setup([algebra, biology]);
+  f.c.lessons = {
+    '10': [
+      { day: 1, start: 480, end: 525 },
+      { day: 1, start: 970, end: 995 },
+    ],
+  };
+  const answer = f.ask(
+    'I’m on the bus. What’s due today and tomorrow morning, what should I start with, and when will I finish?',
+  )?.text;
+  for (const value of [
+    'Algebra worksheet',
+    '18:00',
+    'Biology lab report',
+    '09:00',
+    'Start with',
+    '16:00',
+    '18:25',
+  ])
+    expect(answer).toContain(value);
+  expect(f.ask('When is my next class today?', 660)?.text).toContain('16:10');
+  expect(f.ask('ما واجباتي غدا صباحا؟')?.text).toContain('09:00');
+  expect(f.ask('ما واجباتي غدا صباحا؟')?.text).not.toContain('Algebra');
+});
+
+describe('priorities and recurring work in a full day', () => {
+  it('uses the actual first session when asked for priorities and separates it from the next deadline', () => {
+    const f = setup();
+    expect(f.ask('What should I prioritize today?')?.text).toMatch(/Algebra worksheet.*16:00/);
+    f.apply({ kind: 'priority', id: 'b', before: 'medium', value: 'high' });
+    const answer = f.ask('What should I prioritize today?');
+    expect(answer?.proposal).toBeUndefined();
+    expect(answer?.text).toContain('Start with Biology lab report · Today · 16:00');
+    expect(answer?.text).toContain('Algebra worksheet · Today · 18:00');
+    expect(f.ask('ما هي أولوياتي اليوم؟')?.text).toContain('ابدأ بـ Biology');
+    expect(f.ask('Which task is urgent?')?.text).toContain('No tasks marked ASAP');
+  });
+  it('never suggests a date picker without actionable options or edits a different date', () => {
+    const f = setup([
+      { ...biology, title: 'Cards', priority: 'high' },
+      { ...english, title: 'Cards', priority: 'high' },
+    ]);
+    const nothing = f.ask('Make Cards high priority');
+    expect(nothing?.choices).toBeUndefined();
+    expect(nothing?.text).toMatch(/already/i);
+    expect(f.ask('What priority is Cards due Wednesday?')?.text).toContain('No matching');
+  });
+  it('names only work scheduled by tomorrow when a series extends across several weeks', () => {
+    const f = setup([biology]);
+    const c = f.c;
+    expect(
+      change(
+        c,
+        a,
+        {
+          kind: 'own',
+          value: { subject: '', url: '', title: 'Cards', minutes: 15, by: 1180, due: tue },
+          repeat: { days: [2], interval: 1, until: plusDay(day, 22) },
+        },
+        { day, minute: 435 },
+        'cards',
+      ),
+    ).toBe(true);
+    const tired = f.ask('I am exhausted. What can wait until tomorrow?')?.text;
+    expect(tired).toContain('Biology lab report');
+    expect(tired?.match(/Cards/g)).toHaveLength(1);
+    expect(f.ask('What is left today?')?.text?.match(/Cards/g)?.length ?? 0).toBeLessThanOrEqual(1);
+    expect(f.ask('What’s on my calendar tomorrow?')?.text?.match(/Cards/g)).toHaveLength(1);
+  });
+});
+
+it('alerts on the earliest unfinished deadline in the next two hours across school and personal work', () => {
+  const f = setup();
+  expect(nextDeadlineReminder(f.view(959))).toBeUndefined();
+  expect(nextDeadlineReminder(f.view(960))?.id).toBe('a');
+  expect(nextDeadlineReminder(f.view(1080))?.id).toBe('e');
+  const v = f.view(1060);
+  const essay = { ...english, id: 'private', due: day, by: 1070, minutes: 5 };
+  const current = { ...v, jobs: [...v.jobs, essay] };
+  expect(nextDeadlineReminder(current)?.id).toBe('private');
+  current.journal.finishes.push({ id: 'private', date: day, earned: false });
+  expect(nextDeadlineReminder(current)?.id).toBe('a');
+});
+
+describe('recurring task review from chat', () => {
+  it('drafts dated work without silently changing the plan or treating study as busy time', () => {
+    const { ask, view } = setup([]);
+    const suggestion = ask('Add Vocabulary cards for 15 minutes every Tuesday by 7:30 pm until 2027-01-05')!;
+    expect(suggestion?.routine).toMatchObject({
+      title: 'Vocabulary cards',
+      first: tue,
+      by: 1170,
+      minutes: 15,
+      pattern: 'weekly',
+      end: '2027-01-05',
+    });
+    expect(suggestion?.proposal).toBeUndefined();
+    expect(view().jobs).toEqual([]);
+    expect(
+      ask('Schedule 20 minutes of Reading every Monday and Wednesday at 7 pm for 4 weeks')?.routine,
+    ).toMatchObject({
+      title: 'Reading',
+      first: day,
+      pattern: 'custom',
+      picked: [1, 3],
+      end: '2027-01-17',
+      minutes: 20,
+      by: 1140,
+    });
+    expect(ask('Add a 15-minute Spanish review every weekday at 8 pm', 1220)?.routine).toMatchObject({
+      title: 'Spanish review',
+      first: tue,
+      pattern: 'weekdays',
+      minutes: 15,
+      by: 1200,
+    });
+    expect(ask('أضف مراجعة الأحياء لمدة ٢٠ دقيقة كل ثلاثاء الساعة ٧ مساء')?.routine).toMatchObject({
+      title: 'مراجعة الأحياء',
+      first: tue,
+      pattern: 'weekly',
+      minutes: 20,
+      by: 1140,
+    });
+  });
+  it('separates commitments, reading a list, ambiguous instructions and negation', () => {
+    const { ask } = setup();
+    expect(ask('I have football practice every Tuesday from 5 to 6 pm')?.proposal).toMatchObject({
+      kind: 'hold',
+      value: { weekly: true },
+    });
+    expect(ask('Can I make Algebra high priority?')?.proposal).toBeUndefined();
+    expect(ask('Don’t add another 20 min of Reading every day')?.routine).toBeUndefined();
+    expect(ask('Add Poetry for 10 min every month')?.routine).toBeUndefined();
+    expect(ask('Show my recurring work')?.text).toContain('No repeating');
+    expect(ask('Remind me about French homework every Tuesday at 5 pm')?.routine).toBeUndefined();
+  });
+});
+
+it('keeps getting-started advice separate from agenda requests, even when the model returns a schedule marker', () => {
+  const { ask, view } = setup();
+  const message =
+    'I feel stuck opening my biology report. Can you give me just one tiny first step to make it easier to begin, without changing my schedule?';
+  expect(ask(message)).toBeUndefined();
+  for (const raw of [
+    '[[DAY]]',
+    '[[PLAN]][["Biology",15,1,1200]]',
+    'I moved the work to 7 pm.',
+    'I’ve saved it.',
+  ]) {
+    const result = modelReply(view(), message, raw);
+    expect(result.proposal).toBeUndefined();
+    expect(result.text).toMatch(/report/i);
+    expect(result.text).not.toMatch(/English|Algebra|7 pm|\d\d:|saved|\[\[/);
+  }
+  expect(modelReply(view(), message, 'Open the report and type a working title.')).toEqual({
+    text: 'Open the report and type a working title.',
+  });
+  expect(modelReply(view(), 'أريد خطوة بسيطة لأبدأ تقريري بدون تغيير جدولي', '[[DAY]]').text).toMatch(
+    /التقرير/,
+  );
+  expect(
+    modelReply(view(), 'Split 30 minutes between the two projects.', '[[PLAN]][["Project",30,1,1200]]').text,
+  ).toMatch(/suggested deadline/i);
+});
+
+it('keeps a morning request focused on the requested dates and a later priority lookup on the requested day', () => {
+  const f = setup([
+    algebra,
+    biology,
+    { ...english, due: tue },
+    { ...biology, id: 's', title: 'Spanish', due: wed, by: 1200 },
+  ]);
+  const msg = f.ask('What is due today and tomorrow morning, and when should I start?')?.text;
+  expect(msg).toContain('Algebra');
+  expect(msg).toContain('Biology');
+  expect(msg).not.toMatch(/English|Spanish/);
+  const g = setup([
+    { ...biology, minutes: 25 },
+    { ...english, due: tue, recurring: true, minutes: 20 },
+  ]);
+  const priority = g.ask('What should I prioritize tomorrow?')?.text;
+  expect(priority).toMatch(/English reading response.*Tomorrow.*16:00/);
+  expect(priority).not.toMatch(/planned today/);
+});
+
+describe('clear reasons and today-only answers', () => {
+  it('explains exactly which deadline would lose time with only priority ordering', () => {
+    const f = setup();
+    f.apply({ kind: 'priority', id: 'b', before: 'medium', value: 'high' });
+    const practiceToday = { kind: 'hold' as const, value: { ...practice, start: 1050, end: 1110 } };
+    const preview = schedulePreview(f.view(), practiceToday);
+    expect(preview.priorityCost).toMatchObject([{ task: { id: 'a' }, minutes: 25 }]);
+    expect(dayFacts(f.view()).priorityCost).toEqual([]);
+    f.apply(practiceToday);
+    for (const text of [
+      'Why is Algebra ahead of my high priority Biology lab report?',
+      'Why is Algebra first?',
+      'Why isn’t Biology first?',
+      'لماذا أبدأ بـ Algebra؟',
+    ]) {
+      const result = f.ask(text);
+      expect(result?.proposal).toBeUndefined();
+      expect(result?.text).toMatch(/Algebra worksheet/);
+      expect(result?.text).toContain('18:00');
+      expect(result?.text).toContain('25');
+      expect(result?.text).not.toContain('Football');
+    }
+    expect(f.ask('What priority is Biology?')?.text).toContain('High');
+    expect(f.ask('What should I prioritize today and why?')?.text).toContain('25 min');
+  });
+  it('distinguishes hard deadlines from free study sessions and future releases in English and Arabic', () => {
+    const f = setup([algebra, biology, { ...english, due: tue, available: { day: tue, minute: 1080 } }]);
+    for (const text of ['What is due today?', 'ما تسليماتي اليوم؟', 'What deadlines do I have tonight?']) {
+      const reply = f.ask(text)?.text;
+      expect(reply).toContain('Algebra');
+      expect(reply).toContain('18:00');
+      expect(reply).not.toMatch(/Biology|English/);
+    }
+    for (const text of [
+      'What do I need to work on today?',
+      'What do I have to do today and when do I finish?',
+      'What should I study today?',
+      'ما هي واجباتي اليوم ومتى أنتهي؟',
+      'ما الذي عليّ مذاكرته اليوم؟',
+    ]) {
+      const reply = f.ask(text);
+      expect(reply?.proposal).toBeUndefined();
+      expect(reply?.text).toMatch(/Algebra/);
+      expect(reply?.text).toMatch(/Biology/);
+      expect(reply?.text).toContain('105');
+      expect(reply?.text).not.toContain('English');
+    }
+    const afterSchool = setup([{ ...english, due: tue, available: { day: tue, minute: 1080 } }]);
+    expect(afterSchool.ask('What should I study today?')?.text).toMatch(/No study sessions today/);
+    expect(afterSchool.ask('What’s due today?')?.text).not.toContain('English');
+  });
+  it('answers a named order question without confusing it with a change or an event', () => {
+    const f = setup();
+    expect(f.ask('Why is Algebra first?')?.text).toContain('18:00');
+    f.apply({ kind: 'priority', id: 'b', before: 'medium', value: 'high' });
+    expect(f.ask('Why is Biology first?')?.text).toMatch(/Biology lab report.*High/);
+    expect(f.ask('Why should I study photosynthesis?')).toBeUndefined();
+    expect(f.ask('Can you help me study photosynthesis today?')).toBeUndefined();
+    expect(
+      f.ask('I have football practice today from 5 to 6 pm. Can you plan around it?')?.proposal?.kind,
+    ).toBe('hold');
+  });
 });

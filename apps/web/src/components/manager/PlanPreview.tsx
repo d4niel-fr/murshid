@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CalendarCheck, Undo2 } from 'lucide-react';
 import { clock, plusDay, type Slot, type Student, type Hold, type StudyWindow } from '@murshid/core/compass';
 import { canUndo, schedulePreview, type Proposal, type Receipt } from './proposals';
+import { priorityLabel, priorityReason } from './priority';
 import { stamp, useDesk } from './workspace-kit';
 
 export type ReviewStatus =
@@ -103,7 +104,10 @@ export function PlanPreview({
       (p.value.end <= v.now.minute || p.kind === 'revise') &&
       (!('before' in p) || p.before.start !== p.value.start));
   const needsRecovery = p.kind === 'hold' && preview.valid && preview.conflicts.length > 0;
-  const task = p.kind === 'shift' || p.kind === 'log' ? v.jobs.find((t) => t.id === p.id) : undefined;
+  const task =
+    p.kind === 'shift' || p.kind === 'log' || p.kind === 'priority'
+      ? v.jobs.find((t) => t.id === p.id)
+      : undefined;
   const describe = (w: StudyWindow) =>
     (w.only ? l('Only on ', 'فقط في ') : l('From ', 'بدءًا من ')) +
     stamp(w.date, ar) +
@@ -122,19 +126,21 @@ export function PlanPreview({
     </>
   );
   const label =
-    p.kind === 'extend'
-      ? l('Tonight only', 'الليلة فقط') + ' · ' + clock(p.end)
-      : p.kind === 'log'
-        ? task?.title + ' · ' + (p.to - p.from) + l(' min saved', ' د محفوظة')
-        : p.kind === 'shift'
-          ? task?.title + ' · ' + (p.window ? describe(p.window) : l('Flexible', 'مرن'))
-          : p.kind === 'hold'
-            ? p.value.label + ' · ' + clock(p.value.start)
-            : p.kind === 'revise'
-              ? p.value
-                ? p.value.label + ' · ' + clock(p.value.start)
-                : l('Cancelled ', 'أُلغي ') + p.before.label
-              : p.tasks.map((t) => t.title).join(' · ');
+    p.kind === 'priority'
+      ? task?.title + ' · ' + priorityLabel(p.value, ar)
+      : p.kind === 'extend'
+        ? l('Tonight only', 'الليلة فقط') + ' · ' + clock(p.end)
+        : p.kind === 'log'
+          ? task?.title + ' · ' + (p.to - p.from) + l(' min saved', ' د محفوظة')
+          : p.kind === 'shift'
+            ? task?.title + ' · ' + (p.window ? describe(p.window) : l('Flexible', 'مرن'))
+            : p.kind === 'hold'
+              ? p.value.label + ' · ' + clock(p.value.start)
+              : p.kind === 'revise'
+                ? p.value
+                  ? p.value.label + ' · ' + clock(p.value.start)
+                  : l('Cancelled ', 'أُلغي ') + p.before.label
+                : p.tasks.map((t) => t.title).join(' · ');
   const slot = (x: Slot) => (
     <li key={x.task.id + x.date + x.at}>
       <bdi>{x.task.title}</bdi>
@@ -175,6 +181,28 @@ export function PlanPreview({
             {p.value ? event(p.value) : l('Remove this commitment', 'إلغاء هذا الموعد')}
           </p>
         </div>
+      ) : p.kind === 'priority' ? (
+        <>
+          <p>
+            <bdi>{task?.title}</bdi> · {priorityLabel(p.before, ar)} → {priorityLabel(p.value, ar)}
+          </p>
+          <small>
+            {task && (
+              <>
+                {l('Due ', 'التسليم ')}
+                {stamp(task.due, ar)} · {clock(task.by)}
+                <br />
+              </>
+            )}
+            {preview.priorityCost.length
+              ? priorityReason(preview.priorityCost[0], v.now.day, ar)
+              : preview.conflicts.length
+                ? l('The remaining shortfall is shown below.', 'يظهر الوقت الناقص أدناه.')
+                : preview.added.length
+                  ? l('Other deadlines still fit.', 'تتسع الخطة للمواعيد الأخرى.')
+                  : l('The times already match this order.', 'المواعيد تتوافق مع هذا الترتيب.')}
+          </small>
+        </>
       ) : p.kind === 'shift' ? (
         <p>
           <bdi>{task?.title}</bdi> · {p.window ? describe(p.window) : l('Flexible', 'مرن')}
@@ -317,6 +345,9 @@ export function PlanPreview({
           );
         })
       )}
+      {p.kind !== 'priority' && preview.newPriorityCost && (
+        <small>{priorityReason(preview.newPriorityCost, v.now.day, ar)}</small>
+      )}
       {preview.removed.length > 0 && (
         <details>
           <summary>
@@ -361,9 +392,11 @@ export function PlanPreview({
             ? l('Save minutes', 'حفظ الدقائق')
             : needsRecovery
               ? l('Save time away', 'احفظ وقت الغياب')
-              : p.kind === 'extend'
-                ? l('Apply tonight only', 'اعتمد لليلة فقط')
-                : l('Apply plan', 'اعتماد الخطة')}
+              : p.kind === 'priority'
+                ? l('Set priority', 'اعتماد الأولوية')
+                : p.kind === 'extend'
+                  ? l('Apply tonight only', 'اعتمد لليلة فقط')
+                  : l('Apply plan', 'اعتماد الخطة')}
         </button>
         <button disabled={busy} onClick={() => reset('dismissed')}>
           {l('Dismiss', 'تجاهل')}

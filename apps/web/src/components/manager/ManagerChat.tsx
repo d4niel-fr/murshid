@@ -5,9 +5,9 @@ import { Clay } from '@murshid/design/learning';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, ChevronDown, X, LockKeyhole } from 'lucide-react';
 import { plusDay, inferTopics, type PlanAction } from '@murshid/core/compass';
-import { requestAI, type Turn } from '@/lib/manager-ai';
+import { requestAI, isStartHelp, type Turn } from '@/lib/manager-ai';
 import VoiceTyping from './VoiceTyping';
-import { modelReply, localRequest, type Suggestion } from './student-intent';
+import { modelReply, localRequest, startingStep, type Suggestion } from './student-intent';
 import { answerFromPlan } from './day';
 import { Glyph, useDesk, stamp } from './workspace-kit';
 import { output } from './StudentBoard';
@@ -24,7 +24,20 @@ export default function ManagerChat({
   expanded: boolean;
   dock: HTMLDivElement | null;
 }) {
-  const { view: v, l, ar, ask, scope, effort, open, go, feed, latestChange, focus } = useDesk();
+  const {
+    view: v,
+    l,
+    ar,
+    ask,
+    scope,
+    effort,
+    open,
+    go,
+    feed,
+    latestChange,
+    focus,
+    prepareRoutine,
+  } = useDesk();
   const [msg, type] = useState(''),
     [lines, add] = useState<Line[]>([]),
     [code, setCode] = useState(''),
@@ -35,7 +48,7 @@ export default function ManagerChat({
     [busy, wait] = useState(false);
   const history = useRef<Turn[]>([]);
   const draft = useRef<PlanAction | undefined>(undefined);
-  const previousProposal = lines.reduce((n, x, i) => (x.proposal || x.choices ? i : n), -1);
+  const previousProposal = lines.reduce((n, x, i) => (x.proposal || x.choices || x.routine ? i : n), -1);
   useEffect(() => {
     history.current = [];
   }, [scope.course, scope.target]);
@@ -146,6 +159,7 @@ export default function ManagerChat({
         return;
       }
       if (v.role === 'student') {
+        if (!remote && isStartHelp(text)) return reply(startingStep(text));
         const decision = localRequest(v, text, ar, draft.current, latestChange, focus.forecast);
         if (focus.activeId && decision?.proposal?.kind === 'log' && decision.proposal.id === focus.activeId) {
           return reply(
@@ -156,7 +170,7 @@ export default function ManagerChat({
           );
         }
         if (
-          (find && !decision?.proposal) ||
+          (find && !decision?.proposal && !decision?.routine) ||
           (asking && (find || interests.length || /cv|سيرتي/i.test(text))) ||
           /^(basketball|كرة السلة)$/i.test(text.trim())
         ) {
@@ -285,11 +299,12 @@ export default function ManagerChat({
               ).slice(0, 1000),
             },
           ];
-          add((old) => [...old, { ...response, cloud: true }]);
+          add((old) => [...old, { ...response, cloud: !('fallback' in response && response.fallback) }]);
         } catch (e) {
           if (e instanceof Error && e.message === 'locked') lock();
           fail(e instanceof Error ? e.message : 'unavailable');
           type(text);
+          if (v.role === 'student' && isStartHelp(text)) return reply(startingStep(text));
           if (v.role === 'student' && v.jobs.length)
             reply(
               l('Your local schedule is still available.', 'ما زال جدولك المحلي متاحاً.') +
@@ -549,6 +564,11 @@ export default function ManagerChat({
                 }}
               >
                 {x.pick === 'explore' ? l('Open Explore', 'استكشف') : l('View opportunity', 'عرض الفرصة')}
+              </button>
+            )}
+            {x.routine && i === previousProposal && student && (
+              <button onClick={() => prepareRoutine(x.routine!)}>
+                {l('Review repeating task', 'مراجعة المهمة المتكررة')}
               </button>
             )}
             {x.choices &&
