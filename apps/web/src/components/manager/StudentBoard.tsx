@@ -1,7 +1,9 @@
-import { adjustment } from './proposals';
+import { eventFields, type Proposal } from './proposals';
+import { dayFacts, dueLabel, remaining } from './day';
+import { Decision, LighterEvening, Overdue, Recap, RecentChanges, WorkTiming } from './DayPanels';
 import { PlanPreview } from './PlanPreview';
 import { PanelScene } from '@murshid/design/panels';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   ArrowUpRight,
   Check,
@@ -9,7 +11,7 @@ import {
   ChevronLeft,
   Circle,
   CalendarClock,
-  Timer,
+  Pencil,
   ListChecks,
   Clock3,
   FileDown,
@@ -20,7 +22,17 @@ import {
   CalendarPlus,
   X,
 } from 'lucide-react';
-import { arrange, plusDay, clock, minute, type Student, type Work, type Signal } from '@murshid/core/compass';
+import {
+  arrange,
+  plusDay,
+  clock,
+  minute,
+  occurs,
+  type Hold,
+  type Student,
+  type Work,
+  type Signal,
+} from '@murshid/core/compass';
 import { Glyph, Sheet, form, val, stamp, Source, Submit, useDesk } from './workspace-kit';
 import { Explore, Suggestion } from './Explore';
 import type { Work as FileWork } from './plan';
@@ -47,10 +59,41 @@ export async function output(v: Student, ar: boolean, kind: 'pdf' | 'calendar') 
   else files.calendar(plan, open.map(map), v.journal.prefs.place);
 }
 export function StudentBoard({ v }: { v: Student }) {
-  const { l, ar, dock, selectedDay, open, close, tab, dialog, draft, send, notice, demo, go } = useDesk();
+  const {
+    l,
+    ar,
+    dock,
+    selectedDay,
+    open,
+    close,
+    tab,
+    dialog,
+    draft,
+    send,
+    notice,
+    demo,
+    go,
+    latestChange,
+    applyEdit,
+    focus,
+  } = useDesk();
   const { journal: j, now, jobs, score } = v,
     p = j.prefs;
-  const { blocks, conflicts, open: pending } = arrange(j, jobs, now);
+  const { active: timer, start, forecast, activeId } = focus;
+  const d = useMemo(() => dayFacts(forecast ?? v), [forecast, v]);
+  const { blocks, conflicts, open: pending, finish } = d;
+  const [editEvent, edit] = useState<Hold>();
+  const [pendingEdit, preview] = useState<Proposal>();
+  const [hidden, hideChange] = useState('');
+  const editHold = (h: Hold) => {
+    edit(h);
+    preview(undefined);
+    open('edit-hold', eventFields(h));
+  };
+  const release = async (h: Hold) => {
+    if (await applyEdit({ kind: 'revise', before: h, value: null }, l('Cancelled ', 'أُلغي ') + h.label))
+      notice(l('Time released. Undo in Recent changes.', 'تم إلغاء الحجز. تراجع من التعديلات الأخيرة.'));
+  };
   const [offset, day] = useState(0),
     [page, week] = useState(0);
   useEffect(() => {
@@ -59,25 +102,9 @@ export function StudentBoard({ v }: { v: Student }) {
     day(diff % 7);
     week(Math.floor(diff / 7));
   }, [selectedDay, now.day]);
-  const [review, reviewChange] = useState<ReturnType<typeof adjustment>>();
-  const fix = conflicts.length ? adjustment(v) : undefined;
-  useEffect(() => {
-    if (review && (tab !== 'home' || (p.end !== review.end && fix?.end !== review.end))) {
-      reviewChange(undefined);
-    }
-  }, [tab, p.end, review, fix?.end]);
-  const [timer, start] = useState<{ until: number; task: Work; n: number } | null>(null);
-  const [left, setLeft] = useState(0);
-  useEffect(() => {
-    if (!timer) return;
-    const run = () => setLeft(Math.max(0, Math.ceil((timer.until - Date.now()) / 1000)));
-    run();
-    const id = setInterval(run, 1000);
-    return () => clearInterval(id);
-  }, [timer]);
-  const next = blocks[0],
-    today = blocks.filter((b) => b.date === now.day),
-    finish = today.at(-1)?.end;
+  const next = d.sessions[0];
+  const eveningRecap =
+    !next && !conflicts.length && !timer && (d.completed.length > 0 || !!d.upcoming.length);
   const dayLabel = (date: string) =>
     date === now.day
       ? l('Today', 'اليوم')
@@ -87,17 +114,12 @@ export function StudentBoard({ v }: { v: Student }) {
   const min = l('min', 'د');
   const date = plusDay(now.day, offset + page * 7);
   const sessions = blocks.filter((b) => b.date === date);
-  const holds = j.holds.filter(
-    (h) =>
-      h.date === date || (h.weekly && h.date < date && new Date(date).getDay() === new Date(h.date).getDay()),
-  );
+  const holds = j.holds.filter((h) => occurs(h, date));
   const list = [...sessions, ...holds.map((h) => ({ ...h, at: h.start }))].sort((a, b) => a.at - b.at);
   const busy = j.holds.filter((h) => h.date >= now.day || h.weekly);
   const signal = j.signalDate === now.day ? j.signal : 'off';
-  async function done(task: Work, n?: number) {
-    const result = await send(
-      n ? { kind: 'focus', id: task.id, minutes: n } : { kind: 'complete', id: task.id },
-    );
+  async function done(task: Work) {
+    const result = await send({ kind: 'complete', id: task.id });
     if (result?.role === 'student') {
       const finished = result.journal.finishes.find((f) => f.id === task.id);
       notice(
@@ -107,7 +129,6 @@ export function StudentBoard({ v }: { v: Student }) {
             ? l('+5 XP · Personal task complete.', '+5 نقاط · تمت المهمة الشخصية.')
             : l('Session saved. I adjusted the rest.', 'حفظت الجلسة وعدّلت بقية الخطة.'),
       );
-      if (timer?.task.id === task.id) start(null);
     }
   }
   async function saveFile(kind: 'pdf' | 'calendar') {
@@ -166,7 +187,8 @@ export function StudentBoard({ v }: { v: Student }) {
       <div>
         <small>{l('Your streak', 'سلسلتك')}</small>
         <h2>
-          <Flame /> {score.streak} {l(score.streak === 1 ? 'day' : 'days', 'أيام')} · {score.xp} XP
+          <Flame /> {score.streak}{' '}
+          {l(score.streak === 1 ? 'day' : 'days', score.streak === 1 ? 'يوم' : 'أيام')} · {score.xp} XP
         </h2>
         <p>
           {v.race
@@ -246,7 +268,11 @@ export function StudentBoard({ v }: { v: Student }) {
   const weekView = (
     <section className="paper stack mw-week" data-point="plan">
       <header>
-        <h2>{l('Your week', 'أسبوعك')}</h2>
+        <h2>
+          {tab === 'home' && date === now.day
+            ? l('Today’s timeline', 'جدول اليوم')
+            : l('Your week', 'أسبوعك')}
+        </h2>
         <div className="row">
           <button
             disabled={!page}
@@ -292,9 +318,32 @@ export function StudentBoard({ v }: { v: Student }) {
           );
         })}
       </div>
+      {date === now.day &&
+        d.completed.length > 0 &&
+        (tab !== 'home' || (d.sessions.length > 0 && !d.completed.some((c) => c.school))) && (
+          <div className="timeline-finished">
+            {d.completed.map((c) => (
+              <div key={c.task.id}>
+                <Check />
+                <s>{c.task.title}</s>
+                <small>{l('Done', 'تم')}</small>
+              </div>
+            ))}
+          </div>
+        )}
       {list.length ? (
         list.map((b) => (
-          <div className="line" key={b.at + ('task' in b ? b.task.id : b.id)}>
+          <div
+            className="line"
+            data-entry={
+              'task' in b
+                ? activeId === b.task.id && b === d.sessions.find((slot) => slot.task.id === activeId)
+                  ? 'current'
+                  : 'study'
+                : 'protected'
+            }
+            key={b.at + ('task' in b ? b.task.id : b.id)}
+          >
             <time dir="ltr">
               {clock(b.at)} – {clock(b.end)}
             </time>
@@ -303,6 +352,9 @@ export function StudentBoard({ v }: { v: Student }) {
                 <div>
                   <strong>{b.task.title}</strong>
                   <p>
+                    {activeId === b.task.id && b === d.sessions.find((slot) => slot.task.id === activeId)
+                      ? l('In focus · ', 'تركيز · ')
+                      : ''}
                     {b.task.subject} {p.place}
                   </p>
                 </div>
@@ -315,11 +367,16 @@ export function StudentBoard({ v }: { v: Student }) {
                   <p>{l('Protected · Only you', 'محجوز · خاص بك')}</p>
                 </div>
                 <button
-                  aria-label={l('Remove event', 'حذف الموعد')}
+                  aria-label={l('Edit event', 'تعديل الموعد') + ' · ' + b.label}
                   className="icon"
-                  onClick={() =>
-                    send({ kind: 'release', id: b.id }, l('Your plan has been updated.', 'تم تحديث خطتك.'))
-                  }
+                  onClick={() => editHold(b)}
+                >
+                  <Pencil />
+                </button>
+                <button
+                  aria-label={l('Remove event', 'حذف الموعد') + ' · ' + b.label}
+                  className="icon"
+                  onClick={() => release(b)}
                 >
                   <X />
                 </button>
@@ -380,16 +437,33 @@ export function StudentBoard({ v }: { v: Student }) {
             <ChevronRight />
           </summary>
           <p>
-            {w.subject} · {w.minutes - (j.progress[w.id] || 0)} {min}
+            {w.subject && <>{w.subject} · </>}
+            {remaining(v, w)} {l('min left of ', 'د متبقية من ')}
+            {w.minutes} {min}
+            {j.timing?.[w.id] && (
+              <>
+                {' '}
+                · {j.timing[w.id].only ? l('Only on ', 'فقط في ') : l('From ', 'بدءًا من ')}
+                {stamp(j.timing[w.id].date, ar)}
+                {j.timing[w.id].from > 0 && (
+                  <>
+                    {' '}
+                    · <bdi>{clock(j.timing[w.id].from)}</bdi>
+                  </>
+                )}
+              </>
+            )}
           </p>
           <div className="row">
             <Source task={w} />
-            <button onClick={() => done(w)}>
+            <button onClick={() => done(w)} disabled={activeId === w.id}>
               <Check />
               {l('Done', 'تم')}
             </button>
             {j.personal.some((k) => k.id === w.id) && (
-              <button onClick={() => send({ kind: 'remove', id: w.id })}>{l('Remove', 'حذف')}</button>
+              <button disabled={activeId === w.id} onClick={() => send({ kind: 'remove', id: w.id })}>
+                {l('Remove', 'حذف')}
+              </button>
             )}
           </div>
           <form
@@ -410,8 +484,41 @@ export function StudentBoard({ v }: { v: Student }) {
               name="n"
               required
             />
-            <button>{l('Change minutes', 'تعديل الدقائق')}</button>
+            <button disabled={activeId === w.id}>{l('Change minutes', 'تعديل الدقائق')}</button>
           </form>
+          <form
+            key={j.progress[w.id] || 0}
+            className="row task-log"
+            onSubmit={form(async (f) => {
+              const from = j.progress[w.id] || 0;
+              const n = +val(f, 'worked');
+              if (
+                await applyEdit(
+                  { kind: 'log', id: w.id, from, to: from + n },
+                  w.title + ' · ' + n + ' ' + min,
+                )
+              )
+                notice(l('Progress saved.', 'حُفظ تقدمك.'));
+            })}
+          >
+            <label>
+              {l('Minutes worked', 'الدقائق المنجزة')}
+              <input
+                disabled={activeId === w.id}
+                name="worked"
+                type="number"
+                required
+                min={1}
+                max={remaining(v, w)}
+              />
+            </label>
+            <button disabled={activeId === w.id}>{l('Save minutes', 'حفظ الدقائق')}</button>
+          </form>
+          {activeId === w.id ? (
+            <button onClick={() => go('home')}>{l('Return to timer', 'العودة للمؤقت')}</button>
+          ) : (
+            <WorkTiming v={v} task={w} />
+          )}
         </details>
       ))}
       {jobs
@@ -435,14 +542,41 @@ export function StudentBoard({ v }: { v: Student }) {
           <h1>
             {tab === 'home' ? (
               <>
-                {l('Hey', 'مرحبًا')}
-                {name}.{' '}
-                <span>
-                  {conflicts.length
-                    ? l('Let’s make room.', 'لنجد وقتًا.')
+                {timer
+                  ? l('Focus time', 'وقت التركيز')
+                  : conflicts.length
+                    ? l('Let’s make room', 'لنجد وقتًا')
                     : finish
-                      ? l('Free by ', 'وقتك لك بعد ') + clock(finish) + '.'
-                      : l('Your evening is free.', 'مساؤك لك.')}
+                      ? l('Finish by ', 'تنتهي في ') + clock(finish)
+                      : d.overdue.length
+                        ? l('Review late work', 'راجع المهام المتأخرة')
+                        : d.completed.length
+                          ? l('That’s it for today', 'أنجزت عمل اليوم')
+                          : name
+                            ? l('Hello', 'مرحبًا') + name
+                            : l('Your day', 'يومك')}
+                <span className="day-summary">
+                  {timer
+                    ? finish && !conflicts.length
+                      ? l('Expected finish ', 'النهاية المتوقعة ') + clock(finish)
+                      : l('Your plan updates when you save', 'يتحدّث الجدول عند الحفظ')
+                    : conflicts.length
+                      ? conflicts.reduce((s, c) => s + c.minutes, 0) +
+                        l(' min still to schedule', ' د تحتاج وقتًا')
+                      : finish
+                        ? d.todayMinutes +
+                          l(' min today', ' د اليوم') +
+                          ' · ' +
+                          new Set(d.sessions.map((b) => b.task.id)).size +
+                          l(
+                            new Set(d.sessions.map((b) => b.task.id)).size === 1 ? ' task' : ' tasks',
+                            ' مهام',
+                          )
+                        : d.overdue.length
+                          ? d.overdue.length + l(' past due', ' بعد الموعد')
+                          : d.completed.length
+                            ? d.completed.length + l(' done today', ' أُنجزت اليوم')
+                            : l('Your evening is free', 'مساؤك لك')}
                 </span>
               </>
             ) : tab === 'week' ? (
@@ -458,147 +592,117 @@ export function StudentBoard({ v }: { v: Student }) {
               weekday: 'long',
               day: 'numeric',
               month: 'long',
-              year: 'numeric',
+              ...(tab === 'home' ? {} : { year: 'numeric' }),
             })}{' '}
             · GST
           </p>
         </div>
       </div>
-      {tab === 'home' && <div ref={dock} data-point="ask" className="manager-dock" />}
+
       <div className="columns">
         <div className="stack">
           {tab === 'home' && (
             <>
-              <div data-point="main" className="paper brief">
-                <section className="next">
-                  {timer ? (
-                    <>
-                      <small>
-                        <Timer />
-                        {l('Focus', 'تركيز')} · {timer.task.title}
-                      </small>
-                      <h2 dir="ltr">
-                        {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
-                      </h2>
-                      <p>
-                        {left
-                          ? l('I’ll keep the rest in order.', 'سأرتّب بقية يومك.')
-                          : l('Time for a break.', 'حان وقت الراحة.')}
-                      </p>
-                      <div className="row">
-                        <button className="primary" onClick={() => done(timer.task, timer.n)}>
-                          {l('Finish session', 'إنهاء الجلسة')}
-                        </button>
-                        <button onClick={() => start(null)}>{l('Stop', 'توقف')}</button>
-                      </div>
-                    </>
-                  ) : next ? (
-                    <>
-                      <small>
-                        <CalendarClock />
-                        {l('Up next', 'التالي')} · {dayLabel(next.date)} · {clock(next.at)}
-                      </small>
-                      <h2>{next.task.title}</h2>
-                      <p>
-                        {[next.task.subject, next.end - next.at + ' ' + min, p.place]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
-                      <div className="row">
-                        <button
-                          className="primary"
-                          onClick={() =>
-                            start({
-                              task: next.task,
-                              until: Date.now() + (next.end - next.at) * 60000,
-                              n: next.end - next.at,
-                            })
-                          }
-                        >
-                          {l('Start focus', 'ابدأ التركيز')}
-                          <ChevronRight />
-                        </button>
-                        <Source task={next.task} />
-                        <button onClick={() => done(next.task)}>
-                          <Check />
-                          {l('Done', 'تم')}
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <small>
-                        <ListChecks />
-                        {l('Your briefing', 'ملخصك')}
-                      </small>
-                      <h2>
-                        {pending.length
-                          ? l('Check the deadlines below.', 'راجع المواعيد أدناه.')
-                          : j.finishes.length
-                            ? l('You’re all caught up.', 'أتممت مهامك.')
-                            : l('Nothing due yet.', 'لا واجبات بعد.')}
-                      </h2>
-                      <p>
-                        {j.finishes.length && !pending.length
-                          ? l(
-                              'Enjoy the time. Open Teams to check your submissions.',
-                              'استمتع بوقتك. افتح تيمز لمراجعة تسليمك.',
-                            )
-                          : demo
-                            ? l(
-                                'Try one task, then tell me when you’re going out. Watch the schedule change.',
-                                'جرّب مهمة ثم أخبرني بوقت خروجك وشاهد تغيّر الجدول.',
-                              )
-                            : l(
-                                'I’ll fit new Teams assignments around the time you protect.',
-                                'سأرتب واجبات تيمز حول وقتك الخاص.',
-                              )}
-                      </p>
-                      <div className="row">
-                        <button className="primary" onClick={() => open('own')}>
-                          <Plus />
-                          {l('Personal task', 'مهمة شخصية')}
-                        </button>
-                        {demo && (
-                          <button onClick={() => open('source')}>
-                            {l('Try a Teams notice', 'جرّب إشعار تيمز')}
-                          </button>
-                        )}
-                      </div>
-                    </>
-                  )}
-                </section>
-              </div>
-              {review && (
-                <PlanPreview
-                  key={review.end}
-                  v={v}
-                  proposal={review}
-                  onReset={() => reviewChange(undefined)}
-                />
-              )}
-              {fix && !review && (
-                <div className="warning">
-                  <span>
-                    {l('Finish by ', 'انتهِ بحلول ')}
-                    {clock(fix.end)}
-                    {l(' to fit the remaining work.', ' لإتاحة وقت لبقية العمل.')}
-                  </span>
-                  <button onClick={() => reviewChange(fix)}>
-                    {l('Preview adjustment', 'معاينة التعديل')}
+              {latestChange && hidden !== latestChange && !timer && !conflicts.length && !eveningRecap && (
+                <div className="day-change">
+                  <span role="status">{latestChange}</span>
+                  <button
+                    aria-label={l('Dismiss update', 'أخفِ التحديث')}
+                    className="icon"
+                    onClick={() => hideChange(latestChange)}
+                  >
+                    <X />
                   </button>
                 </div>
               )}
-              {conflicts.map((c) => (
-                <div className="warning" key={c.task.id}>
-                  {c.task.title} · {c.minutes}{' '}
-                  {l(
-                    'minutes don’t fit before the deadline in this 31-day plan.',
-                    'دقيقة لا تتّسع قبل موعد التسليم خلال ٣١ يومًا.',
-                  )}{' '}
-                  <button onClick={() => go('settings')}>{l('Adjust hours', 'عدّل الوقت')}</button>
+              {!timer && (
+                <Decision v={v} d={d} key={d.today + ':' + (d.fix?.from ?? '') + ':' + (d.fix?.end ?? '')} />
+              )}
+              {eveningRecap && <Recap d={d} v={v} />}
+              {(timer || next || (!conflicts.length && !eveningRecap && !d.overdue.length)) && (
+                <div data-point="main" className="paper brief">
+                  <section className="next">
+                    {timer ? (
+                      timer
+                    ) : next ? (
+                      <>
+                        <small>
+                          <CalendarClock />
+                          {l('Up next', 'التالي')} · {dayLabel(next.date)} · {clock(next.at)}
+                        </small>
+                        <h2>{next.task.title}</h2>
+                        <p>
+                          {[next.task.subject, next.end - next.at + ' ' + min, p.place]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </p>
+                        <p className="next-deadline">
+                          {l('Due ', 'التسليم ')}
+                          {dueLabel(next.task, now.day, ar)} · {remaining(v, next.task)}{' '}
+                          {l('min left', 'د متبقية')}
+                        </p>
+                        <div className="row">
+                          <button className="primary" onClick={() => start(next.task, next.end - next.at)}>
+                            {l('Start focus', 'ابدأ التركيز')}
+                            <ChevronRight />
+                          </button>
+                          <Source task={next.task} />
+                          <button onClick={() => done(next.task)}>
+                            <Check />
+                            {l('Done', 'تم')}
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <small>
+                          <ListChecks />
+                          {l('Your briefing', 'ملخصك')}
+                        </small>
+                        <h2>
+                          {pending.length
+                            ? l('Check the deadlines below.', 'راجع المواعيد أدناه.')
+                            : j.finishes.length
+                              ? l('You’re all caught up.', 'أتممت مهامك.')
+                              : l('Nothing due yet.', 'لا واجبات بعد.')}
+                        </h2>
+                        <p>
+                          {j.finishes.length && !pending.length
+                            ? l(
+                                'Enjoy the time. Open Teams to check your submissions.',
+                                'استمتع بوقتك. افتح تيمز لمراجعة تسليمك.',
+                              )
+                            : demo
+                              ? l(
+                                  'Try one task, then tell me when you’re going out. Watch the schedule change.',
+                                  'جرّب مهمة ثم أخبرني بوقت خروجك وشاهد تغيّر الجدول.',
+                                )
+                              : l(
+                                  'I’ll fit new Teams assignments around the time you protect.',
+                                  'سأرتب واجبات تيمز حول وقتك الخاص.',
+                                )}
+                        </p>
+                        <div className="row">
+                          <button className="primary" onClick={() => open('own')}>
+                            <Plus />
+                            {l('Personal task', 'مهمة شخصية')}
+                          </button>
+                          {demo && (
+                            <button onClick={() => open('source')}>
+                              {l('Try a Teams notice', 'جرّب إشعار تيمز')}
+                            </button>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </section>
+                  {next && !timer && !conflicts.length && <LighterEvening v={v} d={d} />}
                 </div>
-              ))}
+              )}
+              <Overdue d={d} v={v} />
+              <div ref={dock} data-point="ask" className="manager-dock" />
+              <RecentChanges v={v} />
+              {!eveningRecap && !!d.completed.length && !d.sessions.length && <Recap d={d} v={v} />}
             </>
           )}
           {tab === 'settings' ? (
@@ -612,7 +716,11 @@ export function StudentBoard({ v }: { v: Student }) {
             weekView
           )}
           {tab === 'week' && workList}
-          {tab === 'home' && !timer && <Suggestion v={v} />}
+          {tab === 'home' && !eveningRecap && (d.sessions.length > 0 || !d.completed.length) && (
+            <Recap d={d} v={v} />
+          )}
+          {(tab === 'week' || tab === 'work') && <RecentChanges v={v} />}
+          {tab === 'home' && !timer && !conflicts.length && <Suggestion v={v} />}
         </div>
         <aside className="stack mw-inspector">
           {tab !== 'settings' && (
@@ -628,21 +736,32 @@ export function StudentBoard({ v }: { v: Student }) {
                 </button>
               </header>
               <p>
-                <Clock3 /> {clock(p.start)} – {clock(p.end)} · {p.focus} {min}
+                <Clock3 />{' '}
+                <bdi dir="ltr">
+                  {clock(p.start)} – {clock(p.end)}
+                </bdi>{' '}
+                · {p.focus} {min}
               </p>
               {busy.map((h) => (
                 <div className="line" key={h.id}>
                   <div>
                     <strong>{h.label}</strong>
                     <p>
-                      {dayLabel(h.date)} · {clock(h.start)}–{clock(h.end)} {h.weekly ? '↻' : ''}
+                      {dayLabel(h.date)} ·{' '}
+                      <bdi dir="ltr">
+                        {clock(h.start)}–{clock(h.end)}
+                      </bdi>{' '}
+                      {h.weekly ? '↻' : ''}
                     </p>
                   </div>
                   <button
+                    aria-label={l('Edit', 'تعديل') + ' · ' + h.label}
                     className="icon"
-                    aria-label={l('Release', 'إلغاء')}
-                    onClick={() => send({ kind: 'release', id: h.id })}
+                    onClick={() => editHold(h)}
                   >
+                    <Pencil />
+                  </button>
+                  <button className="icon" aria-label={l('Release', 'إلغاء')} onClick={() => release(h)}>
                     <X />
                   </button>
                 </div>
@@ -657,58 +776,81 @@ export function StudentBoard({ v }: { v: Student }) {
           {status}
         </aside>
       </div>
-      {dialog === 'hold' && (
-        <Sheet title={l('Keep this time free', 'احجز هذا الوقت')}>
-          <form
-            onSubmit={form(async (d) => {
-              const value = {
-                label: val(d, 'label'),
-                date: val(d, 'date'),
-                start: minute(val(d, 'start')),
-                end: minute(val(d, 'end')),
-                weekly: d.has('weekly'),
-              };
-              if (!value.label || value.start >= value.end)
-                return notice(l('Check the name and end time.', 'تحقق من الاسم ووقت الانتهاء.'));
-              if (
-                await send(
-                  { kind: 'hold', value },
-                  l('Time protected. Your plan is up to date.', 'حجزت الوقت وعدّلت الخطة.'),
-                )
-              ) {
+      {(dialog === 'hold' || dialog === 'edit-hold') && (
+        <Sheet
+          title={
+            dialog === 'edit-hold'
+              ? l('Edit event', 'تعديل الموعد')
+              : l('Keep this time free', 'احجز هذا الوقت')
+          }
+        >
+          {dialog === 'edit-hold' && pendingEdit ? (
+            <PlanPreview
+              v={v}
+              proposal={pendingEdit}
+              onReset={() => preview(undefined)}
+              afterApply={() => {
                 close();
+                preview(undefined);
                 go('home');
-              }
-            })}
-          >
-            <p>{l('Only you see these details.', 'أنت وحدك ترى هذه التفاصيل.')}</p>
-            <label>
-              {l('What’s happening?', 'المناسبة')}
-              <input required name="label" defaultValue={draft?.label} maxLength={100} />
-            </label>
-            <label>
-              {l('Date', 'التاريخ')}
-              <input type="date" name="date" min={now.day} required defaultValue={draft?.date || now.day} />
-            </label>
-            <div className="pair">
-              {['start', 'end'].map((x, i) => (
-                <label key={x}>
-                  {i ? l('Until', 'حتى') : l('From', 'من')}
-                  <input
-                    type="time"
-                    name={x}
-                    required
-                    defaultValue={clock(i ? (draft?.end ?? 1140) : (draft?.start ?? 1080))}
-                  />
-                </label>
-              ))}
-            </div>
-            <label className="check">
-              <input type="checkbox" name="weekly" defaultChecked={draft?.weekly} />
-              {l('Repeat weekly', 'كرّر أسبوعيًا')}
-            </label>
-            <Submit>{l('Protect and replan', 'احجز وأعد الترتيب')}</Submit>
-          </form>
+              }}
+            />
+          ) : (
+            <form
+              onSubmit={form(async (d) => {
+                const value = {
+                  label: val(d, 'label'),
+                  date: val(d, 'date'),
+                  start: minute(val(d, 'start')),
+                  end: minute(val(d, 'end')),
+                  weekly: d.has('weekly'),
+                };
+                if (!value.label || value.start >= value.end)
+                  return notice(l('Check the name and end time.', 'تحقق من الاسم ووقت الانتهاء.'));
+                if (dialog === 'edit-hold' && editEvent) {
+                  preview({ kind: 'revise', before: editEvent, value });
+                  return;
+                }
+                if (await applyEdit({ kind: 'hold', value }, value.label + ' · ' + clock(value.start))) {
+                  notice(l('Time protected. Your plan is up to date.', 'حجزت الوقت وعدّلت الخطة.'));
+                  close();
+                  go('home');
+                }
+              })}
+            >
+              <p>{l('Only you see these details.', 'أنت وحدك ترى هذه التفاصيل.')}</p>
+              <label>
+                {l('What’s happening?', 'المناسبة')}
+                <input required name="label" defaultValue={draft?.label} maxLength={100} />
+              </label>
+              <label>
+                {l('Date', 'التاريخ')}
+                <input type="date" name="date" min={now.day} required defaultValue={draft?.date || now.day} />
+              </label>
+              <div className="pair">
+                {['start', 'end'].map((x, i) => (
+                  <label key={x}>
+                    {i ? l('Until', 'حتى') : l('From', 'من')}
+                    <input
+                      type="time"
+                      name={x}
+                      required
+                      defaultValue={clock(i ? (draft?.end ?? 1140) : (draft?.start ?? 1080))}
+                    />
+                  </label>
+                ))}
+              </div>
+              <label className="check">
+                <input type="checkbox" name="weekly" defaultChecked={draft?.weekly} />
+                {l('Repeat weekly', 'كرّر أسبوعيًا')}
+              </label>
+              <Submit>
+                {dialog === 'edit-hold'
+                  ? l('Preview change', 'معاينة التعديل')
+                  : l('Protect and replan', 'احجز وأعد الترتيب')}
+              </Submit>
+            </form>
+          )}
         </Sheet>
       )}
       {dialog === 'own' && (

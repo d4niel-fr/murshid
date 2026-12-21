@@ -1,33 +1,30 @@
 import { createPortal } from 'react-dom';
-import { PlanPreview } from './PlanPreview';
-import { parsePlan, planningContext, type Proposal } from './proposals';
+import { PlanPreview, type ReviewStatus } from './PlanPreview';
+import { planningContext, type Proposal } from './proposals';
 import { Clay } from '@murshid/design/learning';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, X, LockKeyhole } from 'lucide-react';
-import { arrange, clock, plusDay, inferTopics, type Student } from '@murshid/core/compass';
-import { requestAI, isPlanLookup, type Turn } from '@/lib/manager-ai';
+import { ArrowUp, ChevronDown, X, LockKeyhole } from 'lucide-react';
+import { plusDay, inferTopics, type PlanAction } from '@murshid/core/compass';
+import { requestAI, type Turn } from '@/lib/manager-ai';
 import VoiceTyping from './VoiceTyping';
-import { readEvent } from './events';
+import { modelReply, localRequest, type Suggestion } from './student-intent';
+import { answerFromPlan } from './day';
 import { Glyph, useDesk, stamp } from './workspace-kit';
 import { output } from './StudentBoard';
 import { dueText, skill, titleOf } from './discovery';
-type Line = { model?: string; text: string; mine?: boolean; proposal?: Proposal; pick?: string };
-function next(v: Student, ar: boolean) {
-  const { blocks } = arrange(v.journal, v.jobs, v.now);
-  return blocks.map(
-    (x) => x.task.title + ' · ' + stamp(x.date, ar) + ' · ' + clock(x.at) + '–' + clock(x.end),
-  );
-}
+type Line = Suggestion & { status?: ReviewStatus; mine?: boolean; pick?: string; cloud?: boolean };
 export default function ManagerChat({
   hide,
+  minimize,
   expanded,
   dock,
 }: {
   hide: () => void;
+  minimize: () => void;
   expanded: boolean;
   dock: HTMLDivElement | null;
 }) {
-  const { view: v, l, ar, ask, scope, effort, open, go, feed } = useDesk();
+  const { view: v, l, ar, ask, scope, effort, open, go, feed, latestChange, focus } = useDesk();
   const [msg, type] = useState(''),
     [lines, add] = useState<Line[]>([]),
     [code, setCode] = useState(''),
@@ -37,6 +34,8 @@ export default function ManagerChat({
     [voice, setVoice] = useState(false),
     [busy, wait] = useState(false);
   const history = useRef<Turn[]>([]);
+  const draft = useRef<PlanAction | undefined>(undefined);
+  const previousProposal = lines.reduce((n, x, i) => (x.proposal || x.choices ? i : n), -1);
   useEffect(() => {
     history.current = [];
   }, [scope.course, scope.target]);
@@ -65,6 +64,8 @@ export default function ManagerChat({
     setEntry('');
     showUnlock(false);
     fail('');
+    draft.current = undefined;
+    add([]);
     history.current = [];
   }
   async function unlock() {
@@ -88,16 +89,26 @@ export default function ManagerChat({
   const log = useRef<HTMLDivElement>(null);
   const student = v.role === 'student';
   const prompt = l('What’s next?', 'ما التالي؟');
-  const first = v.role === 'student' ? arrange(v.journal, v.jobs, v.now).blocks[0] : undefined;
-  const example = first
-    ? l('Dinner ', 'عشاء ') + first.date + ' ' + clock(first.at) + '–' + clock(Math.min(first.at + 60, 1439))
-    : l('Dinner tomorrow from 4 to 6 pm', 'عشاء غدا من 4 إلى 6 مساء');
+  const example =
+    student && v.jobs.length
+      ? l('What can wait?', 'ما الذي يمكن تأجيله؟')
+      : l('Dinner tomorrow from 4 to 6 pm', 'عشاء غدا من 4 إلى 6 مساء');
   const suggestions = student
-    ? [example, prompt, l('Find opportunities', 'اكتشف الفرص'), l('Save my PDF', 'احفظ PDF')]
+    ? [
+        prompt,
+        example,
+        l('Daily recap', 'ملخص اليوم'),
+        l('Find opportunities', 'اكتشف الفرص'),
+        l('Save my PDF', 'احفظ PDF'),
+      ]
     : [l('Who needs support?', 'من يحتاج للدعم؟'), l('Compare deadlines', 'قارن المواعيد')];
+  const choosing = !!lines.at(-1)?.choices;
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [lines, busy]);
+  }, [lines.length, expanded, busy, unlocking, choosing]);
+  function updateLine(index: number, change: Partial<Line>) {
+    add((old) => old.map((line, i) => (i === index ? { ...line, ...change } : line)));
+  }
   function reply(text: string, proposal?: Proposal) {
     add((old) => [...old, { text, proposal }]);
   }
@@ -135,9 +146,17 @@ export default function ManagerChat({
         return;
       }
       if (v.role === 'student') {
-        const event = readEvent(text, v.now);
+        const decision = localRequest(v, text, ar, draft.current, latestChange, focus.forecast);
+        if (focus.activeId && decision?.proposal?.kind === 'log' && decision.proposal.id === focus.activeId) {
+          return reply(
+            l(
+              'Pause the current timer to review and save your minutes once.',
+              'أوقف المؤقت مؤقتًا لمراجعة الدقائق وحفظها مرة واحدة.',
+            ),
+          );
+        }
         if (
-          (find && !event?.exact) ||
+          (find && !decision?.proposal) ||
           (asking && (find || interests.length || /cv|سيرتي/i.test(text))) ||
           /^(basketball|كرة السلة)$/i.test(text.trim())
         ) {
@@ -171,16 +190,11 @@ export default function ManagerChat({
           add((old) => [...old, line]);
           return;
         }
-        if (event) {
-          if (!event.exact) {
-            reply(l('Check the time before I move anything.', 'تحقق من الموعد قبل التعديل.'));
-            open('hold', event.draft);
-            return;
-          }
-          return reply(l('Here’s what would change.', 'إليك التغييرات المقترحة.'), {
-            kind: 'hold',
-            value: event.draft,
-          });
+        if (decision) {
+          if (decision.proposal?.kind === 'plan') draft.current = decision.proposal;
+          add((old) => [...old, decision]);
+          if (decision.edit) open('hold', decision.edit);
+          return;
         }
         if (
           /^(?:(?:save|export|download)(?: my)? )?(?:pdf|calendar)|^(?:احفظ |تصدير )?(?:تقويم|pdf)/i.test(
@@ -196,15 +210,8 @@ export default function ManagerChat({
             ),
           );
         }
-        if (isPlanLookup(text) || (!remote && /next|when|plan|schedule|خطة|التالي|متى/i.test(text))) {
-          return reply(
-            next(v, ar).slice(0, 5).join('\n') ||
-              l(
-                'No sessions on the schedule. Check Work for any deadline that needs more time.',
-                'لا جلسات مجدولة. راجع المواعيد التي تحتاج وقتًا.',
-              ),
-          );
-        }
+        if (!remote && /next|when|plan|schedule|خطة|التالي|متى/i.test(text))
+          return reply(answerFromPlan(focus.forecast ?? v, 'brief', ar));
       } else if (
         /^(who needs support|من يحتاج للدعم)[?؟]?$/i.test(text.trim()) ||
         (!remote && /support|help|الدعم|مساعدة/i.test(text))
@@ -257,25 +264,28 @@ export default function ManagerChat({
             history: history.current,
           });
           if (answer.source !== 'model' || !answer.text) throw Error('empty');
-          const suggestion = parsePlan(answer.text, v.now.day);
-          const textOnly =
-            suggestion.text ||
-            (suggestion.plan && student
-              ? l('Review the suggested tasks below.', 'راجع المهام المقترحة أدناه.')
-              : l('Please specify the task, time needed and deadline.', 'حدّد المهمة ومدتها وموعدها.'));
+          const response =
+            v.role === 'student'
+              ? modelReply(focus.forecast ?? v, text, answer.text)
+              : {
+                  text: String(answer.text)
+                    .replace(/\[\[[^\]\n]{1,40}\]\]/g, '')
+                    .replace(/\*\*([^*]+)\*\*/g, '$1')
+                    .trim(),
+                };
+          if (response.proposal?.kind === 'plan') draft.current = response.proposal;
+          // Never send the locally resolved task names, event details or recap back as chat history.
           history.current = [
-            ...history.current,
-            { role: 'user' as const, content: text },
-            { role: 'assistant' as const, content: textOnly.slice(0, 1000) },
-          ].slice(-2);
-          add((old) => [
-            ...old,
+            { role: 'user', content: text },
             {
-              proposal: student ? suggestion.plan : undefined,
-              text: textOnly.replace(/\*\*([^*]+)\*\*/g, '$1'),
-              model: answer.model,
+              role: 'assistant',
+              content: (response.proposal
+                ? 'Proposed a draft for review.'
+                : answer.text.replace(/\[\[[^\]\n]{1,40}\]\]/g, '')
+              ).slice(0, 1000),
             },
-          ]);
+          ];
+          add((old) => [...old, { ...response, cloud: true }]);
         } catch (e) {
           if (e instanceof Error && e.message === 'locked') lock();
           fail(e instanceof Error ? e.message : 'unavailable');
@@ -284,7 +294,7 @@ export default function ManagerChat({
             reply(
               l('Your local schedule is still available.', 'ما زال جدولك المحلي متاحاً.') +
                 '\n' +
-                next(v, ar).slice(0, 3).join('\n'),
+                answerFromPlan(focus.forecast ?? v, 'next', ar),
             );
         }
         return;
@@ -442,6 +452,11 @@ export default function ManagerChat({
             <div className="prompt-title">
               <Glyph />
               <strong>{l('Ask Murshid', 'اسأل مرشد')}</strong>
+              {!!lines.length && (
+                <button className="resume-chat" onClick={ask}>
+                  {l('Resume chat', 'متابعة المحادثة')}
+                </button>
+              )}
               {access}
             </div>
             {composer}
@@ -470,6 +485,16 @@ export default function ManagerChat({
         <Glyph />
         <strong>Murshid</strong>
         {access}
+        {dock && (
+          <button
+            className="icon"
+            aria-label={l('Minimize chat', 'تصغير المحادثة')}
+            title={l('Minimize chat', 'تصغير المحادثة')}
+            onClick={minimize}
+          >
+            <ChevronDown />
+          </button>
+        )}
         <button className="icon" aria-label={l('Close chat', 'إغلاق المحادثة')} onClick={hide}>
           <X />
         </button>
@@ -501,14 +526,20 @@ export default function ManagerChat({
           <div key={i} className={x.mine ? 'mine' : 'theirs'}>
             {!x.mine && (
               <small className="reply-origin">
-                {x.model === 'gpt-6.1-terra'
-                  ? 'GPT-6.1 Terra'
-                  : x.model === 'gpt-6-luna'
-                    ? 'GPT-6 Luna'
-                    : l('Local planner', 'المخطط المحلي')}
+                {x.cloud ? l('Murshid', 'مرشد') : l('Your planner', 'مخططك')}
               </small>
             )}
-            <span dir="auto">{x.text}</span>
+            <span dir={/[\u0600-\u06ff]/.test(x.text) ? 'rtl' : 'auto'}>
+              {x.text.split(/(\d\d:\d\d\s*(?:–|→|-)\s*\d\d:\d\d)/).map((piece, j) =>
+                j % 2 ? (
+                  <bdi dir="ltr" key={j}>
+                    {piece}
+                  </bdi>
+                ) : (
+                  piece
+                ),
+              )}
+            </span>
             {x.pick && (
               <button
                 onClick={() => {
@@ -520,8 +551,40 @@ export default function ManagerChat({
                 {x.pick === 'explore' ? l('Open Explore', 'استكشف') : l('View opportunity', 'عرض الفرصة')}
               </button>
             )}
+            {x.choices &&
+              i === previousProposal &&
+              x.choices.map((option, k) => (
+                <button
+                  key={k}
+                  onClick={() =>
+                    add((old) =>
+                      old.map((line, n) =>
+                        n === i
+                          ? { ...line, choices: undefined, proposal: option.proposal, text: option.label }
+                          : line,
+                      ),
+                    )
+                  }
+                >
+                  {option.label}
+                </button>
+              ))}
             {x.proposal && v.role === 'student' && (
-              <PlanPreview v={v} proposal={x.proposal} closeChat={hide} />
+              <PlanPreview
+                v={v}
+                proposal={x.proposal}
+                status={x.status ?? 'ready'}
+                onStatus={(status) => updateLine(i, { status })}
+                onDraftChange={(proposal) => {
+                  if (proposal.kind === 'plan') draft.current = proposal;
+                  updateLine(i, { proposal });
+                }}
+                closeChat={hide}
+                superseded={i < previousProposal}
+                afterApply={() => {
+                  draft.current = undefined;
+                }}
+              />
             )}
           </div>
         ))}

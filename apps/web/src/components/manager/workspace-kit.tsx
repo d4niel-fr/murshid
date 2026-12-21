@@ -16,6 +16,7 @@ import {
 } from '@murshid/core/compass';
 import { getSession } from '@/lib/auth';
 import { pretty } from './plan';
+import type { Proposal, Receipt } from './proposals';
 export const key = 'murshid:private-sandbox:v3';
 export type Draft = Omit<Hold, 'id'>;
 type Box = Campus & { selected?: Partial<Record<Seat, string>> };
@@ -63,11 +64,19 @@ export async function request(role?: Seat, cmd?: Request): Promise<ResponseView>
 export type L = (en: string, ar: string) => string;
 export type Tools = {
   feed: import('./discovery').FeedView;
+  focus: ReturnType<typeof import('./FocusSession').useFocusSession>;
   l: L;
   ar: boolean;
   demo: boolean;
   view: View;
   send: (cmd: Request, note?: string) => Promise<View | undefined>;
+  applyEdit: (
+    p: Proposal,
+    label: string,
+  ) => Promise<{ receipt?: Receipt; view: Extract<View, { role: 'student' }> } | undefined>;
+  undoEdit: (item: Receipt) => Promise<boolean>;
+  recent: Receipt[];
+  latestChange: string;
   open: (name: string, draft?: Draft) => void;
   close: () => void;
   ask: () => void;

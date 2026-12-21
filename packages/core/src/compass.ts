@@ -35,7 +35,11 @@ export type Settings = {
   race: boolean;
 };
 export type Signal = 'okay' | 'busy' | 'support' | 'off';
+export type StudyWindow = { date: string; from: number; only: boolean; afterId?: string };
 export type Journal = {
+  timing?: Record<string, StudyWindow>;
+  tonight?: { date: string; end: number };
+  breakUntil?: { date: string; minute: number; id: string };
   discovery?: Discovery;
   prefs: Settings;
   holds: Hold[];
@@ -83,22 +87,40 @@ export const clock = (m: number) =>
   String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 export const minute = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
 export type Slot = { date: string; at: number; end: number; task: Work };
+export const endOn = (j: Journal, date: string) => (j.tonight?.date === date ? j.tonight.end : j.prefs.end);
+export function occurs(h: Omit<Hold, 'id'>, date: string) {
+  return (
+    h.date === date ||
+    (h.weekly && date > h.date && (Date.parse(date) - Date.parse(h.date)) % 604800000 === 0)
+  );
+}
+export function collides(holds: Hold[], candidate: Omit<Hold, 'id'>, except?: string) {
+  return holds.some(
+    (h) =>
+      h.id !== except &&
+      h.start < candidate.end &&
+      candidate.start < h.end &&
+      (occurs(h, candidate.date) || occurs(candidate, h.date)),
+  );
+}
+export const pastDue = (task: Pick<Work, 'due' | 'by'>, now: Moment) =>
+  task.due < now.day || (task.due === now.day && task.by <= now.minute);
+
 export function arrange(j: Journal, jobs: Work[], now: Moment) {
-  const { start, end, focus } = j.prefs;
+  const { start, focus } = j.prefs;
   const days = Array.from({ length: 31 }, (_, i) => plusDay(now.day, i));
   const blocks: Slot[] = [],
     conflicts: { task: Work; minutes: number }[] = [];
   const windows = days.map((date, i) => {
+    const end = endOn(j, date);
     const gaps: { at: number; end: number }[] = [];
-    let at = Math.max(start, i ? 0 : Math.ceil(now.minute / 5) * 5);
-    for (const h of j.holds
-      .filter(
-        (h) =>
-          h.date === date ||
-          (h.weekly && date > h.date && (Date.parse(date) - Date.parse(h.date)) % 604800000 === 0),
-      )
-      .sort((a, b) => a.start - b.start)) {
-      if (h.start > at) gaps.push({ at, end: Math.min(end, h.start) });
+    let at = Math.max(
+      start,
+      i ? 0 : Math.ceil(now.minute / 5) * 5,
+      j.breakUntil?.date === date ? j.breakUntil.minute : 0,
+    );
+    for (const h of j.holds.filter((h) => occurs(h, date)).sort((a, b) => a.start - b.start)) {
+      if (at < end && h.start > at) gaps.push({ at, end: Math.min(end, h.start) });
       at = Math.max(at, h.end);
     }
     if (at < end) gaps.push({ at, end });
@@ -108,23 +130,60 @@ export function arrange(j: Journal, jobs: Work[], now: Moment) {
   const open = jobs
     .filter((w) => !finished.has(w.id))
     .sort((a, b) => a.due.localeCompare(b.due) || a.by - b.by || a.id.localeCompare(b.id));
-  for (const task of open) {
+  const limit = (w: Work) => {
+    const t = j.timing?.[w.id];
+    return t?.only && t.date < w.due ? t.date : w.due;
+  };
+  // A fixed work day restricts placement, never the original submission deadline.
+  const queue = [...open].sort(
+    (a, b) =>
+      limit(a).localeCompare(limit(b)) ||
+      (limit(a) === a.due ? a.by : 1440) - (limit(b) === b.due ? b.by : 1440),
+  );
+  for (const task of queue) {
     let left = task.minutes - (j.progress[task.id] || 0);
+    const timing = j.timing?.[task.id];
     for (const { date, gaps } of windows) {
-      if (date > task.due || left <= 0) break;
+      if (date > limit(task) || left <= 0) break;
+      if (timing && date < timing.date) continue;
+      const earliest = timing?.date === date ? timing.from : 0;
+      const unused: typeof gaps = [];
       for (const gap of gaps) {
         const until = Math.min(gap.end, date === task.due ? task.by : 1440);
+        if (left <= 0 || until - Math.max(gap.at, earliest) < Math.min(5, left)) continue;
+        // A delayed start must leave the earlier part of this gap usable by other tasks.
+        if (gap.at < earliest) {
+          if (earliest - gap.at > 5) unused.push({ at: gap.at, end: earliest - 5 });
+          gap.at = earliest;
+        }
+        const first = gap.at;
         while (left > 0 && until - gap.at >= Math.min(5, left)) {
           const n = Math.min(focus, until - gap.at, left);
           blocks.push({ date, at: gap.at, end: gap.at + n, task });
           gap.at += n + 5;
           left -= n;
         }
+        // A short commitment might separate free intervals by less than a break.
+        // Pad both sides so a later task can safely fill an earlier interval.
+        for (const other of gaps) {
+          if (other === gap) continue;
+          if (other.end <= first) other.end = Math.min(other.end, first - 5);
+          else if (other.at >= gap.end) other.at = Math.max(other.at, gap.at);
+        }
+      }
+      if (unused.length) {
+        gaps.push(...unused);
+        gaps.sort((a, b) => a.at - b.at);
       }
     }
     if (left > 0) conflicts.push({ task, minutes: left });
   }
-  return { blocks, conflicts, open, windows };
+  blocks.sort((a, b) => a.date.localeCompare(b.date) || a.at - b.at);
+  // Keep every unfinished minute in the totals and exports. Past deadlines cannot
+  // consume future time or veto a safe change to work that is still due.
+  const overdue = open.filter((t) => pastDue(t, now));
+  const shortfalls = conflicts.filter((c) => !pastDue(c.task, now));
+  return { blocks, conflicts, shortfalls, overdue, open, windows };
 }
 export function awards(j: Journal, today: string) {
   const wins = j.finishes.filter((f) => f.earned);
@@ -244,7 +303,7 @@ export function projection(c: Campus, a: Actor, now: Moment, profile?: Profile) 
 export type View = ReturnType<typeof projection>;
 export type Staff = Extract<View, { role: 'admin' | 'teacher' }>;
 export type Student = Extract<View, { role: 'student' }>;
-export type ProposedTask = Pick<Work, 'title' | 'due' | 'by' | 'minutes'>;
+export type ProposedTask = Pick<Work, 'title' | 'due' | 'by' | 'minutes'> & { window?: StudyWindow };
 export type PlanAction = { kind: 'plan'; batch: string; tasks: ProposedTask[] };
 export function planItems(cmd: PlanAction): Work[] {
   return cmd.tasks.map((t, i) => ({
@@ -257,18 +316,215 @@ export function planItems(cmd: PlanAction): Work[] {
     url: '',
   }));
 }
-export type Action =
+export type ScheduleEdit =
   | PlanAction
+  | { kind: 'hold'; value: Omit<Hold, 'id'>; restoreFor?: { id: string; date: string; only: boolean }[] }
+  | { kind: 'revise'; before: Hold; value: Omit<Hold, 'id'> | null }
+  | { kind: 'shift'; id: string; before: StudyWindow | null; window: StudyWindow | null }
+  | { kind: 'log'; id: string; from: number; to: number; breakAfter?: boolean }
+  | { kind: 'extend'; date: string; from: number; end: number };
+export type Action =
+  | ScheduleEdit
   | { kind: 'undoPlan'; batch: string }
   | { kind: 'discover'; command: DiscoveryCommand }
   | { kind: 'settings'; prefs: Settings }
   | { kind: 'status'; signal: Signal }
-  | { kind: 'hold'; value: Omit<Hold, 'id'> }
   | { kind: 'release' | 'complete' | 'remove' | 'review' | 'deleteRoom'; id: string }
   | { kind: 'own'; value: Omit<Work, 'id'> }
   | { kind: 'focus' | 'effort'; id: string; minutes: number }
   | { kind: 'room'; course: string; name: string; members: string[] }
   | { kind: 'assign'; course: string; teacher: string };
+function civilDay(d: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && plusDay(d, 0) === d;
+}
+function validWindow(t: StudyWindow, due: string, now: Moment, holds: Hold[]) {
+  return (
+    civilDay(t.date) &&
+    t.date >= now.day &&
+    t.date <= due &&
+    t.date <= plusDay(now.day, 30) &&
+    Number.isInteger(t.from) &&
+    t.from >= 0 &&
+    t.from < 1440 &&
+    typeof t.only === 'boolean' &&
+    (t.afterId === undefined ||
+      holds.some((h) => h.id === t.afterId && occurs(h, t.date) && h.end === t.from))
+  );
+}
+export function sameHold(a: Hold, b: Hold) {
+  return (
+    a.id === b.id &&
+    a.label === b.label &&
+    a.start === b.start &&
+    a.end === b.end &&
+    a.date === b.date &&
+    a.weekly === b.weekly
+  );
+}
+export function sameWindow(a?: StudyWindow | null, b?: StudyWindow | null) {
+  return a?.date === b?.date && a?.from === b?.from && a?.only === b?.only && a?.afterId === b?.afterId;
+}
+
+// Shared by the on-device preview and the server write. Never mutate a journal during validation.
+// Expected prior values protect against late clicks on obsolete edits or repeated requests.
+export function projectEdit(j: Journal, jobs: Work[], cmd: ScheduleEdit, now: Moment, uid: string) {
+  const next = { ...j };
+  let updated = jobs;
+  switch (cmd.kind) {
+    case 'hold':
+    case 'revise': {
+      const before = cmd.kind === 'revise' ? cmd.before : undefined;
+      if (before && !j.holds.some((h) => sameHold(h, before))) return;
+      const h = cmd.value;
+      if (!before && (!h || j.holds.length >= 500)) return;
+      if (
+        h &&
+        (!h.label.trim() ||
+          h.label.length > 100 ||
+          !civilDay(h.date) ||
+          (h.date < now.day && !(h.weekly && before?.date === h.date)) ||
+          !Number.isInteger(h.start) ||
+          !Number.isInteger(h.end) ||
+          h.start < 0 ||
+          h.end > 1439 ||
+          h.start >= h.end ||
+          collides(j.holds, h, before?.id))
+      )
+        return;
+      next.holds = j.holds.filter((x) => x.id !== before?.id);
+      if (h) next.holds.push({ ...h, id: before?.id ?? uid });
+      // Undoing a cancellation assigns a new event id. Only reconnect tasks
+      // that still have exactly the detached window from the cancellation.
+      if (cmd.kind === 'hold' && h && cmd.restoreFor?.length) {
+        const timing = { ...j.timing };
+        for (const { id, date, only } of cmd.restoreFor) {
+          const current = timing[id];
+          if (
+            current &&
+            sameWindow(current, { date, from: h.end, only }) &&
+            occurs(h, date) &&
+            jobs.some((t) => t.id === id) &&
+            !j.finishes.some((f) => f.id === id)
+          )
+            timing[id] = { ...current, afterId: uid };
+        }
+        next.timing = timing;
+      }
+      // "After practice" follows that entry, including a weekly occurrence.
+      // Removing it leaves the reviewed earliest time in place.
+      if (before && j.timing) {
+        for (const [id, w] of Object.entries(j.timing)) {
+          if (w.afterId !== before.id) continue;
+          const date = h
+            ? h.weekly && before.weekly
+              ? plusDay(h.date, (Date.parse(w.date) - Date.parse(before.date)) / 86400000)
+              : h.date
+            : w.date;
+          if (h && date !== w.date && w.only) return;
+          next.timing = {
+            ...next.timing,
+            [id]: h ? { ...w, date, from: h.end } : { date: w.date, from: w.from, only: w.only },
+          };
+        }
+      }
+      break;
+    }
+    case 'extend': {
+      if (
+        cmd.date !== now.day ||
+        cmd.from !== endOn(j, now.day) ||
+        cmd.end === cmd.from ||
+        !Number.isInteger(cmd.end) ||
+        cmd.end < j.prefs.end ||
+        cmd.end > Math.min(1260, j.prefs.end + 60)
+      )
+        return;
+      if (cmd.end === j.prefs.end) delete next.tonight;
+      else next.tonight = { date: now.day, end: cmd.end };
+      break;
+    }
+    case 'shift':
+    case 'log': {
+      const task = jobs.find((w) => w.id === cmd.id);
+      if (!task || j.finishes.some((f) => f.id === cmd.id)) return;
+      if (cmd.kind === 'shift') {
+        if (
+          !sameWindow(j.timing?.[cmd.id], cmd.before) ||
+          sameWindow(cmd.window, cmd.before) ||
+          (cmd.window && (pastDue(task, now) || !validWindow(cmd.window, task.due, now, j.holds)))
+        )
+          return;
+        next.timing = { ...j.timing };
+        if (cmd.window) next.timing[cmd.id] = cmd.window;
+        else delete next.timing[cmd.id];
+      } else {
+        if (
+          (j.progress[cmd.id] || 0) !== cmd.from ||
+          !Number.isInteger(cmd.to) ||
+          cmd.to < 0 ||
+          cmd.to === cmd.from ||
+          cmd.to > task.minutes
+        )
+          return;
+        next.progress = { ...j.progress, [cmd.id]: cmd.to };
+        if (cmd.breakAfter && cmd.to > cmd.from)
+          next.breakUntil = { date: now.day, minute: now.minute + 5, id: cmd.id };
+        else if (cmd.to < cmd.from && j.breakUntil?.id === cmd.id) delete next.breakUntil;
+        if (cmd.to === task.minutes) {
+          next.finishes = [
+            ...j.finishes,
+            { id: cmd.id, date: now.day, earned: !j.personal.some((w) => w.id === cmd.id) },
+          ];
+        }
+      }
+      break;
+    }
+    case 'plan': {
+      if (
+        !/^[0-9a-f-]{36}$/.test(cmd.batch) ||
+        !cmd.tasks.length ||
+        cmd.tasks.length > 4 ||
+        j.personal.length + cmd.tasks.length > 300
+      )
+        return;
+      const items = planItems(cmd);
+      const prefix = 'plan:' + cmd.batch + ':';
+      if (jobs.some((w) => w.id.startsWith(prefix)) || j.finishes.some((f) => f.id.startsWith(prefix)))
+        return;
+      const finished = new Set(j.finishes.map((f) => f.id));
+      const name = (title: string) => title.trim().toLowerCase().replace(/\s+/g, ' ');
+      const titles = new Set(jobs.filter((w) => !finished.has(w.id)).map((w) => name(w.title)));
+      for (const [i, t] of items.entries()) {
+        if (titles.has(name(t.title))) return;
+        titles.add(name(t.title));
+        if (
+          !t.title ||
+          t.title.length > 100 ||
+          !Number.isInteger(t.minutes) ||
+          t.minutes < 5 ||
+          t.minutes > 600 ||
+          !Number.isInteger(t.by) ||
+          t.by < 0 ||
+          t.by > 1439 ||
+          !civilDay(t.due) ||
+          pastDue(t, now) ||
+          t.due > plusDay(now.day, 30)
+        )
+          return;
+        const timing = cmd.tasks[i]?.window;
+        if (timing) {
+          if (!validWindow(timing, t.due, now, j.holds)) return;
+          next.timing = { ...next.timing, [t.id]: timing };
+        }
+      }
+      next.personal = [...j.personal, ...items];
+      updated = [...jobs, ...items];
+      break;
+    }
+  }
+  return { journal: next, jobs: updated };
+}
+
 export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: string) {
   if (cmd.kind === 'discover') return updateDiscovery(c, a, cmd.command, now, uid, newJournal);
   if (a.role === 'admin') {
@@ -313,54 +569,36 @@ export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: strin
   switch (cmd.kind) {
     case 'settings':
       if (cmd.prefs.end - cmd.prefs.start < 15) return false;
+      if (j.prefs.end !== cmd.prefs.end || j.prefs.start !== cmd.prefs.start) delete j.tonight;
       j.prefs = cmd.prefs;
       break;
     case 'status':
       j.signal = cmd.signal;
       j.signalDate = now.day;
       break;
+    case 'release': {
+      const before = j.holds.find((h) => h.id === cmd.id);
+      if (!before) return false;
+      return change(c, a, { kind: 'revise', before, value: null }, now, uid);
+    }
     case 'hold':
-      if (cmd.value.start >= cmd.value.end || cmd.value.date < now.day || j.holds.length >= 500) return false;
-      j.holds.push({ ...cmd.value, id: uid });
-      break;
-    case 'release':
-      j.holds = j.holds.filter((h) => h.id !== cmd.id);
-      break;
+    case 'revise':
+    case 'shift':
+    case 'log':
+    case 'extend':
     case 'plan': {
-      // All or nothing, including retries. A suggested plan may only create private work.
-      if (
-        !/^[0-9a-f-]{36}$/.test(cmd.batch) ||
-        !cmd.tasks.length ||
-        cmd.tasks.length > 4 ||
-        j.personal.length + cmd.tasks.length > 300
-      )
-        return false;
-      const items = planItems(cmd);
       const current = tasks(c, a.id);
+      const edit = projectEdit(j, current, cmd, now, uid);
+      if (!edit) return false;
       if (
-        items.some(
-          (t) =>
-            !t.title ||
-            t.title.length > 100 ||
-            !Number.isInteger(t.minutes) ||
-            t.minutes < 5 ||
-            t.minutes > 600 ||
-            !Number.isInteger(t.by) ||
-            t.by < 0 ||
-            t.by > 1439 ||
-            !/^\d{4}-\d{2}-\d{2}$/.test(t.due) ||
-            !Number.isFinite(Date.parse(t.due)) ||
-            plusDay(t.due, 0) !== t.due ||
-            t.due < now.day ||
-            t.due > plusDay(now.day, 30) ||
-            current.some((w) => w.id === t.id) ||
-            j.finishes.some((f) => f.id === t.id),
-        )
+        (cmd.kind === 'plan' ||
+          (cmd.kind === 'shift' && cmd.window) ||
+          (cmd.kind === 'extend' && cmd.end > cmd.from)) &&
+        arrange(edit.journal, edit.jobs, now).shortfalls.length
       )
         return false;
-      if (arrange(j, [...current, ...items], now).conflicts.length) return false;
-      j.personal.push(...items);
-      break;
+      c.journals[a.id] = edit.journal;
+      return true;
     }
     case 'undoPlan': {
       if (!/^[0-9a-f-]{36}$/.test(cmd.batch)) return false;
@@ -368,6 +606,7 @@ export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: strin
       if (!items.length || items.some((t) => j.progress[t.id] || j.finishes.some((f) => f.id === t.id)))
         return false;
       j.personal = j.personal.filter((t) => !items.includes(t));
+      for (const item of items) if (j.timing) delete j.timing[item.id];
       break;
     }
     case 'own':
@@ -376,6 +615,7 @@ export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: strin
       break;
     case 'remove':
       j.personal = j.personal.filter((w) => w.id !== cmd.id);
+      if (j.timing) delete j.timing[cmd.id];
       break;
     case 'effort':
       if (!task || cmd.minutes <= (j.progress[task.id] || 0)) return false;

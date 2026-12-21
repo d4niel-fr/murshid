@@ -11,6 +11,8 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // The floating dev badge otherwise covers the first tab on narrow phones.
+  devIndicators: false,
   poweredByHeader: false,
   // CSP, HSTS, no framing, nosniff, referrer and browser-feature rules on every page and file (see src/lib/security-headers.ts)
   async headers() {

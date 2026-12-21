@@ -1,0 +1,393 @@
+/* Use the shared panel palette and keep the first decision above the fold. */
+.mw .studentLead.mp-stage .mp-headline h1 .day-summary {
+  display: block;
+  margin-block-start: 6px;
+  font-size: 1rem;
+  line-height: 1.35;
+  letter-spacing: normal;
+  font-weight: 560;
+}
+.mw .studentLead.mp-stage .mp-headline {
+  max-width: 100%;
+}
+.mw .studentLead.mp-stage .mp-headline > p {
+  font-size: 0.79rem;
+  margin-block-start: 4px;
+}
+.mw .day-change,
+.mw .decision-title,
+.mw .timeline-finished > div,
+.mw .recent-changes summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mw .day-change {
+  justify-content: space-between;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--mp-blue);
+  background: var(--mp-tint);
+  border-radius: 14px;
+  padding: 4px 6px;
+  padding-inline-start: 16px;
+}
+.mw .day-change .icon {
+  flex: none;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  border: 0;
+}
+.mw .day-decision {
+  display: grid;
+  gap: 9px;
+  background: light-dark(#fff2dc, #3f2d20);
+  border-color: light-dark(#f2d8af, #6e5135);
+}
+.mw .day-decision p,
+.mw .day-decision .decision-title {
+  color: light-dark(#743b13, #ffd7ae);
+}
+.mw .day-decision h2 {
+  font-size: 1.25rem;
+  line-height: 1.28;
+}
+.mw .day-decision .plan-preview p {
+  color: var(--mp-mid);
+}
+.mw .day-decision .row {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.mw .decision-title {
+  font-size: 0.82rem;
+  font-weight: 630;
+}
+.mw .brief .next h2 {
+  overflow-wrap: anywhere;
+}
+.mw .next .row {
+  flex-wrap: wrap;
+}
+.mw .brief .next .next-deadline {
+  font-size: 0.81rem;
+}
+.mw .lighter {
+  padding: 3px var(--mw-inset);
+  border-top: 1px solid var(--mp-faint);
+}
+.mw .lighter p {
+  white-space: pre-line;
+  padding-block: 6px 12px;
+}
+.mw .lighter .plan-preview {
+  margin: 0 0 14px;
+}
+.mw .quiet-link,
+.mw .resume-chat {
+  background: transparent;
+  color: var(--mp-blue);
+  box-shadow: none;
+  border: 0;
+  padding-inline: 0;
+  font-size: 0.83rem;
+}
+.mw .quiet-link:hover,
+.mw .resume-chat:hover {
+  text-decoration: underline;
+}
+.mw .focus-session {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+.mw .focus-session .row {
+  margin-block-start: 4px;
+}
+.mw .focus-log,
+.mw .task-log {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  flex-flow: row wrap;
+}
+.mw .focus-log label,
+.mw .task-log label {
+  max-width: 155px;
+  min-width: 0;
+  flex: 1;
+}
+.mw .focus-log input,
+.mw .task-log input {
+  width: 100%;
+  min-width: 58px;
+}
+.mw .day-recap .line > svg,
+.mw .timeline-finished svg {
+  color: light-dark(#247254, #86e2b5);
+}
+.mw .day-recap .tomorrow {
+  display: grid;
+  gap: 4px;
+}
+.mw .day-recap p + .tomorrow {
+  border-block-start: 1px solid var(--mp-line);
+  padding-block-start: 16px;
+}
+.mw .recap-note {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--mp-subtle);
+}
+.mw .timeline-finished {
+  display: grid;
+  gap: 8px;
+}
+.mw .timeline-finished > div {
+  color: var(--mp-mid);
+  font-size: 0.84rem;
+}
+.mw .timeline-finished small {
+  margin-inline-start: auto;
+}
+.mw .mw-week .line[data-entry='protected'] > div {
+  border-inline-start: 3px solid var(--mp-blue);
+}
+.mw .mw-week .line[data-entry='protected'] p {
+  color: var(--mp-blue);
+}
+.mw .recent-changes {
+  padding-block: 10px;
+}
+.mw .recent-changes summary {
+  justify-content: flex-start;
+  min-height: 40px;
+  padding: 0;
+  color: var(--mp-mid);
+}
+.mw .recent-changes summary > svg:last-child {
+  margin-inline-start: auto;
+}
+.mw .recent-changes details[open] > .line {
+  margin: 0;
+}
+.mw .recent-changes p {
+  padding-block: 4px;
+}
+.mw .recent-changes .line > div,
+.mw .day-change span,
+.mw .day-recap .line > div {
+  overflow-wrap: anywhere;
+}
+.mw .mw-chat header .icon + .icon {
+  margin-inline-start: 0;
+}
+.mw .manager-dock[data-point='ask']:is(.columns *) {
+  margin-block-end: 0;
+}
+.mw .plan-preview .change-pair {
+  display: grid;
+  gap: 8px;
+}
+.mw .plan-preview .change-pair small {
+  display: block;
+  font-weight: 600;
+  color: var(--mp-blue);
+}
+.mw .plan-preview .change-pair p {
+  font-size: 0.85rem;
+  color: var(--mp-text);
+}
+.mw .plan-preview .edit-task label.check input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.mw .plan-preview .edit-task label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mw .messages .theirs .plan-preview fieldset label:not(.check) {
+  display: grid;
+  gap: 3px;
+}
+.mw .messages .theirs .plan-preview fieldset input:not([type='checkbox']) {
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+}
+.mw .plan-preview ul {
+  margin: 0;
+}
+.mw .plan-preview .row .primary {
+  background: var(--mp-text);
+  color: var(--mp-page);
+}
+.mw .mw-chat .messages .theirs .plan-preview {
+  text-align: start;
+}
+.mw .mw-chat .messages .theirs > span {
+  white-space: pre-line;
+}
+.mw .mw-chat .messages .theirs:has(.plan-preview) {
+  max-width: 100%;
+  width: 100%;
+}
+.mw .manager-prompt .prompt-title {
+  flex-wrap: wrap;
+}
+.mw .manager-prompt .composer {
+  min-width: 0;
+}
+.mw .manager-prompt textarea {
+  min-width: 0;
+}
+.mw .manager-prompt .composer:has(.voice-tools) {
+  flex-wrap: wrap;
+}
+.mw .manager-prompt .composer:has(.voice-tools) textarea {
+  flex: 1 1 130px;
+}
+@media (max-width: 760px) {
+  .mw .mw-chat > header {
+    gap: 4px;
+    padding-inline: 12px 6px;
+  }
+  .mw .mw-chat .ai-access {
+    padding-inline: 8px;
+  }
+  .mw .mw-chat header .icon {
+    flex: none;
+  }
+  .mw .manager-prompt .shortcuts button,
+  .mw .prompt-title .ai-access,
+  .mw .composer .voice-tools button.icon,
+  .mw .manager-prompt .composer button.icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .mw .manager-prompt .composer:has(.voice-tools) textarea {
+    flex-basis: 100%;
+  }
+  .mw .composer .voice-tools {
+    margin-inline-start: auto;
+  }
+  .mw .manager-prompt .composer {
+    gap: 4px;
+  }
+  .mw .brief .next {
+    padding-block: 16px;
+  }
+  .mw .day-decision h2 {
+    font-size: 1.14rem;
+  }
+  .mw .day-change .icon {
+    height: 44px;
+    width: 44px;
+  }
+  .mw .day-recap .line {
+    flex-wrap: wrap;
+  }
+  .mw .plan-preview .edit-task > summary {
+    min-height: 44px;
+  }
+  .mw .mw-week footer {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 380px) {
+  .mw .mw-chat > header .mw-glyph {
+    display: none;
+  }
+  .mw .mw-chat .messages {
+    padding-inline: 12px;
+  }
+  .mw .mw-chat .messages .plan-preview {
+    padding: 10px;
+  }
+  .mw .plan-preview .plan-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mw .day-decision .row > button {
+    width: 100%;
+  }
+  .mw .mw-week .days button {
+    padding-inline: 0;
+  }
+}
+
+.mw .mw-week .line[data-entry='current'] {
+  background: var(--mp-tint);
+  border-radius: 12px;
+  padding-inline: 12px;
+}
+.mw .day-recap header,
+.mw .day-recap h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.mw .mw-chat .messages .theirs > span {
+  display: block;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.mw .day-decision h2,
+.mw .day-decision p,
+.mw .mw-week .line strong,
+.mw .day-recap .tomorrow,
+.mw .plan-preview,
+.mw .mw-time .line strong {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 959px) {
+  .mw .day-decision button,
+  .mw .plan-preview button,
+  .mw .brief .next .row :is(button, a),
+  .mw .quiet-link,
+  .mw .resume-chat,
+  .mw .recent-changes summary,
+  .mw .recent-changes button,
+  .mw .mw-chat .icon,
+  .mw .mw-chat .ai-access,
+  .mw .focus-session button,
+  .mw .day-recap a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .mw .manager-prompt .prompt-title {
+    gap: 6px;
+  }
+}
+
+.mw .timing-control {
+  background: var(--mp-subtle);
+  border-radius: 14px;
+  padding: 14px;
+}
+.mw .timing-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 12px;
+}
+.mw .timing-fields input {
+  width: 100%;
+  min-width: 0;
+}
+.mw .timing-control .row {
+  flex-wrap: wrap;
+}
+.mw .timing-control .plan-preview {
+  margin: 0;
+}
+.mw .mw-tasks summary strong,
+.mw .mw-week .timeline-finished s {
+  overflow-wrap: anywhere;
+}
+.mw .mw-tasks details form.row {
+  flex-wrap: wrap;
+}

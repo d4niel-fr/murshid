@@ -16,13 +16,35 @@ const name = z.string().trim().min(1).max(100);
 const time = z.number().int().min(0).max(1439);
 const minutes = z.number().int().min(5).max(600);
 const date = z.iso.date();
+const studyWindow = z.strictObject({ date, from: time, only: z.boolean(), afterId: id.optional() });
+const holdFields = { label: name, date, start: time, end: time, weekly: z.boolean() };
+const progress = z.number().int().min(0).max(600);
 const action = z.discriminatedUnion('kind', [
   discoveryAction,
+  z.strictObject({ kind: z.literal('extend'), date, from: time, end: time }),
+  z.strictObject({
+    kind: z.literal('log'),
+    id,
+    from: progress,
+    to: progress,
+    breakAfter: z.boolean().optional(),
+  }),
+  z.strictObject({
+    kind: z.literal('shift'),
+    id,
+    before: studyWindow.nullable(),
+    window: studyWindow.nullable(),
+  }),
+  z.strictObject({
+    kind: z.literal('revise'),
+    before: z.strictObject({ id, ...holdFields }),
+    value: z.strictObject(holdFields).nullable(),
+  }),
   z.strictObject({
     kind: z.literal('plan'),
     batch: z.uuid(),
     tasks: z
-      .array(z.strictObject({ title: name, due: date, by: time, minutes }))
+      .array(z.strictObject({ title: name, due: date, by: time, minutes, window: studyWindow.optional() }))
       .min(1)
       .max(4),
   }),
@@ -41,7 +63,11 @@ const action = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('status'), signal: z.enum(['okay', 'busy', 'support', 'off']) }),
   z.strictObject({
     kind: z.literal('hold'),
-    value: z.strictObject({ label: name, date, start: time, end: time, weekly: z.boolean() }),
+    value: z.strictObject(holdFields),
+    restoreFor: z
+      .array(z.strictObject({ id, date, only: z.boolean() }))
+      .max(500)
+      .optional(),
   }),
   z.strictObject({
     kind: z.literal('own'),
@@ -55,7 +81,8 @@ const action = z.discriminatedUnion('kind', [
     }),
   }),
   z.strictObject({ kind: z.enum(['complete', 'release', 'remove', 'review', 'deleteRoom']), id }),
-  z.strictObject({ kind: z.enum(['focus', 'effort']), id, minutes }),
+  z.strictObject({ kind: z.literal('effort'), id, minutes }),
+  z.strictObject({ kind: z.literal('focus'), id, minutes: progress.min(1) }),
   z.strictObject({ kind: z.literal('room'), course: id, name, members: z.array(id).min(1).max(300) }),
   z.strictObject({ kind: z.literal('assign'), course: id, teacher: id }),
 ]);

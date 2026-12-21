@@ -3,7 +3,7 @@ export const managerEndpoint = '/local-ai';
 export type Turn = { role: 'user' | 'assistant'; content: string };
 
 const planning =
-  /\b(plan(?:ning)?|schedule|timetable|organize|organise|arrange|prioriti[sz]e|balance|compare|split|divide|rearrange|deadlines?|conflicts?|reschedule|make time|fit in|add (?:a )?task)\b|خطة|خطط|جدول|أقسّم|أقسم|قسم|وزع|تعارض|أولوية|رتب|نظم|أضف مهمة/i;
+  /\b(plan(?:ning)?|schedule|timetable|organize|organise|arrange|prioriti[sz]e|balance|compare|split|divide|rearrange|deadlines?|conflicts?|reschedule|make time|fit in|add (?:a )?task|postpone|replan|organize my|make room|work around|move|priorities)\b|خطة|خطط|جدول|أقسّم|أقسم|قسم|وزع|تعارض|أولوية|رتب|نظم|أضف مهمة/i;
 export function routeMessage(text: string, history: Turn[] = []) {
   const followUp =
     /\b(instead|actually|make it|what if|shorter|earlier|later|change it|only|more time)\b|بدلا|فقط|أقل|بدل|غيرها|وماذا/i.test(
@@ -57,7 +57,11 @@ export function upstreamMessage(q: Record<string, unknown>) {
     role === 'student' && mode === 'plan'
       ? ' If asked to create a NEW personal study plan or split work on named tasks, give a brief suggestion, then append [[PLAN]] and only a JSON array of 1-4 rows [short task title, work minutes (5-600), due days from today (0-30), due minute after midnight]. Example [[PLAN]][["History",20,1,1200]]. Default deadline tomorrow 20:00 GST. Exclude breaks. No duplicates, advice-only drafts or actual changes. The local scheduler verifies times.'
       : '';
-  const info = brief + ' ' + JSON.stringify(summary) + draft;
+  const policy =
+    role === 'student'
+      ? ' For existing schedule or feasibility questions reply [[DAY]]. Do not claim a change or give calendar times.'
+      : '';
+  const info = brief + ' ' + JSON.stringify(summary) + draft + policy;
   if (info.length > 1000) return;
   return { role, mode, message, history: [{ role: 'user', content: info }, ...turns] };
 }

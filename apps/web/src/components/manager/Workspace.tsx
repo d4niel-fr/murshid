@@ -4,11 +4,14 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { PanelMark, moveInList } from '@murshid/design/panels';
 import { WorkspaceNav, defaultScope } from './WorkspaceNav';
+import { describeChange } from './day';
+import { inverse, canUndo, afterUndo, type Receipt, type Proposal } from './proposals';
 import type { Seat, View } from '@murshid/core/compass';
 import { useApp } from '@/components/providers/app-provider';
 import { onAuthChange } from '@/lib/auth';
 import { Context, request, key, type ResponseView, type Request, type Draft } from './workspace-kit';
 import { Sandbox } from './Sandbox';
+import { useFocusSession } from './FocusSession';
 import { StudentBoard } from './StudentBoard';
 import { StaffBoard } from './StaffBoard';
 import ManagerChat from './ManagerChat';
@@ -17,6 +20,7 @@ import { StudentSheets } from './ExploreDetails';
 import { SchoolEvents } from './SchoolEvents';
 import './workspace.css';
 import './explore.css';
+import './student-day.css';
 
 export default function Workspace({ role }: { role?: Seat }) {
   const { tx: l, locale, setPrefs } = useApp();
@@ -60,6 +64,32 @@ export default function Workspace({ role }: { role?: Seat }) {
       : document.querySelector<HTMLElement>('.mw .toolbar .ask');
     target?.focus({ preventScroll: true });
   }, [chat]);
+  const prior = useRef<View | undefined>(undefined);
+  const [receipts, setReceipts] = useState<Receipt[]>([]);
+  const [latest, setLatest] = useState<{
+    actor: string;
+    day: string;
+    minute: number;
+    text: string;
+    ar: boolean;
+  }>();
+  useEffect(() => {
+    const before = prior.current,
+      after = data?.view;
+    prior.current = after;
+    if (
+      before?.role !== 'student' ||
+      after?.role !== 'student' ||
+      before.actor.id !== after.actor.id ||
+      before.now.day !== after.now.day
+    ) {
+      setLatest(undefined);
+      setReceipts([]);
+      return;
+    }
+    const text = describeChange(before, after, ar);
+    if (text) setLatest({ actor: after.actor.id, ...after.now, text, ar });
+  }, [data, ar]);
   const previous = useRef('');
   const lock = useRef(false),
     sequence = useRef(0);
@@ -75,6 +105,7 @@ export default function Workspace({ role }: { role?: Seat }) {
   };
   const go = (name: string) => {
     select(name);
+    if (name === 'home' && data?.view.role === 'student') pickDay({ date: data.view.now.day });
     const url = new URL(location.href);
     if (name === 'explore') url.searchParams.set('tab', 'explore');
     else url.searchParams.delete('tab');
@@ -91,6 +122,7 @@ export default function Workspace({ role }: { role?: Seat }) {
         const result = await request(role, cmd);
         if (n !== sequence.current) return;
         previous.current = '';
+        if (typeof cmd === 'object' && cmd.kind !== 'status') setLatest(undefined);
         set(result);
         if (message) notice(message);
         return result.view;
@@ -182,6 +214,7 @@ export default function Workspace({ role }: { role?: Seat }) {
   useEffect(() => {
     setScope(defaultScope);
   }, [v?.actor.id]);
+  const focus = useFocusSession(student ? v : undefined, demo);
   const feed = useDiscovery(v?.role === 'student' ? v : undefined);
   const steps = [
     [
@@ -306,7 +339,42 @@ export default function Workspace({ role }: { role?: Seat }) {
     talk(true);
     step(-1);
   };
+  async function applyEdit(p: Proposal, label: string) {
+    const result = await send(p);
+    if (result?.role !== 'student') return;
+    const undo = inverse(p, result, v?.role === 'student' ? v : undefined);
+    const receipt = undo
+      ? {
+          owner: result.actor.id,
+          key: crypto.randomUUID(),
+          label,
+          undo,
+          restoreId: p.kind === 'revise' && !p.value ? p.before.id : undefined,
+        }
+      : undefined;
+    if (receipt) setReceipts((old) => [receipt, ...old].slice(0, 6));
+    return { view: result, receipt };
+  }
+  async function undoEdit(item: Receipt) {
+    const view = data?.view;
+    if (view?.role !== 'student' || view.actor.id !== item.owner || !canUndo(view, item.undo)) return false;
+    const result = await send(item.undo, l('Change undone.', 'أُلغي التغيير.'));
+    if (result?.role !== 'student') return false;
+    setReceipts((old) => afterUndo(old, item, result));
+    return true;
+  }
   const props = {
+    focus,
+    applyEdit,
+    undoEdit,
+    recent: receipts.filter((r) => r.owner === v.actor.id),
+    latestChange:
+      latest?.actor === v.actor.id &&
+      latest.day === v.now.day &&
+      latest.ar === ar &&
+      v.now.minute - latest.minute < 30
+        ? latest.text
+        : '',
     l,
     ar,
     view: v,
@@ -322,8 +390,8 @@ export default function Workspace({ role }: { role?: Seat }) {
     dock,
     selectedDay,
     showDay: (date: string) => {
-      pickDay({ date });
       go('home');
+      pickDay({ date });
     },
     scope,
     effort,
@@ -364,7 +432,7 @@ export default function Workspace({ role }: { role?: Seat }) {
             <main id="main" tabIndex={-1}>
               {v.role === 'student' ? (
                 <>
-                  <StudentBoard v={v} />
+                  <StudentBoard key={v.actor.id} v={v} />
                   <StudentSheets v={v} />
                 </>
               ) : tab === 'explore' ? (
@@ -375,12 +443,13 @@ export default function Workspace({ role }: { role?: Seat }) {
             </main>
           </WorkspaceNav>
         </div>
-        {(chat || dockNode) && (
+        {(chat || student) && (
           <ManagerChat
-            key={v.role + v.actor.id + session}
+            key={JSON.stringify([v.role, v.actor.id, v.now.day, session])}
             expanded={chat}
             dock={dockNode}
             hide={dismissChat}
+            minimize={() => talk(false)}
           />
         )}
         {demo && ['course', 'sandbox', 'source'].includes(dialog) && <Sandbox key={dialog} />}

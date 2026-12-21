@@ -14,9 +14,19 @@ Give students their attention back. Start with the next piece of work, the origi
 
 1. In /demo/admin choose Set up a class. Provide a class name and a teacher alias. Include your demo student. For a one-person rehearsal leave the other aliases empty.
 2. Switch to Student. In My rhythm choose a future window, a 30-minute focus period and opt into estimates. Choose Try a Teams notice and supply a 90-minute sample task due in two days. In school accounts these records come from Graph.
-3. Open Ask Murshid. Select the suggested commitment at the start of the next session and press Send. Compare old and new times. Check that nothing changes until you select Apply plan. Undo, then repeat with a different commitment. Check that the original due date stays fixed. If time runs out, show the shortfall.
+3. Open Ask Murshid. Type a commitment that overlaps the next session and press Send. Compare old and new times. Check that nothing changes until you select Apply plan. Undo, then repeat with a different commitment. Check that the original due date stays fixed. If time runs out, show the shortfall.
 4. In Teacher, compare 30 and 90 minutes. Select a class, a team room or a student. Prepare a Teams brief. The original commitment and calendar hours must be absent. A missing estimate counts as unknown.
 5. A student can request a check-in, finish work and open Teams to submit. The supervisor can review progress, record a review and reassign the class. A review is a record of a check, not evidence that support has been provided. Clear the browser demo after the rehearsal.
+
+## Student day on localhost
+
+Use [the student demo](http://localhost:3000/demo/student) with fictional work. Today, Week, the conversation and the approval card all use the same schedule. Times follow Gulf Standard Time. Work shows the original due date and lets the student change a study window independently. A window can start after a named commitment, move with that commitment or apply to one date only. Moving or cancelling an event updates its existing entry. Recent changes offers up to six undo actions in the current session where the original state can still be restored.
+
+- For a late arrival, save the time away and review any extra study time separately. The planner proposes a one-evening change in 15-minute increments, at most one hour beyond the usual finish and no later than 21:00. An earlier deadline still applies. The student's normal hours return the next day.
+- Pause focus to save whole minutes against the existing task, resume or discard. The active session is stored in the tab during the current day. Closing the tab can lose unsaved progress. Recording a session adds a five-minute break. The student can also enter time already worked from Work.
+- If the deadline passes, the item stays open under Past due and the planner continues to look for time for upcoming deadlines. Completion is self-reported. Open Teams to check actual submission.
+- The planner handles schedule lookups, edits and daily recaps locally in English and Arabic. For optional cloud help and voice typing, use **Unlock AI** on the development server. Minimize to keep the conversation available. Close chat or lock AI to clear its session. The private test code is separate from the upstream credential. Keep both out of source control. The local handler refuses requests on Vercel and outside development.
+- A cloud request can include the typed message, the previous cloud exchange, dates, deadline minutes, remaining minutes and totals. The app excludes names of assignments and commitments, URLs, study location, and student and staff names from the automatic summary. Text the tester enters can still contain names. Use fictional details only. Voice clips are sent for transcription. Review and edit the transcript before sending a message.
 
 ## Panel design and interaction
 
@@ -40,7 +50,7 @@ The panel identity comes from Murshid’s own homepage. [Linear’s product refr
 | Staff estimates | Seven end-of-day alternatives, rounded down in 15-minute increments, capped at 180 minutes. Fit counts depend on declared hours, imported estimates and existing blocks. Earliest majority requires more than half of the whole target group. It is conservative and does not promise completion. |
 | Service | apps/api/src/schools/compass.ts. Verified session, tenant and role derived on the server. Strict action schemas, transactional persistence, scoped responses. Local calendars and exports omit private events in shared files. |
 | School data | apps/api/src/schools/microsoft-graph.ts. School consent, class roster and published assignments. Unknown audiences are skipped. Class access is allocated by the supervisor. Manual refresh plus [Supabase scheduled jobs](../supabase/jobs/README.md) at 11:00 UTC for Teams and 13:00 UTC for reminders. |
-| Agent | Recognised changes are parsed on device in events.ts and checked by the deterministic scheduler. A school account saves the change through the API. Cloud help is optional for unmatched messages. It never receives automatic calendar context or executes a database mutation. |
+| Agent | The workspace uses student-intent.ts, calendar-questions.ts and day.ts for on-device answers. Proposals use the same validation as server writes. The private development route sends allowlisted workload summaries with optional cloud questions. Only a student action can save a change. |
 | Completion | Students mark tasks complete. +5 personal XP, +10 Teams XP, one streak day per UAE date. Only Teams XP counts for the Monday-based weekly race. Completion is self-reported. |
 
 ## Release gates before a school pilot
@@ -54,4 +64,4 @@ The panel identity comes from Murshid’s own homepage. [Linear’s product refr
 
 ## Future work
 
-Improve recurring schedules, school timetable feeds, event edits, changed-estimate explanations, sync freshness and optional nudges. Test an intervention queue and richer longitudinal progress checks with counsellors. Keep weekly competition optional. Any tangible rewards require independent verification of completion, equitable access, abuse controls and school approval.
+Improve recurring school assignments, school timetable feeds, sync freshness and optional nudges. Test an intervention queue and richer longitudinal progress checks with counsellors. Keep weekly competition optional. Any tangible rewards require independent verification of completion, equitable access, abuse controls and school approval.

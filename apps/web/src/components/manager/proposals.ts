@@ -1,60 +1,118 @@
 import {
   arrange,
-  planItems,
+  endOn,
+  projectEdit,
+  type ScheduleEdit,
+  type Hold,
   plusDay,
   type Action,
   type Student,
   type View,
   type Slot,
+  type StudyWindow,
   type PlanAction,
 } from '@murshid/core/compass';
 
-export type Proposal =
-  Extract<Action, { kind: 'hold' | 'plan' }> | { kind: 'extend'; from: number; end: number };
-export type Undo =
-  | Extract<Action, { kind: 'undoPlan' }>
-  | { kind: 'release'; id: string }
-  | { kind: 'restore'; from: number; end: number };
+export type Proposal = ScheduleEdit;
+export type Undo = Exclude<ScheduleEdit, { kind: 'plan' }> | Extract<Action, { kind: 'undoPlan' }>;
+export type Receipt = { key: string; owner: string; label: string; undo: Undo; restoreId?: string };
+
+// A restored calendar entry receives a new id. Only reattach older receipts for
+// that same original id, leaving their exact expected times and labels intact.
+export function afterUndo(items: Receipt[], cancelled: Receipt, result: Student): Receipt[] {
+  const id =
+    cancelled.restoreId && cancelled.undo.kind === 'hold' ? result.journal.holds.at(-1)?.id : undefined;
+  return items
+    .filter((r) => r.key !== cancelled.key)
+    .map((r) => {
+      if (id && cancelled.restoreId && r.owner === cancelled.owner && r.undo.kind === 'shift') {
+        const link = (w: StudyWindow | null) =>
+          w && w.afterId === cancelled.restoreId ? { ...w, afterId: id } : w;
+        return { ...r, undo: { ...r.undo, before: link(r.undo.before), window: link(r.undo.window) } };
+      }
+      if (
+        !id ||
+        r.owner !== cancelled.owner ||
+        r.undo.kind !== 'revise' ||
+        r.undo.before.id !== cancelled.restoreId
+      )
+        return r;
+      return { ...r, undo: { ...r.undo, before: { ...r.undo.before, id } } };
+    });
+}
 
 export function schedulePreview(v: Student, p: Proposal) {
-  const j = v.journal;
-  const before = arrange(j, v.jobs, v.now);
-  const next =
-    p.kind === 'extend'
-      ? { ...j, prefs: { ...j.prefs, end: p.end } }
-      : p.kind === 'hold'
-        ? { ...j, holds: [...j.holds, { ...p.value, id: 'preview' }] }
-        : j;
-  const jobs = p.kind === 'plan' ? [...v.jobs, ...planItems(p)] : v.jobs;
-  const after = arrange(next, jobs, v.now);
+  const before = arrange(v.journal, v.jobs, v.now);
+  const update = projectEdit(v.journal, v.jobs, p, v.now, 'preview');
+  const after = update ? arrange(update.journal, update.jobs, v.now) : before;
   const key = (b: Slot) => JSON.stringify([b.task.id, b.date, b.at, b.end]);
   const existing = new Set(before.blocks.map(key)),
     upcoming = new Set(after.blocks.map(key));
   const added = after.blocks.filter((b) => !existing.has(key(b)));
   const removed = before.blocks.filter((b) => !upcoming.has(key(b)));
-  const firstDay = p.kind === 'hold' ? p.value.date : added[0]?.date;
-  return { added, removed, conflicts: after.conflicts, firstDay };
+  const firstDay =
+    p.kind === 'hold'
+      ? p.value.date
+      : p.kind === 'revise'
+        ? (p.value?.date ?? p.before.date)
+        : added[0]?.date;
+  const blocked =
+    !update ||
+    ((p.kind === 'plan' || p.kind === 'extend' || (p.kind === 'shift' && p.window !== null)) &&
+      after.shortfalls.length > 0);
+  return { added, removed, conflicts: after.shortfalls, firstDay, blocked, valid: !!update };
 }
 
-// Suggest the smallest later finish that solves all shortfalls without removing a commitment.
+// Keep the exception local to this evening. Don't propose a change that leaves a shortfall.
 export function adjustment(v: Student) {
-  const end = v.journal.prefs.end;
-  const current = arrange(v.journal, v.jobs, v.now);
-  if (!current.conflicts.length) return;
-  for (let n = end + 15; n <= Math.min(1260, end + 60); n += 15) {
-    const proposal = { kind: 'extend' as const, from: end, end: n };
-    if (!schedulePreview(v, proposal).conflicts.length) return proposal;
+  const base = v.journal.prefs.end;
+  const from = endOn(v.journal, v.now.day);
+  if (!arrange(v.journal, v.jobs, v.now).shortfalls.length) return;
+  for (let n = from + 15; n <= Math.min(1260, base + 60); n += 15) {
+    const p = { kind: 'extend' as const, date: v.now.day, from, end: n };
+    if (!schedulePreview(v, p).blocked) return p;
   }
 }
+export function eventFields({ label, date, start, end, weekly }: Hold) {
+  return { label, date, start, end, weekly };
+}
 
+export function inverse(p: Proposal, result: Student, previous?: Student): Undo | undefined {
+  switch (p.kind) {
+    case 'plan':
+      return { kind: 'undoPlan', batch: p.batch };
+    case 'shift':
+      return { ...p, before: p.window, window: p.before };
+    case 'log':
+      return result.journal.finishes.some((f) => f.id === p.id)
+        ? undefined
+        : { ...p, from: p.to, to: p.from };
+    case 'extend':
+      return { ...p, from: p.end, end: p.from };
+    case 'hold': {
+      const before = result.journal.holds.at(-1);
+      return before ? { kind: 'revise', before, value: null } : undefined;
+    }
+    case 'revise': {
+      if (p.value)
+        return { kind: 'revise', before: { ...p.value, id: p.before.id }, value: eventFields(p.before) };
+      const restoreFor = Object.entries(previous?.journal.timing ?? {}).flatMap(([id, w]) =>
+        w.afterId === p.before.id ? [{ id, date: w.date, only: w.only }] : [],
+      );
+      return { kind: 'hold', value: eventFields(p.before), ...(restoreFor.length ? { restoreFor } : {}) };
+    }
+  }
+}
 export function canUndo(v: Student, u: Undo) {
   const j = v.journal;
-  if (u.kind === 'release') return j.holds.some((h) => h.id === u.id);
-  if (u.kind === 'restore') return j.prefs.end === u.from && u.end - j.prefs.start >= 15;
+  if (u.kind !== 'undoPlan') {
+    const edit = projectEdit(j, v.jobs, u, v.now, 'preview');
+    if (!edit) return false;
+    return !(u.kind === 'shift' && u.window && arrange(edit.journal, edit.jobs, v.now).shortfalls.length);
+  }
   const tasks = j.personal.filter((t) => t.id.startsWith('plan:' + u.batch + ':'));
   return tasks.length > 0 && tasks.every((t) => !j.progress[t.id] && !j.finishes.some((f) => f.id === t.id));
 }
-
 // Only numbers, dates and anonymous counts leave the workspace. Actual task names stay in the preview.
 export function planningContext(v: View, course?: string, target?: string, minutes = 30) {
   if (v.role === 'student') {

@@ -333,3 +333,66 @@ it('applies private plans atomically with role, isolation and undo checks', asyn
   expect((await req('studenteast', undo)).status).toBe(200);
   expect(await (await req('studenteast')).text()).not.toContain('Private slides');
 });
+
+it('enforces a student-only, persistent, compare-and-swap boundary for day edits', async () => {
+  const { req, restart } = await setup();
+  const student = 'studenteast',
+    date = '2026-12-18';
+  const hold = { label: 'Private football', date, start: 1020, end: 1080, weekly: false };
+  const before = (await (await req(student, { kind: 'hold', value: hold })).json()).view.journal.holds[0];
+  const move = { kind: 'revise', before, value: { ...hold, start: 1050, end: 1110 } };
+  const log = { kind: 'log', id: 'jobeast', from: 0, to: 17 };
+  const shift = {
+    kind: 'shift',
+    id: 'jobeast',
+    before: null,
+    window: { date: '2026-12-19', from: 0, only: true },
+  };
+  const extra = { kind: 'extend', date, from: 1200, end: 1215 };
+  for (const command of [move, log, shift, extra]) {
+    for (const role of ['teachereast', 'school_admineast'])
+      expect((await req(role, command)).status).toBe(403);
+    expect((await req(student, command)).status).toBe(200);
+    expect((await req(student, command)).status).toBe(403);
+  }
+  expect((await req('studentwest', log)).status).toBe(403);
+  expect((await req(student, { ...log, to: 1.5 })).status).toBe(400);
+  expect((await req(student, { ...shift, window: { ...shift.window, date: 'bad' } })).status).toBe(400);
+  expect((await req(student, { ...move, value: { ...hold, recipients: ['x'] } })).status).toBe(400);
+  await restart();
+  const j = (await (await req(student)).json()).view.journal;
+  expect(j.holds).toEqual([{ ...move.value, id: before.id }]);
+  expect(j.progress.jobeast).toBe(17);
+  expect(j.timing.jobeast).toEqual(shift.window);
+  expect(j.tonight).toEqual({ date, end: 1215 });
+  expect(j.prefs.end).toBe(1200);
+  for (const role of ['teachereast', 'school_admineast', 'studentwest'])
+    expect(await (await req(role)).text()).not.toMatch(/Private football|jobeast":17|"tonight"|"timing"/);
+});
+
+it('restores an attached study time only for its owner after cancellation', async () => {
+  const { req, restart } = await setup();
+  const student = 'studenteast';
+  const value = { label: 'Sample piano lesson', date: '2026-12-19', start: 960, end: 1000, weekly: false };
+  const before = (await (await req(student, { kind: 'hold', value })).json()).view.journal.holds[0];
+  const link = { id: 'jobeast', date: value.date, only: false };
+  const attach = {
+    kind: 'shift',
+    id: link.id,
+    before: null,
+    window: { date: value.date, from: value.end, only: false, afterId: before.id },
+  };
+  expect((await req(student, attach)).status).toBe(200);
+  expect((await req(student, { kind: 'revise', before, value: null })).status).toBe(200);
+  const restore = { kind: 'hold', value, restoreFor: [link] };
+  expect((await req('teachereast', restore)).status).toBe(403);
+  expect((await req(student, { ...restore, restoreFor: [{ ...link, from: 1000 }] })).status).toBe(400);
+  expect((await req(student, restore)).status).toBe(200);
+  expect((await req(student, restore)).status).toBe(403);
+  await restart();
+  const j = (await (await req(student)).json()).view.journal;
+  expect(j.holds).toHaveLength(1);
+  expect(j.holds[0].id).not.toBe(before.id);
+  expect(j.timing.jobeast.afterId).toEqual(j.holds[0].id);
+  expect(await (await req('teachereast')).text()).not.toContain('Sample piano lesson');
+});
