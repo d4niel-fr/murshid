@@ -19,6 +19,15 @@ const date = z.iso.date();
 const action = z.discriminatedUnion('kind', [
   discoveryAction,
   z.strictObject({
+    kind: z.literal('plan'),
+    batch: z.uuid(),
+    tasks: z
+      .array(z.strictObject({ title: name, due: date, by: time, minutes }))
+      .min(1)
+      .max(4),
+  }),
+  z.strictObject({ kind: z.literal('undoPlan'), batch: z.uuid() }),
+  z.strictObject({
     kind: z.literal('settings'),
     prefs: z.strictObject({
       start: time,

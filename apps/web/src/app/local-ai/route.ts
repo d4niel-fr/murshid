@@ -1,3 +1,4 @@
+import { upstreamMessage } from '@/lib/manager-ai';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 const edge = 'https://npunoxlmsdmrvdqtonjp.supabase.co/functions/v1/manager-ai';
@@ -25,10 +26,17 @@ export async function POST(req: Request) {
   const length = Number(req.headers.get('content-length'));
   if (!length || length > (type === 'application/json' ? 24000 : 45 * 32000)) return fail(413, 'size');
   try {
+    let body: string | ArrayBuffer;
+    if (type === 'application/json') {
+      const q = await req.json().catch(() => null);
+      const json = q && upstreamMessage(q);
+      if (!json) return fail(400, 'input');
+      body = JSON.stringify(json);
+    } else body = await req.arrayBuffer();
     const upstream = await fetch(edge, {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + secret, 'Content-Type': type, Origin: origin },
-      body: await req.arrayBuffer(),
+      body,
       redirect: 'error',
       cache: 'no-store',
       signal: AbortSignal.timeout(31000),

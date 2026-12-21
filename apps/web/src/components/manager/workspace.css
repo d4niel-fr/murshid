@@ -1233,7 +1233,7 @@
   color: var(--mp-dim);
   gap: 8px;
 }
-.mw .mw-chat label input {
+.mw .mw-chat label input[type="checkbox"] {
   width: 14px;
   height: 14px;
 }
@@ -2475,3 +2475,102 @@ html.dark:has(.mw) .cookie-banner {
 .mw .mw-chat .ai-error { padding: 8px 16px; font-size: .82rem; background: var(--mp-tint); }
 .mw .mw-chat .messages > div { overflow-wrap: anywhere; }
 .mw .mw-chat .composer textarea { min-width: 0; }
+
+/* One composer follows the conversation from the dashboard to the side panel. */
+.mw .manager-dock {margin-block-end:var(--mw-gutter)}
+.mw .manager-dock:empty {display:none}
+.mw .manager-prompt {
+  background: var(--mp-page);
+  border: 1px solid var(--mp-line);
+  border-radius: 20px;
+  padding: 14px 18px;
+  display: grid;
+  gap: 10px;
+}
+.mw .prompt-title, .mw .manager-prompt .shortcuts, .mw .plan-preview strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mw .prompt-title .mw-glyph {width:30px;height:30px}
+.mw .manager-prompt .shortcuts {flex-wrap:wrap}
+.mw .manager-prompt .shortcuts button, .mw .prompt-title .ai-access {
+  font-size: .8rem;
+  min-height: 32px;
+  background: var(--mp-tint);
+  border-color: transparent;
+  box-shadow: none;
+}
+.mw .prompt-title .ai-access {margin-inline-start:auto}
+.mw .manager-prompt .composer {border-radius:16px; align-items:center}
+.mw .manager-prompt .composer textarea {min-height:38px}
+.mw .manager-prompt form {gap:7px}
+.mw .manager-prompt .ai-notice {font-size:.76rem;color:var(--mp-dim);line-height:1.5}
+.mw .manager-prompt .ai-error {font-size:.82rem}
+.mw .composer .voice-tools {display:flex;align-items:center;gap:2px}
+.mw .composer .voice-tools input[hidden]{display:none}
+.mw .composer .voice-tools button.icon {background:transparent;box-shadow:none;border:none;color:var(--mp-text);width:35px;height:36px}
+.mw .composer .voice-tools button.icon:hover {background:var(--mp-hover)}
+.mw .composer.listening {align-items:center}
+.mw .composer.listening .voice-tools {flex:1;gap:6px;flex-wrap:wrap;font-size:.78rem}
+.mw .composer.listening .voice-tools button:not(.icon){border-radius:12px}
+.mw .composer.listening textarea, .mw .composer.listening > button {display:none}
+.mw .voice-tools canvas {width:72px;height:30px;color:var(--mp-text)}
+.mw .plan-preview {
+  display: grid;
+  gap: 10px;
+  border:1px solid var(--mp-line);
+  background:var(--mp-page);
+  padding:14px;
+  border-radius:16px;
+  font-size:.86rem;
+  line-height:1.45;
+  margin-block-start:10px;
+}
+.mw .plan-preview ul {list-style:none; padding:0;max-height:205px;overflow:auto}
+.mw .plan-preview li {display:grid;gap:2px;padding-block:6px;border-block-start:1px solid var(--mp-line)}
+.mw .plan-preview li span {color:var(--mp-mid);font-variant-numeric:tabular-nums;font-size:.79rem}
+.mw .plan-preview fieldset {border:0;min-width:0;margin:0;padding:0;display:grid;gap:6px}
+.mw .plan-preview legend {font-weight:600;margin-bottom:6px}
+.mw .plan-preview summary {cursor:pointer}
+.mw .edit-task {border-block-start:1px solid var(--mp-line);padding-top:8px}
+.mw .plan-preview .edit-task > summary {
+  display:block;
+  position:relative;
+  padding:4px 0;
+  padding-inline-end:45px;
+  font-size:.86rem;
+  line-height:1.5;
+  text-align:start;
+  overflow-wrap:anywhere;
+}
+.mw .edit-task summary span {
+  position:absolute;
+  inset-inline-end:0;
+  top:5px;
+  white-space:nowrap;
+  color:var(--mp-mid);
+  text-decoration:underline;
+}
+.mw .edit-task summary small {display:block;color:var(--mp-dim);font-size:.75rem;margin-block:3px 0}
+.mw .edit-task[open] summary {margin-block-end:10px}
+.mw .plan-preview .row {flex-wrap:wrap}
+.mw .plan-preview .row button {margin:0}
+.mw .plan-preview .row .primary {background:var(--mp-text);color:var(--mp-page)}
+.mw .plan-preview .row .primary:disabled {opacity:.45}
+.mw .messages .theirs .plan-preview :where(input,fieldset,label){min-width:0}
+.mw .plan-preview input {width:100%;padding:6px;font-size:.8rem}
+.mw .plan-preview .plan-fields {display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.6fr);gap:6px}
+.mw .plan-fields label:last-child {grid-column:1/-1}
+.mw .plan-preview .shortfall {padding:8px;background:var(--mp-tint);border-radius:10px;font-weight:600}
+.mw .messages .theirs .plan-preview button {margin-top:0}
+.mw .messages .theirs > span[dir="auto"] {display:block;text-align:start}
+.mw .messages .plan-preview {white-space:normal}
+.mw .manager-prompt .composer > button.primary {background:var(--mp-lime);color:#141510}
+.mw .manager-prompt .composer > button:disabled {background:var(--mp-hover);color:var(--mp-dim)}
+@media(max-width:600px){
+  .mw .manager-prompt {padding:12px}
+  .mw .composer textarea, .mw .plan-preview input {font-size:16px}
+  .mw .manager-prompt .shortcuts button {font-size:.75rem}
+  .mw .composer {gap:4px}
+}

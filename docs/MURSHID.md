@@ -14,7 +14,7 @@ Give students their attention back. Start with the next piece of work, the origi
 
 1. In /demo/admin choose Set up a class. Provide a class name and a teacher alias. Include your demo student. For a one-person rehearsal leave the other aliases empty.
 2. Switch to Student. In My rhythm choose a future window, a 30-minute focus period and opt into estimates. Choose Try a Teams notice and supply a 90-minute sample task due in two days. In school accounts these records come from Graph.
-3. Open Ask Murshid. Select the suggested commitment at the start of the next session and press Send. Compare old and new times. Undo, then repeat with a different commitment. Check that the original due date stays fixed. If time runs out, show the shortfall.
+3. Open Ask Murshid. Select the suggested commitment at the start of the next session and press Send. Compare old and new times. Check that nothing changes until you select Apply plan. Undo, then repeat with a different commitment. Check that the original due date stays fixed. If time runs out, show the shortfall.
 4. In Teacher, compare 30 and 90 minutes. Select a class, a team room or a student. Prepare a Teams brief. The original commitment and calendar hours must be absent. A missing estimate counts as unknown.
 5. A student can request a check-in, finish work and open Teams to submit. The supervisor can review progress, record a review and reassign the class. A review is a record of a check, not evidence that support has been provided. Clear the browser demo after the rehearsal.
 

@@ -1,3 +1,5 @@
+import { adjustment } from './proposals';
+import { PlanPreview } from './PlanPreview';
 import { PanelScene } from '@murshid/design/panels';
 import { useState, useEffect } from 'react';
 import {
@@ -45,12 +47,25 @@ export async function output(v: Student, ar: boolean, kind: 'pdf' | 'calendar') 
   else files.calendar(plan, open.map(map), v.journal.prefs.place);
 }
 export function StudentBoard({ v }: { v: Student }) {
-  const { l, ar, ask, open, close, tab, dialog, draft, send, notice, demo, go } = useDesk();
+  const { l, ar, dock, selectedDay, open, close, tab, dialog, draft, send, notice, demo, go } = useDesk();
   const { journal: j, now, jobs, score } = v,
     p = j.prefs;
   const { blocks, conflicts, open: pending } = arrange(j, jobs, now);
   const [offset, day] = useState(0),
     [page, week] = useState(0);
+  useEffect(() => {
+    if (!selectedDay) return;
+    const diff = Math.max(0, Math.round((Date.parse(selectedDay.date) - Date.parse(now.day)) / 86400000));
+    day(diff % 7);
+    week(Math.floor(diff / 7));
+  }, [selectedDay, now.day]);
+  const [review, reviewChange] = useState<ReturnType<typeof adjustment>>();
+  const fix = conflicts.length ? adjustment(v) : undefined;
+  useEffect(() => {
+    if (review && (tab !== 'home' || (p.end !== review.end && fix?.end !== review.end))) {
+      reviewChange(undefined);
+    }
+  }, [tab, p.end, review, fix?.end]);
   const [timer, start] = useState<{ until: number; task: Work; n: number } | null>(null);
   const [left, setLeft] = useState(0);
   useEffect(() => {
@@ -249,7 +264,7 @@ export function StudentBoard({ v }: { v: Student }) {
             {l('Today', 'اليوم')}
           </button>
           <button
-            disabled={page >= 3}
+            disabled={page >= 4}
             onClick={() => week(page + 1)}
             aria-label={l('Next week', 'الأسبوع التالي')}
           >
@@ -449,6 +464,7 @@ export function StudentBoard({ v }: { v: Student }) {
           </p>
         </div>
       </div>
+      {tab === 'home' && <div ref={dock} data-point="ask" className="manager-dock" />}
       <div className="columns">
         <div className="stack">
           {tab === 'home' && (
@@ -552,12 +568,27 @@ export function StudentBoard({ v }: { v: Student }) {
                     </>
                   )}
                 </section>
-                <button className="prompt" data-point="ask" onClick={ask}>
-                  <Glyph />
-                  {l('Plans changed? Tell Murshid', 'تغيّرت خططك؟ أخبر مرشد')}
-                  <ArrowUpRight />
-                </button>
               </div>
+              {review && (
+                <PlanPreview
+                  key={review.end}
+                  v={v}
+                  proposal={review}
+                  onReset={() => reviewChange(undefined)}
+                />
+              )}
+              {fix && !review && (
+                <div className="warning">
+                  <span>
+                    {l('Finish by ', 'انتهِ بحلول ')}
+                    {clock(fix.end)}
+                    {l(' to fit the remaining work.', ' لإتاحة وقت لبقية العمل.')}
+                  </span>
+                  <button onClick={() => reviewChange(fix)}>
+                    {l('Preview adjustment', 'معاينة التعديل')}
+                  </button>
+                </div>
+              )}
               {conflicts.map((c) => (
                 <div className="warning" key={c.task.id}>
                   {c.task.title} · {c.minutes}{' '}

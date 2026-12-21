@@ -27,6 +27,14 @@ export default function Workspace({ role }: { role?: Seat }) {
     [dialog, show] = useState(''),
     [draft, fill] = useState<Draft>(),
     [chat, talk] = useState(false);
+  const [dockNode, dock] = useState<HTMLDivElement | null>(null);
+  const [selectedDay, pickDay] = useState<{ date: string }>();
+  const [effort, size] = useState(30);
+  const [session, resetSession] = useState(0);
+  const dismissChat = () => {
+    talk(false);
+    resetSession((n) => n + 1);
+  };
   const [scope, setScope] = useState(defaultScope);
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
@@ -161,13 +169,13 @@ export default function Workspace({ role }: { role?: Seat }) {
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !dialog && !document.querySelector('dialog[open]')) {
-        talk(false);
+        if (chat) dismissChat();
         step(-1);
       }
     };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
-  }, [dialog]);
+  }, [dialog, chat]);
   const v = data?.view,
     student = v?.role === 'student',
     admin = v?.role === 'admin';
@@ -197,8 +205,8 @@ export default function Workspace({ role }: { role?: Seat }) {
       student ? 'ask' : 'plan',
       student
         ? l(
-            'Tell me “Dinner tomorrow from 4 to 6 pm”. I’ll move the work and show you what changed.',
-            'أخبرني «عشاء غدا من 4 إلى 6 مساء» وسأعدّل الخطة.',
+            'Tell me “Dinner tomorrow from 4 to 6 pm”. Review the new times before applying them.',
+            'أخبرني «عشاء غدا من 4 إلى 6 مساء» وراجع الأوقات قبل اعتمادها.',
           )
         : admin
           ? l(
@@ -311,6 +319,15 @@ export default function Workspace({ role }: { role?: Seat }) {
     open,
     close,
     ask,
+    dock,
+    selectedDay,
+    showDay: (date: string) => {
+      pickDay({ date });
+      go('home');
+    },
+    scope,
+    effort,
+    size,
     notice,
     dialog,
     draft,
@@ -334,10 +351,10 @@ export default function Workspace({ role }: { role?: Seat }) {
           <WorkspaceNav
             key={v.actor.id}
             chat={chat}
-            toggleChat={() => (chat ? talk(false) : ask())}
+            toggleChat={() => (chat ? dismissChat() : ask())}
             guide={() => {
               go('home');
-              talk(false);
+              dismissChat();
               step(0);
             }}
             endTour={() => step(-1)}
@@ -358,7 +375,14 @@ export default function Workspace({ role }: { role?: Seat }) {
             </main>
           </WorkspaceNav>
         </div>
-        {chat && <ManagerChat key={v.actor.id} hide={() => talk(false)} />}
+        {(chat || dockNode) && (
+          <ManagerChat
+            key={v.role + v.actor.id + session}
+            expanded={chat}
+            dock={dockNode}
+            hide={dismissChat}
+          />
+        )}
         {demo && ['course', 'sandbox', 'source'].includes(dialog) && <Sandbox key={dialog} />}
         {tour >= 0 && (
           <aside className="guide" aria-live="polite">

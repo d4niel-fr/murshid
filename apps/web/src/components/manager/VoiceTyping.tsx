@@ -3,6 +3,41 @@ import { AudioLines, Mic, Square, X } from 'lucide-react';
 import { requestAI, voiceBytes } from '@/lib/manager-ai';
 import { useDesk } from './workspace-kit';
 
+function Wave({ stream }: { stream: MediaStream }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (!window.AudioContext) return;
+    const ctx = new AudioContext();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    const source = ctx.createMediaStreamSource(stream);
+    source.connect(analyser);
+    const data = new Uint8Array(analyser.fftSize);
+    const context = canvas.current?.getContext('2d');
+    let frame = 0;
+    const draw = () => {
+      if (!context || !canvas.current) return;
+      analyser.getByteTimeDomainData(data);
+      context.clearRect(0, 0, 144, 60);
+      context.fillStyle = getComputedStyle(canvas.current).color;
+      for (let i = 0; i < 24; i++) {
+        let level = 0;
+        for (let j = 0; j < 40; j++) level = Math.max(level, Math.abs(data[i * 40 + j] - 128));
+        const height = Math.min(58, 4 + level * 1.6);
+        context.fillRect(i * 6, 30 - height / 2, 4, height);
+      }
+      frame = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => {
+      cancelAnimationFrame(frame);
+      source.disconnect();
+      void ctx.close();
+    };
+  }, [stream]);
+  return <canvas aria-hidden="true" ref={canvas} width={144} height={60} />;
+}
+
 export default function VoiceTyping({
   code,
   disabled,
@@ -18,6 +53,7 @@ export default function VoiceTyping({
 }) {
   const { l } = useDesk();
   const [state, set] = useState<'idle' | 'starting' | 'recording' | 'transcribing'>('idle');
+  const mic = useRef<MediaStream | null>(null);
   const upload = useRef<HTMLInputElement>(null);
   const active = useRef<AbortController | null>(null);
 
@@ -25,6 +61,7 @@ export default function VoiceTyping({
   function cancel() {
     active.current?.abort();
     active.current = null;
+    mic.current = null;
     set('idle');
     onBusy(false);
   }
@@ -87,6 +124,7 @@ export default function VoiceTyping({
         },
         { once: true },
       );
+      mic.current = stream;
       set('recording');
     } catch {
       if (!signal.aborted) {
@@ -98,6 +136,7 @@ export default function VoiceTyping({
   if (state !== 'idle')
     return (
       <div className="voice-tools">
+        {state === 'recording' && mic.current && <Wave stream={mic.current} />}
         <span role="status">
           {state === 'recording'
             ? l('Recording…', 'جارٍ التسجيل…')
@@ -123,13 +162,25 @@ export default function VoiceTyping({
     );
   return (
     <div className="voice-tools">
-      <button type="button" disabled={disabled} onClick={record}>
+      <button
+        type="button"
+        className="icon"
+        aria-label={l('Voice typing', 'إملاء صوتي')}
+        title={l('Voice typing', 'إملاء صوتي')}
+        disabled={disabled}
+        onClick={record}
+      >
         <Mic size={16} />
-        {l('Voice typing', 'إملاء صوتي')}
       </button>
-      <button type="button" disabled={disabled} onClick={() => upload.current?.click()}>
+      <button
+        type="button"
+        className="icon"
+        title={l('Audio file', 'ملف صوتي')}
+        aria-label={l('Audio file', 'ملف صوتي')}
+        disabled={disabled}
+        onClick={() => upload.current?.click()}
+      >
         <AudioLines size={16} />
-        {l('Audio file', 'ملف صوتي')}
       </button>
       <input
         ref={upload}

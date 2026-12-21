@@ -1,5 +1,4 @@
 import { PanelScene } from '@murshid/design/panels';
-import { useState } from 'react';
 import {
   BookOpen,
   CalendarDays,
@@ -30,7 +29,7 @@ export function StaffBoard({
 }) {
   const { l, ar, send, open, close, dialog, notice, go, tab, demo, connection, busy } = useDesk();
   const { course, target, picked } = scope;
-  const [minutes, size] = useState(30);
+  const { effort: minutes, size, dock } = useDesk();
   const choose = (id: string) => setScope((prev) => ({ ...prev, target: id }));
   const pick = (date: string) => setScope((prev) => ({ ...prev, picked: date }));
   const admin = v.role === 'admin',
@@ -441,6 +440,7 @@ export function StaffBoard({
           </button>
         )}
       </section>
+      {tab === 'home' && <div ref={dock} className="manager-dock" />}
       {admin && tab === 'home' && (
         <dl className="mw-stats">
           {stats.map(({ label, n, icon: Icon }, index) => (

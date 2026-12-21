@@ -244,7 +244,22 @@ export function projection(c: Campus, a: Actor, now: Moment, profile?: Profile) 
 export type View = ReturnType<typeof projection>;
 export type Staff = Extract<View, { role: 'admin' | 'teacher' }>;
 export type Student = Extract<View, { role: 'student' }>;
+export type ProposedTask = Pick<Work, 'title' | 'due' | 'by' | 'minutes'>;
+export type PlanAction = { kind: 'plan'; batch: string; tasks: ProposedTask[] };
+export function planItems(cmd: PlanAction): Work[] {
+  return cmd.tasks.map((t, i) => ({
+    title: t.title.trim(),
+    due: t.due,
+    by: t.by,
+    minutes: t.minutes,
+    id: 'plan:' + cmd.batch + ':' + i,
+    subject: '',
+    url: '',
+  }));
+}
 export type Action =
+  | PlanAction
+  | { kind: 'undoPlan'; batch: string }
   | { kind: 'discover'; command: DiscoveryCommand }
   | { kind: 'settings'; prefs: Settings }
   | { kind: 'status'; signal: Signal }
@@ -311,6 +326,50 @@ export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: strin
     case 'release':
       j.holds = j.holds.filter((h) => h.id !== cmd.id);
       break;
+    case 'plan': {
+      // All or nothing, including retries. A suggested plan may only create private work.
+      if (
+        !/^[0-9a-f-]{36}$/.test(cmd.batch) ||
+        !cmd.tasks.length ||
+        cmd.tasks.length > 4 ||
+        j.personal.length + cmd.tasks.length > 300
+      )
+        return false;
+      const items = planItems(cmd);
+      const current = tasks(c, a.id);
+      if (
+        items.some(
+          (t) =>
+            !t.title ||
+            t.title.length > 100 ||
+            !Number.isInteger(t.minutes) ||
+            t.minutes < 5 ||
+            t.minutes > 600 ||
+            !Number.isInteger(t.by) ||
+            t.by < 0 ||
+            t.by > 1439 ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(t.due) ||
+            !Number.isFinite(Date.parse(t.due)) ||
+            plusDay(t.due, 0) !== t.due ||
+            t.due < now.day ||
+            t.due > plusDay(now.day, 30) ||
+            current.some((w) => w.id === t.id) ||
+            j.finishes.some((f) => f.id === t.id),
+        )
+      )
+        return false;
+      if (arrange(j, [...current, ...items], now).conflicts.length) return false;
+      j.personal.push(...items);
+      break;
+    }
+    case 'undoPlan': {
+      if (!/^[0-9a-f-]{36}$/.test(cmd.batch)) return false;
+      const items = j.personal.filter((t) => t.id.startsWith('plan:' + cmd.batch + ':'));
+      if (!items.length || items.some((t) => j.progress[t.id] || j.finishes.some((f) => f.id === t.id)))
+        return false;
+      j.personal = j.personal.filter((t) => !items.includes(t));
+      break;
+    }
     case 'own':
       if (cmd.value.due < now.day || j.personal.length >= 300) return false;
       j.personal.push({ ...cmd.value, id: uid });

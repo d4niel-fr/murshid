@@ -1,16 +1,65 @@
 // Same-origin Next development route only.
 export const managerEndpoint = '/local-ai';
-export type Mode = 'auto' | 'quick' | 'plan';
 export type Turn = { role: 'user' | 'assistant'; content: string };
 
-export function routeMessage(mode: Mode, text: string) {
-  if (mode !== 'auto') return mode;
-  return text.length > 160 ||
-    /\b(plan|schedule|balance|prioriti[sz]e|compare|split|rearrange|deadlines?|conflicts?)\b|خطة|جدول|أقسّم|أقسم|وزع|تعارض|أولوية|رتب|أرتب/i.test(
+const planning =
+  /\b(plan(?:ning)?|schedule|timetable|organize|organise|arrange|prioriti[sz]e|balance|compare|split|divide|rearrange|deadlines?|conflicts?|reschedule|make time|fit in|add (?:a )?task)\b|خطة|خطط|جدول|أقسّم|أقسم|قسم|وزع|تعارض|أولوية|رتب|نظم|أضف مهمة/i;
+export function routeMessage(text: string, history: Turn[] = []) {
+  const followUp =
+    /\b(instead|actually|make it|what if|shorter|earlier|later|change it|only|more time)\b|بدلا|فقط|أقل|بدل|غيرها|وماذا/i.test(
       text,
-    )
+    );
+  const previous = history.filter((t) => t.role === 'user').at(-1);
+  return text.length > 160 || planning.test(text) || (followUp && previous && planning.test(previous.content))
     ? 'plan'
     : 'quick';
+}
+
+// The dev proxy builds the request, so the browser cannot force a model or send extra data fields.
+export function upstreamMessage(q: Record<string, unknown>) {
+  if (q.check === true) return { check: true };
+  const { role, message, history, context } = q;
+  if (
+    typeof role !== 'string' ||
+    !['student', 'teacher', 'admin'].includes(role) ||
+    typeof message !== 'string' ||
+    !message.trim() ||
+    message.length > 750 ||
+    !Array.isArray(history) ||
+    history.length > 4 ||
+    history.some(
+      (t) =>
+        !t ||
+        !['user', 'assistant'].includes(t.role) ||
+        typeof t.content !== 'string' ||
+        t.content.length > 1000,
+    )
+  )
+    return;
+  const mode = routeMessage(message, history);
+  const turns = history.slice(-2).map(({ role, content }) => ({ role, content }));
+  const fields =
+    role === 'student'
+      ? ['focusMinutes', 'totalMinutes', 'openCount', 'shortfall', 'deadlines', 'plannedByDay']
+      : ['groupSize', 'sharedCount', 'minutes', 'fitsByDay', 'riskCount'];
+  const safe = (v: unknown): boolean =>
+    (typeof v === 'number' && Number.isSafeInteger(v) && v >= 0) ||
+    (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) ||
+    (Array.isArray(v) && v.length <= 7 && v.every(safe));
+  const summary = Object.fromEntries(
+    Object.entries(context ?? {}).filter(([k, v]) => fields.includes(k) && safe(v)),
+  );
+  const brief =
+    role === 'student'
+      ? 'Anonymous data: deadlines rows are [date,due minute after midnight,minutes left]. plannedByDay starts today. shortfall is unscheduled minutes.'
+      : 'Anonymous data: fitsByDay counts shared estimates sufficient for minutes, starting today. Other estimates are unknown. Never infer private availability.';
+  const draft =
+    role === 'student' && mode === 'plan'
+      ? ' If asked to create a NEW personal study plan or split work on named tasks, give a brief suggestion, then append [[PLAN]] and only a JSON array of 1-4 rows [short task title, work minutes (5-600), due days from today (0-30), due minute after midnight]. Example [[PLAN]][["History",20,1,1200]]. Default deadline tomorrow 20:00 GST. Exclude breaks. No duplicates, advice-only drafts or actual changes. The local scheduler verifies times.'
+      : '';
+  const info = brief + ' ' + JSON.stringify(summary) + draft;
+  if (info.length > 1000) return;
+  return { role, mode, message, history: [{ role: 'user', content: info }, ...turns] };
 }
 
 // Local commands must not capture open-ended questions merely because they mention a plan.

@@ -71,6 +71,12 @@ export type Tools = {
   open: (name: string, draft?: Draft) => void;
   close: () => void;
   ask: () => void;
+  dock: (node: HTMLDivElement | null) => void;
+  showDay: (date: string) => void;
+  selectedDay?: { date: string };
+  scope: import('./WorkspaceNav').Scope;
+  effort: number;
+  size: (n: number) => void;
   notice: (text: string) => void;
   tab: string;
   go: (s: string) => void;
@@ -88,11 +94,30 @@ export const form = (run: (d: FormData) => void) => (e: FormEvent<HTMLFormElemen
   run(new FormData(e.currentTarget));
 };
 export const stamp = (day: string, ar: boolean) => pretty(day, ar);
-const objects = new Set(['bot','scope','notes','cup','bag','run','dates','basketball','pin','study','balance','bell']);
-export function Glyph({name='bot'}:{name?:string}) {
-  const art=objects.has(name)?name:'bot';
-  return <span className="mw-glyph" aria-hidden="true" data-object={art}
-    style={{backgroundImage:'url(/classroom/'+art+'.webp)'}}/>;
+const objects = new Set([
+  'bot',
+  'scope',
+  'notes',
+  'cup',
+  'bag',
+  'run',
+  'dates',
+  'basketball',
+  'pin',
+  'study',
+  'balance',
+  'bell',
+]);
+export function Glyph({ name = 'bot' }: { name?: string }) {
+  const art = objects.has(name) ? name : 'bot';
+  return (
+    <span
+      className="mw-glyph"
+      aria-hidden="true"
+      data-object={art}
+      style={{ backgroundImage: 'url(/classroom/' + art + '.webp)' }}
+    />
+  );
 }
 export function Sheet({ title, children }: { title: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null),

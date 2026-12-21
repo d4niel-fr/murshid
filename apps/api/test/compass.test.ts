@@ -314,3 +314,22 @@ describe('school event access with signed identities', () => {
     expect((await (await req('school_admineast')).json()).view.events[0].entries).toEqual([]);
   });
 });
+
+it('applies private plans atomically with role, isolation and undo checks', async () => {
+  const { req, restart } = await setup();
+  const batch = 'b5653741-38f2-4f6b-a62e-a3daee8ba666';
+  const task = { title: 'Private outline', minutes: 20, due: '2026-12-20', by: 1100 };
+  const plan = { kind: 'plan', batch, tasks: [task, { ...task, title: 'Private slides' }] };
+  const undo = { kind: 'undoPlan', batch };
+  expect((await req('teachereast', plan)).status).toBe(403);
+  expect((await req('school_admineast', plan)).status).toBe(403);
+  expect((await req('studenteast', { ...plan, tasks: [task, { ...task, minutes: 0 }] })).status).toBe(400);
+  expect((await req('studenteast', plan)).status).toBe(200);
+  await restart();
+  expect(await (await req('studenteast')).text()).toContain('Private slides');
+  expect((await req('studenteast', plan)).status).toBe(403);
+  expect(await (await req('teachereast')).text()).not.toContain('Private outline');
+  expect((await req('studentwest', undo)).status).toBe(403);
+  expect((await req('studenteast', undo)).status).toBe(200);
+  expect(await (await req('studenteast')).text()).not.toContain('Private slides');
+});
