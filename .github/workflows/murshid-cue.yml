@@ -19,7 +19,7 @@ concurrency:
 jobs:
   build:
     name: Test, build and package
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 30
     defaults:
       run:

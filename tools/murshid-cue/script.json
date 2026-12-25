@@ -34,48 +34,52 @@
   },
   {
    "n": 2,
-   "id": "day",
+   "id": "message",
    "kind": "statement",
-   "headline": "Schools plan every lesson.",
-   "sub": "Then at three o'clock, the student is on their own.",
+   "headline": "“Extra tuition today, 5 to 7.”",
+   "sub": "A teacher's message on the bus home. Football was at 5.",
    "image": null,
    "lines": [
     {
      "who": "Daniel",
-     "text": "Schools plan every minute of the school day. Then at three o'clock, the student is on their own."
+     "text": "Here's an afternoon most of us know. You're on the bus home, and a teacher messages: extra tuition today, five to seven."
+    },
+    {
+     "who": "Vardan",
+     "text": "That's exactly when football practice is. So football moves to tomorrow, and the lab report you planned for tomorrow now has nowhere to go."
     }
    ],
-   "advance_cue": "is on their own"
+   "advance_cue": "has nowhere to go"
   },
   {
    "n": 3,
-   "id": "pile",
+   "id": "cv",
    "kind": "statement",
-   "headline": "Six teachers. Training. Family. Tests.",
-   "sub": "Only the student sees all of it.",
+   "headline": "“Can you send me your CV?”",
+   "sub": "Asked tonight. Never written one.",
    "image": null,
    "lines": [
     {
-     "who": "Vardan",
-     "text": "Homework from six teachers, training, family plans, tests. The only person who sees all of it is the student."
+     "who": "Daniel",
+     "text": "Then someone asks, can you send me your CV? And you've never written one."
     }
    ],
-   "advance_cue": "it is the student"
+   "advance_cue": "you've never written one"
   },
   {
    "n": 4,
    "id": "late",
    "kind": "statement",
-   "headline": "The first warning is late homework.",
-   "sub": "By then the week is already lost.",
+   "headline": "Only the student sees all of it.",
+   "sub": "The first warning a teacher gets is late homework.",
    "image": null,
    "lines": [
     {
-     "who": "Daniel",
-     "text": "So work piles up quietly, and the first warning a teacher gets is late homework. By then the week is already lost."
+     "who": "Vardan",
+     "text": "Tuition, training, chess, homework from six teachers. The only person who sees all of it is the student, and the first warning a teacher gets is late homework."
     }
    ],
-   "advance_cue": "week is already lost"
+   "advance_cue": "gets is late homework"
   },
   {
    "n": 5,
@@ -116,7 +120,7 @@
    "image": "today.jpg",
    "lines": [
     {
-     "who": "Vardan",
+     "who": "Daniel",
      "text": "Here's a student. Their physics teacher posts a lab report in Teams. Murshid picks it up and turns it into short focus blocks, with the next one right at the top."
     }
    ],
@@ -131,8 +135,8 @@
    "image": "change.jpg",
    "lines": [
     {
-     "who": "Daniel",
-     "text": "Then her coach adds football training tomorrow afternoon. She just types it, in one sentence."
+     "who": "Vardan",
+     "text": "Now the tuition pushes football to tomorrow afternoon. She just types it, in one sentence."
     }
    ],
    "advance_cue": "it in one sentence"
@@ -146,7 +150,7 @@
    "image": "change.jpg",
    "lines": [
     {
-     "who": "Vardan",
+     "who": "Daniel",
      "text": "Murshid keeps the training free, moves the lab report around it, and the due date stays exactly where it was. If she doesn't like it, one tap undoes it."
     }
    ],
@@ -161,7 +165,7 @@
    "image": "week.jpg",
    "lines": [
     {
-     "who": "Daniel",
+     "who": "Vardan",
      "text": "This is her new Saturday. Training first, then three short blocks after it. Nothing is late."
     }
    ],
@@ -261,16 +265,16 @@
    "n": 17,
    "id": "explore",
    "kind": "shot",
-   "headline": "Clubs and competitions that fit",
-   "sub": "Model UN, hackathons, sport. Then a CV to match.",
+   "headline": "Clubs, competitions, and a CV when someone asks",
+   "sub": "Model UN, hackathons, sport, and the CV in the same place.",
    "image": "explore.jpg",
    "lines": [
     {
      "who": "Vardan",
-     "text": "Murshid also finds clubs and competitions that fit her, like Model UN or hackathons, and helps her build a CV."
+     "text": "Murshid also finds clubs and competitions that fit her, like Model UN or hackathons. And when someone asks for her CV, she can put one together right there."
     }
    ],
-   "advance_cue": "her build a cv"
+   "advance_cue": "one together right there"
   },
   {
    "n": 18,
@@ -296,7 +300,7 @@
    "image": null,
    "lines": [
     {
-     "who": "Vardan",
+     "who": "Daniel",
      "text": "We test the agent on every single push. Thirty-seven tricky requests, from planning to cheating to crisis messages. All thirty-seven handled safely, and anything serious goes to a real person."
     }
    ],
@@ -311,7 +315,7 @@
    "image": null,
    "lines": [
     {
-     "who": "Daniel",
+     "who": "Vardan",
      "text": "Schools pay a hundred and fifty dirhams per student, per year. A student can also sign up on their own."
     }
    ],
