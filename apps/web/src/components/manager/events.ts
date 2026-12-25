@@ -78,6 +78,11 @@ export function readEvent(text: string, now: Moment): { draft: Event; exact: boo
         '',
       )
       .split(/\s+(?:at |from |tonight|today|tomorrow|every |on |[0-9٠-٩]|الساعة|من |غدا|اليوم)/i)[0]
+      // "Football got moved to today" is about football, not an event called "Football got moved to"
+      .replace(
+        /\s+(?:(?:just|has|have|got|is|was|been)\s+)+(?:moved|rescheduled|changed|pushed)(?:\s+(?:up|back))?(?:\s+to)?$/i,
+        '',
+      )
       .trim()
       .slice(0, 100) || text.slice(0, 100);
   return {

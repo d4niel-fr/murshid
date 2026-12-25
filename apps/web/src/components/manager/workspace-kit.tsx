@@ -2,7 +2,6 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import {
-  blankCampus,
   projection,
   change,
   gst,
@@ -18,12 +17,21 @@ import { getSession } from '@/lib/auth';
 import { pretty } from './plan';
 import type { Proposal, Receipt } from './proposals';
 import type { RoutineDraft } from './routine-request';
-export const key = 'murshid:private-sandbox:v3';
+import { demoCampus } from './demo-seed';
+// A new key: a browser that still holds the old empty demo opens the sample school too.
+export const key = 'murshid:private-sandbox:v7';
 export type Draft = Omit<Hold, 'id'>;
 type Box = Campus & { selected?: Partial<Record<Seat, string>> };
 export function read(): Box {
   const s = localStorage.getItem(key);
-  return s ? JSON.parse(s) : blankCampus();
+  if (s) return JSON.parse(s);
+  const sample = demoCampus(gst(new Date()));
+  try {
+    localStorage.setItem(key, JSON.stringify(sample));
+  } catch {
+    /* Private mode: the sample still shows, it just isn't kept. */
+  }
+  return sample;
 }
 export type Request = Action | 'sync' | ((c: Box) => void);
 export type Connection = {
