@@ -90,7 +90,7 @@ export function SignInView() {
           <div className="mb-5 flex items-center gap-3"><span className="text-[var(--deep)]"><MyMascot size={44} mood={error ? 'thinking' : 'happy'} /></span><h1 className="text-[1.5rem] font-medium leading-tight">{title}</h1></div>
           {!authEnabled ? (
             <div className="flex flex-col gap-4 text-sm">
-              <p className="text-muted-foreground">{tx('The demo starts empty and saves work in this browser.', 'تبدأ التجربة فارغة ويتم حفظ العمل في المتصفح.')}</p>
+              <p className="text-muted-foreground">{tx('The demo opens a fictional sample school and saves your changes in this browser.', 'تبدأ التجربة بمدرسة نموذجية خيالية ويتم حفظ تغييراتك في المتصفح.')}</p>
               <Button asChild size="lg"><Link href="/demo">{tx('Open the demo', 'افتح العرض التجريبي')}</Link></Button>
               <Button asChild variant="secondary"><Link href="/welcome">{tx('How to get Murshid', 'كيف تحصل على مرشد')}</Link></Button>
             </div>

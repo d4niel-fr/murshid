@@ -8,7 +8,7 @@ Give students their attention back. Start with the next piece of work, the origi
 - The student's time window, focus duration, study location, private commitments and personal task names belong to the student view. The agent adapts to saved preferences and actual progress. It is not a tutor. There is no compulsory interview.
 - A teacher sees assigned classes. A supervisor assigns teachers, reviews school progress and follows up on requests. Neither receives the private calendar.
 - Workload sharing, the daily check-in and the weekly race are separate choices. No sentiment inference. Status expires from staff views at midnight in the UAE. Competition reveals only the participant's rank and field size. No rewards or redemption.
-- The demo starts empty. It is for sample information. Never use real pupil records in a browser shared between demo roles.
+- The demo opens on a fictional sample school (`apps/web/src/components/manager/demo-seed.ts`). Reset demo data brings it back. Never use real pupil records in a browser shared between demo roles.
 
 ## Rehearsal using the website
 
