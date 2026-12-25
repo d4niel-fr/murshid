@@ -1,0 +1,55 @@
+name: MurshidCue (macOS notch app)
+
+on:
+  push:
+    branches:
+      - tools/murshid-cue-notch
+    paths:
+      - 'tools/murshid-cue/**'
+      - '.github/workflows/murshid-cue.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: murshid-cue-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test, build and package
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # GitHub's arm64 Macs can queue for a long time; an Intel Mac is tried too. Any one passing is enough.
+        os: [macos-latest, macos-15-intel, macos-13]
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tools/murshid-cue
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Regenerate the embedded script from script.json
+        run: python3 Support/embed_script.py
+
+      - name: Matcher simulation (Python mirror)
+        run: python3 Support/matcher_sim.py --runs 100 --check
+
+      - name: Unit tests
+        run: swift test
+
+      - name: Build the app
+        run: bash Support/build-app.sh
+
+      - name: Upload MurshidCue.zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: MurshidCue-${{ matrix.os }}
+          path: tools/murshid-cue/build/MurshidCue.zip
+          if-no-files-found: error
