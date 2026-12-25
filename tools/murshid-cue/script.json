@@ -91,7 +91,7 @@
    "lines": [
     {
      "who": "Vardan",
-     "text": "A footballer has a manager who sorts out the schedule. Students don't have one, so we built one."
+     "text": "We do this reshuffle in our heads every week. Athletes have someone who plans their week around training. Students don't, so we built one."
     }
    ],
    "advance_cue": "so we built one"
@@ -221,12 +221,12 @@
    "id": "progress",
    "kind": "shot",
    "headline": "She goes to the top of her teacher's list",
-   "sub": "Teachers see who needs help, never the private calendar.",
+   "sub": "Teachers see who asked for help, never the private calendar.",
    "image": "progress.jpg",
    "lines": [
     {
      "who": "Daniel",
-     "text": "She goes straight to the top of her teacher's list. The teacher sees who needs help, but never her private calendar."
+     "text": "She goes straight to the top of her teacher's list. The teacher sees who's asked for help, but never her private calendar."
     }
    ],
    "advance_cue": "never her private calendar"
@@ -278,21 +278,6 @@
   },
   {
    "n": 18,
-   "id": "arabic",
-   "kind": "shot",
-   "headline": "Arabic, right to left",
-   "sub": "Every screen, both languages.",
-   "image": "arabic.jpg",
-   "lines": [
-    {
-     "who": "Daniel",
-     "text": "And every screen works in Arabic, right to left."
-    }
-   ],
-   "advance_cue": "arabic right to left"
-  },
-  {
-   "n": 19,
    "id": "safe",
    "kind": "numbers",
    "headline": "37 of 37",
@@ -301,43 +286,43 @@
    "lines": [
     {
      "who": "Daniel",
-     "text": "We test the agent on every single push. Thirty-seven tricky requests, from planning to cheating to crisis messages. All thirty-seven handled safely, and anything serious goes to a real person."
+     "text": "We test the agent on every single push. Thirty-seven tricky requests in our own test set, from planning to cheating to crisis messages. All thirty-seven handled safely, and anything serious goes to a real person."
     }
    ],
    "advance_cue": "to a real person"
   },
   {
-   "n": 20,
+   "n": 19,
    "id": "price",
    "kind": "numbers",
    "headline": "AED 150",
-   "sub": "per student, per year. Schools pay.",
+   "sub": "per student, per year. Our planned school price.",
    "image": null,
    "lines": [
     {
      "who": "Vardan",
-     "text": "Schools pay a hundred and fifty dirhams per student, per year. A student can also sign up on their own."
+     "text": "Our planned price is a hundred and fifty dirhams per student, per year, paid by the school. A student can also sign up on their own."
     }
    ],
    "advance_cue": "up on their own"
   },
   {
-   "n": 21,
+   "n": 20,
    "id": "live",
    "kind": "shot",
    "headline": "Live today. No sign-up.",
-   "sub": "Student, teacher and school admin seats.",
+   "sub": "Student, teacher and school admin, in English and Arabic.",
    "image": "chooser.jpg",
    "lines": [
     {
      "who": "Vardan",
-     "text": "The student, teacher and school apps all work today, and anyone can try the demo without signing up."
+     "text": "The student, teacher and school apps all work today, in English and Arabic, and anyone can try the demo without signing up."
     }
    ],
    "advance_cue": "demo without signing up"
   },
   {
-   "n": 22,
+   "n": 21,
    "id": "ask",
    "kind": "ink",
    "headline": "Give us one grade for one term.",

@@ -19,7 +19,12 @@ concurrency:
 jobs:
   build:
     name: Test, build and package
-    runs-on: macos-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # GitHub's arm64 Macs can queue for a long time; an Intel Mac is tried too. Any one passing is enough.
+        os: [macos-latest, macos-15-intel, macos-13]
     timeout-minutes: 30
     defaults:
       run:
@@ -45,6 +50,6 @@ jobs:
       - name: Upload MurshidCue.zip
         uses: actions/upload-artifact@v4
         with:
-          name: MurshidCue
+          name: MurshidCue-${{ matrix.os }}
           path: tools/murshid-cue/build/MurshidCue.zip
           if-no-files-found: error
