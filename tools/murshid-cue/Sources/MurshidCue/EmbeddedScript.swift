@@ -297,21 +297,6 @@ let embeddedScriptJSON = #"""
   },
   {
    "n": 19,
-   "id": "price",
-   "kind": "numbers",
-   "headline": "AED 150",
-   "sub": "per student, per year. Our planned school price.",
-   "image": null,
-   "lines": [
-    {
-     "who": "Vardan",
-     "text": "Our planned price is a hundred and fifty dirhams per student, per year, paid by the school. A student can also sign up on their own."
-    }
-   ],
-   "advance_cue": "up on their own"
-  },
-  {
-   "n": 20,
    "id": "live",
    "kind": "shot",
    "headline": "Live today. No sign-up.",
@@ -326,7 +311,7 @@ let embeddedScriptJSON = #"""
    "advance_cue": "demo without signing up"
   },
   {
-   "n": 21,
+   "n": 20,
    "id": "ask",
    "kind": "ink",
    "headline": "Give us one grade for one term.",
