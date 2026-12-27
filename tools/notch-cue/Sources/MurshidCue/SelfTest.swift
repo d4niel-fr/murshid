@@ -78,8 +78,10 @@ enum SelfTest {
         let place = AppDelegate.island(on: screen).frame
         let x = place.maxX - 18 - 30 - 12 - Island.nextWidth / 2, y = Int(screen.frame.maxY - place.minY) - 25
         log("next at \(Int(x)) \(y)")
-        log("play at \(Int(x - Island.nextWidth / 2 - 12 - 30 - 12 - 15)) \(y)")
-        log("back at \(Int(x - Island.nextWidth / 2 - 12 - 15)) \(y)")
+        let back: CGFloat = x - Island.nextWidth / 2 - 27
+        let play: CGFloat = back - 42
+        log("play at \(Int(play)) \(y)")
+        log("back at \(Int(back)) \(y)")
         var last = "", show = "", ticks = 0
         func check() {
             if ticks % 3 == 0 {
