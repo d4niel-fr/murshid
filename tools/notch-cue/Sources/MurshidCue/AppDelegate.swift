@@ -21,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if SelfTest.run(cue) { return }
         show()
         cue.watch()
-        cue.loadFromDeck()
+        if !cue.useBuiltIn() { cue.loadFromDeck() }
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.show() }
         }
@@ -62,6 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             item.state = on ? .on : .off
             menu.addItem(item)
         }
+        if !Cue.builtIn.isEmpty { add("Use the built-in script", #selector(builtIn)) }
         add("Read script from the slides", #selector(reload))
         add("Open script file\u{2026}", #selector(open))
         add("Listen to Zoom too", #selector(zoom), on: cue.wantsZoom)
@@ -70,6 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
     }
 
+    @objc private func builtIn() { cue.useBuiltIn() }
     @objc private func reload() { cue.loadFromDeck() }
     @objc private func quit() { NSApp.terminate(nil) }
 

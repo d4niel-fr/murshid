@@ -6,12 +6,17 @@ import SwiftUI
 ///   --listen audio.wav script.txt log.txt   run a recording through the recogniser and log each cue
 ///   --slides log.txt                        read and move the open presentation
 ///   --picture script.txt out.png            draw the island
+///   --builtin log.txt                       say how many slides the packed script has
 @MainActor
 enum SelfTest {
     static func run(_ cue: Cue) -> Bool {
         let a = CommandLine.arguments
         if let i = a.firstIndex(of: "--listen"), a.count > i + 3 { listen(cue, a[i + 1], a[i + 2], Log(a[i + 3])); return true }
         if let i = a.firstIndex(of: "--slides"), a.count > i + 1 { slides(cue, Log(a[i + 1])); return true }
+        if let i = a.firstIndex(of: "--builtin"), a.count > i + 1 {
+            Log(a[i + 1])("built in: \(Cue.builtIn.count) slides, used \(cue.useBuiltIn())")
+            exit(0)
+        }
         if let i = a.firstIndex(of: "--picture"), a.count > i + 2 { picture(cue, a[i + 1], a[i + 2]); return true }
         return false
     }
@@ -55,6 +60,7 @@ enum SelfTest {
             log("state \(String(describing: cue.deck.state())) problem \(cue.deck.problem ?? "none")")
             log("notes \(cue.deck.notes() ?? [])")
             log("loaded \(cue.loadFromDeck()) \(cue.message ?? "")")
+            log("built in: \(Cue.builtIn.count) slides, used \(cue.useBuiltIn()), on slide \(cue.slide + 1), \(cue.message ?? "ready")")
             for target in [2, 3, 4, 5, 2] {
                 cue.deck.go(to: target)
                 for _ in 0..<40 where cue.deck.state()?.slide != target { try? await Task.sleep(nanoseconds: 100_000_000) }

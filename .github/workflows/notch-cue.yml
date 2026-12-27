@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15]
+        os: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
     permissions:
       contents: write
@@ -36,7 +36,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view notch-cue --json tagName >/dev/null 2>&1 || gh release create notch-cue --draft --title "Murshid Cue build" --notes "Built by the notch cue workflow." || true
-          gh release upload notch-cue dist/Murshid-Cue.zip --clobber
+          cp dist/Murshid-Cue.zip "$RUNNER_TEMP/Murshid-Cue-${{ matrix.os }}.zip"
+          gh release upload notch-cue "$RUNNER_TEMP/Murshid-Cue-${{ matrix.os }}.zip" --clobber
+      - name: Pack a script into a finished app and sign it again
+        run: |
+          set -x
+          arch=$([ "$(uname -m)" = arm64 ] && echo aarch64 || echo x86_64)
+          curl -sSfL "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-$arch-apple-darwin.tar.gz" | tar xz -C "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/packed" && ditto -x -k dist/Murshid-Cue.zip "$RUNNER_TEMP/packed"
+          app="$RUNNER_TEMP/packed/Murshid Cue.app"
+          mkdir -p "$app/Contents/Resources" && cp Support/sample-script.txt "$app/Contents/Resources/script.txt"
+          "$RUNNER_TEMP"/apple-codesign-*/rcodesign sign "$app"
+          codesign --verify --deep --strict --verbose=4 "$app"
+          codesign -dvv "$app"
+          open -n "$app" --args --builtin "$RUNNER_TEMP/builtin.txt"
+          for _ in 1 2 3 4 5 6 7 8; do sleep 1; [ -s "$RUNNER_TEMP/builtin.txt" ] && break; done
+          cat "$RUNNER_TEMP/builtin.txt"
+          grep -q "built in: 5 slides" "$RUNNER_TEMP/builtin.txt"
       - name: Draw the island and run a recording through it
         run: |
           mkdir -p "$RUNNER_TEMP/out"
@@ -83,14 +99,18 @@ jobs:
           gh release upload notch-cue "$RUNNER_TEMP/checks-${{ matrix.os }}.zip" --clobber
 
   powerpoint:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: write
     timeout-minutes: 25
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-      - run: ./build.sh
+      - run: ./build.sh Support/sample-script.txt
       - run: brew install --cask microsoft-powerpoint
       - name: Read and move real slides in PowerPoint
         run: |
@@ -152,7 +172,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: powerpoint-checks
+          name: powerpoint-checks-${{ matrix.os }}
           path: ${{ runner.temp }}/out
       - name: Keep the PowerPoint checks on a draft release
         if: always()
@@ -160,5 +180,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view notch-cue --json tagName >/dev/null 2>&1 || gh release create notch-cue --draft --title "Murshid Cue build" --notes "Built by the notch cue workflow." || true
-          (cd "$RUNNER_TEMP" && zip -qr powerpoint-checks.zip out)
-          gh release upload notch-cue "$RUNNER_TEMP/powerpoint-checks.zip" --clobber
+          (cd "$RUNNER_TEMP" && zip -qr powerpoint-checks-${{ matrix.os }}.zip out)
+          gh release upload notch-cue "$RUNNER_TEMP/powerpoint-checks-${{ matrix.os }}.zip" --clobber

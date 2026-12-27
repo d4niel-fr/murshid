@@ -28,6 +28,15 @@ final class Cue: ObservableObject {
     private var lastSeen: Int?
     private var lastMove = Date.distantPast
     private var usesDeck = true
+    /// True while the script comes from the app or a file, so opening slides doesn't replace it.
+    private var ownScript = false
+
+    /// The script packed inside the app, when the build has one.
+    static let builtIn: [Slide] = {
+        guard let url = Bundle.main.url(forResource: "script", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        return readScript(text)
+    }()
 
     init() {
         listener.onEvent = { [weak self] event in MainActor.assumeIsolated { self?.received(event) } }
@@ -39,6 +48,32 @@ final class Cue: ObservableObject {
         self.slides = slides
         tracker = Tracker(slides: slides.map(\.text))
         refresh()
+    }
+
+    /// Shows the script packed inside the app. False when there isn't one.
+    @discardableResult
+    func useBuiltIn() -> Bool {
+        guard !Self.builtIn.isEmpty else { return false }
+        ownScript = true
+        use(Self.builtIn)
+        findSlides()
+        return true
+    }
+
+    /// Keeps the script as it is and lines it up with the open presentation.
+    private func findSlides() {
+        guard let state = deck.state() else {
+            message = deck.problem ?? "Open the slides, then start the slideshow."
+            return
+        }
+        lastSeen = state.slide
+        tracker.jump(to: state.slide - 1)
+        refresh()
+        if state.count != slides.count {
+            message = "The script has \(slides.count) slides but \(deck.app?.name ?? "the presentation") has \(state.count)."
+        } else {
+            message = state.playing ? nil : "Now start the slideshow."
+        }
     }
 
     /// Reads the script out of the open presentation's speaker notes.
@@ -57,11 +92,12 @@ final class Cue: ObservableObject {
             message = "These slides have no speaker notes. Use the menu to open the script file."
             return false
         }
+        ownScript = false
         use(read)
         tracker.jump(to: state.slide - 1)
         lastSeen = state.slide
         refresh()
-        message = state.playing ? nil : "Script loaded. Start the slideshow."
+        message = state.playing ? nil : "Script loaded. Now start the slideshow."
         return true
     }
 
@@ -69,6 +105,7 @@ final class Cue: ObservableObject {
         guard let text = try? String(contentsOf: file, encoding: .utf8) else { message = "Couldn't open that file."; return }
         let read = readScript(text)
         guard !read.isEmpty else { message = "That file has no slides. Start each one with # and its number."; return }
+        ownScript = true
         use(read)
         UserDefaults.standard.set(text, forKey: "script")
         message = nil
@@ -80,7 +117,9 @@ final class Cue: ObservableObject {
 
     private func start() {
         message = nil
-        if !loadFromDeck() {
+        if ownScript {
+            findSlides()
+        } else if !loadFromDeck() {
             guard let saved = UserDefaults.standard.string(forKey: "script") else { return }
             if slides.isEmpty { use(readScript(saved)) }
         }
@@ -202,7 +241,7 @@ final class Cue: ObservableObject {
     private func look() {
         guard !slides.isEmpty, let state = deck.state() else { return }
         defer { lastSeen = state.slide }
-        if listening, state.playing, message?.hasSuffix("Start the slideshow.") == true { message = nil }
+        if listening, state.playing, message?.hasSuffix("start the slideshow.") == true { message = nil }
         guard let lastSeen, lastSeen != state.slide, state.slide - 1 != tracker.slide,
               Date().timeIntervalSince(lastMove) > 1.6 else { return }
         pending?.cancel()

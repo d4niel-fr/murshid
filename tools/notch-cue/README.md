@@ -10,4 +10,6 @@ Needs macOS 13 or later. Build it on a Mac with Xcode installed:
 ./build.sh
 ```
 
+To pack a script inside the app, pass the file: `./build.sh my-script.txt`. Start each slide with `# 1`, `# 2` and so on, then write `NAME: words` for each turn. Without one, the app reads the speaker notes.
+
 The matching logic is in `Sources/CueCore` and its tests run with `swift test`.
