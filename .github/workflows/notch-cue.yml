@@ -1,0 +1,104 @@
+name: Notch cue app
+
+on:
+  push:
+    branches: [murshid-final]
+    paths: ["tools/notch-cue/**", ".github/workflows/notch-cue.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: tools/notch-cue
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: murshid-cue
+          path: tools/notch-cue/dist/Murshid-Cue.zip
+      - name: Draw the island and run a recording through it
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          "dist/Murshid Cue.app/Contents/MacOS/MurshidCue" --picture Support/sample-script.txt "$RUNNER_TEMP/out/island.png" || true
+          python3 - <<'PY'
+          import re, subprocess, os
+          out = os.environ["RUNNER_TEMP"] + "/out"
+          voices = {"SAM": "Daniel", "ALEX": "Fred"}
+          text = [l for l in open("Support/sample-script.txt") if ":" in l]
+          for i, line in enumerate(text):
+              who, words = line.split(":", 1)
+              subprocess.run(["say", "-v", voices[who], "-o", f"{out}/{i}.aiff", words.strip()], check=False)
+              subprocess.run(["afconvert", f"{out}/{i}.aiff", f"{out}/{i}.wav", "-d", "LEI16@16000", "-c", "1", "-f", "WAVE"], check=False)
+          import wave
+          w = wave.open(f"{out}/talk.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
+          for i in range(len(text)):
+              r = wave.open(f"{out}/{i}.wav"); w.writeframes(r.readframes(r.getnframes())); w.writeframes(b"\0\0" * 8000)
+          w.close()
+          PY
+          defaults write com.apple.assistant.support "Dictation Enabled" -bool true
+          defaults write com.apple.HIToolbox AppleDictationAutoEnable -int 1
+          for db in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do
+            for s in kTCCServiceSpeechRecognition kTCCServiceMicrophone; do
+              sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier_type,indirect_object_identifier,flags) VALUES('$s','com.murshid.cue',0,2,3,1,0,'UNUSED',0);" || true
+            done
+          done
+          open -n "dist/Murshid Cue.app" --args --listen "$RUNNER_TEMP/out/talk.wav" "$PWD/Support/sample-script.txt" "$RUNNER_TEMP/out/listen.txt" || true
+          for _ in $(seq 60); do sleep 1; grep -q "done on" "$RUNNER_TEMP/out/listen.txt" 2>/dev/null && break; done
+          cat "$RUNNER_TEMP/out/listen.txt" || echo "no log"
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checks
+          path: ${{ runner.temp }}/out
+
+  powerpoint:
+    runs-on: macos-15
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./build.sh
+      - run: brew install --cask microsoft-powerpoint
+      - name: Read and move real slides in PowerPoint
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install python-pptx
+          "$RUNNER_TEMP/v/bin/python" - <<'PY'
+          import os
+          from pptx import Presentation
+          p = Presentation()
+          for i in range(5):
+              s = p.slides.add_slide(p.slide_layouts[5]); s.shapes.title.text = f"Slide {i + 1}"
+              s.notes_slide.notes_text_frame.text = f"Sam: This is slide number {i + 1}.\nAlex: And here is the reply."
+          p.save(os.environ["RUNNER_TEMP"] + "/out/test.pptx")
+          PY
+          for db in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do
+            sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier_type,indirect_object_identifier,flags) VALUES('kTCCServiceAppleEvents','com.murshid.cue',0,2,3,1,0,'com.microsoft.Powerpoint',0);" || true
+          done
+          defaults write com.microsoft.Powerpoint kSubUIAppCompletedFirstRunSetup1507 -bool true
+          defaults write com.microsoft.office OfficeAutoSignIn -bool false
+          open -a "Microsoft PowerPoint" "$RUNNER_TEMP/out/test.pptx"
+          sleep 45
+          screencapture -x "$RUNNER_TEMP/out/open.png" || true
+          osascript -e 'with timeout of 20 seconds' -e 'tell application id "com.microsoft.Powerpoint" to run slide show slide show settings of active presentation' -e 'end timeout' || true
+          sleep 5
+          screencapture -x "$RUNNER_TEMP/out/show.png" || true
+          open -n "dist/Murshid Cue.app" --args --slides "$RUNNER_TEMP/out/slides.txt" || true
+          sleep 25
+          cat "$RUNNER_TEMP/out/slides.txt" || echo "no log"
+          screencapture -x "$RUNNER_TEMP/out/after.png" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: powerpoint-checks
+          path: ${{ runner.temp }}/out

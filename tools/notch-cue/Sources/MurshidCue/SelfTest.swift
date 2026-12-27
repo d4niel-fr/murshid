@@ -1,0 +1,81 @@
+import AppKit
+import CueCore
+import SwiftUI
+
+/// Command-line checks used by the build, because a build machine has no one to talk to it.
+///   --listen audio.wav script.txt log.txt   run a recording through the recogniser and log each cue
+///   --slides log.txt                        read and move the open presentation
+///   --picture script.txt out.png            draw the island
+@MainActor
+enum SelfTest {
+    static func run(_ cue: Cue) -> Bool {
+        let a = CommandLine.arguments
+        if let i = a.firstIndex(of: "--listen"), a.count > i + 3 { listen(cue, a[i + 1], a[i + 2], Log(a[i + 3])); return true }
+        if let i = a.firstIndex(of: "--slides"), a.count > i + 1 { slides(cue, Log(a[i + 1])); return true }
+        if let i = a.firstIndex(of: "--picture"), a.count > i + 2 { picture(cue, a[i + 1], a[i + 2]); return true }
+        return false
+    }
+
+    final class Log {
+        private let path: String
+        private let began = Date()
+        private var text = ""
+        init(_ path: String) { self.path = path }
+        func callAsFunction(_ line: String) {
+            text += String(format: "%6.2f  ", Date().timeIntervalSince(began)) + line + "\n"
+            try? text.write(toFile: path, atomically: true, encoding: .utf8)
+        }
+    }
+
+    private static func listen(_ cue: Cue, _ audio: String, _ script: String, _ log: Log) {
+        cue.load(file: URL(fileURLWithPath: script))
+        cue.onMove = { log("slide \($0 + 1)") }
+        var last = "", said = ""
+        let timer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
+            MainActor.assumeIsolated {
+                if let m = cue.message, m != said { said = m; log("message: \(m)") }
+                if cue.heard != last { last = cue.heard; log("heard: \(last)") }
+            }
+        }
+        do {
+            try cue.rehearse(file: URL(fileURLWithPath: audio)) {
+                timer.invalidate()
+                log("done on slide \(cue.slide + 1) of \(cue.slides.count)")
+                exit(cue.slide + 1 == cue.slides.count ? 0 : 1)
+            }
+        } catch {
+            log("failed: \(error)")
+            exit(2)
+        }
+    }
+
+    private static func slides(_ cue: Cue, _ log: Log) {
+        Task {
+            log("state \(String(describing: cue.deck.state())) problem \(cue.deck.problem ?? "none")")
+            log("notes \(cue.deck.notes() ?? [])")
+            log("loaded \(cue.loadFromDeck()) \(cue.message ?? "")")
+            for target in [2, 3, 4, 2] {
+                cue.deck.go(to: target)
+                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                log("asked for \(target), now \(cue.deck.state()?.slide ?? -1), problem \(cue.deck.problem ?? "none")")
+            }
+            exit(0)
+        }
+    }
+
+    private static func picture(_ cue: Cue, _ script: String, _ out: String) {
+        cue.load(file: URL(fileURLWithPath: script))
+        let notch = CGSize(width: 185, height: 32), size = CGSize(width: 560, height: 204)
+        let view = NSHostingView(rootView: Island(cue: cue, notch: notch))
+        view.frame = NSRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.contentView = view
+        cue.preview(hearing: "hello I'm Sam and I bake")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            guard let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { exit(1) }
+            view.cacheDisplay(in: view.bounds, to: image)
+            try? image.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: out))
+            exit(0)
+        }
+    }
+}

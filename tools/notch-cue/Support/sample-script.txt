@@ -1,0 +1,11 @@
+# 1
+SAM: Hello, I'm Sam, and I bake bread every Saturday morning.
+ALEX: I'm Alex, and I sell it at the school market.
+# 2
+SAM: Last week we sold seven loaves before lunch.
+# 3
+ALEX: Then the oven broke, and four customers went home hungry.
+# 4
+SAM: So we fixed it that night with a new part from the hardware shop.
+# 5
+ALEX: This week nobody goes home hungry. Thank you for listening.
