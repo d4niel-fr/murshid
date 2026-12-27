@@ -15,7 +15,11 @@ defaults:
 
 jobs:
   build:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-14, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: write
     timeout-minutes: 20
@@ -25,8 +29,14 @@ jobs:
       - run: ./build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: murshid-cue
+          name: murshid-cue-${{ matrix.os }}
           path: tools/notch-cue/dist/Murshid-Cue.zip
+      - name: Keep the app on a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view notch-cue --json tagName >/dev/null 2>&1 || gh release create notch-cue --draft --title "Murshid Cue build" --notes "Built by the notch cue workflow." || true
+          gh release upload notch-cue dist/Murshid-Cue.zip --clobber
       - name: Draw the island and run a recording through it
         run: |
           mkdir -p "$RUNNER_TEMP/out"
@@ -60,19 +70,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: checks
+          name: checks-${{ matrix.os }}
           path: ${{ runner.temp }}/out
-      - name: Keep the app on a draft release
+      - name: Keep the checks on a draft release
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view notch-cue --json tagName >/dev/null 2>&1 || gh release create notch-cue --draft --title "Murshid Cue build" --notes "Built by the notch cue workflow." || true
           rm -f "$RUNNER_TEMP"/out/*.aiff "$RUNNER_TEMP"/out/[0-9].wav; (cd "$RUNNER_TEMP" && zip -qr checks.zip out)
-          gh release upload notch-cue dist/Murshid-Cue.zip "$RUNNER_TEMP/checks.zip" --clobber
+          mv "$RUNNER_TEMP/checks.zip" "$RUNNER_TEMP/checks-${{ matrix.os }}.zip"
+          gh release upload notch-cue "$RUNNER_TEMP/checks-${{ matrix.os }}.zip" --clobber
 
   powerpoint:
-    needs: build
     runs-on: macos-15
     permissions:
       contents: write
