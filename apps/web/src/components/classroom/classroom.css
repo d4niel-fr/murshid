@@ -2466,6 +2466,17 @@ html:has(.classroom-site) {
 .classroom-site .moreLinks a:hover {
   text-decoration: underline;
 }
+/* phones: footer and safety links get a full thumb-sized tap area */
+@media (max-width: 760px) {
+  .classroom-site :is(.bottomNav, .moreLinks, #safety) a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .classroom-site .moreLinks {
+    gap: 0 24px;
+  }
+}
 .classroom-site .closeOut h2 {
   max-width: 16em;
   text-wrap: balance;

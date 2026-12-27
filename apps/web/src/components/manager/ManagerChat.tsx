@@ -105,7 +105,7 @@ export default function ManagerChat({
   const example =
     student && v.jobs.length
       ? l('What can wait?', 'ما الذي يمكن تأجيله؟')
-      : l('Dinner tomorrow from 4 to 6 pm', 'عشاء غدا من 4 إلى 6 مساء');
+      : l('Dinner tomorrow from 7 to 8 pm', 'عشاء غدا من 7 إلى 8 مساء');
   const suggestions = student
     ? [
         prompt,
@@ -412,7 +412,7 @@ export default function ManagerChat({
                 remote
                   ? l('Ask Murshid…', 'اسأل مرشد…')
                   : student
-                    ? l('What changed? Try “Dinner tomorrow 4–6 pm”', 'ما الذي تغيّر؟ جرّب «عشاء غدًا ٤–٦ مساءً»')
+                    ? l('What changed? Try “Dinner tomorrow 7–8 pm”', 'ما الذي تغيّر؟ جرّب «عشاء غدًا ٧–٨ مساءً»')
                     : l('Ask about deadlines or check-ins…', 'اسأل عن المواعيد أو طلبات الدعم…')
               }
               maxLength={750}

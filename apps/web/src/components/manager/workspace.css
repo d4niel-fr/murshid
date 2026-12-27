@@ -1506,7 +1506,7 @@
     font-size: 0.8125rem;
   }
   .mw .mw-nav .mp-nav-item {
-    font-size: 0.625rem;
+    letter-spacing: -0.02em;
   }
   .mw .staffLead {
     align-items: flex-start;
@@ -2573,4 +2573,8 @@ html.dark:has(.mw) .cookie-banner {
   .mw .composer textarea, .mw .plan-preview input {font-size:16px}
   .mw .manager-prompt .shortcuts button {font-size:.75rem}
   .mw .composer {gap:4px}
+  /* thumb-sized rows on phones: switches, disclosure rows and the small row buttons */
+  .mw label.check {min-height:44px;align-items:center;padding-block:6px}
+  .mw summary[data-row], .mw button[data-row] {min-height:44px}
+  .mw summary[data-row] {align-content:center}
 }

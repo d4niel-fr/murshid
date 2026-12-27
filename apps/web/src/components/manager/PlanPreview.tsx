@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { CalendarCheck, Undo2 } from 'lucide-react';
-import { clock, plusDay, type Slot, type Student, type Hold, type StudyWindow } from '@murshid/core/compass';
+import {
+  allHolds,
+  clock,
+  collides,
+  plusDay,
+  type Slot,
+  type Student,
+  type Hold,
+  type StudyWindow,
+} from '@murshid/core/compass';
 import { canUndo, schedulePreview, type Proposal, type Receipt } from './proposals';
 import { priorityLabel, priorityReason } from './priority';
 import { stamp, useDesk } from './workspace-kit';
@@ -103,6 +112,13 @@ export function PlanPreview({
       p.value.start < v.now.minute &&
       (p.value.end <= v.now.minute || p.kind === 'revise') &&
       (!('before' in p) || p.before.start !== p.value.start));
+  // Name what is in the way, so the student knows what to change.
+  const wanted = p.kind === 'hold' || p.kind === 'revise' ? p.value : null;
+  const moving = p.kind === 'revise' ? p.before.id : undefined;
+  const clash =
+    invalid && wanted
+      ? allHolds(v.journal).find((h) => h.id !== moving && collides([h], wanted))
+      : undefined;
   const needsRecovery = p.kind === 'hold' && preview.valid && preview.conflicts.length > 0;
   const task =
     p.kind === 'shift' || p.kind === 'log' || p.kind === 'priority'
@@ -363,6 +379,7 @@ export function PlanPreview({
         </>
       ) : (
         p.kind === 'hold' &&
+        !invalid &&
         !preview.removed.length && <small>{l('No work needs moving.', 'لا حاجة لنقل أي مهمة.')}</small>
       )}
       {preview.conflicts.map((c) => (
@@ -380,9 +397,17 @@ export function PlanPreview({
       )}
       {invalid && (!preview.valid || !preview.conflicts.length) && (
         <small>
-          {l(
-            'Check the dates and times. A commitment may overlap or this item may have changed.',
-            'راجع المواعيد والمدد والالتزامات الحالية.',
+          {clash ? (
+            <>
+              <bdi>{clash.label}</bdi>{' '}
+              {l('is already there', 'في الوقت نفسه')}, {clock(clash.start)}–{clock(clash.end)}.{' '}
+              {l('Give me another time, or cancel it first.', 'اختر وقتًا آخر أو ألغِه أولًا.')}
+            </>
+          ) : (
+            l(
+              'Check the dates and times. A commitment may overlap or this item may have changed.',
+              'راجع المواعيد والمدد والالتزامات الحالية.',
+            )
           )}
         </small>
       )}

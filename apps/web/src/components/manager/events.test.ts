@@ -41,6 +41,14 @@ it('recognises UAE times and asks for missing details instead of inventing a slo
     exact: true,
   });
 });
+it('names a moved event after the event itself', () => {
+  expect(readEvent('Football got moved to today, 4 to 6pm', now)?.draft).toMatchObject({
+    label: 'Football',
+    start: 960,
+    end: 1080,
+  });
+  expect(readEvent('Swim practice has been moved to tomorrow 5-6pm', now)?.draft.label).toBe('Swim practice');
+});
 it('protects events, reflows across days, obeys due times, and preserves focus breaks', () => {
   const j = newJournal();
   j.prefs.end = 1080;
