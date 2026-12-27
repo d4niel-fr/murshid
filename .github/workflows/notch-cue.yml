@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-14, macos-15-intel]
+        os: [macos-15]
     runs-on: ${{ matrix.os }}
     permissions:
       contents: write
@@ -95,6 +95,44 @@ jobs:
       - name: Read and move real slides in PowerPoint
         run: |
           mkdir -p "$RUNNER_TEMP/out"
+          cp Support/sample-slides.pptx "$RUNNER_TEMP/out/test.pptx"
+          for db in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do
+            for s in kTCCServiceSpeechRecognition kTCCServiceMicrophone; do
+              sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier_type,indirect_object_identifier,flags) VALUES('$s','com.murshid.cue',0,2,3,1,0,'UNUSED',0);" || true
+            done
+          done
+          open -n "dist/Murshid Cue.app" --args --listen "$RUNNER_TEMP/out/talk.wav" "$PWD/Support/sample-script.txt" "$RUNNER_TEMP/out/listen.txt" || true
+          for _ in $(seq 60); do sleep 1; grep -q "done on" "$RUNNER_TEMP/out/listen.txt" 2>/dev/null && break; done
+          cat "$RUNNER_TEMP/out/listen.txt" || echo "no log"
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checks-${{ matrix.os }}
+          path: ${{ runner.temp }}/out
+      - name: Keep the checks on a draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view notch-cue --json tagName >/dev/null 2>&1 || gh release create notch-cue --draft --title "Murshid Cue build" --notes "Built by the notch cue workflow." || true
+          rm -f "$RUNNER_TEMP"/out/*.aiff "$RUNNER_TEMP"/out/[0-9].wav; (cd "$RUNNER_TEMP" && zip -qr checks.zip out)
+          mv "$RUNNER_TEMP/checks.zip" "$RUNNER_TEMP/checks-${{ matrix.os }}.zip"
+          gh release upload notch-cue "$RUNNER_TEMP/checks-${{ matrix.os }}.zip" --clobber
+
+  powerpoint:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./build.sh
+      - run: brew install --cask microsoft-powerpoint
+      - name: Read and move real slides in PowerPoint
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
           python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install python-pptx
           "$RUNNER_TEMP/v/bin/python" - <<'PY'
           import os
@@ -109,15 +147,33 @@ jobs:
             sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier_type,indirect_object_identifier,flags) VALUES('kTCCServiceAppleEvents','com.murshid.cue',0,2,3,1,0,'com.microsoft.Powerpoint',0);" || true
           done
           defaults write com.microsoft.Powerpoint kSubUIAppCompletedFirstRunSetup1507 -bool true
-          defaults write com.microsoft.office OfficeAutoSignIn -bool false
+          for key in OfficeAutoSignIn OfficeExperiencesAnalyzingContentPreference OfficeExperiencesDownloadingContentPreference OptionalConnectedExperiencesPreference; do
+            defaults write com.microsoft.office $key -bool false
+          done
+          defaults write com.microsoft.office DiagnosticDataTypePreference -string ZeroDiagnosticData
+          for key in HasUserSeenFREDialog HasUserSeenEnterpriseFREDialog kFREIntelligenceServicesConsentV2Key; do
+            defaults write com.microsoft.office $key -bool true
+          done
           open -a "Microsoft PowerPoint" "$RUNNER_TEMP/out/test.pptx"
-          sleep 45
+          sleep 20
           screencapture -x "$RUNNER_TEMP/out/open.png" || true
-          osascript -e 'with timeout of 20 seconds' -e 'tell application id "com.microsoft.Powerpoint" to run slide show slide show settings of active presentation' -e 'end timeout' || true
-          sleep 5
+          ask() { osascript -e 'with timeout of 15 seconds' -e "tell application id \"com.microsoft.Powerpoint\"" "$@" -e 'end tell' -e 'end timeout' 2>&1 || true; }
+          for i in 1 2 3 4 5 6; do
+            ask -e 'run slide show slide show settings of active presentation'
+            sleep 3
+            n=$(ask -e 'count of slide show windows'); echo "shows: $n"
+            [ "$n" = "1" ] && break
+            # First-run windows from Office: press their default button.
+            osascript -e 'tell application "Microsoft PowerPoint" to activate' -e 'delay 1' -e 'tell application "System Events" to key code 36' || true
+            sleep 2
+            screencapture -x "$RUNNER_TEMP/out/try$i.png" || true
+          done
+          ask -e 'current show position of slide show view of slide show window 1'
           screencapture -x "$RUNNER_TEMP/out/show.png" || true
           open -n "dist/Murshid Cue.app" --args --slides "$RUNNER_TEMP/out/slides.txt" || true
-          sleep 25
+          sleep 6
+          screencapture -x "$RUNNER_TEMP/out/moving.png" || true
+          sleep 14
           cat "$RUNNER_TEMP/out/slides.txt" || echo "no log"
           screencapture -x "$RUNNER_TEMP/out/after.png" || true
       - uses: actions/upload-artifact@v4

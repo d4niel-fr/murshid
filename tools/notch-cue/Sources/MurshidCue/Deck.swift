@@ -44,46 +44,55 @@ final class Deck {
         case .keynote:
             body = """
             if (count of documents) is 0 then return {0, 0, 0}
-            set p to 0
-            if playing then set p to 1
-            return {p, slide number of current slide of front document, count of slides of front document}
+            set mcPlaying to 0
+            if playing then set mcPlaying to 1
+            return {mcPlaying, slide number of current slide of front document, count of slides of front document}
             """
         case .powerpoint:
             body = """
             if (count of presentations) is 0 then return {0, 0, 0}
-            set n to count of slides of active presentation
-            if (count of slide show windows) is 0 then return {0, 1, n}
-            return {1, current show position of slide show view of slide show window 1, n}
+            set mcCount to count of slides of active presentation
+            if (count of slide show windows) is 0 then return {0, 1, mcCount}
+            return {1, current show position of slide show view of slide show window 1, mcCount}
             """
         }
         guard let r = run(body, app), r.numberOfItems == 3 else { return nil }
         return State(playing: r.atIndex(1)?.int32Value == 1, slide: Int(r.atIndex(2)?.int32Value ?? 0), count: Int(r.atIndex(3)?.int32Value ?? 0))
     }
 
-    /// The speaker notes of every slide, in order.
+    /// The speaker notes of every slide, in order. Script names start with mc because
+    /// PowerPoint and Keynote already use short words such as "out" for themselves.
     func notes() -> [String]? {
         guard let app else { return nil }
         let body: String
         switch app.kind {
         case .keynote:
             body = """
-            set out to {}
-            repeat with s in slides of front document
-            set end of out to (presenter notes of s) as text
+            set mcNotes to {}
+            repeat with mcSlide in slides of front document
+            set end of mcNotes to (presenter notes of mcSlide) as text
             end repeat
-            return out
+            return mcNotes
             """
         case .powerpoint:
             body = """
-            set out to {}
-            repeat with i from 1 to count of slides of active presentation
-            set t to ""
+            set mcNotes to {}
+            repeat with mcIndex from 1 to count of slides of active presentation
+            set mcText to ""
             try
-            set t to (content of text range of text frame of place holder 2 of notes page of slide i of active presentation) as text
+            set mcText to (content of text range of text frame of place holder 2 of notes page of slide mcIndex of active presentation) as text
             end try
-            set end of out to t
+            if mcText is "" then
+            repeat with mcShape from 1 to count of shapes of notes page of slide mcIndex of active presentation
+            try
+            set mcPart to (content of text range of text frame of shape mcShape of notes page of slide mcIndex of active presentation) as text
+            if (length of mcPart) > (length of mcText) then set mcText to mcPart
+            end try
             end repeat
-            return out
+            end if
+            set end of mcNotes to mcText
+            end repeat
+            return mcNotes
             """
         }
         guard let r = run(body, app), r.numberOfItems > 0 else { return nil }

@@ -55,12 +55,12 @@ enum SelfTest {
             log("state \(String(describing: cue.deck.state())) problem \(cue.deck.problem ?? "none")")
             log("notes \(cue.deck.notes() ?? [])")
             log("loaded \(cue.loadFromDeck()) \(cue.message ?? "")")
-            for target in [2, 3, 4, 2] {
+            for target in [2, 3, 4, 5, 2] {
                 cue.deck.go(to: target)
-                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                for _ in 0..<40 where cue.deck.state()?.slide != target { try? await Task.sleep(nanoseconds: 100_000_000) }
                 log("asked for \(target), now \(cue.deck.state()?.slide ?? -1), problem \(cue.deck.problem ?? "none")")
             }
-            exit(0)
+            exit(cue.deck.state()?.slide == 2 ? 0 : 1)
         }
     }
 
