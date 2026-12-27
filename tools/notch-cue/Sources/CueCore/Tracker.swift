@@ -74,13 +74,18 @@ public struct Tracker {
         let window = Array(script[low..<high])
         var table = Array(repeating: Array(repeating: 0.0, count: window.count + 1), count: tail.count + 1)
         var best: (score: Double, end: Int)?
+        // Finishing the slide in one go, or running on past it, takes more than a couple of chance words.
+        let finish = ends[slide]
         for i in 1...tail.count {
             for j in 1...window.count {
                 let gain = alike(tail[i - 1], window[j - 1]) ? (common.contains(window[j - 1]) ? 1.0 : 2.0) : -1.0
                 table[i][j] = max(0, table[i - 1][j - 1] + gain, table[i - 1][j] - 0.7, table[i][j - 1] - 0.6)
                 guard i >= tail.count - 1, gain > 0, table[i][j] > 0 else { continue }
                 let end = low + j, ahead = end - position
-                let needed = ahead <= 8 ? 3.0 : ahead <= 16 ? 5.0 : ahead <= 45 ? 8.0 : 11.0
+                var needed = ahead <= 8 ? 3.0 : ahead <= 16 ? 5.0 : ahead <= 45 ? 8.0 : 11.0
+                if position < finish {
+                    if end > finish { needed = max(needed, 7) } else if end == finish, ahead > 2 { needed = max(needed, 5) }
+                }
                 let score = table[i][j] - 0.05 * Double(max(0, min(ahead, 60)))
                 if table[i][j] >= needed, best == nil || score > best!.score { best = (score, end) }
             }

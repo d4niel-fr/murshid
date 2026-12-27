@@ -81,17 +81,21 @@ enum SelfTest {
         log("play at \(Int(x - Island.nextWidth / 2 - 12 - 30 - 12 - 15)) \(y)")
         log("back at \(Int(x - Island.nextWidth / 2 - 12 - 15)) \(y)")
         var last = "", show = "", ticks = 0
-        Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
-            MainActor.assumeIsolated {
-                if ticks % 3 == 0 { show = cue.deck.state().map { $0.playing ? "show on \($0.slide)" : "no show" } ?? "no slides" }
-                ticks += 1
-                let number: Int = cue.slides.indices.contains(cue.slide) ? cue.slides[cue.slide].number ?? cue.slide + 1 : 0
-                var parts = ["slide \(number) word \(cue.spoken) next \(cue.next ?? "nobody")", show]
-                if cue.listening { parts.append(cue.hearsZoom ? "mic and call" : "mic") }
-                if let message = cue.message { parts.append(message) }
-                let now = parts.joined(separator: " | ")
-                if now != last { last = now; log(now) }
+        func check() {
+            if ticks % 3 == 0 {
+                if let state = cue.deck.state() { show = state.playing ? "show on \(state.slide)" : "no show" } else { show = "no slides" }
             }
+            ticks += 1
+            var number = 0
+            if cue.slides.indices.contains(cue.slide) { number = cue.slides[cue.slide].number ?? cue.slide + 1 }
+            var parts: [String] = ["slide \(number) word \(cue.spoken) next \(cue.next ?? "nobody")", show]
+            if cue.listening { parts.append(cue.hearsZoom ? "mic and call" : "mic") }
+            if let message = cue.message { parts.append(message) }
+            let now = parts.joined(separator: " | ")
+            if now != last { last = now; log(now) }
+        }
+        Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
+            MainActor.assumeIsolated { check() }
         }
     }
 
