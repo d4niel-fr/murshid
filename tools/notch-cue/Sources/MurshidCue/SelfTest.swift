@@ -16,6 +16,7 @@ enum SelfTest {
         return false
     }
 
+    @MainActor
     final class Log {
         private let path: String
         private let began = Date()

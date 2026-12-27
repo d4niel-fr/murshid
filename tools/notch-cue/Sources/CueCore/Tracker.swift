@@ -53,14 +53,14 @@ public struct Tracker {
     /// Feed the newest transcript, as often as it changes.
     public mutating func hear(_ text: String) -> Cue {
         let tail = Array(normalise(text).suffix(10))
-        if !tail.isEmpty, let end = match(tail) { position = max(position, end) }
+        if !tail.isEmpty, let end = match(tail, within: 45) ?? match(tail, within: script.count) { position = max(position, end) }
         return cue()
     }
 
     /// Lines the last few heard words up with the script just ahead. The further ahead
     /// a match is, the more words it needs, so a chance word can't skip a slide.
-    private func match(_ tail: [String]) -> Int? {
-        let low = max(0, position - 4), high = min(script.count, position + 45)
+    private func match(_ tail: [String], within reach: Int) -> Int? {
+        let low = max(0, position - 4), high = min(script.count, position + reach)
         guard low < high else { return nil }
         let window = Array(script[low..<high])
         var table = Array(repeating: Array(repeating: 0.0, count: window.count + 1), count: tail.count + 1)
@@ -71,8 +71,8 @@ public struct Tracker {
                 table[i][j] = max(0, table[i - 1][j - 1] + gain, table[i - 1][j] - 0.7, table[i][j - 1] - 0.6)
                 guard i >= tail.count - 1, gain > 0, table[i][j] > 0 else { continue }
                 let end = low + j, ahead = end - position
-                let needed = ahead <= 8 ? 3.0 : ahead <= 16 ? 5.0 : 8.0
-                let score = table[i][j] - 0.05 * Double(max(0, ahead))
+                let needed = ahead <= 8 ? 3.0 : ahead <= 16 ? 5.0 : ahead <= 45 ? 8.0 : 11.0
+                let score = table[i][j] - 0.05 * Double(max(0, min(ahead, 60)))
                 if table[i][j] >= needed, best == nil || score > best!.score { best = (score, end) }
             }
         }

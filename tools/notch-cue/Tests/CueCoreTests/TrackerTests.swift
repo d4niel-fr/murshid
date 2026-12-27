@@ -111,6 +111,10 @@ final class TrackerTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(finished, 38)
     }
 
+    func testSkippingSlidesCatchesUp() {
+        XCTAssertEqual(run(clean.filter { !(1...3).contains($0.slide) }).tracker.slide, 5)
+    }
+
     func testMovingByHandPicksUpFromThere() {
         var tracker = Tracker(slides: script.map(\.text))
         tracker.jump(to: 3)
