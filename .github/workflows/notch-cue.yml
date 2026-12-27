@@ -94,7 +94,12 @@ jobs:
       - run: brew install --cask microsoft-powerpoint
       - name: Read and move real slides in PowerPoint
         run: |
+          set +e
           mkdir -p "$RUNNER_TEMP/out"
+          PPT="/Applications/Microsoft PowerPoint.app"
+          ls -d "$PPT"
+          /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$PPT"
+          sdef "$PPT" > "$RUNNER_TEMP/out/powerpoint.sdef.xml"
           cp Support/sample-slides.pptx "$RUNNER_TEMP/out/test.pptx"
           for db in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do
             sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier_type,indirect_object_identifier,flags) VALUES('kTCCServiceAppleEvents','com.murshid.cue',0,2,3,1,0,'com.microsoft.Powerpoint',0);" || true
@@ -107,8 +112,8 @@ jobs:
           for key in HasUserSeenFREDialog HasUserSeenEnterpriseFREDialog kFREIntelligenceServicesConsentV2Key; do
             defaults write com.microsoft.office $key -bool true
           done
-          open -a "Microsoft PowerPoint" "$RUNNER_TEMP/out/test.pptx"
-          sleep 20
+          open -a "$PPT" "$RUNNER_TEMP/out/test.pptx"
+          sleep 25
           screencapture -x "$RUNNER_TEMP/out/open.png" || true
           ask() { osascript -e 'with timeout of 15 seconds' -e "tell application id \"com.microsoft.Powerpoint\"" "$@" -e 'end tell' -e 'end timeout' 2>&1 || true; }
           for i in 1 2 3 4 5 6; do
@@ -117,7 +122,21 @@ jobs:
             n=$(ask -e 'count of slide show windows'); echo "shows: $n"
             [ "$n" = "1" ] && break
             # First-run windows from Office: press their default button.
-            osascript -e 'tell application "Microsoft PowerPoint" to activate' -e 'delay 1' -e 'tell application "System Events" to key code 36' || true
+            osascript - <<'AS' 2>&1
+          tell application id "com.microsoft.Powerpoint" to activate
+          delay 1
+          tell application "System Events" to tell process "Microsoft PowerPoint"
+            repeat with w in windows
+              repeat with b in {"Next", "Done", "Don't Send Optional Data", "Don’t Send Optional Data", "Continue", "Skip", "Not Now", "Close"}
+                try
+                  click button (b as text) of w
+                  return "pressed " & b
+                end try
+              end repeat
+            end repeat
+            key code 36
+          end tell
+          AS
             sleep 2
             screencapture -x "$RUNNER_TEMP/out/try$i.png" || true
           done
@@ -126,9 +145,10 @@ jobs:
           open -n "dist/Murshid Cue.app" --args --slides "$RUNNER_TEMP/out/slides.txt" || true
           sleep 6
           screencapture -x "$RUNNER_TEMP/out/moving.png" || true
-          sleep 14
+          sleep 22
           cat "$RUNNER_TEMP/out/slides.txt" || echo "no log"
           screencapture -x "$RUNNER_TEMP/out/after.png" || true
+          grep -q "asked for 5, now 5" "$RUNNER_TEMP/out/slides.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
