@@ -183,6 +183,8 @@ jobs:
           for press in next next next back; do
             "$RUNNER_TEMP/click" $(at $press)
             sleep 3
+            # Going back over a clip and a hidden slide takes PowerPoint a few seconds on these machines.
+            if [ $press = back ]; then for _ in $(seq 12); do tail -1 "$log" | grep -q "slide 2 .*show on 2" && break; sleep 1; done; fi
             echo "clicked $press: $(tail -1 "$log")" | tee -a "$RUNNER_TEMP/out/pressed.txt"
           done
           cat "$log"
