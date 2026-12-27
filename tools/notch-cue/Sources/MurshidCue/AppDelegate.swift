@@ -65,7 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !Cue.builtIn.isEmpty { add("Use the built-in script", #selector(builtIn)) }
         add("Read script from the slides", #selector(reload))
         add("Open script file\u{2026}", #selector(open))
-        add("Listen to Zoom too", #selector(zoom), on: cue.wantsZoom)
+        add("Listen to the call too", #selector(zoom), on: cue.wantsZoom)
         menu.addItem(.separator())
         add("Quit Murshid Cue", #selector(quit))
         menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)

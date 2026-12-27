@@ -53,7 +53,12 @@ final class Deck {
             if (count of presentations) is 0 then return {0, 0, 0}
             set mcCount to count of slides of active presentation
             if (count of slide show windows) is 0 then return {0, 1, mcCount}
-            return {1, current show position of slide show view of slide show window 1, mcCount}
+            try
+            set mcAt to slide index of slide of slide show view of slide show window 1
+            on error
+            set mcAt to current show position of slide show view of slide show window 1
+            end try
+            return {1, mcAt, mcCount}
             """
         }
         guard let r = run(body, app), r.numberOfItems == 3 else { return nil }

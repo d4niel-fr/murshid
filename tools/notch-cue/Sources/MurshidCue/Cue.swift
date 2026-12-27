@@ -60,6 +60,12 @@ final class Cue: ObservableObject {
         return true
     }
 
+    /// The presentation's number for a slide in the script. They differ when some slides are hidden.
+    private func number(_ index: Int) -> Int { slides.indices.contains(index) ? slides[index].number ?? index + 1 : index + 1 }
+
+    /// The script's place for a slide in the presentation, or the one before it if the script leaves it out.
+    private func index(of number: Int) -> Int { slides.indices.last { self.number($0) <= number } ?? 0 }
+
     /// Keeps the script as it is and lines it up with the open presentation.
     private func findSlides() {
         guard let state = deck.state() else {
@@ -67,10 +73,10 @@ final class Cue: ObservableObject {
             return
         }
         lastSeen = state.slide
-        tracker.jump(to: state.slide - 1)
+        tracker.jump(to: index(of: state.slide))
         refresh()
-        if state.count != slides.count {
-            message = "The script has \(slides.count) slides but \(deck.app?.name ?? "the presentation") has \(state.count)."
+        if state.count < number(slides.count - 1) {
+            message = "The script goes up to slide \(number(slides.count - 1)) but \(deck.app?.name ?? "the presentation") has \(state.count)."
         } else {
             message = state.playing ? nil : "Now start the slideshow."
         }
@@ -126,7 +132,7 @@ final class Cue: ObservableObject {
         Task {
             guard await allowed() else { return }
             if wantsZoom, !CGPreflightScreenCaptureAccess() { CGRequestScreenCaptureAccess() }
-            listener.start(phrases: phrases, hearZoom: wantsZoom)
+            listener.start(phrases: phrases, hearCall: wantsZoom)
             listening = true
         }
     }
@@ -153,11 +159,15 @@ final class Cue: ObservableObject {
         received(.text(text))
     }
 
-    private func allowed() async -> Bool {
-        let speech = await withCheckedContinuation { reply in
-            SFSpeechRecognizer.requestAuthorization { reply.resume(returning: $0) }
+    /// Off the main actor, because the reply arrives on another thread.
+    private nonisolated static func speechAccess() async -> SFSpeechRecognizerAuthorizationStatus {
+        await withCheckedContinuation { reply in
+            SFSpeechRecognizer.requestAuthorization { @Sendable status in reply.resume(returning: status) }
         }
-        guard speech == .authorized else {
+    }
+
+    private func allowed() async -> Bool {
+        guard await Self.speechAccess() == .authorized else {
             message = "Allow Speech Recognition in System Settings > Privacy & Security."
             return false
         }
@@ -180,9 +190,9 @@ final class Cue: ObservableObject {
         switch event {
         case .level(let value): level = value
         case .problem(let text): message = text
-        case .zoom(let on):
+        case .call(let on):
             hearsZoom = on
-            if !on { message = "Can't hear Zoom yet. Turn on Murshid Cue in Privacy & Security > Screen & System Audio Recording, then reopen it." }
+            if !on { message = "Can't hear the call yet. Turn on Murshid Cue in Privacy & Security > Screen & System Audio Recording, then reopen it." }
         case .text(let text):
             guard listening else { return }
             heard = text.split(separator: " ").suffix(9).joined(separator: " ")
@@ -216,7 +226,7 @@ final class Cue: ObservableObject {
         lastMove = Date()
         refresh()
         onMove(index)
-        if usesDeck { deck.go(to: index + 1) }
+        if usesDeck { deck.go(to: number(index)) }
     }
 
     /// Who speaks after the current part. Nil at the end of the script.
@@ -238,7 +248,7 @@ final class Cue: ObservableObject {
         refresh()
         guard moves else { return }
         lastMove = Date()
-        deck.go(to: place.slide + 1)
+        deck.go(to: number(place.slide))
         if let problem = deck.problem { message = problem }
     }
 
@@ -253,11 +263,11 @@ final class Cue: ObservableObject {
         guard !slides.isEmpty, let state = deck.state() else { return }
         defer { lastSeen = state.slide }
         if listening, state.playing, message?.hasSuffix("start the slideshow.") == true { message = nil }
-        guard let lastSeen, lastSeen != state.slide, state.slide - 1 != tracker.slide,
+        guard let lastSeen, lastSeen != state.slide, index(of: state.slide) != tracker.slide,
               Date().timeIntervalSince(lastMove) > 1.6 else { return }
         pending?.cancel()
         pendingTarget = nil
-        tracker.jump(to: state.slide - 1)
+        tracker.jump(to: index(of: state.slide))
         refresh()
     }
 

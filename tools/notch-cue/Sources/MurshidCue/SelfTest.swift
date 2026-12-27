@@ -63,7 +63,8 @@ enum SelfTest {
             log("notes \(cue.deck.notes() ?? [])")
             log("loaded \(cue.loadFromDeck()) \(cue.message ?? "")")
             log("built in: \(Cue.builtIn.count) slides, used \(cue.useBuiltIn()), on slide \(cue.slide + 1), \(cue.message ?? "ready")")
-            for target in [2, 3, 4, 5, 2] {
+            let numbers = Cue.builtIn.enumerated().map { $1.number ?? $0 + 1 }
+            for target in numbers.dropFirst() + [2] {
                 cue.deck.go(to: target)
                 for _ in 0..<40 where cue.deck.state()?.slide != target { try? await Task.sleep(nanoseconds: 100_000_000) }
                 log("asked for \(target), now \(cue.deck.state()?.slide ?? -1), problem \(cue.deck.problem ?? "none")")
@@ -77,13 +78,14 @@ enum SelfTest {
         let place = AppDelegate.island(on: screen).frame
         let x = place.maxX - 18 - 30 - 12 - Island.nextWidth / 2, y = Int(screen.frame.maxY - place.minY) - 25
         log("next at \(Int(x)) \(y)")
+        log("play at \(Int(x - Island.nextWidth / 2 - 12 - 30 - 12 - 15)) \(y)")
         log("back at \(Int(x - Island.nextWidth / 2 - 12 - 15)) \(y)")
         var last = "", show = "", ticks = 0
         Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
             MainActor.assumeIsolated {
                 if ticks % 3 == 0 { show = cue.deck.state().map { $0.playing ? "show on \($0.slide)" : "no show" } ?? "no slides" }
                 ticks += 1
-                let now = "slide \(cue.slide + 1) word \(cue.spoken) next \(cue.next ?? "nobody") | \(show)"
+                let now = "slide \(cue.slides.indices.contains(cue.slide) ? cue.slides[cue.slide].number ?? cue.slide + 1 : 0) word \(cue.spoken) next \(cue.next ?? "nobody") | \(show)\(cue.listening ? cue.hearsZoom ? " | mic and call" : " | mic" : "")\(cue.message.map { " | " + $0 } ?? "")"
                 if now != last { last = now; log(now) }
             }
         }

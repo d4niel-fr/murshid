@@ -3,6 +3,7 @@ import SwiftUI
 
 private let lime = Color(red: 0.855, green: 0.929, blue: 0.157)
 private let lilac = Color(red: 0.80, green: 0.74, blue: 1.0)
+private func tint(_ who: String) -> Color { who.hasPrefix("Var") ? lilac : lime }
 
 /// Square at the top, where it meets the screen edge, and rounded below.
 struct NotchShape: Shape {
@@ -33,11 +34,11 @@ struct Island: View {
                     Circle().fill(cue.listening ? lime : Color.gray)
                         .frame(width: 8, height: 8)
                         .scaleEffect(cue.listening ? 1 + CGFloat(min(cue.level * 8, 0.8)) : 1)
-                    Text(cue.listening ? (cue.hearsZoom ? "Mic + Zoom" : "Mic only") : "Paused")
+                    Text(cue.listening ? (cue.hearsZoom ? "Mic + call" : "Mic only") : "Paused")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Color.clear.frame(width: notch.width)
-                Text(cue.slides.isEmpty ? "" : "\(cue.slide + 1) / \(cue.slides.count)")
+                Text(cue.slides.isEmpty ? "" : "Slide \(cue.slides[cue.slide].number ?? cue.slide + 1)")
                     .monospacedDigit()
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
@@ -70,7 +71,12 @@ struct Island: View {
         let turns = upcoming
         if let now = turns.first {
             VStack(alignment: .leading, spacing: 7) {
-                name(now.line.who)
+                HStack(spacing: 8) {
+                    name(now.line.who)
+                    if !now.line.note.isEmpty {
+                        Text(now.line.note).font(.system(size: 12, weight: .semibold)).foregroundColor(.white.opacity(0.75)).lineLimit(1)
+                    }
+                }
                 words(now.line, said: now.said)
                     .font(.system(size: 19, weight: .semibold))
                     .lineSpacing(2)
@@ -94,11 +100,11 @@ struct Island: View {
     private func name(_ who: String) -> some View {
         Text(who.isEmpty ? "Script" : who)
             .font(.system(size: 12, weight: .bold))
-            .foregroundColor(who == "Vardhan" ? lilac : lime)
+            .foregroundColor(tint(who))
     }
 
     private func words(_ line: Line, said: Int) -> Text {
-        let colour = line.who == "Vardhan" ? lilac : lime
+        let colour = tint(line.who)
         let next = line.progress.firstIndex { $0 > said } ?? line.shown.count
         return line.shown.enumerated().reduce(Text("")) { text, item in
             let (i, word) = item
@@ -135,7 +141,7 @@ struct Island: View {
             .foregroundColor(who == nil ? .white.opacity(0.5) : .black)
             .padding(.horizontal, 8)
             .frame(width: Self.nextWidth, height: 26)
-            .background(who == nil ? Color.white.opacity(0.14) : who == "Vardhan" ? lilac : lime, in: RoundedRectangle(cornerRadius: 8))
+            .background(who == nil ? Color.white.opacity(0.14) : tint(who!), in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
         .disabled(who == nil)

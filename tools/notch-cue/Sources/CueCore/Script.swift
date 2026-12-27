@@ -4,6 +4,8 @@ import Foundation
 public struct Line: Equatable {
     public let who: String
     public let text: String
+    /// Something to do or wait for, written in brackets at the start. Shown but never listened for.
+    public let note: String
     /// The words as written, for showing on screen.
     public let shown: [String]
     /// How many matched words have gone by at the end of each shown word.
@@ -11,8 +13,11 @@ public struct Line: Equatable {
 
     public init(who: String, text: String) {
         self.who = who
-        self.text = text
-        shown = text.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        let bracket = text.hasPrefix("(") ? text.firstIndex(of: ")") : nil
+        note = bracket.map { String(text[text.index(after: text.startIndex)..<$0]) } ?? ""
+        let said = bracket.map { text[text.index(after: $0)...].trimmingCharacters(in: .whitespaces) } ?? text
+        self.text = said
+        shown = said.split(whereSeparator: { $0.isWhitespace }).map(String.init)
         var marks: [Int] = []
         var prefix = ""
         for word in shown {
@@ -27,6 +32,8 @@ public struct Line: Equatable {
 
 public struct Slide: Equatable {
     public let lines: [Line]
+    /// Its number in the presentation, when the script leaves some slides out.
+    public var number: Int?
     public init(lines: [Line]) { self.lines = lines }
     public var text: String { lines.map(\.text).joined(separator: " ") }
 
@@ -54,11 +61,18 @@ public struct Slide: Equatable {
 
 /// Reads a text script: "# 1" starts a slide, "NAME: words" is a turn.
 public func readScript(_ text: String) -> [Slide] {
-    var blocks: [[String]] = []
+    var blocks: [[String]] = [], numbers: [Int?] = []
     for line in text.components(separatedBy: .newlines) {
-        if line.hasPrefix("#") { blocks.append([]) } else if !blocks.isEmpty { blocks[blocks.count - 1].append(line) }
+        if line.hasPrefix("#") {
+            blocks.append([])
+            numbers.append(Int(line.dropFirst().trimmingCharacters(in: .whitespaces)))
+        } else if !blocks.isEmpty { blocks[blocks.count - 1].append(line) }
     }
-    return blocks.map { Slide(notes: $0.joined(separator: "\n")) }
+    return zip(blocks, numbers).map { block, number in
+        var slide = Slide(notes: block.joined(separator: "\n"))
+        slide.number = number
+        return slide
+    }
 }
 
 /// The part before (-1) or after (1) the one being read. It goes on to the next slide when this one runs out.

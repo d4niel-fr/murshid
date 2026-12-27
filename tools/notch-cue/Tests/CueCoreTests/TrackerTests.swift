@@ -124,6 +124,14 @@ final class TrackerTests: XCTestCase {
         XCTAssertEqual(tracker.spokenInSlide, 0)
     }
 
+    func testSlideNumbersAndNotes() {
+        let read = readScript("# 9\nSAM: One.\n# 11\nALEX: (Press Send) Two words.")
+        XCTAssertEqual(read.map(\.number), [9, 11])
+        XCTAssertEqual(read[1].lines[0].note, "Press Send")
+        XCTAssertEqual(read[1].lines[0].text, "Two words.")
+        XCTAssertEqual(read[1].lines[0].length, 2)
+    }
+
     /// The next and back buttons, as (slide, line) from 0.
     func testPartsGoOneByOneAndThenOnToTheNextSlide() {
         func go(_ by: Int, _ slide: Int, _ spoken: Int) -> [Int]? {

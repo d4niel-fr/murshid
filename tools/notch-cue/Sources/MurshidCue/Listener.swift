@@ -34,21 +34,38 @@ final class Resampler {
     }
 }
 
-/// Listens to the microphone and the Mac's own sound (the other person on Zoom),
+/// Hands over what the microphone picks up, already as 16 kHz mono.
+final class MicrophoneSamples: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
+    private let onSamples: ([Float]) -> Void
+    init(onSamples: @escaping ([Float]) -> Void) { self.onSamples = onSamples }
+
+    func captureOutput(_ output: AVCaptureOutput, didOutput buffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        guard buffer.isValid, let block = CMSampleBufferGetDataBuffer(buffer) else { return }
+        let bytes = CMBlockBufferGetDataLength(block)
+        var samples = [Float](repeating: 0, count: bytes / MemoryLayout<Float>.size)
+        guard !samples.isEmpty else { return }
+        let status = samples.withUnsafeMutableBytes {
+            CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: $0.count, destination: $0.baseAddress!)
+        }
+        if status == kCMBlockBufferNoErr { onSamples(samples) }
+    }
+}
+
+/// Listens to the microphone and the Mac's own sound (the other person on a call),
 /// and turns both into text with Apple's speech recognition.
 final class Listener {
     enum Event {
         case text(String)
         case level(Float)
         case problem(String)
-        case zoom(Bool)
+        case call(Bool)
     }
 
     var onEvent: (Event) -> Void = { _ in }
 
     private let queue = DispatchQueue(label: "cue.audio")
-    private var engine: AVAudioEngine?
-    private var observer: NSObjectProtocol?
+    private var microphone: (session: AVCaptureSession, samples: MicrophoneSamples)?
+    private var observers: [NSObjectProtocol] = []
     private let recogniser = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
@@ -58,26 +75,26 @@ final class Listener {
     private var running = false
     private var phrases: [String] = []
     private var system: SystemAudio?
-    private var zoom: [Float] = []
+    private var call: [Float] = []
 
     private func send(_ event: Event) { DispatchQueue.main.async { self.onEvent(event) } }
 
     // MARK: Start and stop
 
-    func start(phrases: [String], hearZoom: Bool) {
+    func start(phrases: [String], hearCall: Bool) {
         begin(phrases)
         startMicrophone()
-        guard hearZoom else { return }
+        guard hearCall else { return }
         let audio = SystemAudio { [weak self] samples in
-            self?.queue.async { self?.zoom += samples }
+            self?.queue.async { self?.call += samples }
         }
         system = audio
         Task {
             do {
                 try await audio.start()
-                self.send(.zoom(true))
+                self.send(.call(true))
             } catch {
-                self.send(.zoom(false))
+                self.send(.call(false))
             }
         }
     }
@@ -112,7 +129,7 @@ final class Listener {
             self.task?.cancel()
             self.request = nil
             self.task = nil
-            self.zoom = []
+            self.call = []
         }
     }
 
@@ -127,40 +144,59 @@ final class Listener {
 
     // MARK: Microphone
 
+    /// A capture session shares the microphone with a call, and keeps working when the call
+    /// changes the device or its sample rate. AVAudioEngine throws an exception there, which quits the app.
     private func startMicrophone() {
-        let engine = AVAudioEngine()
-        let input = engine.inputNode
-        let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0, format.channelCount > 0, let resampler = Resampler(rate: format.sampleRate) else {
+        guard let device = AVCaptureDevice.default(for: .audio) else {
             send(.problem("No microphone found."))
             return
         }
-        input.installTap(onBus: 0, bufferSize: AVAudioFrameCount(format.sampleRate / 10), format: format) { [weak self] buffer, _ in
-            let samples = Self.mono(buffer)
-            self?.queue.async { self?.hear(resampler.run(samples)) }
-        }
-        engine.prepare()
+        let session = AVCaptureSession()
+        let output = AVCaptureAudioDataOutput()
+        output.audioSettings = [
+            AVFormatIDKey: kAudioFormatLinearPCM,
+            AVSampleRateKey: 16_000,
+            AVNumberOfChannelsKey: 1,
+            AVLinearPCMBitDepthKey: 32,
+            AVLinearPCMIsFloatKey: true,
+            AVLinearPCMIsBigEndianKey: false,
+            AVLinearPCMIsNonInterleaved: false,
+        ]
         do {
-            try engine.start()
+            let input = try AVCaptureDeviceInput(device: device)
+            guard session.canAddInput(input), session.canAddOutput(output) else {
+                send(.problem("The microphone didn't start."))
+                return
+            }
+            session.addInput(input)
+            session.addOutput(output)
         } catch {
             send(.problem("The microphone didn't start: \(error.localizedDescription)"))
             return
         }
-        self.engine = engine
-        // Plugging in headphones or joining Zoom can change the device, which stops the engine.
-        observer = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
-            guard let self, self.engine != nil else { return }
-            self.stopMicrophone()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self.startMicrophone() }
-        }
+        let samples = MicrophoneSamples { [weak self] in self?.hear($0) }
+        output.setSampleBufferDelegate(samples, queue: queue)
+        microphone = (session, samples)
+        let centre = NotificationCenter.default
+        observers = [
+            centre.addObserver(forName: Notification.Name("AVCaptureSessionRuntimeErrorNotification"), object: session, queue: .main) { [weak self] _ in self?.restartMicrophone() },
+            centre.addObserver(forName: Notification.Name("AVCaptureDeviceWasDisconnectedNotification"), object: device, queue: .main) { [weak self] _ in self?.restartMicrophone() },
+        ]
+        DispatchQueue.global(qos: .userInitiated).async { session.startRunning() }
+    }
+
+    private func restartMicrophone() {
+        guard microphone != nil else { return }
+        stopMicrophone()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.startMicrophone() }
     }
 
     private func stopMicrophone() {
-        if let observer { NotificationCenter.default.removeObserver(observer) }
-        observer = nil
-        engine?.inputNode.removeTap(onBus: 0)
-        engine?.stop()
-        engine = nil
+        observers.forEach { NotificationCenter.default.removeObserver($0) }
+        observers = []
+        guard let session = microphone?.session else { return }
+        microphone = nil
+        DispatchQueue.global(qos: .userInitiated).async { session.stopRunning() }
     }
 
     static func mono(_ buffer: AVAudioPCMBuffer) -> [Float] {
@@ -174,11 +210,11 @@ final class Listener {
     private func hear(_ microphone: [Float]) {
         guard running, !microphone.isEmpty else { return }
         var mix = microphone
-        if zoom.count > 8000 { zoom.removeFirst(zoom.count - 3200) }
-        let count = min(mix.count, zoom.count)
+        if call.count > 8000 { call.removeFirst(call.count - 3200) }
+        let count = min(mix.count, call.count)
         if count > 0 {
-            let other = Array(zoom.prefix(count))
-            zoom.removeFirst(count)
+            let other = Array(call.prefix(count))
+            call.removeFirst(count)
             // While the other person talks, turn the microphone down so their echo doesn't double up.
             let loud = Self.level(other) > 0.01
             for i in 0..<count { mix[i] = max(-1, min(1, mix[i] * (loud ? 0.35 : 1) + other[i])) }
