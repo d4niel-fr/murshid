@@ -32,7 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if screen.safeAreaInsets.top > 0, let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea {
             notch = CGSize(width: screen.frame.width - left.width - right.width, height: screen.safeAreaInsets.top)
         }
-        let size = CGSize(width: max(notch.width + 360, 560), height: notch.height + 172)
+        let size = CGSize(width: max(notch.width + 420, 620), height: notch.height + 190)
         return (NSRect(x: screen.frame.midX - size.width / 2, y: screen.frame.maxY - size.height, width: size.width, height: size.height), notch)
     }
 

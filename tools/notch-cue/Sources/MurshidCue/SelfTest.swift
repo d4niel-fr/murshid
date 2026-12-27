@@ -66,12 +66,12 @@ enum SelfTest {
 
     private static func picture(_ cue: Cue, _ script: String, _ out: String) {
         cue.load(file: URL(fileURLWithPath: script))
-        let notch = CGSize(width: 185, height: 32), size = CGSize(width: 560, height: 204)
+        let notch = CGSize(width: 185, height: 32), size = CGSize(width: 620, height: 222)
         let view = NSHostingView(rootView: Island(cue: cue, notch: notch))
         view.frame = NSRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = view
-        cue.preview(hearing: "hello I'm Sam and I bake")
+        cue.preview(hearing: "hello I'm Sam and I bake bread every Saturday")
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             guard let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { exit(1) }
             view.cacheDisplay(in: view.bounds, to: image)

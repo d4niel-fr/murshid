@@ -1,5 +1,5 @@
 # 1
-SAM: Hello, I'm Sam, and I bake bread every Saturday morning.
+SAM: Hello, I'm Sam, and I bake bread every Saturday morning. We start at five, we finish by nine, and the whole street smells of it until lunch.
 ALEX: I'm Alex, and I sell it at the school market.
 # 2
 SAM: Last week we sold seven loaves before lunch.
