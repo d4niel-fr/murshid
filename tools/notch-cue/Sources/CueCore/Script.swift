@@ -75,6 +75,65 @@ public func readScript(_ text: String) -> [Slide] {
     }
 }
 
+/// "timer: ALEX" above the first slide means Alex isn't there, so a timer runs in place of each of Alex's lines.
+public func timedSpeakers(_ text: String) -> Set<String> {
+    for line in text.components(separatedBy: .newlines) {
+        if line.hasPrefix("#") { return [] }
+        let parts = line.split(separator: ":", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+        if parts.count == 2, parts[0].lowercased() == "timer" {
+            return Set(parts[1].split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces).capitalized })
+        }
+    }
+    return []
+}
+
+/// How long an average speaker takes to say something out loud, about 150 words a minute,
+/// counting the pauses at commas and full stops.
+public func readingTime(_ text: String) -> Double {
+    let words = text.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+    var seconds = 0.0
+    for (i, word) in words.enumerated() {
+        let beats = syllables(word)
+        if beats > 0 { seconds += Double(beats) * 0.225 + 0.05 }
+        guard let mark = word.last(where: { !"\"'\u{201D}\u{2019})".contains($0) }) else { continue }
+        if ".!?\u{2026}".contains(mark) {
+            seconds += i == words.count - 1 ? 0.35 : 0.6
+        } else if ",;:".contains(mark) {
+            seconds += 0.3
+        }
+    }
+    return seconds
+}
+
+private let speller: NumberFormatter = {
+    let speller = NumberFormatter()
+    speller.numberStyle = .spellOut
+    speller.locale = Locale(identifier: "en_US")
+    return speller
+}()
+
+func syllables(_ word: String) -> Int {
+    let plain = String(word.filter { $0.isLetter || $0.isNumber })
+    guard !plain.isEmpty else { return 0 }
+    if let number = Int(plain) {
+        let spelled = speller.string(from: NSNumber(value: number)) ?? plain
+        return max(1, spelled.split(whereSeparator: { !$0.isLetter }).reduce(0) { $0 + syllables(String($1)) })
+    }
+    // Initials such as CV are read letter by letter.
+    if plain.count > 1, plain.count <= 4, plain == plain.uppercased() { return plain.reduce(0) { $0 + ($1 == "W" ? 3 : 1) } }
+    let letters = Array(plain.lowercased())
+    var count = 0, wasVowel = false
+    for letter in letters {
+        let vowel = "aeiouy".contains(letter)
+        if vowel, !wasVowel { count += 1 }
+        wasVowel = vowel
+    }
+    let end = String(letters.suffix(3))
+    if count > 1, end.hasSuffix("e"), !end.hasSuffix("le") { count -= 1 }
+    if count > 1, end.hasSuffix("ed"), end != "ted", end != "ded" { count -= 1 }
+    return max(1, count)
+}
+
 /// The part before (-1) or after (1) the one being read. It goes on to the next slide when this one runs out.
 public func neighbour(_ by: Int, in slides: [Slide], slide: Int, spoken: Int) -> (slide: Int, line: Int)? {
     guard slides.indices.contains(slide) else { return nil }

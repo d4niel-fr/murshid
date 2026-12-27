@@ -38,18 +38,20 @@ enum SelfTest {
     private static func listen(_ cue: Cue, _ audio: String, _ script: String, _ log: Log) {
         cue.load(file: URL(fileURLWithPath: script))
         cue.onMove = { log("slide \($0 + 1)") }
-        var last = "", said = ""
+        var last = "", said = "", step = ""
         let timer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
             MainActor.assumeIsolated {
                 if let m = cue.message, m != said { said = m; log("message: \(m)") }
                 if cue.heard != last { last = cue.heard; log("heard: \(last)") }
+                let turn = cue.done ? "done" : cue.left == nil ? "line \(cue.slide + 1)" : "timer on line \(cue.slide + 1)"
+                if cue.solo, turn != step { step = turn; log(turn) }
             }
         }
         do {
             try cue.rehearse(file: URL(fileURLWithPath: audio)) {
                 timer.invalidate()
                 log("done on slide \(cue.slide + 1) of \(cue.slides.count)")
-                exit(cue.slide + 1 == cue.slides.count ? 0 : 1)
+                exit((cue.solo ? cue.done : cue.slide + 1 == cue.slides.count) ? 0 : 1)
             }
         } catch {
             log("failed: \(error)")
@@ -92,6 +94,7 @@ enum SelfTest {
             if cue.slides.indices.contains(cue.slide) { number = cue.slides[cue.slide].number ?? cue.slide + 1 }
             var parts: [String] = ["slide \(number) word \(cue.spoken) next \(cue.next ?? "nobody")", show]
             if cue.listening { parts.append(cue.hearsZoom ? "mic and call" : "mic") }
+            if cue.solo { parts.append(cue.done ? "done" : cue.left == nil ? "read" : "timer") }
             if let message = cue.message { parts.append(message) }
             let now = parts.joined(separator: " | ")
             if now != last { last = now; log(now) }
@@ -114,7 +117,12 @@ enum SelfTest {
             cue.step(1)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 draw(view, out.replacingOccurrences(of: ".png", with: "-next.png"))
-                exit(0)
+                guard cue.solo else { exit(0) }
+                for _ in cue.slides { cue.step(1) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    draw(view, out.replacingOccurrences(of: ".png", with: "-done.png"))
+                    exit(0)
+                }
             }
         }
     }

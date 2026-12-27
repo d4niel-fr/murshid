@@ -57,6 +57,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           "dist/Murshid Cue.app/Contents/MacOS/MurshidCue" --picture Support/sample-script.txt "$RUNNER_TEMP/out/island.png" || true
+          "dist/Murshid Cue.app/Contents/MacOS/MurshidCue" --picture Support/sample-timer.txt "$RUNNER_TEMP/out/timer.png" || true
           python3 - <<'PY'
           import re, subprocess, os
           out = os.environ["RUNNER_TEMP"] + "/out"
@@ -272,3 +273,60 @@ jobs:
         with:
           name: call-checks-${{ matrix.os }}
           path: ${{ runner.temp }}/out
+
+  timer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./build.sh Support/sample-timer.txt
+      - run: brew install blackhole-2ch switchaudio-osx && sudo killall coreaudiod; sleep 4; SwitchAudioSource -a
+      - name: One person reads and the timer covers the other
+        run: |
+          set +e
+          mkdir -p "$RUNNER_TEMP/out"
+          for kind in input output system; do SwitchAudioSource -t $kind -s "BlackHole 2ch"; done
+          for db in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do
+            for service in Microphone SpeechRecognition; do
+              sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier,flags) VALUES('kTCCService$service','com.murshid.cue',0,2,3,1,'UNUSED',0);"
+            done
+          done
+          defaults write com.apple.assistant.support "Dictation Enabled" -bool true
+          cat > "$RUNNER_TEMP/click.swift" <<'SWIFT'
+          import CoreGraphics
+          import Foundation
+          let a = CommandLine.arguments, p = CGPoint(x: Double(a[1])!, y: Double(a[2])!)
+          for kind in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
+              CGEvent(mouseEventSource: nil, mouseType: kind, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
+              usleep(120_000)
+          }
+          SWIFT
+          swiftc "$RUNNER_TEMP/click.swift" -o "$RUNNER_TEMP/click"
+          log="$RUNNER_TEMP/out/timer.txt"
+          open -n "dist/Murshid Cue.app" --args --watch "$log"; sleep 4
+          "$RUNNER_TEMP/click" $(grep "play at" "$log" | awk '{print $4, $5}'); sleep 4
+          n=0
+          grep -E "^(SAM|ALEX):" Support/sample-timer.txt > "$RUNNER_TEMP/lines.txt"
+          while IFS=: read -r who words <&3; do
+            n=$((n + 1)); [ "$who" = SAM ] || continue
+            for _ in $(seq 60); do tail -1 "$log" | grep -q "slide $n .*read" && break; sleep 0.3; done
+            say "$words"
+          done 3< "$RUNNER_TEMP/lines.txt"
+          sleep 5
+          screencapture -x "$RUNNER_TEMP/out/done.png"
+          cat "$log"
+          tail -1 "$log" | grep -q "| done" && pgrep -x MurshidCue
+      - name: Keep the timer checks on a draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd "$RUNNER_TEMP" && zip -qr timer-checks-${{ matrix.os }}.zip out)
+          gh release upload notch-cue "$RUNNER_TEMP/timer-checks-${{ matrix.os }}.zip" --clobber

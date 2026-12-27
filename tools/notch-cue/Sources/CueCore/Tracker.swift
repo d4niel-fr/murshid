@@ -23,7 +23,11 @@ public struct Tracker {
     private var heard = 0
     private var skip = 0
 
-    public init(slides: [String]) {
+    /// One line at a time: only the current line is listened for, and finishing the last one counts too.
+    private let alone: Bool
+
+    public init(slides: [String], alone: Bool = false) {
+        self.alone = alone
         for text in slides {
             starts.append(script.count)
             script += normalise(text)
@@ -48,6 +52,25 @@ public struct Tracker {
         skip = heard
     }
 
+    /// Something was said that isn't part of the script, so it never counts.
+    public mutating func ignore(_ text: String) {
+        heard = normalise(text).count
+        skip = heard
+    }
+
+    /// The next transcript starts from nothing.
+    public mutating func forget() {
+        heard = 0
+        skip = 0
+    }
+
+    /// Only the end of the line is missing, so a long silence means it was said but not heard.
+    public var almost: Bool {
+        guard ends.indices.contains(slide) else { return false }
+        let size = ends[slide] - starts[slide], left = ends[slide] - position
+        return left < size && left <= max(2, size / 5)
+    }
+
     /// The slide on screen was moved forward by a cue.
     public mutating func show(_ index: Int) {
         guard starts.indices.contains(index) else { return }
@@ -62,14 +85,15 @@ public struct Tracker {
         // A much shorter transcript is a new one, so none of it is old.
         skip = heard < skip - 3 ? 0 : min(skip, heard)
         let tail = Array(words.dropFirst(skip).suffix(10))
-        if !tail.isEmpty, let end = match(tail, within: 45) ?? match(tail, within: script.count) { position = max(position, end) }
+        if !tail.isEmpty, let end = match(tail, within: 45) ?? (alone ? nil : match(tail, within: script.count)) { position = max(position, end) }
         return cue()
     }
 
     /// Lines the last few heard words up with the script just ahead. The further ahead
     /// a match is, the more words it needs, so a chance word can't skip a slide.
     private func match(_ tail: [String], within reach: Int) -> Int? {
-        let low = max(0, position - 4), high = min(script.count, position + reach)
+        guard ends.indices.contains(slide) else { return nil }
+        let low = max(alone ? starts[slide] : 0, position - 4), high = min(alone ? ends[slide] : script.count, position + reach)
         guard low < high else { return nil }
         let window = Array(script[low..<high])
         var table = Array(repeating: Array(repeating: 0.0, count: window.count + 1), count: tail.count + 1)
@@ -94,7 +118,7 @@ public struct Tracker {
     }
 
     private func cue() -> Cue {
-        guard slide + 1 < ends.count else { return .stay }
+        guard slide < (alone ? ends.count : ends.count - 1) else { return .stay }
         var target = slide + 1
         while target + 1 < ends.count, position >= ends[target] { target += 1 }
         if position >= ends[slide] { return .now(target) }

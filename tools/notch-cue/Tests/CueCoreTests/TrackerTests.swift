@@ -124,6 +124,31 @@ final class TrackerTests: XCTestCase {
         XCTAssertEqual(tracker.spokenInSlide, 0)
     }
 
+    func testTimerSpeakersAreReadFromTheTop() {
+        XCTAssertEqual(timedSpeakers("timer: ALEX\n# 1\nSAM: Hi."), ["Alex"])
+        XCTAssertEqual(timedSpeakers("# 1\nSAM: Hi.\ntimer: ALEX"), [])
+    }
+
+    func testReadingTimeIsAnAverageSpeakersPace() {
+        let text = "Tuition, training, chess, homework from six teachers. The only person who sees all of it is the student, and nobody else knows how full the week really is until something comes in late."
+        let words = Double(text.split(separator: " ").count)
+        XCTAssertEqual(words / readingTime(text) * 60, 150, accuracy: 15)
+        XCTAssertGreaterThan(readingTime("Stop. Look. Listen."), readingTime("Stop look listen"))
+        XCTAssertEqual(syllables("37"), 4)
+        XCTAssertEqual(syllables("CV"), 2)
+    }
+
+    func testOneLineAtATimeStaysOnTheLineAndFinishes() {
+        var tracker = Tracker(slides: ["So we fixed it that night.", "Nobody goes home hungry this week."], alone: true)
+        XCTAssertEqual(tracker.hear("nobody goes home hungry this week"), .stay)
+        XCTAssertEqual(tracker.hear("nobody goes home hungry this week so we fixed it that night"), .now(1))
+        tracker.jump(to: 1)
+        XCTAssertEqual(tracker.hear("nobody goes home hungry this week so we fixed it that night"), .stay)
+        tracker.ignore("nobody goes home hungry this week so we fixed it that night okay then")
+        tracker.jump(to: 1)
+        XCTAssertEqual(tracker.hear("nobody goes home hungry this week so we fixed it that night okay then nobody goes home hungry this week"), .now(2))
+    }
+
     func testSlideNumbersAndNotes() {
         let read = readScript("# 9\nSAM: One.\n# 11\nALEX: (Press Send) Two words.")
         XCTAssertEqual(read.map(\.number), [9, 11])

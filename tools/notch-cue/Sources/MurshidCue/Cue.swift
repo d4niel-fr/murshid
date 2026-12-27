@@ -3,7 +3,8 @@ import AVFoundation
 import CueCore
 import Speech
 
-/// Holds the script, listens, and moves the slides.
+/// Holds the script, listens, and moves the slides. When the script puts someone on a timer there
+/// are no slides: it goes line by line, and counts down for the lines of whoever isn't there.
 @MainActor
 final class Cue: ObservableObject {
     @Published private(set) var slides: [Slide] = []
@@ -14,6 +15,11 @@ final class Cue: ObservableObject {
     @Published private(set) var listening = false
     @Published private(set) var message: String?
     @Published private(set) var hearsZoom = false
+    /// Seconds left on the timer. Nil while it's a line to read.
+    @Published private(set) var left: Double?
+    @Published private(set) var done = false
+    @Published private(set) var timed: Set<String> = []
+    var solo: Bool { !timed.isEmpty }
     @Published var wantsZoom = UserDefaults.standard.object(forKey: "zoom") as? Bool ?? true {
         didSet { UserDefaults.standard.set(wantsZoom, forKey: "zoom") }
     }
@@ -25,18 +31,22 @@ final class Cue: ObservableObject {
     private var pending: Task<Void, Never>?
     private var pendingTarget: Int?
     private var poll: Timer?
+    private var clock: Timer?
+    private var quiet: Task<Void, Never>?
     private var lastSeen: Int?
     private var lastMove = Date.distantPast
     private var usesDeck = true
     /// True while the script comes from the app or a file, so opening slides doesn't replace it.
     private var ownScript = false
 
-    /// The script packed inside the app, when the build has one.
-    static let builtIn: [Slide] = {
-        guard let url = Bundle.main.url(forResource: "script", withExtension: "txt"),
-              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
-        return readScript(text)
+    /// The script to start with: the one saved on this Mac, or the one packed inside the app.
+    static let packed: String? = {
+        let saved = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/Murshid Cue/script.txt")
+        if let text = try? String(contentsOf: saved, encoding: .utf8), !readScript(text).isEmpty { return text }
+        return Bundle.main.url(forResource: "script", withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) }
     }()
+    static let builtIn: [Slide] = packed.map(readScript) ?? []
 
     init() {
         listener.onEvent = { [weak self] event in MainActor.assumeIsolated { self?.received(event) } }
@@ -44,19 +54,24 @@ final class Cue: ObservableObject {
 
     // MARK: Script
 
-    func use(_ slides: [Slide]) {
-        self.slides = slides
-        tracker = Tracker(slides: slides.map(\.text))
+    func use(_ slides: [Slide], timed: Set<String> = []) {
+        self.timed = timed
+        // With a timer, every line is a step of its own.
+        self.slides = timed.isEmpty ? slides : slides.flatMap(\.lines).map { Slide(lines: [$0]) }
+        tracker = Tracker(slides: self.slides.map(\.text), alone: solo)
+        done = false
         refresh()
+        setTimer()
     }
 
     /// Shows the script packed inside the app. False when there isn't one.
     @discardableResult
     func useBuiltIn() -> Bool {
-        guard !Self.builtIn.isEmpty else { return false }
+        guard let text = Self.packed, !Self.builtIn.isEmpty else { return false }
+        if solo { stop() }
         ownScript = true
-        use(Self.builtIn)
-        findSlides()
+        use(Self.builtIn, timed: timedSpeakers(text))
+        if solo { message = nil } else { findSlides() }
         return true
     }
 
@@ -111,8 +126,9 @@ final class Cue: ObservableObject {
         guard let text = try? String(contentsOf: file, encoding: .utf8) else { message = "Couldn't open that file."; return }
         let read = readScript(text)
         guard !read.isEmpty else { message = "That file has no slides. Start each one with # and its number."; return }
+        if solo { stop() }
         ownScript = true
-        use(read)
+        use(read, timed: timedSpeakers(text))
         UserDefaults.standard.set(text, forKey: "script")
         message = nil
     }
@@ -123,7 +139,9 @@ final class Cue: ObservableObject {
 
     private func start() {
         message = nil
-        if ownScript {
+        if solo {
+            if done { go(to: 0) }
+        } else if ownScript {
             findSlides()
         } else if !loadFromDeck() {
             guard let saved = UserDefaults.standard.string(forKey: "script") else { return }
@@ -131,15 +149,26 @@ final class Cue: ObservableObject {
         }
         Task {
             guard await allowed() else { return }
-            if wantsZoom, !CGPreflightScreenCaptureAccess() { CGRequestScreenCaptureAccess() }
-            listener.start(phrases: phrases, hearCall: wantsZoom)
-            listening = true
+            let hearCall = wantsZoom && !solo
+            if hearCall, !CGPreflightScreenCaptureAccess() { CGRequestScreenCaptureAccess() }
+            listener.start(phrases: phrases, hearCall: hearCall)
+            begin()
         }
+    }
+
+    private func begin() {
+        listening = true
+        guard solo else { return }
+        tracker.forget()
+        runTimer()
     }
 
     func stop() {
         listener.stop()
         pending?.cancel()
+        pendingTarget = nil
+        quiet?.cancel()
+        clock?.invalidate()
         listening = false
         hearsZoom = false
         level = 0
@@ -149,7 +178,7 @@ final class Cue: ObservableObject {
     func rehearse(file: URL, finished: @escaping () -> Void) throws {
         usesDeck = false
         try listener.start(phrases: phrases, file: file, finished: finished)
-        listening = true
+        begin()
     }
 
     /// Shows the island mid-line without a microphone. Used for testing.
@@ -195,6 +224,7 @@ final class Cue: ObservableObject {
             if !on { message = "Can't hear the call yet. Turn on Murshid Cue in Privacy & Security > Screen & System Audio Recording, then reopen it." }
         case .text(let text):
             guard listening else { return }
+            if left != nil { tracker.ignore(text); return }
             heard = text.split(separator: " ").suffix(9).joined(separator: " ")
             switch tracker.hear(text) {
             case .stay:
@@ -215,6 +245,14 @@ final class Cue: ObservableObject {
                 }
             }
             refresh()
+            quiet?.cancel()
+            guard solo, left == nil, tracker.almost else { return }
+            let line = slide
+            quiet = Task {
+                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                guard !Task.isCancelled, listening, slide == line, left == nil else { return }
+                advance(to: line + 1)
+            }
         }
     }
 
@@ -222,11 +260,62 @@ final class Cue: ObservableObject {
 
     private func advance(to index: Int) {
         guard index > tracker.slide else { return }
+        if solo { go(to: index); return }
         tracker.show(index)
         lastMove = Date()
         refresh()
         onMove(index)
         if usesDeck { deck.go(to: number(index)) }
+    }
+
+    /// Goes to a line when there are no slides. Past the last line, the script is done.
+    private func go(to index: Int) {
+        pending?.cancel()
+        pendingTarget = nil
+        quiet?.cancel()
+        heard = ""
+        done = index >= slides.count
+        if done {
+            stop()
+            left = nil
+            return
+        }
+        tracker.jump(to: index)
+        refresh()
+        setTimer()
+        onMove(index)
+    }
+
+    /// Puts the full time on the timer for the lines of whoever isn't there.
+    private func setTimer() {
+        clock?.invalidate()
+        guard solo, !done, slides.indices.contains(slide), let line = slides[slide].lines.first, timed.contains(line.who) else {
+            left = nil
+            return
+        }
+        left = readingTime(line.text)
+        runTimer()
+    }
+
+    private func runTimer() {
+        clock?.invalidate()
+        guard listening, let from = left else { return }
+        let end = Date().addingTimeInterval(from)
+        let ticking = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick(until: end) }
+        }
+        RunLoop.main.add(ticking, forMode: .common)
+        clock = ticking
+    }
+
+    private func tick(until end: Date) {
+        let now = end.timeIntervalSinceNow
+        if now > 0 { left = now } else { go(to: slide + 1) }
+    }
+
+    /// The line to read after the timer.
+    var nextToRead: Line? {
+        slides.dropFirst(slide + 1).compactMap { $0.lines.first }.first { !timed.contains($0.who) }
     }
 
     /// Who speaks after the current part. Nil at the end of the script.
@@ -239,6 +328,11 @@ final class Cue: ObservableObject {
 
     /// The back and next buttons: one person's part at a time, moving the slide when it runs out.
     func step(_ by: Int) {
+        if solo {
+            let target = done ? slides.count - (by < 0 ? 1 : 0) : slide + by
+            if target >= 0 { go(to: target) }
+            return
+        }
         guard let place = neighbour(by, in: slides, slide: tracker.slide, spoken: tracker.spokenInSlide) else { return }
         pending?.cancel()
         pendingTarget = nil
@@ -260,7 +354,7 @@ final class Cue: ObservableObject {
     }
 
     private func look() {
-        guard !slides.isEmpty, let state = deck.state() else { return }
+        guard !solo, !slides.isEmpty, let state = deck.state() else { return }
         defer { lastSeen = state.slide }
         if listening, state.playing, message?.hasSuffix("start the slideshow.") == true { message = nil }
         guard let lastSeen, lastSeen != state.slide, index(of: state.slide) != tracker.slide,
