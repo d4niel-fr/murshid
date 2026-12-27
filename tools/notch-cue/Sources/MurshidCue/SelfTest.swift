@@ -85,7 +85,11 @@ enum SelfTest {
             MainActor.assumeIsolated {
                 if ticks % 3 == 0 { show = cue.deck.state().map { $0.playing ? "show on \($0.slide)" : "no show" } ?? "no slides" }
                 ticks += 1
-                let now = "slide \(cue.slides.indices.contains(cue.slide) ? cue.slides[cue.slide].number ?? cue.slide + 1 : 0) word \(cue.spoken) next \(cue.next ?? "nobody") | \(show)\(cue.listening ? cue.hearsZoom ? " | mic and call" : " | mic" : "")\(cue.message.map { " | " + $0 } ?? "")"
+                let number: Int = cue.slides.indices.contains(cue.slide) ? cue.slides[cue.slide].number ?? cue.slide + 1 : 0
+                var parts = ["slide \(number) word \(cue.spoken) next \(cue.next ?? "nobody")", show]
+                if cue.listening { parts.append(cue.hearsZoom ? "mic and call" : "mic") }
+                if let message = cue.message { parts.append(message) }
+                let now = parts.joined(separator: " | ")
                 if now != last { last = now; log(now) }
             }
         }

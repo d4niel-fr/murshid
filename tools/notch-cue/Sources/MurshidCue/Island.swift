@@ -3,7 +3,7 @@ import SwiftUI
 
 private let lime = Color(red: 0.855, green: 0.929, blue: 0.157)
 private let lilac = Color(red: 0.80, green: 0.74, blue: 1.0)
-private func tint(_ who: String) -> Color { who.hasPrefix("Var") ? lilac : lime }
+private func colour(of who: String) -> Color { who.hasPrefix("Var") ? lilac : lime }
 
 /// Square at the top, where it meets the screen edge, and rounded below.
 struct NotchShape: Shape {
@@ -100,15 +100,15 @@ struct Island: View {
     private func name(_ who: String) -> some View {
         Text(who.isEmpty ? "Script" : who)
             .font(.system(size: 12, weight: .bold))
-            .foregroundColor(tint(who))
+            .foregroundColor(colour(of: who))
     }
 
     private func words(_ line: Line, said: Int) -> Text {
-        let colour = tint(line.who)
+        let ink = colour(of: line.who)
         let next = line.progress.firstIndex { $0 > said } ?? line.shown.count
         return line.shown.enumerated().reduce(Text("")) { text, item in
             let (i, word) = item
-            let shade: Color = i < next ? .white.opacity(0.32) : i == next ? colour : .white
+            let shade: Color = i < next ? .white.opacity(0.32) : i == next ? ink : .white
             return text + Text(i == 0 ? word : " " + word).foregroundColor(shade)
         }
     }
@@ -141,7 +141,7 @@ struct Island: View {
             .foregroundColor(who == nil ? .white.opacity(0.5) : .black)
             .padding(.horizontal, 8)
             .frame(width: Self.nextWidth, height: 26)
-            .background(who == nil ? Color.white.opacity(0.14) : tint(who!), in: RoundedRectangle(cornerRadius: 8))
+            .background(who.map { colour(of: $0) } ?? Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
         .disabled(who == nil)
