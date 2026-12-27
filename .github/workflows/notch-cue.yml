@@ -16,6 +16,8 @@ defaults:
 jobs:
   build:
     runs-on: macos-15
+    permissions:
+      contents: write
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -60,9 +62,20 @@ jobs:
         with:
           name: checks
           path: ${{ runner.temp }}/out
+      - name: Keep the app on a draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view notch-cue --json tagName >/dev/null 2>&1 || gh release create notch-cue --draft --title "Murshid Cue build" --notes "Built by the notch cue workflow." || true
+          rm -f "$RUNNER_TEMP"/out/*.aiff "$RUNNER_TEMP"/out/[0-9].wav; (cd "$RUNNER_TEMP" && zip -qr checks.zip out)
+          gh release upload notch-cue dist/Murshid-Cue.zip "$RUNNER_TEMP/checks.zip" --clobber
 
   powerpoint:
+    needs: build
     runs-on: macos-15
+    permissions:
+      contents: write
     timeout-minutes: 25
     continue-on-error: true
     steps:
@@ -102,3 +115,11 @@ jobs:
         with:
           name: powerpoint-checks
           path: ${{ runner.temp }}/out
+      - name: Keep the PowerPoint checks on a draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view notch-cue --json tagName >/dev/null 2>&1 || gh release create notch-cue --draft --title "Murshid Cue build" --notes "Built by the notch cue workflow." || true
+          (cd "$RUNNER_TEMP" && zip -qr powerpoint-checks.zip out)
+          gh release upload notch-cue "$RUNNER_TEMP/powerpoint-checks.zip" --clobber
