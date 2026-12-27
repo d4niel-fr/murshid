@@ -94,7 +94,7 @@ public func readingTime(_ text: String) -> Double {
     var seconds = 0.0
     for (i, word) in words.enumerated() {
         let beats = syllables(word)
-        if beats > 0 { seconds += Double(beats) * 0.225 + 0.05 }
+        if beats > 0 { seconds += Double(beats) * 0.19 + 0.05 }
         guard let mark = word.last(where: { !"\"'\u{201D}\u{2019})".contains($0) }) else { continue }
         if ".!?\u{2026}".contains(mark) {
             seconds += i == words.count - 1 ? 0.35 : 0.6
