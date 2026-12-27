@@ -60,3 +60,14 @@ public func readScript(_ text: String) -> [Slide] {
     }
     return blocks.map { Slide(notes: $0.joined(separator: "\n")) }
 }
+
+/// The part before (-1) or after (1) the one being read. It goes on to the next slide when this one runs out.
+public func neighbour(_ by: Int, in slides: [Slide], slide: Int, spoken: Int) -> (slide: Int, line: Int)? {
+    guard slides.indices.contains(slide) else { return nil }
+    let lines = slides[slide].lines
+    var end = 0
+    let now = lines.firstIndex { end += $0.length; return end > spoken } ?? max(0, lines.count - 1)
+    if lines.indices.contains(now + by) { return (slide, now + by) }
+    guard slides.indices.contains(slide + by) else { return nil }
+    return (slide + by, by > 0 ? 0 : max(0, slides[slide + by].lines.count - 1))
+}

@@ -19,6 +19,9 @@ public struct Tracker {
     private var ends: [Int] = []
     public private(set) var position = 0
     public private(set) var slide = 0
+    /// Words in the newest transcript, and how many of them were said before the last move by hand.
+    private var heard = 0
+    private var skip = 0
 
     public init(slides: [String]) {
         for text in slides {
@@ -36,11 +39,13 @@ public struct Tracker {
         return max(0, min(position, ends[slide]) - starts[slide])
     }
 
-    /// Someone moved the slides by hand.
-    public mutating func jump(to index: Int) {
+    /// Someone moved by hand, to a slide or to a word inside it. What was said before
+    /// the move no longer counts, or going back would jump straight forward again.
+    public mutating func jump(to index: Int, word: Int = 0) {
         guard !starts.isEmpty else { return }
         slide = max(0, min(index, starts.count - 1))
-        position = starts[slide]
+        position = min(ends[slide], starts[slide] + max(0, word))
+        skip = heard
     }
 
     /// The slide on screen was moved forward by a cue.
@@ -52,7 +57,11 @@ public struct Tracker {
 
     /// Feed the newest transcript, as often as it changes.
     public mutating func hear(_ text: String) -> Cue {
-        let tail = Array(normalise(text).suffix(10))
+        let words = normalise(text)
+        heard = words.count
+        // A much shorter transcript is a new one, so none of it is old.
+        skip = heard < skip - 3 ? 0 : min(skip, heard)
+        let tail = Array(words.dropFirst(skip).suffix(10))
         if !tail.isEmpty, let end = match(tail, within: 45) ?? match(tail, within: script.count) { position = max(position, end) }
         return cue()
     }

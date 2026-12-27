@@ -123,4 +123,40 @@ final class TrackerTests: XCTestCase {
         XCTAssertEqual(tracker.slide, 1)
         XCTAssertEqual(tracker.spokenInSlide, 0)
     }
+
+    /// The next and back buttons, as (slide, line) from 0.
+    func testPartsGoOneByOneAndThenOnToTheNextSlide() {
+        func go(_ by: Int, _ slide: Int, _ spoken: Int) -> [Int]? {
+            neighbour(by, in: script, slide: slide, spoken: spoken).map { [$0.slide, $0.line] }
+        }
+        let first = script[0].lines[0].length
+        XCTAssertEqual(go(1, 0, 0), [0, 1])
+        XCTAssertEqual(go(1, 0, 3), [0, 1])
+        XCTAssertEqual(go(1, 0, first), [1, 0])
+        XCTAssertEqual(go(-1, 1, 0), [0, 1])
+        XCTAssertEqual(go(-1, 0, first), [0, 0])
+        XCTAssertNil(go(-1, 0, 0))
+        XCTAssertNil(go(1, script.count - 1, 0))
+    }
+
+    func testVoiceCarriesOnAfterGoingToTheNextPart() {
+        var tracker = Tracker(slides: script.map(\.text))
+        tracker.jump(to: 0, word: script[0].lines[0].length)
+        XCTAssertEqual(tracker.spokenInSlide, script[0].lines[0].length)
+        XCTAssertEqual(tracker.hear("I'm Alex every loaf you'll see is real"), .now(1))
+    }
+
+    func testGoingBackIgnoresWhatWasSaidBefore() {
+        var tracker = Tracker(slides: script.map(\.text))
+        tracker.jump(to: 2)
+        let old = "then the oven broke and four customers went home hungry"
+        XCTAssertEqual(tracker.hear(old), .now(3))
+        tracker.show(3)
+        tracker.jump(to: 2)
+        XCTAssertEqual(tracker.hear(old), .stay)
+        XCTAssertEqual(tracker.spokenInSlide, 0)
+        XCTAssertEqual(tracker.hear(old + " " + old), .now(3))
+        tracker.jump(to: 2)
+        XCTAssertEqual(tracker.hear("then the oven broke and four customers went home hungry"), .now(3))
+    }
 }

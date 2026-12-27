@@ -24,6 +24,7 @@ struct Island: View {
     @ObservedObject var cue: Cue
     let notch: CGSize
     var openMenu: () -> Void = {}
+    static let nextWidth: CGFloat = 126
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -50,10 +51,11 @@ struct Island: View {
                     .font(.system(size: 11))
                     .foregroundColor(cue.message == nil ? .white.opacity(0.5) : lime)
                     .lineLimit(2)
+                    .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                button("chevron.left", "Previous slide") { cue.step(-1) }
                 button(cue.listening ? "pause.fill" : "play.fill", cue.listening ? "Stop listening" : "Start listening") { cue.toggle() }
-                button("chevron.right", "Next slide") { cue.step(1) }
+                button("chevron.left", "Previous part") { cue.step(-1) }
+                nextButton
                 button("ellipsis", "Menu", action: openMenu)
             }
             .frame(height: 34)
@@ -117,6 +119,27 @@ struct Island: View {
         }
         for slide in cue.slides.dropFirst(cue.slide + 1) where out.count < 2 { out += slide.lines.map { ($0, 0) } }
         return Array(out.prefix(2))
+    }
+
+    /// Says whose part comes next, and goes there without waiting to hear anything.
+    private var nextButton: some View {
+        let who = cue.next
+        return Button { cue.step(1) } label: {
+            HStack(spacing: 6) {
+                Text(who.map { $0.isEmpty ? "Next" : "Next: \($0)" } ?? "Last part")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if who != nil { Image(systemName: "chevron.right") }
+            }
+            .font(.system(size: 12, weight: .bold))
+            .foregroundColor(who == nil ? .white.opacity(0.5) : .black)
+            .padding(.horizontal, 8)
+            .frame(width: Self.nextWidth, height: 26)
+            .background(who == nil ? Color.white.opacity(0.14) : who == "Vardhan" ? lilac : lime, in: RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+        .disabled(who == nil)
+        .help("Go to the next part")
     }
 
     private func button(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {

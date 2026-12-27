@@ -6,6 +6,7 @@ import SwiftUI
 ///   --listen audio.wav script.txt log.txt   run a recording through the recogniser and log each cue
 ///   --slides log.txt                        read and move the open presentation
 ///   --picture script.txt out.png            draw the island
+///   --watch log.txt                         run as normal and log each move, for a script that clicks the buttons
 ///   --builtin log.txt                       say how many slides the packed script has
 @MainActor
 enum SelfTest {
@@ -13,6 +14,7 @@ enum SelfTest {
         let a = CommandLine.arguments
         if let i = a.firstIndex(of: "--listen"), a.count > i + 3 { listen(cue, a[i + 1], a[i + 2], Log(a[i + 3])); return true }
         if let i = a.firstIndex(of: "--slides"), a.count > i + 1 { slides(cue, Log(a[i + 1])); return true }
+        if let i = a.firstIndex(of: "--watch"), a.count > i + 1 { watch(cue, Log(a[i + 1])) }
         if let i = a.firstIndex(of: "--builtin"), a.count > i + 1 {
             Log(a[i + 1])("built in: \(Cue.builtIn.count) slides, used \(cue.useBuiltIn())")
             exit(0)
@@ -70,6 +72,21 @@ enum SelfTest {
         }
     }
 
+    private static func watch(_ cue: Cue, _ log: Log) {
+        guard let screen = NSScreen.main else { return }
+        let place = AppDelegate.island(on: screen).frame
+        let x = place.maxX - 18 - 30 - 12 - Island.nextWidth / 2, y = Int(screen.frame.maxY - place.minY) - 25
+        log("next at \(Int(x)) \(y)")
+        log("back at \(Int(x - Island.nextWidth / 2 - 12 - 15)) \(y)")
+        var last = ""
+        Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
+            MainActor.assumeIsolated {
+                let now = "slide \(cue.slide + 1) word \(cue.spoken) next \(cue.next ?? "nobody")"
+                if now != last { last = now; log(now) }
+            }
+        }
+    }
+
     private static func picture(_ cue: Cue, _ script: String, _ out: String) {
         cue.load(file: URL(fileURLWithPath: script))
         let notch = CGSize(width: 185, height: 32), size = CGSize(width: 620, height: 222)
@@ -79,10 +96,18 @@ enum SelfTest {
         window.contentView = view
         cue.preview(hearing: "hello I'm Sam and I bake bread every Saturday")
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            guard let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { exit(1) }
-            view.cacheDisplay(in: view.bounds, to: image)
-            try? image.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: out))
-            exit(0)
+            draw(view, out)
+            cue.step(1)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                draw(view, out.replacingOccurrences(of: ".png", with: "-next.png"))
+                exit(0)
+            }
         }
+    }
+
+    private static func draw(_ view: NSView, _ out: String) {
+        guard let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { exit(1) }
+        view.cacheDisplay(in: view.bounds, to: image)
+        try? image.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: out))
     }
 }

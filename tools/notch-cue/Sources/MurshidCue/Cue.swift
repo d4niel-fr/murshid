@@ -219,16 +219,27 @@ final class Cue: ObservableObject {
         if usesDeck { deck.go(to: index + 1) }
     }
 
-    /// The back and next buttons.
+    /// Who speaks after the current part. Nil at the end of the script.
+    var next: String? {
+        neighbour(1, in: slides, slide: slide, spoken: spoken).map { place in
+            let lines = slides[place.slide].lines
+            return lines.indices.contains(place.line) ? lines[place.line].who : ""
+        }
+    }
+
+    /// The back and next buttons: one person's part at a time, moving the slide when it runs out.
     func step(_ by: Int) {
-        let index = tracker.slide + by
-        guard slides.indices.contains(index) else { return }
+        guard let place = neighbour(by, in: slides, slide: tracker.slide, spoken: tracker.spokenInSlide) else { return }
         pending?.cancel()
         pendingTarget = nil
-        tracker.jump(to: index)
-        lastMove = Date()
+        let moves = place.slide != tracker.slide
+        tracker.jump(to: place.slide, word: slides[place.slide].lines.prefix(place.line).reduce(0) { $0 + $1.length })
+        heard = ""
         refresh()
-        deck.go(to: index + 1)
+        guard moves else { return }
+        lastMove = Date()
+        deck.go(to: place.slide + 1)
+        if let problem = deck.problem { message = problem }
     }
 
     /// Watches the slideshow, so changing slides by hand moves the script too.
