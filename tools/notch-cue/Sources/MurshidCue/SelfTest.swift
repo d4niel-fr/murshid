@@ -78,10 +78,12 @@ enum SelfTest {
         let x = place.maxX - 18 - 30 - 12 - Island.nextWidth / 2, y = Int(screen.frame.maxY - place.minY) - 25
         log("next at \(Int(x)) \(y)")
         log("back at \(Int(x - Island.nextWidth / 2 - 12 - 15)) \(y)")
-        var last = ""
+        var last = "", show = "", ticks = 0
         Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
             MainActor.assumeIsolated {
-                let now = "slide \(cue.slide + 1) word \(cue.spoken) next \(cue.next ?? "nobody")"
+                if ticks % 3 == 0 { show = cue.deck.state().map { $0.playing ? "show on \($0.slide)" : "no show" } ?? "no slides" }
+                ticks += 1
+                let now = "slide \(cue.slide + 1) word \(cue.spoken) next \(cue.next ?? "nobody") | \(show)"
                 if now != last { last = now; log(now) }
             }
         }
