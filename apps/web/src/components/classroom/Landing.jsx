@@ -11,7 +11,7 @@ import {
 
 } from "lucide-react";
 import { useApp, CompassLogo } from "./ui";
-const bot = "/classroom/portrait.webp";
+import DayPreview from './DayPreview';
 import Ways from "./Ways";
 import Scene from "./Scene";
 
@@ -105,30 +105,30 @@ function Mast({ path, night, toggleNight }) {
   );
 }
 function Hero({ enter, kick, K, night }) {
-  const { l } = useApp();
+  const { l, a } = useApp();
   return (
     <section className="poster">
       <Scene night={night} enter={enter} kick={kick} K={K} />
       <div className="bill">
         <h1>
-          {l("A manager for", "مدير شخصي")}
+          {l("An AI agent for", "وكيل ذكي")}
           <br />
           {l("every student.", "لكل طالب.")}
         </h1>
         <div className="pitch">
           <p>
             {l(
-              "Murshid is your AI agent for school and life. It pulls work from Teams, plans around you and reshuffles your evening when plans change.",
-              "مرشد وكيلك الذكي للمدرسة والحياة. يجلب الواجبات من تيمز وينظّم وقتك ويعدّل خطتك كلما تغيّر يومك.",
+              "Physics is due Wednesday. Dinner’s at six. Murshid finds time for both and checks again when your plans change.",
+              "تقرير الفيزياء يوم الأربعاء والعشاء في السادسة. يجد مرشد وقتًا لكليهما ويعيد ترتيب يومك عندما تتغيّر خططك.",
             )}
           </p>
           <div className="actions">
-            <a className="mButton white" href="/demo">
-              {l("Try the demo", "جرّب مرشد")}
+            <a className="mButton white" href={a?"/judges?lang=ar":"/judges"}>
+              {l("Open Murshid", "افتح مرشد")}
               <ArrowRight />
             </a>
-            <a className="mButton yellow" href="#how">
-              {l("How it works", "كيف يعمل")}
+            <a className="mButton yellow" href={a ? "/judges?guide=1&lang=ar" : "/judges?guide=1"}>
+              {l("Take a tour", "جولة قصيرة")}
               <ArrowRight />
             </a>
           </div>
@@ -144,6 +144,14 @@ function FAQ() {
     [
       l("Can my teachers see my plans?", "هل يرى معلّمي خططي؟"),
       l("Your events and study hours stay private. Teachers see school progress. You can share an estimate of how much work fits and, separately, tell staff if you’d like a check-in.", "تظل مناسباتك وساعات دراستك خاصة. يرى المعلم التقدم الدراسي ويمكنك مشاركة تقدير الوقت أو طلب المتابعة بشكل منفصل."),
+    ],
+    [
+      l("Who controls connected accounts?", "من يحدّد الحسابات المرتبطة؟"),
+      l("Your school admin enables Teams and the timetable for each student. With school email enabled, you select a notice to turn into a task. Murshid doesn’t scan your inbox.", "يفعّل المشرف تيمز والجدول لكل طالب. عند إتاحة البريد تختار إشعارًا لتحويله إلى مهمة. لا يفحص مرشد صندوق بريدك."),
+    ],
+    [
+      l("Will Murshid write my report?", "هل يكتب مرشد تقريري؟"),
+      l("You write the report. Murshid breaks it into study sessions. For a CV or a university shortlist, it can prepare an editable Word document for you to check.", "تكتب التقرير بنفسك ويقسمه مرشد إلى جلسات. يستطيع إعداد مستند وورد قابل للتعديل لسيرتك أو قائمة جامعاتك لتراجعه."),
     ],
     [
       l("Can Murshid sign me up for a competition?", "هل يسجّلني مرشد في المسابقات؟"),
@@ -186,8 +194,8 @@ function FAQ() {
     [
       l("Can I explore all three views?", "هل يمكنني تجربة الأدوار الثلاثة؟"),
       l(
-        "Choose “View it myself” for a guided tour as a student, teacher or school admin. The roles share an empty sandbox on this device. The demo saves your entries in this browser.",
-        "اختر «أستكشف بنفسي» لجولة كطالب أو معلّم أو مدير مدرسة. يمكنك تغيير الدور في نهاية الجولة. استخدم بيانات افتراضية.",
+        "Choose “Take a tour” for a fictional week shared by the student, teacher and admin in one tab. Refresh to start over. To build your own sample week, choose “Try the demo” and “View it myself”.",
+        "اختر «جولة قصيرة» لأسبوع تجريبي مشترك بين الأدوار الثلاثة. حدّث الصفحة للبدء من جديد. لإعداد أسبوعك التجريبي اختر «جرّب مرشد» ثم «أستكشف بنفسي».",
       ),
     ],
   ];
@@ -296,7 +304,7 @@ export default function Landing({ path = "/", demoView = "" }) {
             ) : (
               <>
                 <Hero enter={enter} night={night} kick={kick} K={K} />
-                <Ways />
+                <DayPreview />
                 <div id="pricing" className="nextPlans">
                   <h2>
                     {l(

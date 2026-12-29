@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { PRICES } from '@/lib/site';
 import { TEACHER_DEMO_URL } from '@/lib/demo';
 import { SiteShell, Arrow, useDemo } from './shell';
 import ScrollVelocity from './rb/ScrollVelocity';
@@ -280,8 +281,8 @@ function Pricing() {
           <i className="perch perch--pricing" data-perch data-size="54" data-mood="happy" data-look="left" />
           <p className="card__k">For schools · set up with us</p>
           <h3 className="plan__n">School</h3>
-          <p className="plan__p"><span>AED</span><b>150</b><i>per student / year</i></p>
-          <p className="small dim">List AED 120–180 by size · pilots available</p>
+          <p className="plan__p"><span>AED</span><b>{PRICES.schoolMin}–{PRICES.schoolMax}</b><i>per student / year</i></p>
+          <p className="small dim">Annual rate based on student count</p>
           <ul className="ticks">
             <li>Murshid for every student, linked to the school</li>
             <li>Teacher portal: who needs what, best day for homework</li>

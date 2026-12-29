@@ -1,7 +1,6 @@
 'use client';
-import { Clay } from '@murshid/design/learning';
+import MurshidGuide from '../guide/MurshidGuide';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { ArrowRight, X } from 'lucide-react';
 import { PanelMark, moveInList } from '@murshid/design/panels';
 import { WorkspaceNav, defaultScope } from './WorkspaceNav';
 import { describeChange } from './day';
@@ -10,12 +9,21 @@ import { inverse, canUndo, afterUndo, type Receipt, type Proposal } from './prop
 import type { Seat, View } from '@murshid/core/compass';
 import { useApp } from '@/components/providers/app-provider';
 import { onAuthChange } from '@/lib/auth';
-import { Context, request, key, type ResponseView, type Request, type Draft } from './workspace-kit';
+import {
+  Context,
+  request,
+  workspaceCheck,
+  key,
+  type ResponseView,
+  type Request,
+  type Draft,
+} from './workspace-kit';
 import { Sandbox } from './Sandbox';
 import { useFocusSession } from './FocusSession';
 import { StudentBoard } from './StudentBoard';
 import { StaffBoard } from './StaffBoard';
 import ManagerChat from './ManagerChat';
+import type { AgentFile } from '../agent/documents';
 import { useDiscovery } from './discovery';
 import { StudentSheets } from './ExploreDetails';
 import { SchoolEvents } from './SchoolEvents';
@@ -29,10 +37,12 @@ export default function Workspace({ role }: { role?: Seat }) {
   const ar = locale === 'ar',
     demo = !!role;
   const [data, set] = useState<ResponseView>(),
-    [tab, select] = useState('home'),
+    [tab, select] = useState('agent'),
     [dialog, show] = useState(''),
     [draft, fill] = useState<Draft>(),
     [chat, talk] = useState(false);
+  const [drafts, saveDrafts] = useState<{ owner: string; files: AgentFile[] }>();
+  const [firstGuide, guideAgent] = useState(false);
   const [dockNode, dock] = useState<HTMLDivElement | null>(null);
   const [routineDraft, setRoutineDraft] = useState<RoutineDraft>();
   const [selectedDay, pickDay] = useState<{ date: string }>();
@@ -54,7 +64,7 @@ export default function Workspace({ role }: { role?: Seat }) {
   const [error, fail] = useState(''),
     [note, notice] = useState(''),
     [busy, wait] = useState(false),
-    [tour, step] = useState(-1);
+    [tour, setTour] = useState(false);
   const chatTrigger = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (chat || !chatTrigger.current) return;
@@ -99,8 +109,9 @@ export default function Workspace({ role }: { role?: Seat }) {
   const open = (name: string, d?: Draft) => {
     fill(d);
     setRoutineDraft(undefined);
+    if (tab === 'agent' && !['sandbox', 'course', 'source'].includes(name)) select('home');
     show(name);
-    step(-1);
+    setTour(false);
     notice('');
   };
   const close = () => {
@@ -112,6 +123,7 @@ export default function Workspace({ role }: { role?: Seat }) {
     select(name);
     if (name === 'home' && data?.view.role === 'student') pickDay({ date: data.view.now.day });
     const url = new URL(location.href);
+    url.searchParams.delete('tour');
     if (name === 'explore') url.searchParams.set('tab', 'explore');
     else url.searchParams.delete('tab');
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
@@ -151,7 +163,9 @@ export default function Workspace({ role }: { role?: Seat }) {
           if (result.view.role === 'student') {
             const snapshot = JSON.stringify(result.view.jobs.map((w) => [w.id, w.due, w.by, w.minutes]));
             if (previous.current && previous.current !== snapshot)
-              notice(l('Schoolwork changed. I checked your plan again.', 'تغيّرت المهام. راجعت الخطة مجددًا.'));
+              notice(
+                l('Schoolwork changed. I checked your plan again.', 'تغيّرت المهام. راجعت الخطة مجددًا.'),
+              );
             previous.current = snapshot;
           }
           set(result);
@@ -165,9 +179,12 @@ export default function Workspace({ role }: { role?: Seat }) {
       }
     }
     const params = new URLSearchParams(location.search);
-    if (params.has('tour')) step(0);
+    if (params.has('tour') && !params.has('setup')) guideAgent(true);
     else if (params.get('tab') === 'explore') select('explore');
-    if (role === 'admin' && params.has('setup')) show('course');
+    if (role === 'admin' && params.has('setup')) {
+      select('home');
+      show('course');
+    }
     load();
     const tick = () => {
       if (!document.hidden) load();
@@ -207,108 +224,19 @@ export default function Workspace({ role }: { role?: Seat }) {
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !dialog && !document.querySelector('dialog[open]')) {
         if (chat) dismissChat();
-        step(-1);
+        setTour(false);
       }
     };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, [dialog, chat]);
   const v = data?.view,
-    student = v?.role === 'student',
-    admin = v?.role === 'admin';
+    student = v?.role === 'student';
   useEffect(() => {
     setScope(defaultScope);
   }, [v?.actor.id]);
   const focus = useFocusSession(student ? v : undefined, demo);
   const feed = useDiscovery(v?.role === 'student' ? v : undefined);
-  const steps = [
-    [
-      'main',
-      student
-        ? l(
-            'I keep your next task here. Add a personal task or import a sample Teams notice to try the plan.',
-            'أعرض المهمة التالية هنا. أضف مهمة أو جرّب إشعار تيمز.',
-          )
-        : admin
-          ? l(
-              'Link a class to its teacher. In the demo, create aliases for your team here.',
-              'اربط الصف بمعلمه. في التجربة أنشئ أسماء تجريبية هنا.',
-            )
-          : l(
-              'See the earliest date a majority can manage. Your supervisor links your classes.',
-              'شاهد أول موعد يناسب الأغلبية. يربط المشرف صفوفك.',
-            ),
-    ],
-    [
-      student ? 'ask' : 'plan',
-      student
-        ? l(
-            'Tell me “Dinner tomorrow from 4 to 6 pm”. Review the new times before applying them.',
-            'أخبرني «عشاء غدا من 4 إلى 6 مساء» وراجع الأوقات قبل اعتمادها.',
-          )
-        : admin
-          ? l(
-              'Review progress and requests for support. You can’t see personal calendars.',
-              'راجع التقدّم وطلبات الدعم دون رؤية التقويم الخاص.',
-            )
-          : l(
-              'Compare a room, a student or the whole class. Choose another day to check the impact.',
-              'قارن مجموعة أو طالبًا أو الصف كله وجرّب يومًا آخر.',
-            ),
-    ],
-    [
-      'privacy',
-      student
-        ? l(
-            'Set your focus length, choose whether to share capacity and join the XP race in My rhythm.',
-            'اختر مدة التركيز ومشاركة التقديرات وسباق النقاط من إعداداتي.',
-          )
-        : admin
-          ? l(
-              'You control teacher access. Reassigning a class moves access to the new teacher.',
-              'أنت تحدد صلاحيات المعلم. إسناد الصف لمعلم جديد ينقل الوصول إليه.',
-            )
-          : l(
-              'Make rooms here. Prepare a brief for each team and publish it in Microsoft Teams.',
-              'أنشئ مجموعات وجهّز تكليفًا لكل فريق وانشر في تيمز.',
-            ),
-    ],
-    [
-      'explore',
-      student
-        ? l(
-            'Open Explore for school events and competitions that fit your goals. I’ll flag clashes and remind you about saved deadlines.',
-            'استكشف فعاليات المدرسة والمسابقات المناسبة لأهدافك. أنبّهك للتعارض وأذكّرك بمواعيد الفرص المحفوظة.',
-          )
-        : l(
-            'Share a competition in Explore. Collect school signups here or send students to the organizer.',
-            'شارك مسابقة في استكشف. استقبل التسجيلات هنا أو وجّه الطلاب إلى المنظّم.',
-          ),
-    ],
-    [
-      'switch',
-      demo
-        ? l(
-            'Switch roles here. All three share this browser. Use sample information only.',
-            'بدّل الدور هنا. التجربة مشتركة في هذا المتصفح. استخدم معلومات تجريبية فقط.',
-          )
-        : l(
-            'Your school sets access for this account. Sign out on a shared device.',
-            'المدرسة تحدّد صلاحيات الحساب. سجّل الخروج عند استخدام جهاز مشترك.',
-          ),
-    ],
-  ];
-  useEffect(() => {
-    if (tour < 0 || !v) return;
-    const el =
-      Array.from(document.querySelectorAll<HTMLElement>('[data-point="' + steps[tour][0] + '"]')).find(
-        (x) => x.getClientRects().length,
-      ) ?? document.querySelector<HTMLElement>('[data-point="main"]');
-    if (!el) return;
-    el.classList.add('spotlight');
-    el.scrollIntoView({ block: 'center' });
-    return () => el.classList.remove('spotlight');
-  }, [tour, !!v]);
   if (!v)
     return (
       <div className="mp mw" dir={ar ? 'rtl' : 'ltr'}>
@@ -342,7 +270,7 @@ export default function Workspace({ role }: { role?: Seat }) {
     }
     notice('');
     talk(true);
-    step(-1);
+    setTour(false);
   };
   async function applyEdit(p: Proposal, label: string) {
     const result = await send(p);
@@ -422,39 +350,77 @@ export default function Workspace({ role }: { role?: Seat }) {
     <Context.Provider value={props}>
       <div
         data-desk={v.role}
-        className={'mp mw ' + v.role + (chat ? ' chatting' : '')}
+        className={tab === 'agent' ? 'mw-agent-host' : 'mp mw ' + v.role + (chat ? ' chatting' : '')}
         dir={ar ? 'rtl' : 'ltr'}
         onKeyDown={moveInList}
       >
-        <div className="mw-content" inert={chat && narrow}>
-          <WorkspaceNav
-            key={v.actor.id}
-            chat={chat}
-            toggleChat={() => (chat ? dismissChat() : ask())}
-            guide={() => {
-              go('home');
-              dismissChat();
-              step(0);
+        {tab === 'agent' ? (
+          <ManagerChat
+            key={JSON.stringify([v.role, v.actor.id, v.now.day, session])}
+            expanded
+            dock={null}
+            hide={dismissChat}
+            minimize={() => talk(false)}
+            agent={{
+              demo,
+              scope,
+              effort,
+              chooseEffort: size,
+              matches: feed.ranked,
+              askClass: workspaceCheck(v, demo),
+              write: async (cmd) => !!(await send(cmd)),
+              chooseCourse: (course) => setScope({ ...defaultScope, course }),
+              inspect: (target = 'home', name) => {
+                go(target);
+                if (name) {
+                  show(name);
+                  fill(undefined);
+                  setRoutineDraft(undefined);
+                }
+              },
+              files: drafts?.owner === v.role + ':' + v.actor.id ? drafts.files : [],
+              saveFiles: (files) => saveDrafts({ owner: v.role + ':' + v.actor.id, files }),
+              switchRole: demo ? () => open('sandbox') : undefined,
+              changeLanguage: () => setPrefs({ locale: ar ? 'en' : 'ar' }),
+              openGuide: firstGuide,
+              onGuided: () => {
+                guideAgent(false);
+                const url = new URL(location.href);
+                url.searchParams.delete('tour');
+                history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+              },
             }}
-            endTour={() => step(-1)}
-            course={scope.course}
-            choose={(course) => setScope({ ...defaultScope, course })}
-          >
-            <main id="main" tabIndex={-1}>
-              {v.role === 'student' ? (
-                <>
-                  <StudentBoard key={v.actor.id} v={v} />
-                  <StudentSheets v={v} />
-                </>
-              ) : tab === 'explore' ? (
-                <SchoolEvents v={v} />
-              ) : (
-                <StaffBoard v={v} scope={scope} setScope={setScope} />
-              )}
-            </main>
-          </WorkspaceNav>
-        </div>
-        {(chat || student) && (
+          />
+        ) : (
+          <div className="mw-content" inert={chat && narrow}>
+            <WorkspaceNav
+              key={v.actor.id}
+              chat={chat}
+              toggleChat={() => (chat ? dismissChat() : ask())}
+              guide={() => {
+                if (chat) dismissChat();
+                setTour(true);
+              }}
+              endTour={() => setTour(false)}
+              course={scope.course}
+              choose={(course) => setScope({ ...defaultScope, course })}
+            >
+              <main id="main" tabIndex={-1}>
+                {v.role === 'student' ? (
+                  <>
+                    <StudentBoard key={v.actor.id} v={v} />
+                    <StudentSheets v={v} />
+                  </>
+                ) : tab === 'explore' ? (
+                  <SchoolEvents v={v} />
+                ) : (
+                  <StaffBoard v={v} scope={scope} setScope={setScope} />
+                )}
+              </main>
+            </WorkspaceNav>
+          </div>
+        )}
+        {tab !== 'agent' && (chat || student) && (
           <ManagerChat
             key={JSON.stringify([v.role, v.actor.id, v.now.day, session])}
             expanded={chat}
@@ -463,26 +429,37 @@ export default function Workspace({ role }: { role?: Seat }) {
             minimize={() => talk(false)}
           />
         )}
-        {demo && ['course', 'sandbox', 'source'].includes(dialog) && <Sandbox key={dialog} />}
-        {tour >= 0 && (
-          <aside className="guide" aria-live="polite">
-            <Clay size={54} />
-            <div>
-              <small>
-                {tour + 1} / {steps.length}
-              </small>
-              <p>{steps[tour][1]}</p>
-              <button className="primary" onClick={() => step(tour === steps.length - 1 ? -1 : tour + 1)}>
-                {tour === steps.length - 1 ? l('Got it', 'فهمت') : l('Next', 'التالي')}
-                <ArrowRight />
-              </button>
-            </div>
-            <button className="icon" aria-label={l('Skip guide', 'تخطي الدليل')} onClick={() => step(-1)}>
-              <X />
-            </button>
-          </aside>
+        {demo && ['course', 'sandbox', 'source'].includes(dialog) && (
+          <div className={tab === 'agent' ? 'mp mw ' + v.role : undefined}>
+            <Sandbox key={dialog} />
+          </div>
         )}
-        {alerts}
+        {tour && (
+          <MurshidGuide
+            role={v.role}
+            ar={ar}
+            demo={demo}
+            onClose={() => setTour(false)}
+            onOpen={(target) => {
+              setTour(false);
+              if (target === 'own' || target === 'ask') {
+                go('home');
+                if (target === 'own') open('own');
+                else requestAnimationFrame(ask);
+              } else if (['home', 'people', 'tools', 'explore', 'week', 'settings'].includes(target)) {
+                go(target);
+                requestAnimationFrame(() => document.getElementById('main')?.focus({ preventScroll: true }));
+              }
+            }}
+          />
+        )}
+        {tab === 'agent' && alerts ? (
+          <div className="mp mw" style={{ minHeight: 0 }}>
+            {alerts}
+          </div>
+        ) : (
+          alerts
+        )}
       </div>
     </Context.Provider>
   );

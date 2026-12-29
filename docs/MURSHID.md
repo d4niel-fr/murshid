@@ -1,4 +1,4 @@
-# Murshid | Student manager
+# Murshid | Student agent
 
 ## Product contract
 
@@ -8,9 +8,13 @@ Give students their attention back. Start with the next piece of work, the origi
 - The student's time window, focus duration, study location, private commitments and personal task names belong to the student view. The agent adapts to saved preferences and actual progress. It is not a tutor. There is no compulsory interview.
 - A teacher sees assigned classes. A supervisor assigns teachers, reviews school progress and follows up on requests. Neither receives the private calendar.
 - Workload sharing, the daily check-in and the weekly race are separate choices. No sentiment inference. Status expires from staff views at midnight in the UAE. Competition reveals only the participant's rank and field size. No rewards or redemption.
-- The demo starts empty. It is for sample information. Never use real pupil records in a browser shared between demo roles.
+- The classroom rehearsal starts empty. The [judging demo](https://murshid-judges.vercel.app/) starts with a fictional week and a pending lab report. In both, use sample data only.
+- Teachers receive a rounded estimate, no estimate or a separately permitted broad reason. A reason must explain a constraint that actually changes the result. An estimate is the share of the proposed assignment that fits, rounded down to a quarter. Unknown stays distinct from zero.
+- Admins can assign school sources by student. School email means a student-selected saved notice with a preview of the subject. Murshid does not sign the student in as an admin or scan a mailbox.
 
 ## Rehearsal using the website
+
+For the seeded judge scenario, follow the [role sequence](../README.md#try-the-championship-demo). For an empty rehearsal, use the school demo routes. Open the dashboard for detailed tools.
 
 1. In /demo/admin choose Set up a class. Provide a class name and a teacher alias. Include your demo student. For a one-person rehearsal leave the other aliases empty.
 2. Switch to Student. In My rhythm choose a future window, a 30-minute focus period and opt into estimates. Choose Try a Teams notice and supply a 90-minute sample task due in two days. In school accounts these records come from Graph.
@@ -39,22 +43,20 @@ Use [the student demo](http://localhost:3000/demo/student) with fictional work. 
 - In **Work**, change the priority of one assignment or deadline. ASAP, High, Medium and Low can move flexible work while preserving the work time each deadline would get under deadline order. The preview explains when a higher priority would cost another assignment time. Use **Recent changes** to undo a priority edit. For a new series, choose a first deadline, repeat pattern and end date within a year. Review dates before adding. Skip one occurrence or end future unstarted dates. Completed work and time already recorded stay in the history.
 - Today shows the next lesson and flags the nearest open assignment within two hours of its due time. These are in-app reminders. The local demo has no background notification service. It never writes back to an external calendar, task service or Teams.
 
-## Panel design and interaction
+## Agent workspace
 
-The panel identity comes from Murshid’s own homepage. [Linear’s product refresh](https://linear.app/now/behind-the-latest-design-refresh) and the Apple Human Interface Guidelines for [sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars) and [keyboards](https://developer.apple.com/design/human-interface-guidelines/keyboards) informed navigation and focus. Use the [Impeccable design skill](https://github.com/pbakaus/impeccable) to check spacing, motion, legibility and product-specific details. Preserve the brand across mobile, desktop, all roles and both themes.
+The main view is a single conversation. Students can open Today, Create, Calendar, Files and topic channels. Teachers can switch class channels. Admins can assign access from Connectors. Detailed boards open on demand. The guided tour has a separate action for each section.
 
-- Shared components and styles live in `packages/design/panels.tsx`, `panels.css` and `learning.tsx`. Use the lime Murshid compass, DM Sans for text, Space Mono for compact labels and times, IBM Plex Sans Arabic for Arabic, and [Lucide](https://lucide.dev/license) icons for actions. The admin canvas is sky blue with the school, the teacher canvas apricot with a desk, and the student canvas lilac with the mascot.
-- Three original Blender scenes are in `apps/web/public/classroom`. Regenerate with `python scripts/art/desks.py` and `python scripts/art/desks.py --motion` using Python 3.11, bpy 4.5, NumPy and Pillow. Keep the stills as the default. Pointer entry or focus loads one 16-frame sheet on demand. Reduced motion uses the stills only.
-- Keep the compact grouped sidebar, high-contrast current selection and tabular figures. The main workspace switches to bottom navigation on phones. The detailed staff portal uses a drawer for its longer menu.
-- Admin starts with progress checks, prioritised support requests and class allocation. Teachers start with the earliest feasible date, a seven-day comparison and audience controls. Students start with the next focus block, their week and protected time. All three retain the role-specific actions and chat.
-- Press Command or Control + K in a workspace to find a page, action or class. Use arrow keys, Home and End to move through enabled lists, and Enter to open the focused item. Date controls follow reading direction. Escape dismisses a dialog or chat. Keep native editing keys available inside inputs.
-- Run `node scripts/check-panels.mjs http://localhost:3000` and repeat with `--webkit` against the running site. This optional browser check uses `playwright-core`, installed Chrome and the matching Playwright WebKit browser. It uses a clean browser context and blocks API writes. With no Playwright dependency in the app, an external install can be supplied through `NODE_PATH`.
+- `apps/web/src/components/agent` owns navigation, the companion, the student conversation, document creation, staff checks and source controls. The agent uses Inter, Newsreader and IBM Plex Sans Arabic. Keep font licences with the public assets. The companion tracks activity and supports reduced motion.
+- `apps/web/src/components/judges` owns the fictional school, the simulated notice and role switching. The class check cache belongs only to that immutable campus snapshot. A changed week starts a fresh check. The signed-in endpoint verifies the session and returns uncached data.
+- `apps/web/src/components/guide` owns the role tour. `classroom/DayPreview.jsx` shows the same scheduling example on the website. The Blender scene sources remain in `scripts/art/desks.py`.
+- Keyboard navigation supports Command or Control + K for search. Escape dismisses a dialog. Check mobile, dark and light themes, reduced motion, and Arabic reading direction when editing the surface.
 
 ## Implementation map
 
 | Area | Code and boundary |
 | --- | --- |
-| Public site | apps/web/src/components/classroom/Landing.jsx, Ways.jsx, Pages.jsx. Use the existing Blender sprites, DM Sans, Space Mono, English and Arabic. |
+| Public site | apps/web/src/components/classroom/Landing.jsx, Ways.jsx, Pages.jsx. Keep the interactive day preview and original Blender scenes in English and Arabic. |
 | Workspace | apps/web/src/components/manager/Workspace.tsx, StudentBoard, StaffBoard, ManagerChat, Sandbox and workspace-kit. /demo/[role] uses a local sandbox. /workspace uses the signed-in account. |
 | School and outside opportunities | packages/core/src/opportunities.ts, apps/api/src/schools/discovery.ts and the workspace Explore, ExploreDetails and SchoolEvents components. Students can review matches, protect time and export a CV. In-school registration requires confirmation. External sign-up stays with the organiser. |
 | Planner | packages/core/src/compass.ts and routines.ts. A 31-day plan uses Gulf time and five-minute breaks. The scheduler compares priority ordering against a deadline-first baseline for each task, respecting releases, study windows, repeat dates and combined unavailable time. |

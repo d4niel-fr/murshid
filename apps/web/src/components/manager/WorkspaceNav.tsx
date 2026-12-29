@@ -61,7 +61,7 @@ export function WorkspaceNav({
     admin = v.role === 'admin';
   const role = student ? l('Student', 'طالب') : admin ? l('Supervisor', 'مشرف') : l('Teacher', 'معلم');
   const area = student ? l('My space', 'مساحتي') : admin ? l('School', 'المدرسة') : l('Teaching', 'التدريس');
-  const tabs = student
+  const regularTabs = student
     ? [
         { id: 'home', label: l('Today', 'اليوم'), icon: House },
         { id: 'week', label: l('Week', 'الأسبوع'), icon: CalendarDays },
@@ -79,6 +79,7 @@ export function WorkspaceNav({
         },
         { id: 'explore', label: l('Explore', 'استكشف'), icon: Compass },
       ];
+  const tabs=[{id:'agent',label:l('Murshid','مرشد'),icon:Sparkles},...regularTabs];
   const actions: PanelCommand[] = [];
   const jump = (id: string) => {
     go(id);
@@ -296,8 +297,8 @@ export function WorkspaceNav({
             >
               {dark ? <Sun /> : <Moon />}
             </button>
-            <button className="mp-icon" aria-label={help} title={help} onClick={guide}>
-              <CircleHelp />
+            <button className="mp-icon mw-tour-open" aria-label={help} title={help} aria-haspopup="dialog" onClick={guide}>
+              <BookOpen /> <span>{help}</span>
             </button>
             <i className="mp-divider" />
             <button

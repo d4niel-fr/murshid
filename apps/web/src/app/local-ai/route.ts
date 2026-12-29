@@ -1,4 +1,5 @@
 import { upstreamMessage } from '@/lib/manager-ai';
+import { safeIntercept } from '@/lib/student-safety';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 const edge = 'https://npunoxlmsdmrvdqtonjp.supabase.co/functions/v1/manager-ai';
@@ -31,6 +32,14 @@ export async function POST(req: Request) {
       const q = await req.json().catch(() => null);
       const json = q && upstreamMessage(q);
       if (!json) return fail(400, 'input');
+      if (!json.check) {
+        const blocked = safeIntercept(q.message, q.history);
+        if (blocked)
+          return Response.json(
+            { source: 'safety', text: blocked.text },
+            { headers: { 'Cache-Control': 'no-store' } },
+          );
+      }
       body = JSON.stringify(json);
     } else body = await req.arrayBuffer();
     const upstream = await fetch(edge, {

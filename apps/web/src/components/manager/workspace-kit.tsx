@@ -183,3 +183,25 @@ export function Source({ task }: { task: Work }) {
     </a>
   ) : null;
 }
+
+export function workspaceCheck(view:View,demo:boolean):import('../agent/class-check').AskClass{
+  return async(query,hooks)=>{
+    if(view.role!=='teacher')throw Error('Teacher access required.');
+    if(demo){
+      const {checkClass}=await import('@murshid/core/compass');
+      return {result:await checkClass(read(),view.actor,gst(new Date()),query,hooks),cached:false};
+    }
+    const session=await getSession();
+    if(!session)throw Error('Sign in to your school.');
+    const response=await fetch('/api/workspace/check',{
+      method:'POST',signal:hooks.signal,cache:'no-store',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},
+      body:JSON.stringify(query),
+    });
+    if(!response.ok)throw Error('Class unavailable.');
+    const result:import('@murshid/core/compass').ClassResult=await response.json();
+    if(result.course!==query.course||result.date!==query.date||result.minutes!==query.minutes)throw Error('The class changed.');
+    result.replies.forEach(r=>hooks.onReply(r));
+    return {result,cached:false};
+  };
+}

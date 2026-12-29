@@ -12,6 +12,7 @@ import {
   type Work,
 } from '@murshid/core/compass';
 import { isPlanLookup, isStartHelp } from '../../lib/manager-ai';
+import { studentSafety, unsafeResponse } from '../../lib/student-safety';
 import { clockValue, mentionedDay, normalizeText, readEvent } from './events';
 import { answerFromPlan, dayFacts, dayName, lighterOption, remaining, type Question } from './day';
 import { priorityRequest } from './priority';
@@ -352,6 +353,8 @@ export function localRequest(
   change?: string,
   forecast?: Student,
 ): Suggestion | undefined {
+  const blocked = studentSafety(text, arabic);
+  if (blocked) return blocked;
   const s = normalizeText(text);
   const ar = /[\u0600-\u06ff]/.test(text) || (!/[a-z]/i.test(text) && arabic);
   const l = (en: string, arabic: string) => (ar ? arabic : en);
@@ -561,6 +564,8 @@ export function startingStep(text: string) {
 // that work fits or supply exact appointment times.
 export function modelReply(v: Student, text: string, raw: string): Suggestion {
   const ar = /[\u0600-\u06ff]/.test(text);
+  const blocked = studentSafety(text) ?? unsafeResponse(raw, ar);
+  if (blocked) return { text: blocked.text, fallback: true };
   const parsed = parsePlan(raw, v.now.day);
   const clean = parsed.text
     .replace(/\[\[[^\]\n]{1,40}\]\]/g, '')

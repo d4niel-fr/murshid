@@ -105,9 +105,63 @@ export function removePersonal(j: Journal, ids: Set<string>) {
 }
 
 export type LessonTime = { day: number; start: number; end: number };
+// Recurring personal commitments are independent of imported events.
+// No labels, weekdays or time ranges are included in a class check.
+export const dayKinds = [
+  'breakfast',
+  'lunch',
+  'dinner',
+  'family',
+  'commute',
+  'activity',
+  'rest',
+  'personal',
+] as const;
+export type DayPart = {
+  id: string;
+  kind: (typeof dayKinds)[number];
+  label: string;
+  days: number[];
+  start: number;
+  end: number;
+};
+export function validRoutine(parts: DayPart[]) {
+  if (parts.length > 32 || new Set(parts.map((x) => x.id)).size !== parts.length) return false;
+  return parts.every(
+    (p, i) =>
+      /^[A-Za-z0-9_-]{1,64}$/.test(p.id) &&
+      dayKinds.includes(p.kind) &&
+      p.label.trim().length > 0 &&
+      p.label.length <= 80 &&
+      p.days.length > 0 &&
+      p.days.length <= 7 &&
+      new Set(p.days).size === p.days.length &&
+      p.days.every((d) => Number.isInteger(d) && d >= 1 && d <= 7) &&
+      Number.isInteger(p.start) &&
+      Number.isInteger(p.end) &&
+      p.start >= 0 &&
+      p.start < p.end &&
+      p.end <= 1440 &&
+      !parts
+        .slice(0, i)
+        .some((o) => o.start < p.end && p.start < o.end && p.days.some((d) => o.days.includes(d))),
+  );
+}
+export function routineHolds(parts: DayPart[]): Hold[] {
+  return parts.flatMap((part) =>
+    part.days.map((d) => ({
+      id: 'routine:' + part.id + ':' + d,
+      date: plusDay('2000-01-03', d - 1),
+      weekly: true,
+      label: part.label,
+      start: part.start,
+      end: part.end,
+    })),
+  );
+}
 export type ProtectedTime = Hold & { sourceId?: string; lesson?: boolean };
 export function schoolTimes(c: Campus, id: string, day: string): Hold[] {
-  if (!c.lessons) return [];
+  if (!c.lessons || c.access?.[id]?.calendar === false) return [];
   const monday = plusDay(day, 1 - weekday(day));
   return c.courses
     .filter((k) => k.members.includes(id))
@@ -154,9 +208,10 @@ export const sourceTaskId = (id: string, key: string) => 'feed:' + id + ':' + ke
 // School lessons are attached at read time. Neither their schedule nor a provider URL
 // is copied to the private journal. Only reviewed, normalized calendar rows are stored.
 export function allHolds(j: Journal): ProtectedTime[] {
-  if (!j.school?.length && !j.sources?.length) return j.holds;
+  if (!j.school?.length && !j.sources?.length && !j.routine?.length) return j.holds;
   return [
     ...j.holds,
+    ...routineHolds(j.routine ?? []),
     ...(j.school ?? []).map((h) => ({ ...h, lesson: true, sourceId: 'school' })),
     ...(j.sources ?? []).flatMap((s) =>
       s.events.map(({ key, date, start, end, label }) => ({

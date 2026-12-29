@@ -1,0 +1,497 @@
+html:has(.murshid-guide[open]) {
+  overflow: hidden;
+}
+dialog.murshid-guide {
+  --mg-ink: #20201e;
+  --mg-muted: #66665e;
+  --mg-key: #984425;
+  --mg-line: #dbdbd6;
+  --mg-bg: #fff;
+  --mg-surface: #f4f3ef;
+  --mg-hover: #e8e7e2;
+  --mg-text: #3b3b39;
+  position: fixed;
+  inset: 0;
+  width: min(672px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  color-scheme: light;
+  background: var(--mg-bg);
+  color: var(--mg-ink);
+  border: none;
+  border-radius: 26px;
+  box-shadow:
+    0 28px 98px #160b362e,
+    0 2px 15px #160b3612;
+  font:
+    445 15px/1.48 -apple-system,
+    BlinkMacSystemFont,
+    MurshidText,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.015em;
+  text-align: start;
+  overscroll-behavior: contain;
+}
+body:has(.murshid-agent[data-light='false']) dialog.murshid-guide {
+  --mg-ink: #f8f8f6;
+  --mg-muted: #b3b3b1;
+  --mg-key: #edaa81;
+  --mg-line: #3c3c3e;
+  --mg-bg: #1e1e20;
+  --mg-surface: #272729;
+  --mg-hover: #333335;
+  --mg-text: #ddd;
+  color-scheme: dark;
+  border: 1px solid var(--mg-line);
+}
+.murshid-guide::backdrop {
+  background: #08080899;
+  backdrop-filter: blur(6px);
+}
+.murshid-guide[dir='rtl'] {
+  font-family: MurshidArabic, Arial, sans-serif;
+  letter-spacing: 0;
+}
+.murshid-guide * {
+  box-sizing: border-box;
+}
+.murshid-guide :is(h2, h3, p) {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.murshid-guide button {
+  cursor: pointer;
+  appearance: none;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 545;
+  letter-spacing: inherit;
+  line-height: 1.2;
+  color: inherit;
+  background: transparent;
+  text-align: center;
+}
+.murshid-guide button:focus-visible,
+.murshid-guide [role='tabpanel']:focus-visible {
+  outline: 3px solid var(--mg-key);
+  outline-offset: 1px;
+}
+.murshid-guide .mg-shell {
+  padding: 22px 26px 20px;
+}
+.murshid-guide
+  :is(.mg-header, .mg-header > div, .mg-between, .mg-time, .mg-footer, .mg-footer > div, .mg-rows span) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.murshid-guide .mg-header > div {
+  gap: 14px;
+}
+.murshid-guide .mg-header h2 {
+  font-size: 22px;
+  font-weight: 620;
+  letter-spacing: -0.04em;
+}
+.murshid-guide .mg-header span {
+  color: var(--mg-muted);
+  font-size: 14px;
+  font-weight: 550;
+  border-inline-start: 1px solid var(--mg-line);
+  padding-inline-start: 14px;
+}
+.murshid-guide .mg-close,
+.murshid-guide .mg-prev {
+  width: 40px;
+  background: var(--mg-surface);
+  border-radius: 50%;
+}
+.murshid-guide .mg-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 6px 0 0;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--mg-line);
+}
+.murshid-guide .mg-nav button {
+  flex: 1 0 auto;
+  border-radius: 0;
+  min-height: 43px;
+  color: var(--mg-muted);
+  border-bottom: 2px solid transparent;
+}
+.murshid-guide .mg-nav button[aria-selected='true'] {
+  border-color: var(--mg-key);
+  color: var(--mg-key);
+}
+.murshid-guide .mg-nav button:focus-visible {
+  outline-offset: -3px;
+}
+.murshid-guide .mg-panel {
+  border-radius: 17px;
+}
+.murshid-guide .mg-stage {
+  margin: 20px 0;
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  align-items: center;
+  min-height: 197px;
+  gap: 12px;
+  background: var(--mg-surface);
+  border-radius: 17px;
+  overflow: hidden;
+  padding-inline-end: 24px;
+}
+.murshid-guide .mg-character {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+}
+.murshid-guide .mg-character:after {
+  content: '';
+  position: absolute;
+  inset-inline: 27%;
+  bottom: 12%;
+  height: 8px;
+  background: #10101035;
+  filter: blur(5px);
+  border-radius: 100%;
+}
+.murshid-guide .mg-character svg {
+  max-width: 90%;
+  height: auto;
+}
+.murshid-guide .mg-example {
+  position: relative;
+  color: var(--mg-ink);
+  min-width: 0;
+  padding: 15px 0;
+}
+.murshid-guide .mg-kicker {
+  font-size: 12px;
+  color: var(--mg-muted);
+  font-weight: 485;
+  margin-bottom: 6px;
+}
+.murshid-guide .mg-between b,
+.murshid-guide .mg-count b {
+  font-weight: 590;
+}
+.murshid-guide .mg-between span,
+.murshid-guide .mg-caption {
+  font-size: 13px;
+  color: var(--mg-muted);
+}
+.murshid-guide .mg-time {
+  gap: 5px;
+}
+.murshid-guide .mg-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: 10px 0;
+}
+.murshid-guide .mg-timeline div {
+  display: grid;
+  padding: 7px 8px;
+  text-align: center;
+  color: var(--mg-key);
+  border-inline-start: 2px solid var(--mg-key);
+  line-height: 1.29;
+}
+.murshid-guide .mg-timeline b {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.murshid-guide .mg-timeline span {
+  font-size: 12px;
+}
+.murshid-guide .mg-swap {
+  font-size: 12px;
+  color: var(--mg-key);
+  padding: 0;
+  min-height: 26px;
+  gap: 4px;
+}
+.murshid-guide .mg-count {
+  margin: 10px 0;
+  display: grid;
+  grid-template-columns: 74px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+.murshid-guide .mg-count div {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+.murshid-guide .mg-count i {
+  background: var(--mg-line);
+  display: grid;
+  place-items: center;
+  font: 700 12px/1 system-ui;
+  height: 20px;
+  border-radius: 5px;
+  color: var(--mg-muted);
+}
+.murshid-guide .mg-count i[data-fit='true'] {
+  background: var(--mg-key);
+}
+.murshid-guide .mg-count i:nth-last-child(-n + 2) {
+  border: 1px dashed var(--mg-muted);
+  background: transparent;
+}
+.murshid-guide .mg-rows .mg-between {
+  padding: 8px 0;
+}
+.murshid-guide .mg-rows .mg-between + .mg-between {
+  border-top: 1px solid var(--mg-line);
+}
+.murshid-guide .mg-rates {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 12px;
+  align-items: start;
+  padding: 5px 0;
+}
+.murshid-guide .mg-rates div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  font-size: 13px;
+}
+.murshid-guide .mg-rates strong {
+  font-size: clamp(16px, 3vw, 21px);
+  line-height: 1.2;
+  font-weight: 585;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.murshid-guide .mg-rates span {
+  color: var(--mg-muted);
+}
+.murshid-guide .mg-story h3 {
+  font-weight: 585;
+  font-size: clamp(22px, 3.8vw, 26px);
+  line-height: 1.21;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.murshid-guide[dir='ltr'] .mg-story h3 {
+  font-family: MurshidBook, Georgia, serif;
+  font-size: clamp(25px, 4vw, 31px);
+  font-weight: 480;
+}
+.murshid-guide .mg-story p {
+  color: var(--mg-text);
+  margin-top: 9px;
+  font-size: 16px;
+  line-height: 1.49;
+}
+.murshid-guide .mg-story small {
+  display: block;
+  font-size: 13px;
+  color: var(--mg-muted);
+  margin-top: 8px;
+}
+.murshid-guide .mg-footer {
+  margin-top: 20px;
+  border-top: 1px solid var(--mg-line);
+  padding-top: 16px;
+  flex-wrap: wrap;
+}
+.murshid-guide .mg-footer span {
+  color: var(--mg-muted);
+  font-size: 13px;
+  margin-inline-end: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.murshid-guide .mg-try {
+  padding-inline: 0;
+  color: var(--mg-key);
+}
+.murshid-guide .mg-next {
+  background: var(--mg-ink);
+  color: var(--mg-bg);
+  border-radius: 11px;
+  padding: 0 17px;
+  min-height: 43px;
+}
+
+.murshid-guide[dir='rtl'] .mg-footer svg:not(.lucide-check) {
+  transform: scaleX(-1);
+}
+.murshid-guide[dir='rtl'] :is(h2, h3, button, .mg-kicker) {
+  letter-spacing: normal;
+  line-height: 1.48;
+}
+@media (hover: hover) {
+  .murshid-guide :is(.mg-close, .mg-prev, .mg-nav button):hover {
+    background: var(--mg-hover);
+  }
+  .murshid-guide :is(.mg-try, .mg-swap):hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .murshid-guide .mg-next:hover {
+    background: var(--mg-key);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .murshid-guide .mg-character svg {
+    animation: mg-nod 0.4s ease-out;
+  }
+  .murshid-guide .mg-story {
+    animation: mg-arrive 0.2s ease-out;
+  }
+  @keyframes mg-nod {
+    0% {
+      transform: rotate(-3deg) translateY(3%);
+    }
+    55% {
+      transform: rotate(-11deg) translateY(-8%);
+    }
+  }
+  @keyframes mg-arrive {
+    from {
+      opacity: 0.75;
+      transform: translateY(3px);
+    }
+  }
+}
+@media (max-width: 560px) {
+  dialog.murshid-guide {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    border-radius: 21px;
+  }
+  .murshid-guide .mg-shell {
+    padding: 14px;
+  }
+  .murshid-guide .mg-header h2 {
+    font-size: 19px;
+  }
+  .murshid-guide .mg-header > div {
+    gap: 8px;
+  }
+  .murshid-guide .mg-header span {
+    padding-inline-start: 8px;
+    font-size: 12px;
+  }
+  .murshid-guide .mg-nav {
+    gap: 0;
+  }
+  .murshid-guide .mg-nav button {
+    font-size: 13px;
+    padding-inline: 5px;
+    min-height: 40px;
+  }
+  .murshid-guide .mg-panel .mg-stage {
+    display: block;
+    position: relative;
+    overflow: visible;
+    padding: 14px 10px 10px;
+    margin: 18px 0 16px;
+  }
+  .murshid-guide .mg-character {
+    position: absolute;
+    top: -12px;
+    inset-inline-end: 8px;
+    width: 58px;
+    height: 58px;
+    z-index: 2;
+  }
+  .murshid-guide .mg-character:after {
+    display: none;
+  }
+  .murshid-guide .mg-character svg {
+    width: 52px;
+  }
+  .murshid-guide .mg-example {
+    font-size: 14px;
+    padding: 12px;
+  }
+  .murshid-guide .mg-kicker {
+    margin-bottom: 11px;
+    padding-inline-end: 45px;
+  }
+  .murshid-guide .mg-between span,
+  .murshid-guide .mg-caption {
+    font-size: 12px;
+  }
+  .murshid-guide .mg-count {
+    font-size: 13px;
+    grid-template-columns: 65px 1fr auto;
+    gap: 6px;
+  }
+  .murshid-guide .mg-swap {
+    min-height: 32px;
+  }
+  .murshid-guide .mg-story p {
+    font-size: 15px;
+  }
+  .murshid-guide .mg-footer {
+    margin-top: 15px;
+    padding-top: 12px;
+    gap: 5px;
+  }
+  .murshid-guide .mg-footer button {
+    font-size: 13px;
+  }
+  .murshid-guide .mg-footer > div {
+    gap: 6px;
+    margin-inline-start: auto;
+  }
+  .murshid-guide .mg-next {
+    padding: 0 11px;
+  }
+  .murshid-guide .mg-rates {
+    gap: 7px;
+  }
+  .murshid-guide .mg-footer span {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .murshid-guide .mg-nav button {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+  .murshid-guide .mg-footer button {
+    font-size: 12px;
+  }
+  .murshid-guide .mg-footer .mg-prev {
+    width: 32px;
+  }
+  .murshid-guide .mg-footer .mg-try svg {
+    display: none;
+  }
+  .murshid-guide .mg-swap svg {
+    display: none;
+  }
+  .murshid-guide .mg-header span {
+    display: none;
+  }
+}

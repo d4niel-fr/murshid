@@ -1,3 +1,4 @@
+import AgentHome, { type AgentOptions } from '../agent/AgentHome';
 import { createPortal } from 'react-dom';
 import { PlanPreview, type ReviewStatus } from './PlanPreview';
 import { planningContext, type Proposal } from './proposals';
@@ -6,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, ChevronDown, X, LockKeyhole } from 'lucide-react';
 import { plusDay, inferTopics, type PlanAction } from '@murshid/core/compass';
 import { requestAI, isStartHelp, type Turn } from '@/lib/manager-ai';
+import { studentSafety, unsafeResponse } from '../../lib/student-safety';
 import VoiceTyping from './VoiceTyping';
 import { modelReply, localRequest, startingStep, type Suggestion } from './student-intent';
 import { answerFromPlan } from './day';
@@ -18,7 +20,9 @@ export default function ManagerChat({
   minimize,
   expanded,
   dock,
+  agent,
 }: {
+  agent?: AgentOptions;
   hide: () => void;
   minimize: () => void;
   expanded: boolean;
@@ -125,11 +129,19 @@ export default function ManagerChat({
   function reply(text: string, proposal?: Proposal) {
     add((old) => [...old, { text, proposal }]);
   }
+  function safeReply(text: string) {
+    // Remove stale approval buttons and prevent a sensitive turn from entering cloud history.
+    draft.current = undefined;
+    history.current = [];
+    add([{ text }]);
+  }
   async function run(text: string) {
     if (!text.trim() || pending || unlocking) return;
     if (!expanded) ask();
     fail('');
     type('');
+    const blocked = studentSafety(text, ar);
+    if (blocked) return safeReply(blocked.text);
     wait(true);
     add((old) => [...old, { text, mine: true }]);
     try {
@@ -248,7 +260,7 @@ export default function ManagerChat({
         /^(compare deadlines|قارن المواعيد)[?؟]?$/i.test(text.trim()) ||
         (!remote && /compare|deadline|قارن|موعد/i.test(text))
       ) {
-        go('home');
+        if (!agent) go('home');
         const { groupSize, fitsByDay, sharedCount } = planningContext(v, scope.course, scope.target, effort);
         if (!groupSize || !fitsByDay) return reply(l('Link a class first.', 'اربط صفًا أولاً.'));
         const index = fitsByDay.findIndex((n) => n > groupSize / 2);
@@ -277,7 +289,11 @@ export default function ManagerChat({
             message: text,
             history: history.current,
           });
-          if (answer.source !== 'model' || !answer.text) throw Error('empty');
+          if (answer.source === 'safety' && answer.text) return safeReply(answer.text);
+          if (answer.source !== 'model' || typeof answer.text !== 'string' || !answer.text)
+            throw Error('empty');
+          const unsafe = unsafeResponse(answer.text, ar);
+          if (unsafe) return safeReply(unsafe.text);
           const response =
             v.role === 'student'
               ? modelReply(focus.forecast ?? v, text, answer.text)
@@ -317,7 +333,7 @@ export default function ManagerChat({
       reply(
         student
           ? l(
-              'I can block time or show your next session. For other questions, unlock AI with a private test code.',
+              'I can show your next session, change your plan or find opportunities. Try “Dinner tomorrow 4–6 pm”.',
               'يمكنني حجز وقت أو عرض الجلسة التالية. للأسئلة الأخرى، فعّل الذكاء الاصطناعي برمز الاختبار.',
             )
           : l('Try “Compare deadlines” or “Who needs support?”', 'جرّب «قارن المواعيد» أو «من يحتاج للدعم؟»'),
@@ -354,7 +370,7 @@ export default function ManagerChat({
           : l('Unlock AI', 'تفعيل الذكاء')}
     </button>
   );
-  const composer = (
+  const compose = (submit: (text: string) => void) => (
     <>
       {' '}
       {failure && (
@@ -395,7 +411,10 @@ export default function ManagerChat({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            run(msg);
+            if (!pending && msg.trim()) {
+              type('');
+              submit(msg);
+            }
           }}
         >
           <div className={voice ? 'composer listening' : 'composer'}>
@@ -403,23 +422,29 @@ export default function ManagerChat({
               ref={input}
               dir="auto"
               readOnly={pending}
-              autoFocus={expanded}
+              autoFocus={expanded && !agent}
               rows={1}
               aria-label={l('Message Murshid', 'أرسل رسالة إلى مرشد')}
               value={msg}
               onChange={(e) => type(e.target.value)}
               placeholder={
-                remote
+                remote || agent
                   ? l('Ask Murshid…', 'اسأل مرشد…')
                   : student
-                    ? l('What changed? Try “Dinner tomorrow 4–6 pm”', 'ما الذي تغيّر؟ جرّب «عشاء غدًا ٤–٦ مساءً»')
+                    ? l(
+                        'What changed? Try “Dinner tomorrow 4–6 pm”',
+                        'ما الذي تغيّر؟ جرّب «عشاء غدًا ٤–٦ مساءً»',
+                      )
                     : l('Ask about deadlines or check-ins…', 'اسأل عن المواعيد أو طلبات الدعم…')
               }
               maxLength={750}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
-                  run(msg);
+                  if (!pending && msg.trim()) {
+                    type('');
+                    submit(msg);
+                  }
                 }
               }}
             />
@@ -445,21 +470,150 @@ export default function ManagerChat({
               <ArrowUp />
             </button>
           </div>
-          <p className="ai-notice">
-            {remote
-              ? l(
-                  'OpenAI · Test data only. Review voice text before sending.',
-                  'OpenAI · بيانات تجريبية فقط. راجع النص قبل الإرسال.',
-                )
-              : l(
-                  'Local planner · Unlock AI for conversation and voice typing.',
-                  'المخطط المحلي · فعّل الذكاء للمحادثة والإملاء الصوتي.',
-                )}
-          </p>
+          {!agent && (
+            <p className="ai-notice">
+              {remote
+                ? l(
+                    'OpenAI · Test data only. Review voice text before sending.',
+                    'OpenAI · بيانات تجريبية فقط. راجع النص قبل الإرسال.',
+                  )
+                : l(
+                    'Local planner · Unlock AI for conversation and voice typing.',
+                    'المخطط المحلي · فعّل الذكاء للمحادثة والإملاء الصوتي.',
+                  )}
+            </p>
+          )}
         </form>
       )}
     </>
   );
+  const composer = compose(run);
+  const transcript = (
+    <div ref={log} className="messages" aria-live="polite">
+      {!agent && !lines.length && (
+        <div className="hello">
+          <Clay size={92} />
+          <h2>{student ? l('What changed?', 'ماذا تغيّر؟') : l('How can I help?', 'كيف أساعدك؟')}</h2>
+          <p>
+            {student
+              ? l(
+                  'Tell me what’s happening and when. I’ll show you the changes before saving.',
+                  'أخبرني بالمناسبة وتوقيتها لمعاينة التغييرات قبل الحفظ.',
+                )
+              : l(
+                  'I can check shared workloads and support requests.',
+                  'يمكنني مراجعة العبء المشترك وطلبات الدعم.',
+                )}
+          </p>
+          {suggestions.map((t) => (
+            <button key={t} onClick={() => type(t)}>
+              {t}
+            </button>
+          ))}
+        </div>
+      )}
+      {lines.map((x, i) => (
+        <div key={i} className={x.mine ? 'mine' : 'theirs'}>
+          {!x.mine && (
+            <small className="reply-origin">
+              {x.cloud ? l('Murshid', 'مرشد') : l('Your planner', 'مخططك')}
+            </small>
+          )}
+          <span dir={/[\u0600-\u06ff]/.test(x.text) ? 'rtl' : 'auto'}>
+            {x.text.split(/(\d\d:\d\d\s*(?:–|→|-)\s*\d\d:\d\d)/).map((piece, j) =>
+              j % 2 ? (
+                <bdi dir="ltr" key={j}>
+                  {piece}
+                </bdi>
+              ) : (
+                piece
+              ),
+            )}
+          </span>
+          {x.pick && (
+            <button
+              onClick={() => {
+                hide();
+                go('explore');
+                if (x.pick !== 'explore') open('pick:' + x.pick);
+              }}
+            >
+              {x.pick === 'explore' ? l('Open Explore', 'استكشف') : l('View opportunity', 'عرض الفرصة')}
+            </button>
+          )}
+          {x.routine && i === previousProposal && student && (
+            <button onClick={() => prepareRoutine(x.routine!)}>
+              {l('Review repeating task', 'مراجعة المهمة المتكررة')}
+            </button>
+          )}
+          {x.choices &&
+            i === previousProposal &&
+            x.choices.map((option, k) => (
+              <button
+                key={k}
+                onClick={() =>
+                  add((old) =>
+                    old.map((line, n) =>
+                      n === i
+                        ? { ...line, choices: undefined, proposal: option.proposal, text: option.label }
+                        : line,
+                    ),
+                  )
+                }
+              >
+                {option.label}
+              </button>
+            ))}
+          {x.proposal && v.role === 'student' && (
+            <PlanPreview
+              v={v}
+              proposal={x.proposal}
+              status={x.status ?? 'ready'}
+              onStatus={(status) => updateLine(i, { status })}
+              onDraftChange={(proposal) => {
+                if (proposal.kind === 'plan') draft.current = proposal;
+                updateLine(i, { proposal });
+              }}
+              closeChat={hide}
+              superseded={i < previousProposal}
+              afterApply={() => {
+                draft.current = undefined;
+              }}
+            />
+          )}
+        </div>
+      ))}
+      {busy && (
+        <p role="status">
+          {unlocking ? l('Checking code…', 'جارٍ التحقق…') : l('Working on it…', 'لحظة من فضلك…')}
+        </p>
+      )}
+    </div>
+  );
+  if (agent)
+    return (
+      <AgentHome
+        {...agent}
+        view={v}
+        ar={ar}
+        bridge={{
+          compose,
+          ask: run,
+          count: lines.length,
+          clear: () => {
+            history.current = [];
+            draft.current = undefined;
+            add([]);
+            type('');
+            fail('');
+          },
+          transcript,
+          busy: pending,
+          remote,
+          access: process.env.NODE_ENV === 'development' ? access : undefined,
+        }}
+      />
+    );
   if (!expanded)
     return dock
       ? createPortal(
@@ -514,106 +668,7 @@ export default function ManagerChat({
           <X />
         </button>
       </header>
-      <div ref={log} className="messages" aria-live="polite">
-        {!lines.length && (
-          <div className="hello">
-            <Clay size={92} />
-            <h2>{student ? l('What changed?', 'ماذا تغيّر؟') : l('How can I help?', 'كيف أساعدك؟')}</h2>
-            <p>
-              {student
-                ? l(
-                    'Tell me what’s happening and when. I’ll show you the changes before saving.',
-                    'أخبرني بالمناسبة وتوقيتها لمعاينة التغييرات قبل الحفظ.',
-                  )
-                : l(
-                    'I can check shared workloads and support requests.',
-                    'يمكنني مراجعة العبء المشترك وطلبات الدعم.',
-                  )}
-            </p>
-            {suggestions.map((t) => (
-              <button key={t} onClick={() => type(t)}>
-                {t}
-              </button>
-            ))}
-          </div>
-        )}
-        {lines.map((x, i) => (
-          <div key={i} className={x.mine ? 'mine' : 'theirs'}>
-            {!x.mine && (
-              <small className="reply-origin">
-                {x.cloud ? l('Murshid', 'مرشد') : l('Your planner', 'مخططك')}
-              </small>
-            )}
-            <span dir={/[\u0600-\u06ff]/.test(x.text) ? 'rtl' : 'auto'}>
-              {x.text.split(/(\d\d:\d\d\s*(?:–|→|-)\s*\d\d:\d\d)/).map((piece, j) =>
-                j % 2 ? (
-                  <bdi dir="ltr" key={j}>
-                    {piece}
-                  </bdi>
-                ) : (
-                  piece
-                ),
-              )}
-            </span>
-            {x.pick && (
-              <button
-                onClick={() => {
-                  hide();
-                  go('explore');
-                  if (x.pick !== 'explore') open('pick:' + x.pick);
-                }}
-              >
-                {x.pick === 'explore' ? l('Open Explore', 'استكشف') : l('View opportunity', 'عرض الفرصة')}
-              </button>
-            )}
-            {x.routine && i === previousProposal && student && (
-              <button onClick={() => prepareRoutine(x.routine!)}>
-                {l('Review repeating task', 'مراجعة المهمة المتكررة')}
-              </button>
-            )}
-            {x.choices &&
-              i === previousProposal &&
-              x.choices.map((option, k) => (
-                <button
-                  key={k}
-                  onClick={() =>
-                    add((old) =>
-                      old.map((line, n) =>
-                        n === i
-                          ? { ...line, choices: undefined, proposal: option.proposal, text: option.label }
-                          : line,
-                      ),
-                    )
-                  }
-                >
-                  {option.label}
-                </button>
-              ))}
-            {x.proposal && v.role === 'student' && (
-              <PlanPreview
-                v={v}
-                proposal={x.proposal}
-                status={x.status ?? 'ready'}
-                onStatus={(status) => updateLine(i, { status })}
-                onDraftChange={(proposal) => {
-                  if (proposal.kind === 'plan') draft.current = proposal;
-                  updateLine(i, { proposal });
-                }}
-                closeChat={hide}
-                superseded={i < previousProposal}
-                afterApply={() => {
-                  draft.current = undefined;
-                }}
-              />
-            )}
-          </div>
-        ))}
-        {busy && (
-          <p role="status">
-            {unlocking ? l('Checking code…', 'جارٍ التحقق…') : l('Working on it…', 'لحظة من فضلك…')}
-          </p>
-        )}
-      </div>
+      {transcript}
       {composer}
     </aside>
   );

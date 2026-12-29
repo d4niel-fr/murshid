@@ -3,6 +3,10 @@ import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
 import {
   change,
+  checkClass,
+  dayKinds,
+  connectorIds,
+  type CheckRequest,
   projection,
   minute,
   gst,
@@ -67,6 +71,41 @@ const source = z.strictObject({
 });
 const action = z.discriminatedUnion('kind', [
   discoveryAction,
+  z.strictObject({ kind: z.literal('context'), enabled: z.boolean() }),
+  z.strictObject({
+    kind: z.literal('connector'),
+    student: id,
+    connector: z.enum(connectorIds),
+    enabled: z.boolean(),
+    before: z.boolean(),
+  }),
+  z.strictObject({
+    kind: z.literal('routine'),
+    before: id.nullable(),
+    parts: z
+      .array(
+        z.strictObject({
+          id: id.max(64),
+          kind: z.enum(dayKinds),
+          label: name.max(80),
+          days: z.array(z.number().int().min(1).max(7)).min(1).max(7),
+          start: time,
+          end: z.number().int().min(1).max(1440),
+        }),
+      )
+      .max(32),
+  }),
+  z.strictObject({
+    kind: z.literal('emailTask'),
+    value: z.strictObject({
+      title: name,
+      subject: z.literal('School email'),
+      due: date,
+      by: time,
+      minutes,
+      url: z.literal(''),
+    }),
+  }),
   z.strictObject({ kind: z.literal('priority'), id, before: priority, value: priority }),
   z.strictObject({ kind: z.literal('stopRepeat'), id }),
   z.strictObject({
@@ -171,7 +210,7 @@ export function registerCompass(
       });
     }
   }
-  async function handle(c: Ctx, cmd?: Action | 'sync') {
+  async function handle(c: Ctx, cmd?: Action | 'sync', query?: CheckRequest) {
     c.header('Cache-Control', 'private, no-store');
     const deps = c.get('deps');
     if (!deps.whoami || !c.req.header('authorization') || c.req.header('x-murshid-demo'))
@@ -252,6 +291,13 @@ export function registerCompass(
       ]),
     );
     const campus: Campus = { ...state, students, teachers, courses, work, lessons };
+    if (query) {
+      try {
+        return c.json(await checkClass(campus, actor, gst(now), query));
+      } catch {
+        throw denied();
+      }
+    }
     if (cmd && cmd !== 'sync') {
       if (!change(campus, actor, cmd, gst(now), randomUUID()))
         throw new HTTPException(403, { message: 'Unavailable action or record.' });
@@ -279,6 +325,19 @@ export function registerCompass(
           resource: 'progress_review',
           resourceId: cmd.id,
           summary: 'Reviewed school progress',
+          at: now.toISOString(),
+        });
+      }
+      if (cmd.kind === 'connector') {
+        state.access = campus.access;
+        store.audit({
+          actor: actor.id,
+          actorRole: 'admin',
+          studentId: school.roster.find((r) => r.id === cmd.student)?.appId ?? null,
+          action: 'update',
+          resource: 'student_connector',
+          resourceId: cmd.student,
+          summary: (cmd.enabled ? 'Enabled ' : 'Disabled ') + cmd.connector,
           at: now.toISOString(),
         });
       }
@@ -313,6 +372,27 @@ export function registerCompass(
     return c.json({ view: projection(campus, actor, gst(now), profile), connection });
   }
   const route = { tag: 'manager', auth: 'custom' as const, durable: 'tx' as const };
+  api.route(
+    {
+      ...route,
+      method: 'post',
+      path: '/workspace/check',
+      summary: 'Ask the linked student planners for a private class workload estimate',
+      body: z.strictObject({
+        course: id,
+        date,
+        minutes: z.union([
+          z.literal(30),
+          z.literal(60),
+          z.literal(90),
+          z.literal(120),
+          z.literal(150),
+          z.literal(180),
+        ]),
+      }),
+    },
+    (c, { body }) => handle(c, undefined, body),
+  );
   api.route({ ...route, method: 'get', path: '/workspace', summary: 'My role-scoped workspace' }, (c) =>
     handle(c),
   );

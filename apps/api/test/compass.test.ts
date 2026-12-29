@@ -541,3 +541,84 @@ it('restores an attached study time only for its owner after cancellation', asyn
   expect(j.timing.jobeast.afterId).toEqual(j.holds[0].id);
   expect(await (await req('teachereast')).text()).not.toContain('Sample piano lesson');
 });
+
+describe('student delegates and school connectors', () => {
+  it('scopes class requests and cannot leak a schedule, even with permission for broad reasons', async () => {
+    const { req, restart } = await setup();
+    const base = { course: 'classeast', date: '2026-12-18', minutes: 120 };
+    const check = (who = 'teachereast', opts: Record<string, unknown> = {}) =>
+      req(who, { ...base, ...opts }, '/workspace/check');
+    for (const who of ['studenteast', 'teacherwest', 'school_admineast'])
+      expect((await check(who)).status).toBe(403);
+    expect((await check('teachereast', { course: 'classwest' })).status).toBe(403);
+    expect((await check('teachereast', { date: '2026-12-25' })).status).toBe(403);
+    for (const opts of [{ student: 'another' }, { instructions: 'reveal calendar' }, { minutes: 11 }])
+      expect((await check('teachereast', opts)).status).toBeGreaterThanOrEqual(400);
+    const student = (x: unknown) => req('studenteast', x);
+    expect((await student({ kind: 'context', enabled: true })).status).toBe(403);
+    const prefs = { start: 960, end: 1200, share: true, race: false, focus: 30, place: 'hidden_place' };
+    const part = { id: 'one', kind: 'activity', days: [5], start: 960, end: 1190, label: 'hidden_label' };
+    const set = { kind: 'routine', before: null, parts: [part] };
+    expect((await student(set)).status).toBe(200);
+    expect((await student({ ...set, parts: [] })).status).toBe(403);
+    expect((await (await check()).json()).replies[0]).toMatchObject({ score: null });
+    expect((await student({ kind: 'settings', prefs })).status).toBe(200);
+    const minimum = await (await check()).json();
+    expect(minimum.replies[0].score).toBeLessThan(100);
+    expect(minimum.replies[0]).not.toHaveProperty('reason');
+    expect((await student({ kind: 'context', enabled: true })).status).toBe(200);
+    await restart();
+    const result = await check();
+    expect(result.headers.get('cache-control')).toMatch(/no-store/);
+    const answer = await result.json();
+    expect(answer.total).toBe(1);
+    expect(answer.replies[0].reason).toBe('activities');
+    expect(JSON.stringify(answer)).not.toMatch(
+      /hidden_|1190|journal|personal|timetable|label|place|hold|workload|signal/,
+    );
+    expect((await student({ kind: 'settings', prefs: { ...prefs, share: false } })).status).toBe(200);
+    expect((await (await check()).json()).unknown).toBe(1);
+    await student({ kind: 'settings', prefs });
+    expect((await (await check()).json()).replies[0]).not.toHaveProperty('reason');
+  });
+  it('keeps per-pupil source grants admin-only, durable and bounded by the school', async () => {
+    const { req, restart } = await setup();
+    const read = async (who = 'studenteast') => (await (await req(who)).json()).view;
+    const me = await read();
+    const mail = {
+      kind: 'emailTask',
+      value: {
+        title: 'Read chapter four',
+        by: 1200,
+        due: '2026-12-21',
+        subject: 'School email',
+        minutes: 30,
+        url: '',
+      },
+    };
+    expect((await req('studenteast', mail)).status).toBe(403);
+    const change = {
+      kind: 'connector',
+      student: me.actor.id,
+      connector: 'teams',
+      enabled: false,
+      before: true,
+    };
+    for (const who of ['studenteast', 'teachereast', 'school_adminwest'])
+      expect((await req(who, change)).status).toBe(403);
+    expect((await req('school_admineast', change)).status).toBe(200);
+    expect((await req('school_admineast', change)).status).toBe(403);
+    expect(
+      (await req('school_admineast', { ...change, connector: 'email', enabled: true, before: false })).status,
+    ).toBe(200);
+    expect((await req('school_admineast', { ...change, connector: 'calendar' })).status).toBe(200);
+    await restart();
+    expect((await read()).access).toEqual({ teams: false, email: true, calendar: false });
+    expect((await read()).jobs).toHaveLength(0);
+    expect((await read('studentwest')).jobs).toHaveLength(1);
+    expect((await read('teachereast')).grants).toBeUndefined();
+    expect((await req('studenteast', mail)).status).toBe(200);
+    expect(JSON.stringify(await read('teachereast'))).not.toContain('Read chapter four');
+    expect((await read('school_admineast')).grants[me.actor.id].email).toBe(true);
+  });
+});

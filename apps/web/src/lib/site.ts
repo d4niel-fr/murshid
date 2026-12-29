@@ -1,8 +1,12 @@
 /** Public site facts used by metadata, the sitemap and structured data. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://murshid-web.vercel.app').replace(/\/$/, '');
 export const SITE_NAME = 'Murshid';
-export const SITE_TAGLINE = 'A personal AI manager for every student';
-export const PRICES = { singleMonthly: 29, singleYearly: 249, schoolPerStudent: 150, currency: 'AED' } as const;
+export const SITE_TAGLINE = 'An AI agent for every student';
+export const PRICES = { singleMonthly: 29, singleYearly: 249, schoolMin: 150, schoolMax: 200, currency: 'AED' } as const;
+
+export function schoolEstimate(students: number) {
+  return [PRICES.schoolMin * students, PRICES.schoolMax * students] as const;
+}
 
 export function jsonLd(data: Record<string, unknown> | Record<string, unknown>[]) {
   return { __html: JSON.stringify(data).replace(/</g, '\\u003c') };

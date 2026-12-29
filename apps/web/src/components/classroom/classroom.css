@@ -1622,6 +1622,10 @@ html:has(.classroom-site) {
   letter-spacing: -0.055em;
   animation: classroom-arrive 0.28s ease-out;
 }
+.classroom-site .schoolPrice b {
+  font-size: clamp(32px, 3.8vw, 56px);
+  white-space: nowrap;
+}
 .classroom-site .price small {
   font-size: 20px;
   font-weight: 540;
@@ -2045,7 +2049,8 @@ html:has(.classroom-site) {
   width: min(75%, 288px);
 }
 .classroom-site .sum output {
-  font-size: clamp(32px, 4vw, 63px);
+  font-size: clamp(20px, 2.6vw, 36px);
+  text-align: center;
   letter-spacing: -0.055em;
   font-weight: 560;
   line-height: 1.15;
@@ -2568,3 +2573,18 @@ body:has(.classroom-site) .cookie-banner > div a {
  .classroom-site .demos>p{font-size:17px;margin-block:15px 24px}
  .classroom-site .demos.publicPage h1{font-size:clamp(38px,10vw,55px)}
 }
+
+.publicPage.demos .walk-week {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin-top:24px;
+  min-height:44px;
+  color:inherit;
+  font-size:16px;
+  font-weight:650;
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+[dir=rtl] .publicPage.demos .walk-week svg{transform:scaleX(-1)}

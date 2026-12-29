@@ -2574,3 +2574,18 @@ html.dark:has(.mw) .cookie-banner {
   .mw .manager-prompt .shortcuts button {font-size:.75rem}
   .mw .composer {gap:4px}
 }
+
+.mw .mp-bar .mp-icon.mw-tour-open {
+  width:auto;
+  padding-inline:11px;
+  gap:6px;
+  font-size:13px;
+  font-weight:670;
+  border-radius:11px;
+  background:color-mix(in srgb, currentColor 6%,transparent);
+}
+.mw .mp-bar .mp-icon.mw-tour-open:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+@media(max-width:920px){
+  .mw .mp-bar .mp-icon.mw-tour-open{width:34px;padding-inline:0}
+  .mw .mp-icon.mw-tour-open span{display:none}
+}

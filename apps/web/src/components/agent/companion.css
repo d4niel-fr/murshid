@@ -1,0 +1,114 @@
+svg.murshid-face {
+  display: inline-block;
+  overflow: visible;
+  flex: none;
+  vertical-align: middle;
+  --look-x: 0px;
+  --look-y: 0px;
+  --tilt: 0deg;
+}
+.murshid-face .mf-tilt {
+  transform-origin: 40px 44px;
+  transform: rotate(var(--tilt));
+  transition: scale 0.2s ease-out;
+}
+.murshid-face .mf-gaze {
+  translate: var(--look-x) var(--look-y);
+}
+.murshid-face .mf-eyes {
+  transform-origin: 40px 44px;
+  animation: mf-blink 5.7s infinite;
+}
+.murshid-face :is(.mf-joy, .mf-scan) {
+  display: none;
+}
+.murshid-face[data-mood='reading'] .mf-gaze {
+  translate: 1px 5px;
+  transition: translate 0.15s;
+}
+.murshid-face[data-mood='reading'] .mf-eyes {
+  animation: mf-read 1.7s ease-in-out infinite alternate;
+}
+.murshid-face[data-mood='checking'] .mf-scan,
+.murshid-face[data-mood='happy'] .mf-joy {
+  display: block;
+}
+.murshid-face:is([data-mood='happy'], [data-mood='checking']) .mf-eyes {
+  display: none;
+}
+.murshid-face[data-mood='checking'] circle {
+  animation: mf-search 0.68s ease-in-out infinite alternate;
+}
+.murshid-face[data-mood='checking'] circle:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.murshid-face[data-mood='checking'] circle:nth-child(3) {
+  animation-delay: 0.32s;
+}
+.murshid-face[data-mood='happy'] .mf-tilt {
+  animation: mf-bob 0.53s cubic-bezier(0.2, 0.84, 0.34, 1);
+}
+.murshid-face:hover .mf-tilt {
+  scale: 1.08;
+}
+.murshid-face[data-mood='quiet'] .mf-eyes {
+  animation: none;
+  scale: 1 0.72;
+  translate: 0 1px;
+}
+@keyframes mf-blink {
+  0%,
+  41%,
+  44%,
+  94%,
+  97%,
+  100% {
+    scale: 1;
+  }
+  42%,
+  95% {
+    scale: 1 0.12;
+  }
+}
+@keyframes mf-read {
+  0% {
+    translate: -3px 0;
+  }
+  80%,
+  100% {
+    translate: 3px 0;
+  }
+}
+@keyframes mf-search {
+  to {
+    translate: 0 -4px;
+    opacity: 0.4;
+  }
+}
+@keyframes mf-bob {
+  0%,
+  100% {
+    translate: 0;
+    rotate: 0deg;
+  }
+  20% {
+    translate: 0 3px;
+    rotate: -4deg;
+  }
+  50% {
+    translate: 0 -7px;
+    rotate: 9deg;
+  }
+  80% {
+    translate: 0 1px;
+    rotate: 2deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .murshid-face * {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    translate: none !important;
+  }
+}

@@ -9,7 +9,7 @@ import {
   Play,
 } from "lucide-react";
 import { useApp, CompassLogo } from "./ui";
-import { PRICES } from "@/lib/site";
+import { PRICES, schoolEstimate } from "@/lib/site";
 const pic = (n) => "/classroom/" + n + ".webp";
 export function Motion({ name }) {
   const ref = useRef();
@@ -171,7 +171,7 @@ Preferred time and time zone — ${fields.get("time") || "Flexible"}`,
   );
 }
 export function Demo({ view }) {
-  const { l } = useApp();
+  const { l, a } = useApp();
   if (!view)
     return (
       <section className="publicPage demos">
@@ -204,12 +204,16 @@ export function Demo({ view }) {
             </strong>
             <p>
               {l(
-                "Follow Murshid through the student, teacher and school dashboards.",
-                "دع مرشد يرافقك في لوحات الطالب والمعلم والمدرسة.",
+                "Start with an empty student, teacher or school admin chat.",
+                "ابدأ بمحادثة فارغة للطالب أو المعلّم أو المشرف.",
               )}
             </p>
           </a>
         </div>
+        <a className="walk-week" href={a ? "/judges?guide=1&lang=ar" : "/judges?guide=1"}>
+          {l("Walk through a sample week with Murshid", "استكشف أسبوعًا تجريبيًا مع مرشد")}
+          <ArrowRight size={18}/>
+        </a>
       </section>
     );
   return (
@@ -293,8 +297,8 @@ function Estimate() {
         </h2>
         <p>
           {l(
-            "Estimate the yearly cost at AED 150 per student.",
-            "احسب التكلفة السنوية على أساس ١٥٠ درهمًا لكل طالب.",
+            "Schools pay AED 150–200 per student each year. Your rate depends on the number of students covered.",
+            "تدفع المدرسة من ١٥٠ إلى ٢٠٠ درهم لكل طالب سنويًا حسب عدد الطلاب المشمولين.",
           )}
         </p>
         <label htmlFor="seats">
@@ -314,7 +318,7 @@ function Estimate() {
         <Motion name="run" />
         <output htmlFor="seats">
           {l("AED ", "درهم ")}
-          {formatter.format(students * PRICES.schoolPerStudent)}
+          <bdi dir="ltr">{schoolEstimate(students).map(n => formatter.format(n)).join("–")}</bdi>
         </output>
         <small>{l("per school year", "للسنة الدراسية")}</small>
       </div>
@@ -352,8 +356,8 @@ export function Plans() {
     [
       l("School", "المدرسة"),
       "dates",
-      PRICES.schoolPerStudent,
-      l("per student, per year", "للطالب سنويًا"),
+      schoolEstimate(1).join("–"),
+      l("per student per year, by volume", "للطالب سنويًا حسب العدد"),
       l("Book a school pilot", "احجز تجربة للمدرسة"),
       "/survey",
       l("Annual school licence", "رخصة مدرسية سنوية"),
@@ -383,8 +387,8 @@ export function Plans() {
             <Motion name={obj} />
             <div className="tierBody">
               <div aria-live="polite">
-                <div className="price">
-                  <small>{l("AED", "درهم")}</small> <b key={num}>{num}</b>
+                <div className={i === 2 ? "price schoolPrice" : "price"}>
+                  <small>{l("AED", "درهم")}</small> <b key={num} dir="ltr">{num}</b>
                 </div>
                 {term}
               </div>

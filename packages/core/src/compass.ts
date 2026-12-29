@@ -11,6 +11,8 @@ import {
 export * from './opportunities';
 import {
   allHolds,
+  validRoutine,
+  type DayPart,
   civilDay,
   plusDay,
   priorityOf,
@@ -62,7 +64,18 @@ export type Settings = {
 };
 export type Signal = 'okay' | 'busy' | 'support' | 'off';
 export type StudyWindow = { date: string; from: number; only: boolean; afterId?: string };
+export const connectorIds = ['teams', 'email', 'calendar'] as const;
+export type SchoolConnector = (typeof connectorIds)[number];
+export type ConnectorAccess = Record<SchoolConnector, boolean>;
+export function accessFor(c: Campus, id: string): ConnectorAccess {
+  const set = c.access?.[id];
+  return { teams: set?.teams !== false, calendar: set?.calendar !== false, email: set?.email === true };
+}
+
 export type Journal = {
+  routine?: DayPart[];
+  routineVersion?: string;
+  shareContext?: boolean;
   /** Current, enrolled lessons only. Derived at read time, never accepted as a student edit. */
   school?: Hold[];
   sources?: PlannerSource[];
@@ -81,6 +94,7 @@ export type Journal = {
   progress: Record<string, number>;
 };
 export type Compass = {
+  access?: Record<string, ConnectorAccess>;
   postings?: Posting[];
   journals: Record<string, Journal>;
   rooms: Room[];
@@ -306,7 +320,7 @@ function tasks(c: Campus, id: string) {
   const own = c.journals[id] ?? newJournal();
   const courses = new Set(c.courses.filter((k) => k.members.includes(id)).map((k) => k.id));
   return [
-    ...c.work
+    ...(accessFor(c, id).teams ? c.work : [])
       .filter((w) => courses.has(w.course) && (!w.recipients || w.recipients.includes(id)))
       .map(({ course, recipients, ...w }) => ({ ...w, minutes: own.effort[w.id] ?? w.minutes })),
     ...own.personal,
@@ -332,9 +346,19 @@ function progress(c: Campus, p: Person, now: Moment) {
   const planned = school
     .filter((w) => plan.blocks.some((b) => b.task === w) && !plan.conflicts.some((x) => x.task === w))
     .map((w) => w.id);
+  const capacity = dayCapacity(plan, j);
+  return {
+    ...base,
+    capacity,
+    load,
+    planned,
+    risk: plan.conflicts.filter((x) => school.includes(x.task)).length,
+  };
+}
+function dayCapacity(plan: ReturnType<typeof arrange>, j: Journal) {
   // Only a capped estimate for whole days leaves the scheduler. Never expose free intervals.
   let free = 0;
-  const capacity = plan.windows.slice(0, 7).map(({ gaps, date }) => {
+  return plan.windows.slice(0, 7).map(({ gaps, date }) => {
     for (const gap of gaps) {
       let n = gap.end - gap.at;
       while (n >= 5) {
@@ -346,14 +370,121 @@ function progress(c: Campus, p: Person, now: Moment) {
     const blocked = plan.conflicts.some((x) => x.task.due <= date);
     return { date, minutes: blocked ? 0 : Math.min(180, Math.floor(free / 15) * 15) };
   });
+}
+
+export type CheckRequest = { course: string; date: string; minutes: number };
+export type Reason = 'activities' | 'commitments' | 'schoolwork' | 'capacity';
+export type CheckReply = { id: string; score: 0 | 25 | 50 | 75 | 100 | null; reason?: Reason };
+export type ClassResult = {
+  course: string;
+  date: string;
+  minutes: number;
+  replies: CheckReply[];
+  fits: number;
+  unknown: number;
+  total: number;
+  alternative?: { date: string; fits: number };
+};
+
+function studentReply(c: Campus, id: string, now: Moment, request: CheckRequest) {
+  const own = c.journals[id];
+  if (!own?.prefs.share) return { reply: { id, score: null }, fits: [] } as const;
+  const j = protectedForCampus(c, id, now, own);
+  const jobs = tasks(c, id);
+  const plan = arrange(j, jobs, now);
+  const byDay = dayCapacity(plan, j);
+  const available = byDay.find((x) => x.date === request.date)?.minutes ?? 0;
+  const score =
+    ([0, 25, 50, 75, 100] as const)[Math.min(4, Math.floor((4 * available) / request.minutes))] ?? 0;
+  const reply: CheckReply = { id, score };
+  if (j.shareContext && score < 100) {
+    // Compare against the same week with only the chosen category removed.
+    // Free text and inferred categories never form part of the response.
+    const moreTime = (candidate: Journal) =>
+      dayCapacity(arrange(candidate, jobs, now), candidate).some(
+        (x) => x.date === request.date && x.minutes > available,
+      );
+    if (
+      j.routine?.some((p) => p.kind === 'activity') &&
+      moreTime({ ...j, routine: j.routine.filter((p) => p.kind !== 'activity') })
+    )
+      reply.reason = 'activities';
+    else if (moreTime({ ...j, routine: [], holds: [], sources: [] })) reply.reason = 'commitments';
+    else if (plan.blocks.some((b) => b.date <= request.date && !j.personal.some((t) => t.id === b.task.id)))
+      reply.reason = 'schoolwork';
+    else reply.reason = 'capacity';
+  }
+  return { reply, fits: byDay.map((d) => d.minutes >= request.minutes) };
+}
+
+// The teacher supplies one course and a duration, never an arbitrary roster,
+// identity, calendar interval or prompt. Each delegate runs in the trusted
+// scheduler. Only its quantised answer and optional reason leave that boundary.
+export async function checkClass(
+  c: Campus,
+  a: Actor,
+  now: Moment,
+  q: CheckRequest,
+  hooks?: {
+    dispatch?: (run: () => void) => void;
+    onReply?: (reply: CheckReply) => void;
+    signal?: AbortSignal;
+  },
+): Promise<ClassResult> {
+  const course = c.courses.find((k) => k.id === q.course && k.teacher === a.id);
+  if (
+    a.role !== 'teacher' ||
+    !course ||
+    !c.teachers.some((t) => t.id === a.id) ||
+    !civilDay(q.date) ||
+    q.date < now.day ||
+    q.date > plusDay(now.day, 6) ||
+    ![30, 60, 90, 120, 150, 180].includes(q.minutes)
+  )
+    throw new Error('Unavailable class check.');
+  const people = new Set(c.students.map((p) => p.id));
+  const ids = [...new Set(course.members)].filter((id) => people.has(id));
+  const dates = Array.from({ length: 7 }, (_, i) => ({ date: plusDay(now.day, i), fits: 0 }));
+  const replies = await Promise.all(
+    ids.map(
+      (id) =>
+        new Promise<CheckReply>((resolve, reject) => {
+          const run = () => {
+            try {
+              if (hooks?.signal?.aborted) throw Error('Cancelled');
+              const { reply, fits } = studentReply(c, id, now, q);
+              fits.forEach((yes, i) => {
+                const bucket = dates[i];
+                if (yes && bucket) bucket.fits++;
+              });
+              hooks?.onReply?.(reply);
+              resolve(reply);
+            } catch (e) {
+              reject(e);
+            }
+          };
+          if (hooks?.dispatch) hooks.dispatch(run);
+          else queueMicrotask(run);
+        }),
+    ),
+  );
+  const fits = replies.filter((r) => r.score === 100).length;
+  const unknown = replies.filter((r) => r.score === null).length;
+  const alternative = dates
+    .filter((day) => day.date > q.date && day.fits > fits)
+    .sort((x, y) => y.fits - x.fits)[0];
   return {
-    ...base,
-    capacity,
-    load,
-    planned,
-    risk: plan.conflicts.filter((x) => school.includes(x.task)).length,
+    course: course.id,
+    date: q.date,
+    minutes: q.minutes,
+    replies,
+    fits,
+    unknown,
+    total: replies.length,
+    ...(alternative ? { alternative } : {}),
   };
 }
+
 export function projection(c: Campus, a: Actor, now: Moment, profile?: Profile) {
   const student = a.role === 'student',
     admin = a.role === 'admin';
@@ -372,6 +503,7 @@ export function projection(c: Campus, a: Actor, now: Moment, profile?: Profile) 
     return {
       role: 'student' as const,
       actor: a,
+      access: accessFor(c, a.id),
       journal,
       profile,
       events: studentEvents(c, a),
@@ -387,6 +519,7 @@ export function projection(c: Campus, a: Actor, now: Moment, profile?: Profile) 
     actor: a,
     now,
     courses,
+    grants: admin ? Object.fromEntries(c.students.map((p) => [p.id, accessFor(c, p.id)])) : undefined,
     events: staffEvents(c, a),
     teachers: c.teachers.filter((t) => admin || t.id === a.id),
     rooms: c.rooms
@@ -426,6 +559,10 @@ export type ScheduleEdit =
   | { kind: 'log'; id: string; from: number; to: number; breakAfter?: boolean }
   | { kind: 'extend'; date: string; from: number; end: number };
 export type Action =
+  | { kind: 'connector'; student: string; connector: SchoolConnector; enabled: boolean; before: boolean }
+  | { kind: 'routine'; before: string | null; parts: DayPart[] }
+  | { kind: 'context'; enabled: boolean }
+  | { kind: 'emailTask'; value: PersonalAction['value'] }
   | ScheduleEdit
   | { kind: 'undoPlan'; batch: string }
   | { kind: 'discover'; command: DiscoveryCommand }
@@ -644,6 +781,14 @@ export function projectEdit(j: Journal, jobs: Work[], cmd: ScheduleEdit, now: Mo
 export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: string) {
   if (cmd.kind === 'discover') return updateDiscovery(c, a, cmd.command, now, uid, newJournal);
   if (a.role === 'admin') {
+    if (cmd.kind === 'connector') {
+      if (!connectorIds.includes(cmd.connector) || !c.students.some((p) => p.id === cmd.student))
+        return false;
+      const previous = accessFor(c, cmd.student);
+      if (previous[cmd.connector] !== cmd.before || typeof cmd.enabled !== 'boolean') return false;
+      c.access = { ...c.access, [cmd.student]: { ...previous, [cmd.connector]: cmd.enabled } };
+      return true;
+    }
     if (cmd.kind === 'assign') {
       const k = c.courses.find((k) => k.id === cmd.course);
       if (k && c.teachers.some((p) => p.id === cmd.teacher)) {
@@ -683,7 +828,25 @@ export function change(c: Campus, a: Actor, cmd: Action, now: Moment, uid: strin
   const j = c.journals[a.id] ?? newJournal();
   const task = 'id' in cmd ? tasks(c, a.id).find((w) => w.id === cmd.id) : undefined;
   switch (cmd.kind) {
+    case 'routine':
+      if ((j.routineVersion ?? null) !== cmd.before || !validRoutine(cmd.parts)) return false;
+      j.routine = structuredClone(cmd.parts);
+      j.routineVersion = uid;
+      break;
+    case 'context':
+      if (cmd.enabled && !j.prefs.share) return false;
+      j.shareContext = cmd.enabled;
+      break;
+    case 'emailTask': {
+      if (!accessFor(c, a.id).email || cmd.value.url !== '' || cmd.value.subject !== 'School email')
+        return false;
+      const items = personalItems(j, { kind: 'own', value: cmd.value }, now, uid);
+      if (!items) return false;
+      j.personal.push(...items);
+      break;
+    }
     case 'settings':
+      if (!cmd.prefs.share) delete j.shareContext;
       if (cmd.prefs.end - cmd.prefs.start < 15) return false;
       if (j.prefs.end !== cmd.prefs.end || j.prefs.start !== cmd.prefs.start) delete j.tonight;
       j.prefs = cmd.prefs;

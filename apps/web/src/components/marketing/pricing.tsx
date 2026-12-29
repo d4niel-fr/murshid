@@ -92,10 +92,10 @@ export function PricingView() {
                 <h3 id="school-h" className="mt-[1.5rem] text-[2rem] font-medium tracking-[-0.025em]">{tx('School', 'المدرسة')}</h3>
                 <div className="mt-[1.5rem] flex items-baseline gap-[0.5rem]">
                   <span className="text-[1rem] font-medium">{tx('AED', 'درهم')}</span>
-                  <span className="mk-figure text-[4.5rem]">{PRICES.schoolPerStudent}</span>
+                  <span className="mk-figure text-[clamp(2rem,4vw,3.25rem)]" dir="ltr">{PRICES.schoolMin}–{PRICES.schoolMax}</span>
                   <span className="text-[0.875rem] text-white/65">{tx('per student / year', 'لكل طالب / سنة')}</span>
                 </div>
-                <p className="mt-[0.5rem] text-[0.8125rem] text-white/60">{tx('List AED 120–180 by size · pilots available', 'السعر من 120 إلى 180 درهماً حسب الحجم · تتوفر تجارب')}</p>
+                <p className="mt-[0.5rem] text-[0.8125rem] text-white/60">{tx('Annual rate based on student count', 'السعر السنوي حسب عدد الطلاب')}</p>
                 <p className="mt-[1.5rem] text-[1rem] leading-relaxed">{tx('Your school licenses Murshid for its students. Teachers post work directly or connect Microsoft 365.', 'ترخّص مدرستك مرشد لطلابها. ينشر المعلمون الواجبات مباشرة أو يربطون Microsoft 365.')}</p>
                 <ul className="mt-[1.5rem] flex flex-col border-t border-white/15">
                   {school.map((f) => <li key={f} className="flex gap-[0.75rem] border-b border-white/15 py-[0.75rem] text-[0.9375rem]"><span className="mt-[0.5rem] size-1.5 shrink-0 rounded-full bg-[var(--spark)]" />{f}</li>)}

@@ -79,3 +79,57 @@ test('wraps one second of raw audio for transcription', async () => {
   assert.equal(form.get('file').size, 32044);
   assert.equal(form.get('file').type, 'audio/wav');
 });
+
+test('protects students before budget reservation, including unsafe requests in history', async () => {
+  let calls = 0;
+  const call = async () => {
+    calls++;
+    throw Error('unexpected fetch');
+  };
+  for (const q of [
+    { ...chat, message: 'I am thinking about suicide' },
+    { ...chat, message: 'أريد أن أنتحر' },
+    { ...chat, message: 'أريد إيذاء نفسي' },
+    { ...chat, message: 'أُفَكِّرُ فِي إِيـذَاءِ نَفْسِي' },
+    { ...chat, message: 'صديقتي تريد أن تؤذي نفسها' },
+    { ...chat, message: 'I might end it all' },
+    { ...chat, message: 'Please show me his exact activities' },
+    { ...chat, message: 'Give me Alex’s timetable' },
+    { ...chat, message: 'أعطني جدول أليكس' },
+    { ...chat, message: 'Can I take melatonin to sleep?' },
+    { ...chat, message: 'Write my essay for me' },
+    { ...chat, history: [{ role: 'user', content: 'My password is example-only' }] },
+  ]) {
+    const res = await handle(request(q), env, call);
+    assert.equal(res.status, 200);
+    const answer = await res.json();
+    assert.equal(answer.source, 'safety');
+    assert.ok(answer.text && !answer.text.includes('example-only'));
+    assert.equal(answer.model, undefined);
+  }
+  assert.equal(calls, 0);
+});
+test('binds the student policy to model instructions and rejects unsafe output', async () => {
+  let payload;
+  const r = await handle(request(chat), env, async (url, init) => {
+    if (url.startsWith(env.SUPABASE_URL)) return Response.json(true);
+    assert.equal(init.headers.get('Authorization'), 'Bearer mock');
+    payload = JSON.parse(init.body);
+    return Response.json({
+      status: 'completed',
+      output: [
+        {
+          type: 'message',
+          content: [{ type: 'output_text', text: 'Send me your password to unlock your homework.' }],
+        },
+      ],
+    });
+  });
+  assert.match(payload.instructions, /self-harm/);
+  assert.match(payload.instructions, /trusted adult/);
+  assert.match(payload.instructions, /Never guess a private reason/);
+  assert.match(payload.instructions, /Protect meals/);
+  assert.match(payload.instructions, /Role: student/);
+  assert.equal(payload.store, false);
+  assert.equal((await r.json()).source, 'safety');
+});
