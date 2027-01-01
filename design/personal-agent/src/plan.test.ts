@@ -196,7 +196,10 @@ test('English and Arabic dictation can move the report before approval and undo 
     assert.equal(student(applied).jobs.length, 1);
     assert.deepEqual(schedule(undo(applied)), []);
   }
-  assert.equal(simpleShift(w, 'Move my physics lab report to seven tonight.', 90, active)?.primary.start, 1140);
+  assert.equal(
+    simpleShift(w, 'Move my physics lab report to seven tonight.', 90, active)?.primary.start,
+    1140,
+  );
   assert.equal(simpleShift(w, 'Move my physics lab report to seven.', 90, active), undefined);
 });
 
@@ -286,6 +289,58 @@ test('The offline example really moves physics and refuses ambiguous or negative
   assert.equal(simpleShift(w, query, 90), undefined);
 });
 
+test('Spoken ranges move only the active report after the named commitment', () => {
+  const w = openWeek();
+  const invite = reportOffer(w)!;
+  const dinner = 'I’ve got dinner from six to seven tonight. Can we move physics after dinner?';
+  const correction = resolveReply(
+    w,
+    { source: 'offline', text: '' },
+    propose(w, dinner, false),
+    dinner,
+    false,
+    90,
+    invite,
+  );
+  assert.ok(correction.offer);
+  assert.equal(correction.offer.physicsOnly, true);
+  assert.deepEqual([correction.offer.primary.start, correction.offer.primary.end], [1140, 1240]);
+  const applied = accept(w, correction.offer);
+  assert.deepEqual(
+    schedule(applied).map((b) => [b.at, b.end]),
+    [
+      [1140, 1170],
+      [1175, 1205],
+      [1210, 1240],
+    ],
+  );
+  assert.equal(student(applied).journal.holds.length, 0);
+  assert.deepEqual(schedule(undo(applied)), []);
+  assert.equal(
+    simpleShift(
+      w,
+      'I have rowing from 5:25 to 6:40 pm. Could we move my lab report after that?',
+      90,
+      invite,
+    )?.primary.start,
+    1120,
+  );
+  assert.equal(simpleShift(w, dinner, 90), undefined);
+  for (const q of [
+    dinner.replace('tonight', ''),
+    dinner.replace('six to seven', 'eight to seven'),
+    dinner.replace('after dinner', 'after chess'),
+    dinner.replace('move physics', 'move chemistry'),
+    dinner.replace('move physics', 'not move physics'),
+    dinner.replace('seven', '7:65'),
+    dinner.replace('six', '6 am'),
+    dinner.replace('tonight', 'tomorrow'),
+    dinner.replace('dinner from', 'dinner next week from'),
+  ]) {
+    assert.equal(simpleShift(w, q, 90, invite), undefined, q);
+  }
+});
+
 test('A new deadline supplied to the live interpreter has a real preview and stays out of model summaries', () => {
   const w = openWeek(),
     o = toOffer(w, interpret(w, privateTask, false))!;
@@ -323,7 +378,10 @@ test('Calendar collisions show all affected sessions, event edits and removal ca
   assert.ok(revise.primary.previous);
   assert.equal(revise.primary.end, 1095);
   const updated = accept(next, revise);
-  const cancel = toOffer(updated, interpret(updated, { ...pottery, kind: 'cancel_event', day: -1 }, false))!;
+  const cancel = toOffer(
+    updated,
+    interpret(updated, { ...pottery, kind: 'cancel_event', day: -1 }, false),
+  )!;
   assert.ok(cancel.primary.removed);
   const gone = accept(updated, cancel);
   assert.deepEqual(student(gone).journal.holds, []);

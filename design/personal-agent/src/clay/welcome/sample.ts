@@ -3,7 +3,7 @@ import { accept, reportOffer, resolveReply } from '../../plan';
 
 // This story has its own in-memory week. Never open a chat book, reserve AI budget,
 // write a preference or send a draft while running the tour.
-export const dinnerRequest = 'I have family dinner until 7 tonight. Can we start after that?';
+export const dinnerRequest = 'I’ve got dinner from six to seven tonight. Can we move physics after dinner?';
 export function tourPlan() {
   const week = openWeek();
   const report = reportOffer(week)!;

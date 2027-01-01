@@ -15,9 +15,11 @@ import { studentFacts, type Advice } from '@/components/judges/cloud';
 export const dates = Array.from({ length: 7 }, (_, i) => plusDay(now.day, i));
 export const calendarDay = (day: string) => Number(day.slice(8));
 export const formatDay = (day: string, ar: boolean) =>
-  new Intl.DateTimeFormat(ar ? 'ar-AE' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-    new Date(day + 'T12:00:00Z'),
-  );
+  new Intl.DateTimeFormat(ar ? 'ar-AE' : 'en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(day + 'T12:00:00Z'));
 export const time = (m: number, ar = false, suffix = true) => {
   const h = Math.floor(m / 60),
     base = String(h % 12 || 12) + ':' + String(m % 60).padStart(2, '0');
@@ -236,7 +238,10 @@ export function clubOffer(w: Week): Offer | undefined {
   if (!original || original.start !== 1080 || original.end <= 1140) return;
   const draft = checkEdit(
     w,
-    { kind: 'hold', value: { label: 'Robotics club', date: now.day, start: 1050, end: 1140, weekly: false } },
+    {
+      kind: 'hold',
+      value: { label: 'Robotics club', date: now.day, start: 1050, end: 1140, weekly: false },
+    },
     'Robotics club',
   );
   const suggestion = toOffer(w, draft);
@@ -267,7 +272,8 @@ export function savedReport(w: Week): Offer | undefined {
   };
 }
 export function accept(saved: Week, offer: Offer) {
-  if (offer.draft.basedOn !== saved.revision || editedWeek(offer.draft.week).shortfalls.length) return saved;
+  if (offer.draft.basedOn !== saved.revision || editedWeek(offer.draft.week).shortfalls.length)
+    return saved;
   return offer.draft.week;
 }
 export const undo = (saved: Week) => update(saved, 'undo');
@@ -324,6 +330,31 @@ export function studentQuery(w: Week, message: string, ar: boolean, offer?: Offe
 
 const spokenHours = 'one two three four five six seven eight nine ten eleven twelve'.split(' ');
 
+// A spoken range can describe a commitment without asking us to add a
+// second event. Use the end only for a clear request to move the report
+// after that same commitment. Keep ambiguous and overnight ranges out.
+function afterCommitment(s: string) {
+  const parts = s.match(
+    /^(?:i've got|i have|i'm at|i'll be at|i am at) ([a-z][a-z' -]{0,46}) from ([a-z]+|\d{1,2})(?::(\d{2}))?\s*(pm)? (?:to|until|till) ([a-z]+|\d{1,2})(?::(\d{2}))?\s*(pm)?(?: (tonight|today|tomorrow))?[.!?, ]+(?:(?:can|could|would) (?:we|you|i) |please )?(?:move|shift|reschedule|start|begin) (?:(?:my |the )?(?:physics(?: lab)?(?: report)?|lab report|report|it) )?after (that|it|[a-z][a-z' -]{0,46})[.!?]*$/,
+  );
+  if (!parts) return;
+  const [, event, h1, m1, pm1, h2, m2, pm2, day, reference] = parts;
+  if (!['it', 'that'].includes(reference) && reference !== event && !event.endsWith(' ' + reference))
+    return;
+  if (/\b(?:today|tomorrow|tonight|next|yesterday|instead|except|no|won't|skip)\b/.test(event)) return;
+  function pmTime(h: string, m: string | undefined, pm: string | undefined) {
+    const hour = Number(h) || spokenHours.indexOf(h) + 1;
+    const minute = Number(m ?? 0);
+    if (hour < 1 || hour > 23 || minute > 59 || (hour > 12 && pm)) return;
+    if (hour <= 12 && !pm && day !== 'tonight') return;
+    return (hour < 12 ? hour + 12 : hour) * 60 + minute;
+  }
+  const start = pmTime(h1, m1, pm1 || pm2);
+  const end = pmTime(h2, m2, pm2);
+  if (start === undefined || end === undefined || start >= end) return;
+  return { index: day === 'tomorrow' ? 1 : day ? 0 : undefined, end };
+}
+
 // An offline correction can reuse an explicit time only when the report is the active subject.
 export function simpleShift(saved: Week, query: string, minutes: number, active?: Offer) {
   if (active && !active.physicsOnly) return;
@@ -345,6 +376,10 @@ export function simpleShift(saved: Week, query: string, minutes: number, active?
     )
   )
     return;
+  const span = afterCommitment(s);
+  const subjectDay = () =>
+    dates.indexOf(active?.primary.date ?? schedule(saved).find((v) => v.task.id === 'lab')?.date ?? '');
+  if (span) return reportOffer(saved, minutes, span.index ?? subjectDay(), span.end);
   const m = s.match(
     /^(?:(?:i've got|i have|i'm at|i'll be at|i am at) [^.,!?\d]{1,55} (?:until|till) |(?:can|could) (?:we|i) (?:start|do it|begin) (?:at |after )?|(?:start|move|shift|try|reschedule) (?:(?:my |the )?(?:report|physics(?: lab)? report|lab report|it) )?(?:to |at |after )?)(?:(tonight|tomorrow|today) (?:at )?)?(\d{1,2})(?::(\d\d))?\s*(pm|am)?(?: (tonight|tomorrow|today)(?: evening)?)?[.!? ]*(?:can we start after that\??)?$/,
   );
@@ -355,14 +390,7 @@ export function simpleShift(saved: Week, query: string, minutes: number, active?
   if (mins > 59 || clockHour > 23 || clockHour < 1 || m[4] === 'am' || (clockHour > 12 && m[4])) return;
   if (!m[4] && clockHour < 12 && day !== 'tonight') return;
   const hr = clockHour < 12 ? clockHour + 12 : clockHour;
-  const index =
-    day === 'tomorrow'
-      ? 1
-      : day
-        ? 0
-        : active
-          ? dates.indexOf(active.primary.date)
-          : dates.indexOf(schedule(saved).find((s) => s.task.id === 'lab')?.date || '');
+  const index = day === 'tomorrow' ? 1 : day ? 0 : subjectDay();
   return reportOffer(saved, minutes, index, hr * 60 + mins);
 }
 // Validate the model output with the same schema and conflict checks as
@@ -483,7 +511,9 @@ export function modelDraft(
   const checked = interpret(saved, raw, ar, minutes);
   if (!checked || item.kind !== 'task' || item.onDay !== true || item.end !== '') return checked;
   const after = student(checked.week);
-  const job = after.journal.personal.find((j) => !student(saved).journal.personal.some((p) => p.id === j.id));
+  const job = after.journal.personal.find(
+    (j) => !student(saved).journal.personal.some((p) => p.id === j.id),
+  );
   const window = job && after.journal.timing?.[job.id];
   if (!job || !window) return checked;
   const batch = crypto.randomUUID();

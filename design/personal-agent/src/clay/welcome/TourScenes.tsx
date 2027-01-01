@@ -42,7 +42,10 @@ function StudyBlocks({ ar, l, offer, revised }: Words & { offer: Offer; revised:
         <b>{l('Sam', 'سام')}</b>
         <p>
           {revised
-            ? l(dinnerRequest, 'لديّ عشاء عائلي حتى السابعة الليلة. هل يمكن أن نبدأ بعده؟')
+            ? l(
+                dinnerRequest,
+                'لديّ عشاء الليلة من السادسة إلى السابعة. هل يمكننا نقل الفيزياء إلى ما بعد العشاء؟',
+              )
             : l(
                 'Can you plan my physics lab report for tonight?',
                 'هل يمكنك ترتيب وقت لتقرير الفيزياء الليلة؟',
