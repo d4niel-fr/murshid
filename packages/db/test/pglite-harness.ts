@@ -7,13 +7,14 @@ export const SUPABASE_DIR = join(__dirname, "../../../supabase");
 
 /**
  * Minimal stand-in for what Supabase provides before migrations run:
- * roles anon/authenticated/service_role, auth.uid(), default grants.
+ * roles anon/authenticated/service_role, the user identity key, auth.uid() and grants.
  */
 export const SUPABASE_SHIM = `
 create role anon nologin noinherit;
 create role authenticated nologin noinherit;
 create role service_role nologin noinherit bypassrls;
 create schema if not exists auth;
+create table auth.users (id uuid primary key);
 create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(coalesce(current_setting('request.jwt.claim.sub', true),
     (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')), '')::uuid
