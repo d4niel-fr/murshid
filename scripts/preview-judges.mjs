@@ -24,20 +24,23 @@ createServer(async (req, res) => {
     const path = new URL(req.url, 'http://' + host).pathname;
     res.setHeader('Cache-Control', 'no-store');
     if (path === '/api/judge') {
+      const type = req.headers['content-type'];
+      const voice = type === 'application/octet-stream';
+      const limit = voice ? 20 * 32000 : 4096;
       if (
         req.method !== 'POST' ||
         req.headers.origin !== 'http://' + host ||
-        req.headers['content-type'] !== 'application/json'
+        (!voice && type !== 'application/json')
       )
         return fail(403);
       let body = Buffer.alloc(0);
       for await (const part of req) {
-        if (body.length + part.length > 4096) return fail(413);
+        if (body.length + part.length > limit) return fail(413);
         body = Buffer.concat([body, part]);
       }
       const response = await fetch(site + path, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', origin: site },
+        headers: { 'content-type': type, origin: site },
         body,
         redirect: 'error',
         signal: AbortSignal.timeout(18500),

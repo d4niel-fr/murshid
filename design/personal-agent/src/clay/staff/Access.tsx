@@ -8,7 +8,13 @@ import type { StaffProps } from '../ports';
 import { Choice } from './Deadline';
 import { staffView } from './model';
 
-export function Access({ week, role, pending, write, l }: StaffProps) {
+export function Access({
+  week,
+  role,
+  pending,
+  write,
+  l,
+}: Pick<StaffProps, 'week' | 'role' | 'pending' | 'write' | 'l'>) {
   const { students, grants } = staffView(week, role);
   const [picked, pick] = useState('');
   const [failed, setFailed] = useState(false);

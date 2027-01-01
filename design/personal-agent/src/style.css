@@ -472,3 +472,23 @@
 [dir='rtl'] .desk-title strong {
   letter-spacing: 0;
 }
+.desk-tour {
+  color: var(--copy);
+}
+.desk-tour:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 1100px) {
+  .desk-tour span {
+    display: none;
+  }
+  .desk-tour {
+    width: 35px;
+    padding: 0;
+  }
+}
+@media (max-width: 630px) {
+  .desk-tour {
+    display: none;
+  }
+}

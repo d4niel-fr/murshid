@@ -12,7 +12,10 @@ import {
   type ConversationRecord,
 } from './clay/history/book';
 import { createRoot } from 'react-dom/client';
-import { useRef, useEffect, useLayoutEffect, useState, useMemo } from 'react';
+import { Activity, useRef, useEffect, useLayoutEffect, useState, useMemo } from 'react';
+import { Landing } from './clay/welcome/Landing';
+import { Tour } from './clay/welcome/Tour';
+import { readRoute, screenUrl, type Screen } from './clay/welcome/routes';
 import './clay/foundation.css';
 import './style.css';
 import { teacher, student, now, dayLabel, propose, editedWeek, type Week } from '@/components/judges/week';
@@ -53,6 +56,7 @@ import { ClayButton } from './clay/controls';
 import { ClayIcon } from './clay/icons';
 import {
   ArrowUpRight,
+  AudioLines,
   CalendarDays,
   ChartColumn,
   CircleHelp,
@@ -61,6 +65,7 @@ import {
   Mail,
   MessageCircle,
   PenLine,
+  Play,
   ShieldCheck,
   Undo2,
   Users,
@@ -102,6 +107,9 @@ type Session = {
   variant: MascotVariant;
   choose: (v: MascotVariant) => void;
   reset: () => void;
+  tour: () => void;
+  visit: number;
+  home: () => void;
 };
 const personal: PersonalPage[] = ['today', 'week', 'assignments', 'sharing', 'routine', 'connectors'];
 const library: LibraryPage[] = [
@@ -138,6 +146,9 @@ function Conversation({
   select,
   trial,
   reset,
+  visit,
+  tour,
+  home,
   variant,
   choose,
 }: Session) {
@@ -155,6 +166,13 @@ function Conversation({
   const [notice, notify] = useState('');
   const [fromChat, remember] = useState<Page>('chat');
   const pageBody = useRef<HTMLDivElement>(null);
+  function startTour() {
+    if (pending) return;
+    setStack([]);
+    menu(false);
+    modalShelf(false);
+    tour();
+  }
   function open(place: Place) {
     menu(false);
     if (place === 'profile') place = 'settings';
@@ -301,6 +319,7 @@ function Conversation({
   }
   const control = useRef<AbortController | null>(null);
   const edit = useRef<HTMLTextAreaElement>(null);
+  const audioFile = useRef<HTMLInputElement>(null);
   const history = useRef<HTMLDivElement>(null);
   const s = learner ? student(w) : null;
   const teams = !!s?.access.teams;
@@ -688,7 +707,8 @@ function Conversation({
     if (learner && w.undo.length && /^(?:undo(?: that)?|تراجع)[.! ]*$/i.test(q)) return restore();
     if (learner && /^(?:open |show )?(?:my |the )?(?:week|calendar|أسبوعي|التقويم)[.!? ]*$/i.test(q))
       return openCalendar();
-    if (/^(?:help|guide|مساعدة|دليل)[.!? ]*$/i.test(q)) return open('guide');
+    if (/^(?:guide|tour|دليل|جولة)[.!? ]*$/i.test(q)) return startTour();
+    if (/^(?:help|مساعدة)[.!? ]*$/i.test(q)) return open('guide');
     const local = learner ? propose(w, checked, ar) : undefined;
     if (local?.safety || local?.intent === 'integrity') {
       hide();
@@ -1033,6 +1053,17 @@ function Conversation({
                 action={() => open('access')}
               />
             )}
+            {hostedAI && (
+              <Row
+                icon={AudioLines}
+                title={l('Transcribe an audio clip', 'حوّل مقطعًا صوتيًا إلى نص')}
+                hint={l('Up to 20 seconds. Review before sending.', 'حتى 20 ثانية. راجع النص قبل الإرسال.')}
+                action={() => {
+                  dismiss();
+                  audioFile.current?.click();
+                }}
+              />
+            )}
             <Row
               icon={CircleHelp}
               title={l('What can I ask?', 'ماذا يمكنني أن أسأل؟')}
@@ -1043,6 +1074,31 @@ function Conversation({
       case 'guide':
         return (
           <>
+            <Row
+              icon={Play}
+              title={l('Take a guided tour', 'ابدأ جولة مع مرشد')}
+              hint={l(
+                'Follow Sam from a physics deadline to a plan the class can finish.',
+                'تجوّل مع سام من تقرير الفيزياء إلى موعد يناسب الصف.',
+              )}
+              action={pending ? undefined : startTour}
+            />
+            <Row
+              icon={ArrowUpRight}
+              title={l('Murshid home', 'الصفحة الرئيسية لمرشد')}
+              hint={l(
+                'How it works, roles and common questions.',
+                'كيف يعمل مرشد والأدوار والأسئلة الشائعة.',
+              )}
+              action={
+                pending
+                  ? undefined
+                  : () => {
+                      dismiss();
+                      home();
+                    }
+              }
+            />
             {learner && (
               <Row
                 icon={ChartColumn}
@@ -1093,8 +1149,8 @@ function Conversation({
               hint={
                 hostedAI
                   ? l(
-                      'The demo starts on 28 Dec. Chat sends your message, relevant prior wording and limited schedule facts to OpenAI. No school accounts are connected. Chat history, charts and calendar changes stay in this tab until you close it or choose Start over.',
-                      'تبدأ التجربة في 28 ديسمبر. يُرسَل نص المحادثة ومعلومات محدودة إلى OpenAI. الحسابات تجريبية، وتظل المحادثات والتعديلات في علامة التبويب هذه حتى إغلاقها أو إعادة البدء.',
+                      'The demo starts on 28 Dec. Chat sends your message, relevant prior wording and limited schedule facts to OpenAI. Tap the mic to dictate. Only the checkmark sends audio for transcription. Review the text before sending it to chat. No school accounts are connected. Chat history, charts and calendar changes stay in this tab until you close it or choose Start over.',
+                      'تبدأ التجربة في 28 ديسمبر. اضغط على الميكروفون للإملاء ثم علامة الصح لإرسال الصوت إلى OpenAI وتحويله إلى نص. راجع النص قبل إرساله. يُرسَل نص المحادثة ومعلومات محدودة إلى OpenAI. الحسابات تجريبية، وتظل المحادثات والتعديلات في علامة التبويب هذه حتى إغلاقها أو إعادة البدء.',
                     )
                   : l(
                       'The offline planner understands a smaller set of requests. Messages stay in this tab until you close it or choose Start over.',
@@ -1180,7 +1236,7 @@ function Conversation({
       if (compact && showPanel) toggleShelf(false);
       collapse(!compact);
     },
-    navigate: open,
+    navigate: (place) => (place === 'guide' && !pending ? startTour() : open(place)),
     openCount: learner ? editedWeek(w).open.length + Number(present) : 0,
   };
   function pageContent(p: Page) {
@@ -1319,6 +1375,7 @@ function Conversation({
           menu={() => menu(true)}
           open={open}
           back={returnToChat}
+          tour={startTour}
           lang={lang}
           toggle={toggle}
           showDay={showDay}
@@ -1438,6 +1495,9 @@ function Conversation({
             <div className="message-dock">
               {fresh && <Welcome {...locale} variant={variant} mood={mood} role={role} />}
               <Composer
+                key={chatId + ':' + visit}
+                audioFile={audioFile}
+                active={chat && !drawer && !sheet && !mobileHistory}
                 {...locale}
                 role={role}
                 value={input}
@@ -1448,7 +1508,6 @@ function Conversation({
                 pending={pending}
                 onTools={() => open('tools')}
                 online={hostedAI}
-                read={[last.heading, ...last.messages].filter(Boolean).join(' ')}
                 onGuide={() => open('guide')}
               />
               {fresh && (
@@ -1521,14 +1580,19 @@ function Conversation({
 }
 function App() {
   const params = new URLSearchParams(location.search);
+  const initial = readRoute(new URL(location.href));
+  const [screen, setScreen] = useState<Screen>(initial.screen);
+  const [visit, setVisit] = useState(0);
+  const [hasChat, setHasChat] = useState(initial.screen === 'chat');
+  const [returnTo, setReturnTo] = useState<'home' | 'chat'>(() =>
+    history.state?.from === 'chat' ? 'chat' : 'home',
+  );
   const [book, updateBook] = useState(() => readTab());
   const [w, write] = useState(book.week);
   const [session, reset] = useState(0);
   const [trial, setTrial] = useState<Assignment>();
   const [ar, lang] = useState(params.get('lang') === 'ar');
-  const [role, select] = useState<Role>(
-    params.get('role') === 'teacher' ? 'teacher' : params.get('role') === 'admin' ? 'admin' : 'student',
-  );
+  const [role, select] = useState<Role>(initial.role);
   const [variant, choose] = useState<MascotVariant>(params.get('headphones') === 'lime' ? 'lime' : 'peach');
   const [light, setLight] = useState(params.get('theme') !== 'dark');
   const l: Localise = (en, arabic) => (ar ? arabic : en);
@@ -1536,38 +1600,118 @@ function App() {
     document.documentElement.lang = ar ? 'ar' : 'en';
     document.documentElement.dir = ar ? 'rtl' : 'ltr';
   }, [ar]);
-  return (
-    <Conversation
-      key={role + '-' + session}
-      book={book}
-      ar={ar}
-      l={l}
-      w={w}
-      write={write}
-      variant={variant}
-      choose={choose}
-      trial={trial}
-      select={(next, assignment) => {
-        setTrial(assignment);
-        select(next);
-      }}
-      role={role}
-      light={light}
-      toggle={() => setLight(!light)}
-      lang={() => lang(!ar)}
-      reset={() => {
-        clearLibrary();
+  useEffect(() => {
+    function restore() {
+      const route = readRoute(new URL(location.href));
+      if (route.screen === 'chat') {
+        setHasChat(true);
+        if (location.protocol !== 'file:') select(route.role);
+      }
+      setReturnTo(history.state?.from === 'chat' ? 'chat' : 'home');
+      if (route.screen !== 'chat') setVisit((n) => n + 1);
+      setScreen(route.screen);
+    }
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
+  useLayoutEffect(() => {
+    document.title =
+      l('Murshid', 'مرشد') +
+      ' · ' +
+      (screen === 'home'
+        ? l('AI study planner', 'مخطط الدراسة الذكي')
+        : screen === 'tour'
+          ? l('Guided tour', 'جولة إرشادية')
+          : l('After school', 'بعد المدرسة'));
+  }, [screen, ar]);
+  useLayoutEffect(() => {
+    if (location.protocol === 'file:') return;
+    const url = new URL(location.href);
+    if (ar) url.searchParams.set('lang', 'ar');
+    else url.searchParams.delete('lang');
+    if (!light) url.searchParams.set('theme', 'dark');
+    else url.searchParams.delete('theme');
+    if (variant === 'lime') url.searchParams.set('headphones', 'lime');
+    else url.searchParams.delete('headphones');
+    if (screen === 'chat') {
+      if (role !== 'student') url.searchParams.set('role', role);
+      else if (url.pathname === '/judges' || url.searchParams.has('chat')) url.searchParams.delete('role');
+      else if (url.searchParams.has('role')) url.searchParams.set('role', 'student');
+    }
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }, [screen, role, ar, light, variant]);
+  function navigate(next: Screen, seat = role) {
+    if (next === 'chat') {
+      setHasChat(true);
+      if (role !== seat) {
+        select(seat);
         setTrial(undefined);
-        clearTab();
-        const clean = emptyBook();
-        updateBook(clean);
-        write(clean.week);
-        if (location.hash === '#insights' && location.protocol !== 'file:')
-          window.history.replaceState(null, '', location.pathname + location.search);
-        reset((n) => n + 1);
-        select('student');
-      }}
-    />
+      }
+    }
+    const from = screen === 'chat' ? 'chat' : 'home';
+    if (next === 'tour') setReturnTo(from);
+    const href = screenUrl(new URL(location.href), next, { ar, light, variant }, seat);
+    if (next !== screen || location.hash) history.pushState({ from }, '', href);
+    if (next !== 'chat') setVisit((n) => n + 1);
+    setScreen(next);
+    window.scrollTo(0, 0);
+  }
+  const welcome = {
+    ar,
+    light,
+    variant,
+    l,
+    lang: () => lang(!ar),
+    toggle: () => setLight(!light),
+    home: () => navigate('home'),
+    chat: (seat?: Role) => navigate('chat', seat),
+    tour: () => navigate('tour'),
+  };
+  return (
+    <>
+      {screen === 'home' && <Landing {...welcome} />}
+      {screen === 'tour' && (
+        <Tour {...welcome} resume={returnTo === 'chat'} exit={() => navigate(returnTo)} />
+      )}
+      {hasChat && (
+        <Activity mode={screen === 'chat' ? 'visible' : 'hidden'}>
+          <Conversation
+            key={role + '-' + session}
+            visit={visit}
+            home={welcome.home}
+            tour={welcome.tour}
+            book={book}
+            ar={ar}
+            l={l}
+            w={w}
+            write={write}
+            variant={variant}
+            choose={choose}
+            trial={trial}
+            select={(next, assignment) => {
+              setTrial(assignment);
+              select(next);
+            }}
+            role={role}
+            light={light}
+            toggle={() => setLight(!light)}
+            lang={() => lang(!ar)}
+            reset={() => {
+              clearLibrary();
+              setTrial(undefined);
+              clearTab();
+              const clean = emptyBook();
+              updateBook(clean);
+              write(clean.week);
+              if (location.hash === '#insights' && location.protocol !== 'file:')
+                window.history.replaceState(null, '', location.pathname + location.search);
+              reset((n) => n + 1);
+              select('student');
+            }}
+          />
+        </Activity>
+      )}
+    </>
   );
 }
 createRoot(document.getElementById('root')!).render(<App />);

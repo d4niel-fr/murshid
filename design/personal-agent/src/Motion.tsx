@@ -46,7 +46,6 @@ const Scene = memo(function Scene({ step, mood, checks, field, reveal, pressing 
       pending={!!turn.pending}
       online={false}
       inputRef={input}
-      read={greeting ? '' : turn.messages.join(' ')}
       onChange={noop}
       onSend={noop}
       onStop={noop}

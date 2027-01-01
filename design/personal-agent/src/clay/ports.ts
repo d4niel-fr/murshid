@@ -52,6 +52,8 @@ export type StaffProps = Locale & {
 };
 export type BriefProps = Omit<StaffProps, 'page' | 'role' | 'write' | 'onPreview'>;
 export type ComposerProps = Locale & {
+  active?: boolean;
+  audioFile?: RefObject<HTMLInputElement | null>;
   role: Role;
   value: string;
   onChange: (s: string) => void;
@@ -61,6 +63,5 @@ export type ComposerProps = Locale & {
   pending: boolean;
   onTools: () => void;
   online: boolean;
-  read: string;
   onGuide: () => void;
 };

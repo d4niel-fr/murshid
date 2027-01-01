@@ -59,10 +59,18 @@ export async function stageJudges(out) {
     JSON.stringify(
       {
         framework: null,
-        headers: [{ source: '/(.*)', headers: headers(base) }],
-        rewrites: ['offline', 'motion', 'studio', 'layout', 'judges'].map((name) => ({
+        headers: [
+          { source: '/(.*)', headers: headers(base) },
+          // Only the interactive judges document can request a microphone. Other
+          // pages (including offline, motion and the component studio) stay locked.
+          ...['/', '/index.html', '/judges', '/tour'].map((source) => ({
+            source,
+            headers: headers({ 'Permissions-Policy': 'camera=(), microphone=(self), geolocation=()' }),
+          })),
+        ],
+        rewrites: ['offline', 'motion', 'studio', 'layout', 'judges', 'tour'].map((name) => ({
           source: '/' + name,
-          destination: name === 'judges' ? '/index.html' : '/' + name + '.html',
+          destination: name === 'judges' || name === 'tour' ? '/index.html' : '/' + name + '.html',
         })),
       },
       null,

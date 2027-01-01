@@ -4,7 +4,11 @@ Murshid is a bilingual student agent built in Dubai by Daniel Davidson and Varda
 
 ## Try the championship demo
 
-[Open the judges’ app](https://murshid-judges.vercel.app/) or [use the dark theme with lime headphones](https://murshid-judges.vercel.app/?theme=dark&headphones=lime). No login is required. The school, students, calendar and Teams notices are fictional. Use sample details only. When browser storage is available, a refresh keeps this tab’s week and conversations. **New chat** starts a conversation. **Start over** resets the sample.
+[Open Murshid](https://murshid-judges.vercel.app/) and choose [Take a guided tour](https://murshid-judges.vercel.app/?guide=1) or [try the chat](https://murshid-judges.vercel.app/judges). The bilingual tour uses a separate practice week. The voice guide is optional. Use **Guide** to return to the tour from chat. [Dark theme with lime headphones](https://murshid-judges.vercel.app/judges?theme=dark&headphones=lime).
+
+For dictation, tap the microphone and speak for up to 20 seconds. The checkmark sends the clip to OpenAI for transcription. The × discards it. Review or edit the text, then press Send. **Open tools** also accepts a short audio clip.
+
+ No login is required. The school, students, calendar and Teams notices are fictional. Use sample details only. When browser storage is available, a refresh keeps this tab’s week and conversations. **New chat** starts a conversation. **Start over** resets the sample.
 
 1. In **Student**, choose **Plan my lab report**. Try “I have dinner from 6 to 7 pm tonight. Can we move my lab report after dinner?” Check the proposed times before adding anything to the calendar. You can also ask for a new task in your own words.
 2. Choose **New chat** and **Chart my week**, then inspect the chart. The history panel keeps earlier conversations and charts. On narrow screens, open history with the clock.

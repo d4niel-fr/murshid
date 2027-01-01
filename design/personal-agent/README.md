@@ -1,8 +1,8 @@
 # Murshid · Clay studio
 
-This directory builds the [live judges’ chat](https://murshid-judges.vercel.app/). The [repository release command](../../scripts/build-judges.mjs) and the independent staging command use the same source and publish list.
+This directory builds the [judges’ landing page](https://murshid-judges.vercel.app/), [guided tour](https://murshid-judges.vercel.app/?guide=1) and [live chat](https://murshid-judges.vercel.app/judges). The [repository release command](../../scripts/build-judges.mjs) and the independent staging command use the same source and publish list.
 
-[Dark theme with lime headphones](https://murshid-judges.vercel.app/?theme=dark&headphones=lime) · [Review the layout and behavior](DESIGN.md) · [See the design brief](CLAY.md)
+[Dark theme with lime headphones](https://murshid-judges.vercel.app/judges?theme=dark&headphones=lime) · [Review the layout and behavior](DESIGN.md) · [See the design brief](CLAY.md)
 
 ## Run the conversation
 
@@ -28,6 +28,8 @@ Use only fictional examples. Ask “I have a robotics pitch. Can you give me 45 
 The online entry can call OpenAI through the existing judges API. It sends the message, optional prior context, role and limited counts and times. A small set of navigation, confirmation, safety and Undo commands stays local. Charts use bounded view choices and get all their values from the planner. Unavailable services and local answers are labeled. Click the source line and the activity disclosure to check a response.
 
 The school week begins Monday, 28 December 2026 in Dubai. All people, assignments and events in this preview are sample data. A calendar edit needs an explicit approval and stays in this tab. Reload restores the week and the role’s own conversations when session storage is available. **Start over** clears the tab’s sample state. This preview does not connect to a real calendar, send mail or publish to Teams.
+
+The guided tour runs with its own copy of the fictional week. It uses the scheduler, class totals and admin controls without making model calls. The optional voice guide uses a local English or Arabic voice when available. Dictation in hosted chat is a separate feature. It sends up to 20 seconds of audio for transcription only after confirmation. Cancel, leaving the page and automatic time limits do not submit a recording. A transcript remains an editable draft.
 
 ## Verify
 

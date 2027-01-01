@@ -203,7 +203,6 @@ export function PlanSample({ chapter, set, ar, l }: Props) {
                 online={false}
                 onGuide={() => open('guide')}
                 onTools={() => open('tools')}
-                read={reply || guide}
               />
             </>
           )}

@@ -213,3 +213,71 @@ test('the privacy denominator stays correct when the sample student opts out, op
   );
   assert.match(single.output.text, /That student has time by Tuesday/);
 });
+
+function speechRequest(samples, origin = site) {
+  return new Request(site + '/api/judge', {
+    method: 'POST',
+    headers: { origin, 'content-type': 'application/octet-stream' },
+    body: samples,
+  });
+}
+
+test('dictation is bounded mono WAV with no identifiers or chat actions', async () => {
+  const calls = [];
+  const pcm = new Uint8Array(32000);
+  const res = await proxy(speechRequest(pcm), env, (url, init) =>
+    handle(new Request(url, init), env, async (target, options) => {
+      calls.push(target);
+      if (target.includes('/rpc/')) return Response.json(true);
+      assert.equal(target, 'https://api.openai.com/v1/audio/transcriptions');
+      assert.equal(options.redirect, 'error');
+      assert.deepEqual(Array.from(options.body.keys()), ['model', 'file']);
+      assert.equal(options.body.get('model'), 'gpt-transcribe');
+      const file = options.body.get('file');
+      assert.equal(file.type, 'audio/wav');
+      assert.equal(file.name, 'dictation.wav');
+      const view = new DataView(await file.arrayBuffer());
+      assert.equal(view.getUint16(22, true), 1);
+      assert.equal(view.getUint32(24, true), 16000);
+      assert.equal(view.getUint16(34, true), 16);
+      assert.equal(view.getUint32(40, true), pcm.byteLength);
+      return Response.json({ text: ' بعد العشاء ', proposal: { kind: 'save' } });
+    }),
+  );
+  assert.equal(calls.length, 2);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await res.json(), { source: 'transcript', text: 'بعد العشاء' });
+});
+test('voice and chat share the same authenticated budget, with no model fallback on rejection', async () => {
+  let calls = 0;
+  const request = () => speechRequest(new Uint8Array(32000));
+  const result = await proxy(request(), env, (url, init) =>
+    handle(new Request(url, init), env, async (target) => {
+      calls++;
+      assert.match(target, /reserve_judges_ai$/);
+      return Response.json(false);
+    }),
+  );
+  assert.equal(result.status, 429);
+  assert.equal(calls, 1);
+  assert.equal((await proxy(request(), {}, () => assert.fail('token required'))).status, 503);
+  assert.equal((await handle(request(), env, () => assert.fail('authentication required'))).status, 401);
+});
+test('unapproved origins and invalid audio lengths are rejected before forwarding', async () => {
+  const never = () => assert.fail('No provider request');
+  for (const size of [0, 6398, 6401, 640002]) {
+    const response = await proxy(speechRequest(new Uint8Array(size)), env, never);
+    assert.ok([400, 413].includes(response.status));
+  }
+  assert.equal(
+    (await proxy(speechRequest(new Uint8Array(6400), 'https://example.org'), env, never)).status,
+    403,
+  );
+  const req = new Request(site + '/api/judge', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: site },
+    body: new Uint8Array(4097),
+  });
+  assert.equal((await proxy(req, env, never)).status, 413);
+});

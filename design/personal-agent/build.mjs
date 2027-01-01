@@ -19,7 +19,7 @@ const licenses = (
     ...['dm-sans', 'ibm-plex-sans-arabic', 'newsreader'].map((name) =>
       text(resolve(assets, name + '-license.txt')),
     ),
-    ...['react', 'react-dom', 'fflate'].map((name) => text(resolve(web, 'node_modules', name, 'LICENSE'))),
+    ...['react', 'react-dom', 'fflate', 'three'].map((name) => text(resolve(web, 'node_modules', name, 'LICENSE'))),
   ])
 ).join('\n\n');
 await mkdir(out, { recursive: true });

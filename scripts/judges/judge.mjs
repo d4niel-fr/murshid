@@ -15,10 +15,25 @@ export async function proxy(request, env = process.env, send = fetch) {
     return json({ error: 'origin' }, 403);
   const token = env.MURSHID_JUDGES_TOKEN;
   if (!token) return json({ error: 'unavailable' }, 503);
-  if (request.headers.get('content-type') !== 'application/json') return json({ error: 'type' }, 415);
-  if (Number(request.headers.get('content-length')) > 4096) return json({ error: 'size' }, 413);
-  const body = await request.arrayBuffer();
-  if (body.byteLength > 4096) return json({ error: 'size' }, 413);
+  const type = request.headers.get('content-type');
+  const voice = type === 'application/octet-stream';
+  if (!voice && type !== 'application/json') return json({ error: 'type' }, 415);
+  const limit = voice ? 20 * 32000 : 4096;
+  if (Number(request.headers.get('content-length')) > limit) return json({ error: 'size' }, 413);
+  if (!request.body) return json({ error: 'input' }, 400);
+  const chunks = [];
+  let size = 0;
+  try {
+    for await (const chunk of request.body) {
+      size += chunk.byteLength;
+      if (size > limit) return json({ error: 'size' }, 413);
+      chunks.push(chunk);
+    }
+  } catch {
+    return json({ error: 'input' }, 400);
+  }
+  if (!size || (voice && (size < 6400 || size % 2))) return json({ error: 'input' }, 400);
+  const body = await new Blob(chunks).arrayBuffer();
   const ip = request.headers.get('x-vercel-forwarded-for') || 'unknown';
   const bucket = createHmac('sha256', token)
     .update(new Date().toISOString().slice(0, 10) + ':' + ip)
@@ -32,7 +47,7 @@ export async function proxy(request, env = process.env, send = fetch) {
       signal: AbortSignal.timeout(16500),
       headers: {
         Authorization: 'Bearer ' + token,
-        'Content-Type': 'application/json',
+        'Content-Type': type,
         'X-Client-Bucket': bucket,
       },
     });
@@ -42,6 +57,16 @@ export async function proxy(request, env = process.env, send = fetch) {
         upstream.status === 429 ? 429 : upstream.status === 400 ? 400 : 503,
       );
     const data = await upstream.json();
+    if (voice) {
+      if (
+        data.source !== 'transcript' ||
+        typeof data.text !== 'string' ||
+        !data.text.trim() ||
+        data.text.length > 2048
+      )
+        return json({ error: 'audio' }, 400);
+      return json({ source: 'transcript', text: data.text.trim() }, 200);
+    }
     if ((data.source !== 'model' && data.source !== 'safety') || typeof data.text !== 'string')
       throw Error('Invalid reply');
     return json(

@@ -213,3 +213,61 @@
     animation: none;
   }
 }
+
+.clay-composer__append {
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: center;
+  width: 34px;
+  height: 42px;
+}
+.clay-composer__append:hover {
+  background: var(--soft);
+}
+.clay-composer__shell.dictation {
+  align-items: center;
+  border-color: color-mix(in srgb, var(--peach) 80%, var(--line));
+}
+.dictation-level {
+  min-width: 0;
+  flex: 1 1 192px;
+  height: 32px;
+  color: var(--peach-ink);
+}
+.dictation-caption {
+  font-weight: 540;
+  white-space: nowrap;
+}
+.dictation-audio {
+  margin-inline-start: auto;
+  margin-inline-end: 8px;
+  color: var(--peach-ink);
+}
+.dictation bdi {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  color: var(--quiet);
+}
+.voice-alternative {
+  color: var(--peach-ink);
+  font-weight: 580;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px;
+}
+.dictation-privacy {
+  padding: 5px 0;
+}
+@container clay-compose (max-width:385px) {
+  .dictation-caption {
+    font-size: 14px;
+    white-space: normal;
+  }
+  .dictation bdi {
+    font-size: 12px;
+  }
+  .clay-composer__append {
+    width: 27px;
+  }
+}

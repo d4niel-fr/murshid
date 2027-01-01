@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { audioForm, readBounded } from './input.ts';
 import { safeIntercept, unsafeResponse } from '../manager-ai/student-safety.ts';
 
 type Env = Record<string, string | undefined>;
@@ -164,10 +165,46 @@ export async function handle(req: Request, env: Env, send: typeof fetch = fetch)
   )
     return fail(401, 'locked');
   const bucket = req.headers.get('x-client-bucket') ?? '';
-  if (!/^[a-f0-9]{32}$/.test(bucket) || req.headers.get('content-type') !== 'application/json')
-    return fail(400, 'input');
-  if (Number(req.headers.get('content-length')) > 4096) return fail(413, 'size');
-  const q = await req.json().catch(() => null);
+  const type = req.headers.get('content-type');
+  const voice = type === 'application/octet-stream';
+  if (!/^[a-f0-9]{32}$/.test(bucket) || (!voice && type !== 'application/json')) return fail(400, 'input');
+  const data = await readBounded(req, voice ? 20 * 32000 : 4096);
+  if (!data) return fail(413, 'size');
+  const reserve = async () => {
+    const key = env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!key || !env.SUPABASE_URL || !env.OPENAI_API_KEY) return fail(503, 'configuration');
+    const budget = await send(env.SUPABASE_URL + '/rest/v1/rpc/reserve_judges_ai', {
+      method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(3000),
+      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ client_bucket: bucket }),
+    });
+    if (!budget.ok) return fail(503, 'budget');
+    if ((await budget.json()) !== true) return fail(429, 'limit');
+  };
+  if (voice) {
+    if (data.byteLength < 6400 || data.byteLength % 2) return fail(400, 'audio');
+    try {
+      const denied = await reserve();
+      if (denied) return denied;
+      const response = await send('https://api.openai.com/v1/audio/transcriptions', {
+        method: 'POST',
+        redirect: 'error',
+        signal: AbortSignal.timeout(12000),
+        headers: { Authorization: 'Bearer ' + env.OPENAI_API_KEY },
+        body: audioForm(data),
+      });
+      if (!response.ok) return fail(502, 'provider');
+      const { text } = await response.json();
+      if (typeof text !== 'string' || !text.trim() || text.length > 2048) return fail(400, 'audio');
+      // The client puts this in the editable composer, never directly into chat.
+      return json({ source: 'transcript', text: text.trim() });
+    } catch {
+      return fail(503, 'unavailable');
+    }
+  }
+  const q = await new Response(data).json().catch(() => null);
   if (
     !q ||
     !['student', 'teacher', 'admin'].includes(q.role) ||
@@ -188,18 +225,9 @@ export async function handle(req: Request, env: Env, send: typeof fetch = fetch)
     return fail(400, 'input');
   const blocked = safeIntercept(q.message, previous ? [{ role: 'user', content: previous }] : []);
   if (blocked) return json({ source: 'safety', text: blocked.text });
-  const key = env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!key || !env.SUPABASE_URL || !env.OPENAI_API_KEY) return fail(503, 'configuration');
   try {
-    const budget = await send(env.SUPABASE_URL + '/rest/v1/rpc/reserve_judges_ai', {
-      method: 'POST',
-      redirect: 'error',
-      signal: AbortSignal.timeout(3000),
-      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ client_bucket: bucket }),
-    });
-    if (!budget.ok) return fail(503, 'budget');
-    if ((await budget.json()) !== true) return fail(429, 'limit');
+    const denied = await reserve();
+    if (denied) return denied;
     const response = await send('https://api.openai.com/v1/responses', {
       method: 'POST',
       redirect: 'error',

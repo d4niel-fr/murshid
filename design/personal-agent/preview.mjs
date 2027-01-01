@@ -9,6 +9,8 @@ const host = '127.0.0.1:' + port;
 const typography = await localFaces();
 const files = new Map([
   ['/', 'index.html'],
+  ['/tour', 'index.html'],
+  ['/judges', 'index.html'],
   ['/references', 'References.html'],
   ['/References.html', 'References.html'],
   ['/studio', 'Murshid studio.html'],
@@ -44,15 +46,18 @@ createServer(async (req, res) => {
       return;
     }
     if (path === '/api/judge') {
+      const type = req.headers['content-type'];
+      const voice = type === 'application/octet-stream';
+      const limit = voice ? 20 * 32000 : 4096;
       if (
         req.method !== 'POST' ||
         req.headers.origin !== 'http://' + host ||
-        req.headers['content-type'] !== 'application/json'
+        (!voice && type !== 'application/json')
       )
         return fail(403);
       let body = Buffer.alloc(0);
       for await (const chunk of req) {
-        if (body.length + chunk.length > 4096) return fail(413);
+        if (body.length + chunk.length > limit) return fail(413);
         body = Buffer.concat([body, chunk]);
       }
       const abort = new AbortController();
@@ -62,7 +67,7 @@ createServer(async (req, res) => {
       const upstream = await fetch(origin + path, {
         method: 'POST',
         redirect: 'error',
-        headers: { 'content-type': 'application/json', origin },
+        headers: { 'content-type': type, origin },
         body,
         signal: AbortSignal.any([abort.signal, AbortSignal.timeout(18500)]),
       });

@@ -18,6 +18,7 @@ import {
   ChartColumn,
   Clock3,
   PenLine,
+  Play,
 } from './glyphs';
 import { placeLabel, destinations, type Locale, type SidebarProps, type Place } from './places';
 import { Sidebar } from './navigation';
@@ -63,6 +64,7 @@ type HeaderProps = Locale & {
   menu: () => void;
   showDay: boolean;
   toggleDay: () => void;
+  tour: () => void;
   open: (place: Place) => void;
   back: () => void;
 };
@@ -83,6 +85,7 @@ export function Header({
   menu,
   showDay,
   toggleDay,
+  tour,
   open,
   back,
 }: HeaderProps) {
@@ -151,6 +154,17 @@ export function Header({
             <PenLine size={19} />
           </button>
         )}
+        <button
+          type="button"
+          disabled={busy}
+          className="bare-link desk-tour"
+          title={l('Guided tour', 'جولة إرشادية')}
+          aria-label={l('Guided tour', 'جولة إرشادية')}
+          onClick={tour}
+        >
+          <Play size={16} />
+          <span>{l('Guide', 'الدليل')}</span>
+        </button>
         <button
           className="role-pill"
           title={l('Switch role', 'تغيير الدور')}
