@@ -12,6 +12,7 @@ export function Composer({
   ar,
   l,
   role,
+  personal = false,
   value,
   onChange,
   inputRef,
@@ -77,7 +78,7 @@ export function Composer({
     stop: l('Stop response', 'إيقاف الرد'),
     mic,
   }[mode];
-  const tools = l('Open tools', 'فتح الأدوات');
+  const tools = personal ? l('Add an event', 'إضافة موعد') : l('Open tools', 'فتح الأدوات');
   const message = l('Message Murshid', 'راسل مرشد');
   const warning =
     error &&
@@ -226,12 +227,17 @@ export function Composer({
             aria-haspopup="dialog"
             title={l('Open guide', 'فتح الدليل')}
           >
-            {online
+            {personal
               ? l(
-                  'Use sample data · Chat and dictation use OpenAI',
-                  'استخدم بيانات تجريبية · المحادثة والإملاء عبر OpenAI',
+                  'Chat and dictation use OpenAI · What’s shared?',
+                  'المحادثة والإملاء عبر OpenAI · ما الذي يُشارَك؟',
                 )
-              : l('Sample data · On this device only', 'بيانات تجريبية · على هذا الجهاز فقط')}
+              : online
+                ? l(
+                    'Use sample data · Chat and dictation use OpenAI',
+                    'استخدم بيانات تجريبية · المحادثة والإملاء عبر OpenAI',
+                  )
+                : l('Sample data · On this device only', 'بيانات تجريبية · على هذا الجهاز فقط')}
             <span className="visually-hidden">{l('. Open guide', '. فتح الدليل')}</span>
           </button>
         )}

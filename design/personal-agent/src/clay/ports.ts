@@ -52,6 +52,7 @@ export type StaffProps = Locale & {
 };
 export type BriefProps = Omit<StaffProps, 'page' | 'role' | 'write' | 'onPreview'>;
 export type ComposerProps = Locale & {
+  personal?: boolean;
   active?: boolean;
   audioFile?: RefObject<HTMLInputElement | null>;
   role: Role;

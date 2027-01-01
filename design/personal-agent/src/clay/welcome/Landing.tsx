@@ -12,7 +12,7 @@ import { tourPlan } from './sample';
 import './welcome.css';
 
 export function Landing(props: WelcomeProps & { tour: () => void }) {
-  const { ar, l, light, chat, tour, home } = props;
+  const { ar, l, light, chat, tour, home, signup, signedIn, login } = props;
   const [dinner, move] = useState(false);
   const [role, select] = useState<Role>('teacher');
   const plan = useMemo(tourPlan, []);
@@ -59,8 +59,8 @@ export function Landing(props: WelcomeProps & { tour: () => void }) {
       l('Can I ask my own questions?', 'هل يمكنني طرح أسئلتي الخاصة؟'),
       hostedAI
         ? l(
-            'Yes. Choose Open Murshid and type in English or Arabic. Chat can send your words, relevant previous wording and limited schedule facts to OpenAI. For voice typing, choose the microphone and tap the checkmark to send your audio to OpenAI for transcription. You can edit the text before sending. Use fictional details only. The guided tour runs locally.',
-            'نعم. اختر «افتح مرشد» واكتب بالعربية أو الإنجليزية. قد تُرسل رسائلك وسياق سابق وبيانات محدودة من الجدول إلى OpenAI. للإملاء اضغط علامة الصح لإرسال الصوت إلى OpenAI ثم راجع النص. استخدم تفاصيل تجريبية فقط. تعمل الجولة محليًا.',
+            'Yes. Choose the demo, then “Try it as Sam”. Type in English or Arabic. Chat can send your words, relevant previous wording and limited schedule facts to OpenAI. For voice typing, choose the microphone and tap the checkmark to send your audio to OpenAI for transcription. You can edit the text before sending. Use fictional details only. The guided tour runs locally.',
+            'نعم. اختر التجربة ثم «جرّب بدور سام» واكتب بالعربية أو الإنجليزية. قد تُرسل رسائلك وسياق سابق وبيانات محدودة من الجدول إلى OpenAI. للإملاء اضغط علامة الصح لإرسال الصوت إلى OpenAI ثم راجع النص. استخدم تفاصيل تجريبية فقط. تعمل الجولة محليًا.',
           )
         : l(
             'This offline copy can answer a limited set of planning requests in English or Arabic. All examples work on your device.',
@@ -77,8 +77,8 @@ export function Landing(props: WelcomeProps & { tour: () => void }) {
     [
       l('Will this change my calendar?', 'هل ستتغير مواعيد تقويمي؟'),
       l(
-        'Only a sample calendar changes, after you approve. The tour has its own practice week. In chat, choose Start over to clear your demo history and restore the sample week.',
-        'تُطبَّق التعديلات على تقويم تجريبي فقط بعد موافقتك. للجولة أسبوع مستقل. اختر «البدء من جديد» في المحادثة لمسح السجل وإعادة الأسبوع التجريبي.',
+        'Only a sample calendar changes, after you approve. The tour has its own practice week. Refresh the page or choose Start over to reset the demo. Your personal account is separate.',
+        'تُطبَّق التعديلات على تقويم تجريبي فقط بعد موافقتك. للجولة أسبوع مستقل. اختر «البدء من جديد» أو حدّث الصفحة لإعادة التجربة. حسابك الشخصي منفصل.',
       ),
     ],
   ];
@@ -91,17 +91,27 @@ export function Landing(props: WelcomeProps & { tour: () => void }) {
             {l('Schoolwork that fits', 'دراستك على')} <em>{l('your life.', 'وقتك.')}</em>
           </h1>
           <p>
-            {l(
-              'I’m Murshid, your AI study planner. I’ll find time for the physics report, even when dinner plans change.',
-              'أنا مرشد، مساعدك الدراسي الذكي. سأجد وقتًا لتقرير الفيزياء حتى لو تغيّر موعد العشاء.',
-            )}
+            {signup
+              ? l(
+                  'I’m Murshid, your AI study planner. Try a day in Sam’s class or plan your own week.',
+                  'أنا مرشد، مساعدك الدراسي الذكي. جرّب يومًا في صف سام أو خطّط لأسبوعك.',
+                )
+              : l(
+                  'I’m Murshid. Explore Sam’s week with me, even without an internet connection.',
+                  'أنا مرشد. استكشف أسبوع سام معي حتى دون اتصال بالإنترنت.',
+                )}
           </p>
           <div className="welcome-ctas">
             <ClayButton onClick={tour} icon={<Play size={19} tone="graphite" />}>
-              {l('Take a guided tour', 'ابدأ جولة مع مرشد')}
+              {l('Explore the demo', 'استكشف التجربة')}
             </ClayButton>
-            <button className="welcome-text-link" onClick={() => chat()}>
-              {l('Try it yourself', 'جرّبه بنفسك')} <ArrowRight size={19} className="next" />
+            <button className="welcome-text-link" onClick={signedIn ? login : (signup ?? (() => chat()))}>
+              {signup
+                ? signedIn
+                  ? l('My planner', 'مخططي')
+                  : l('Create account', 'إنشاء حساب')
+                : l('Try it yourself', 'جرّبه بنفسك')}{' '}
+              <ArrowRight size={19} className="next" />
             </button>
           </div>
         </div>
@@ -215,9 +225,9 @@ export function Landing(props: WelcomeProps & { tour: () => void }) {
           <ClayIcon name="chat" size={36} />
           {l('Murshid', 'مرشد')}
         </button>
-        <span>{l('Fictional class · No sign-in', 'صف تجريبي · دون تسجيل دخول')}</span>
+        <span>{l('Demo · No sign-in needed', 'التجربة · دون تسجيل دخول')}</span>
         <button className="welcome-text-link" onClick={() => chat()}>
-          {l('Open Murshid', 'افتح مرشد')}
+          {l('Meet the class', 'تعرّف إلى الصف')}
           <ArrowRight size={18} className="next" />
         </button>
       </footer>

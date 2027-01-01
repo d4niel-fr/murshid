@@ -1,0 +1,165 @@
+.account-page {
+  min-height: 100dvh;
+  padding-bottom: 48px;
+}
+.account-form,
+.account-status {
+  max-width: 420px;
+  width: calc(100% - 40px);
+  margin: clamp(12px, 5vh, 62px) auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.account-form > .clay-mascot,
+.account-status > .clay-mascot {
+  margin-inline-start: -8px;
+  margin-bottom: 8px;
+}
+.account-form h1 {
+  font: 530 clamp(37px, 4.1vw, 49px) / 1.1 var(--display);
+  letter-spacing: -0.052em;
+  color: var(--pine);
+}
+.account-form p,
+.account-status {
+  color: var(--copy);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.account-form p {
+  margin: 9px 0 8px;
+  max-width: 40ch;
+}
+.account-form label,
+.my-editor label {
+  display: block;
+  font-weight: 560;
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 18px 0 7px;
+}
+.account-form input,
+.my-editor input {
+  border: 1px solid color-mix(in srgb, var(--line) 73%, var(--quiet));
+  border-radius: 15px;
+  width: 100%;
+  min-height: 49px;
+  padding: 10px 14px;
+  font-weight: 430;
+  font-size: 16px;
+  background: var(--panel);
+  box-shadow:
+    0 1px 2px #4b352404,
+    inset 0 2px 3px #44362004;
+}
+.account-form input:focus,
+.my-editor input:focus {
+  outline: none;
+  border-color: var(--peach-ink);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--peach) 24%, transparent);
+}
+.account-form small {
+  display: block;
+  font-size: 13.5px;
+  color: var(--quiet);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+.account-form > .clay-button {
+  margin-top: 24px;
+}
+.account-form > .clay-button .clay-button__face {
+  width: 100%;
+  min-height: 50px;
+}
+.password-entry {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.password-entry input {
+  padding-right: 48px;
+}
+.password-entry button {
+  position: absolute;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--quiet);
+}
+.account-switch {
+  margin: 21px 0 4px;
+  font-size: 15px;
+  text-align: center;
+  color: var(--copy);
+}
+.account-switch button,
+.my-settings > button:not(.clay-button) {
+  font-weight: 590;
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.account-home {
+  margin: 12px auto;
+  color: var(--quiet);
+  font-size: 14px;
+  padding: 10px;
+}
+.account-warning {
+  color: var(--peach-ink);
+  background: var(--peach-soft);
+  border-radius: 13px;
+  padding: 12px 15px;
+  font-size: 15px;
+  margin: 12px 0 5px;
+}
+.account-status {
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+  padding-top: 12vh;
+}
+[dir='rtl'] .account-form h1 {
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+@media (max-height: 824px) {
+  .account-page .welcome-bar {
+    padding-block: 14px;
+  }
+  .account-form {
+    margin: 2px auto;
+  }
+  .account-form > .clay-mascot {
+    zoom: 0.75;
+    margin-bottom: 5px;
+  }
+  .account-form h1 {
+    font-size: 39px;
+  }
+  .account-form label {
+    margin-top: 13px;
+  }
+  .account-form > .clay-button {
+    margin-top: 18px;
+  }
+}
+@media (max-width: 480px) {
+  .account-form {
+    margin-top: 5px;
+  }
+  .account-form h1 {
+    font-size: 35px;
+  }
+  .account-form input {
+    min-height: 47px;
+  }
+  .account-form > .clay-mascot {
+    zoom: 0.76;
+  }
+}

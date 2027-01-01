@@ -4,11 +4,16 @@ Murshid is a bilingual student agent built in Dubai by Daniel Davidson and Varda
 
 ## Try the championship demo
 
-[Open Murshid](https://murshid-judges.vercel.app/) and choose [Take a guided tour](https://murshid-judges.vercel.app/?guide=1) or [try the chat](https://murshid-judges.vercel.app/judges). The bilingual tour uses a separate practice week. The voice guide is optional. Use **Guide** to return to the tour from chat. [Dark theme with lime headphones](https://murshid-judges.vercel.app/judges?theme=dark&headphones=lime).
+[Open Murshid](https://murshid-judges.vercel.app/) and choose either experience.
+
+- **[Explore the demo](https://murshid-judges.vercel.app/demo)** introduces Sam, Ms Ali and all eight fictional students in 10B Physics. Choose **Play simulation** for an eight-step walkthrough or **Try it as Sam** to ask your own questions. No account is needed. Direct demo links also introduce the class first. Use **Guide** inside the chat to revisit the walkthrough.
+- **[Create account](https://murshid-judges.vercel.app/signup)** or **[Log in](https://murshid-judges.vercel.app/login)** opens a personal planner with today’s Dubai date. New accounts start empty. Only approved events are kept across visits. Personal chats start blank, and demo roles and events never enter the account. See [personal planner](supabase/functions/personal-planner/README.md) for data limits, session handling and deployment.
+
+[Dark theme with lime headphones](https://murshid-judges.vercel.app/judges?theme=dark&headphones=lime).
 
 For dictation, tap the microphone and speak for up to 20 seconds. The checkmark sends the clip to OpenAI for transcription. The × discards it. Review or edit the text, then press Send. **Open tools** also accepts a short audio clip.
 
- No login is required. The school, students, calendar and Teams notices are fictional. Use sample details only. When browser storage is available, a refresh keeps this tab’s week and conversations. **New chat** starts a conversation. **Start over** resets the sample.
+The simulation has its own practice week. The class, calendar and Teams notices are fictional. Use sample details only. **New chat** keeps previous chats during this visit. **Start over**, reloading or leaving the demo clears all sample conversations, charts and calendar changes.
 
 1. In **Student**, choose **Plan my lab report**. Try “I have dinner from 6 to 7 pm tonight. Can we move my lab report after dinner?” Check the proposed times before adding anything to the calendar. You can also ask for a new task in your own words.
 2. Choose **New chat** and **Chart my week**, then inspect the chart. The history panel keeps earlier conversations and charts. On narrow screens, open history with the clock.
@@ -35,7 +40,7 @@ apps/web/node_modules/.bin/tsc --project design/personal-agent/tsconfig.json --n
 apps/api/node_modules/.bin/tsx scripts/measure-judges.mts
 pnpm typecheck
 pnpm test
-node --test supabase/functions/{manager-ai,judges-ai}/handler.test.mjs
+node --test supabase/functions/{manager-ai,judges-ai,personal-planner}/handler.test.mjs
 pnpm build
 ```
 

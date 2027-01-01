@@ -104,55 +104,11 @@ export const chartName = (item: Chart, l: Localise) =>
           ? l('Free time', 'وقت الفراغ')
           : l('Study hours', 'ساعات الدراسة');
 
-// Restore only this tab. Never sync a history to a user account or localStorage.
-// Keep file previews and private browsing usable when storage is unavailable.
-export function readTab(store?: Pick<Storage, 'getItem'>): Book {
-  try {
-    const raw = (store ?? window.sessionStorage).getItem(key);
-    if (raw) {
-      const value = JSON.parse(raw) as Book;
-      if (
-        !Number.isInteger(value?.week?.revision) ||
-        !value.week.campus?.students?.length ||
-        !Array.isArray(value.week.undo)
-      )
-        return emptyBook();
-      for (const role of ['student', 'teacher', 'admin'] as const) {
-        const s = value.shelves[role];
-        if (
-          !Array.isArray(s?.chats) ||
-          !s.chats.every(
-            (x) =>
-              typeof x?.id === 'string' &&
-              Array.isArray(x.turns) &&
-              x.turns.every((t) => Array.isArray(t?.messages) && !t.blocked && !t.pending),
-          )
-        )
-          return emptyBook();
-        for (const r of s.chats)
-          for (const t of r.turns)
-            if (t.visual?.week.revision === value.week.revision) t.visual.week = value.week;
-      }
-      return value;
-    }
-  } catch {
-    /* Corrupt data is never required to start the sample. */
-  }
+// A visit owns its book in memory. Older versions persisted chats in this tab.
+// Remove only the previous sample key, never read it into the new visit.
+export function newVisit(store?: Pick<Storage, 'removeItem'>) {
+  clearTab(store);
   return emptyBook();
-}
-export function keepTab(book: Book, store?: Pick<Storage, 'setItem' | 'removeItem'>) {
-  try {
-    const dest = store ?? window.sessionStorage;
-    // Clear an obsolete copy before a quota error could restore deleted chats.
-    dest.removeItem(key);
-    dest.setItem(
-      key,
-      JSON.stringify(book, (_key, value) => (_key === 'proposal' ? undefined : value)),
-    );
-    return true;
-  } catch {
-    return false;
-  }
 }
 export function clearTab(store?: Pick<Storage, 'removeItem'>) {
   try {

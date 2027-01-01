@@ -1,0 +1,441 @@
+.my-planner {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--paper);
+}
+.my-header,
+.my-actions,
+.my-actions > button,
+.my-brand,
+.my-event,
+.my-station,
+.my-tools,
+.my-notice,
+.my-notice button,
+.my-chart figcaption,
+.my-event-link {
+  display: flex;
+  align-items: center;
+}
+.my-header {
+  gap: 20px;
+  padding: 16px clamp(18px, 3vw, 56px);
+  min-height: 72px;
+}
+.my-brand {
+  font: 610 28px/1 var(--display);
+  letter-spacing: -0.055em;
+  gap: 11px;
+}
+.my-date {
+  font-size: 14px;
+  color: var(--quiet);
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 19px;
+}
+.my-actions {
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.my-actions > button {
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 11px;
+  min-width: 40px;
+  min-height: 42px;
+  font-size: 15px;
+  border-radius: 14px;
+  font-weight: 530;
+  transition: background 0.16s;
+}
+.my-actions > button span {
+  max-width: 14ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.my-actions > button:hover,
+.my-event-link:hover {
+  background: var(--soft);
+}
+.my-main {
+  margin: 0 auto;
+  inline-size: min(100% - 44px, 750px);
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  container: my-planner / inline-size;
+}
+.my-main[data-fresh='true'] {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding-block: 24px max(28px, 9vh);
+  scrollbar-width: none;
+}
+.my-main[data-fresh='true'] .my-dock {
+  margin-block: auto;
+  inline-size: 100%;
+  padding-bottom: 10px;
+}
+.my-dock {
+  padding-block: 13px max(18px, env(safe-area-inset-bottom));
+}
+.my-dock .say-hello h1 {
+  font-size: clamp(36px, 5.9cqi, 45px);
+  font-weight: 490;
+}
+.my-main[data-fresh='true'] .clay-composer__shell {
+  min-height: 73px;
+  align-items: center;
+  border-radius: 27px;
+  padding-inline: 14px;
+}
+.my-main .suggestion-set {
+  justify-content: center;
+}
+.my-main .suggestion-set button {
+  font-size: 14.5px;
+}
+.my-station {
+  gap: 10px;
+  padding: 6px 0 9px;
+  border-bottom: 1px solid var(--line);
+}
+.my-station strong {
+  font-weight: 610;
+  font-size: 18px;
+}
+.my-station span:last-child,
+.my-model {
+  font-size: 13px;
+  color: var(--quiet);
+}
+.my-thread {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 14px 10px 2px;
+  min-height: 0;
+}
+.my-turn {
+  padding-block: 23px 10px;
+  font-size: 18px;
+  line-height: 1.58;
+  overflow-wrap: anywhere;
+  animation: clay-in 0.2s var(--ease);
+}
+.my-turn p {
+  white-space: pre-wrap;
+}
+.my-query {
+  padding: 12px 18px;
+  background: var(--soft);
+  border-radius: 22px;
+  font-size: 16.5px;
+  width: fit-content;
+  max-width: 87%;
+  margin: 0 0 27px auto;
+}
+[dir='rtl'] .my-query {
+  margin: 0 auto 27px 0;
+}
+.my-model {
+  display: block;
+  margin-top: 8px;
+}
+.my-receipt {
+  margin-block: 16px;
+  padding-inline-start: 16px;
+  border-inline-start: 3px solid var(--teal);
+}
+.my-receipt small {
+  color: var(--teal);
+  font-size: 14px;
+  font-weight: 610;
+}
+.my-receipt .my-event {
+  margin-block: 4px 0;
+  padding: 0;
+}
+.my-notice {
+  font-size: 14px;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: var(--teal);
+  margin: 0 0 16px;
+}
+.my-notice button {
+  gap: 5px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 550;
+}
+.my-dock .account-warning {
+  margin: 0 0 14px;
+}
+.my-review,
+.my-chart {
+  position: relative;
+  margin-top: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  animation: clay-in 0.24s var(--ease);
+}
+.my-review > strong,
+.my-settings > strong,
+.my-blank strong {
+  font-size: 18px;
+  font-weight: 560;
+}
+.my-review small,
+.my-event span,
+.my-calendar p,
+.my-calendar summary {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--quiet);
+}
+.my-review small {
+  margin: 7px 0;
+}
+.my-event {
+  gap: 13px;
+  min-width: 0;
+  padding: 11px 0;
+}
+.my-event div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.my-event strong {
+  font-size: 16.5px;
+  font-weight: 550;
+  line-height: 1.38;
+}
+.my-review .my-event + .my-event,
+.my-event-link + .my-event-link {
+  border-top: 1px solid var(--line);
+}
+.my-tools {
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+.my-event-link {
+  justify-content: space-between;
+  padding: 3px 6px;
+  width: 100%;
+  border-radius: 11px;
+  gap: 5px;
+}
+.my-event-link > svg {
+  flex: none;
+}
+.my-calendar > p,
+.my-calendar details {
+  margin: 16px 0;
+}
+.my-calendar summary {
+  cursor: pointer;
+  padding: 8px 2px;
+  list-style: revert;
+  display: list-item;
+}
+.my-calendar > .clay-button {
+  margin-top: 16px;
+}
+.my-blank,
+.my-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+}
+.my-blank {
+  gap: 7px;
+  margin: 24px 0 8px;
+}
+.my-settings p {
+  font-size: 16px;
+  color: var(--copy);
+  line-height: 1.53;
+}
+.my-editor input {
+  display: block;
+  min-width: 0;
+  margin-top: 5px;
+}
+.my-editor label {
+  min-width: 0;
+}
+.my-time {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.my-chart {
+  max-width: 560px;
+  overflow: hidden;
+}
+.my-chart figcaption {
+  font-weight: 580;
+  line-height: 1.3;
+  font-size: 16px;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.my-chart figcaption span {
+  color: var(--quiet);
+  font-weight: 440;
+  font-size: 14px;
+}
+.my-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: end;
+  height: 164px;
+  gap: 8px;
+}
+.my-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--quiet);
+  min-width: 0;
+}
+.my-bar i {
+  width: min(36px, 80%);
+  background-color: #f0a46c;
+  position: relative;
+  border-radius: 11px 11px 5px 5px;
+  box-shadow:
+    inset 2px 3px 4px #ffffff70,
+    inset -3px -3px 5px #38231a26,
+    0 3px 6px #332c2510;
+  transform-origin: bottom;
+}
+.my-bar i:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  mix-blend-mode: multiply;
+  background: var(--grain);
+  border-radius: inherit;
+}
+.my-bar:nth-child(3n) i {
+  background-color: #80c7ae;
+}
+.my-bar:nth-child(3n + 2) i {
+  background-color: #b4abe2;
+}
+.my-bar i[data-empty='true'] {
+  background: var(--line);
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .my-bar i {
+    animation: planner-meter 0.42s var(--ease) both;
+  }
+  @keyframes planner-meter {
+    from {
+      transform: scaleY(0.05);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+@media (max-width: 925px) {
+  .my-date {
+    display: none;
+  }
+  .my-actions {
+    gap: 3px;
+  }
+  .my-actions > button {
+    padding: 5px 8px;
+  }
+}
+@media (max-width: 700px) {
+  .my-actions > button span {
+    display: none;
+  }
+  .my-header {
+    gap: 6px;
+    padding: 10px 13px;
+    min-height: 60px;
+  }
+  .my-brand {
+    font-size: 23px;
+    gap: 6px;
+  }
+  .my-main {
+    inline-size: calc(100% - 32px);
+  }
+  .my-actions > button {
+    padding: 3px;
+    min-width: 36px;
+  }
+  .my-dock .say-hello h1 {
+    font-size: 31px;
+  }
+  .my-dock .say-hello {
+    gap: 11px;
+  }
+  .my-main .suggestion-set {
+    justify-content: flex-start;
+    gap: 7px;
+  }
+  .my-main .suggestion-set button {
+    font-size: 14px;
+    padding: 6px 10px;
+    min-height: 42px;
+  }
+  .my-turn {
+    font-size: 17px;
+  }
+  .my-review,
+  .my-chart {
+    padding: 15px;
+  }
+  .my-main[data-fresh='true'] .clay-composer__shell {
+    min-height: 62px;
+    padding-inline: 8px;
+  }
+  .my-thread {
+    padding-inline-end: 3px;
+  }
+  .my-week {
+    gap: 2px;
+  }
+  .my-bar {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 390px) {
+  .my-brand {
+    font-size: 20px;
+  }
+  .my-brand .clay-icon {
+    display: none;
+  }
+  .my-dock .say-hello h1 {
+    font-size: 28px;
+  }
+  .my-actions {
+    gap: 1px;
+  }
+}

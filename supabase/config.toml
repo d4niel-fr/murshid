@@ -14,3 +14,8 @@ verify_jwt = false
 # The no-login judges site uses a dedicated server-to-server bearer token.
 [functions.judges-ai]
 verify_jwt = false
+
+# The same-origin account proxy signs in to this separate service. It also
+# verifies a Supabase user before processing any personal data or AI request.
+[functions.personal-planner]
+verify_jwt = false

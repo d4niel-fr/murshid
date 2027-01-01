@@ -102,8 +102,8 @@ export function captions(
     {
       title: l('Ready for review.', 'جاهز للمراجعة.'),
       say: l(
-        'I drafted the assignment with Thursday’s deadline. Ms Ali can edit it before posting. This tour never contacts a real class.',
-        'أعددت مسودة الواجب بموعد تسليم يوم الخميس. يمكن للأستاذة تعديلها قبل النشر. لا تتصل هذه الجولة بأي صف حقيقي.',
+        'I drafted the assignment with Thursday’s deadline. Ms Ali can copy it into Teams for review. This tour never contacts a real class.',
+        'أعددت مسودة الواجب بموعد تسليم يوم الخميس. يمكن للأستاذة نسخها إلى تيمز للمراجعة. لا تتصل هذه الجولة بأي صف حقيقي.',
       ),
       next: l('Manage connectors as admin', 'إدارة الربط كمشرفة'),
       mood: 'reading',
@@ -111,7 +111,7 @@ export function captions(
     {
       title: l('Your turn.', 'الآن دورك.'),
       say: l(
-        'As the school admin, try switching one student’s access on or off. Then open Murshid and ask me something in your own words. This practice week stays here.',
+        'As the school admin, try switching one student’s access on or off. Then try a fresh chat and ask me something in your own words. This practice week stays here.',
         'بصفتك مشرفة، جرّبي تفعيل مصدر أو إيقافه لطالب واحد. ثم افتحي مرشد واسأليني بأسلوبك. هذا الأسبوع التدريبي يبقى هنا.',
       ),
       next: l('Try it yourself', 'جرّبه بنفسك'),

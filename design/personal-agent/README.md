@@ -1,6 +1,6 @@
 # Murshid · Clay studio
 
-This directory builds the [judges’ landing page](https://murshid-judges.vercel.app/), [guided tour](https://murshid-judges.vercel.app/?guide=1) and [live chat](https://murshid-judges.vercel.app/judges). The [repository release command](../../scripts/build-judges.mjs) and the independent staging command use the same source and publish list.
+This directory builds the [judges’ landing page](https://murshid-judges.vercel.app/), [class introduction and tour](https://murshid-judges.vercel.app/demo), [sample chat](https://murshid-judges.vercel.app/judges) and [personal planner](https://murshid-judges.vercel.app/app). The [repository release command](../../scripts/build-judges.mjs) and the independent staging command use the same source and publish list.
 
 [Dark theme with lime headphones](https://murshid-judges.vercel.app/judges?theme=dark&headphones=lime) · [Review the layout and behavior](DESIGN.md) · [See the design brief](CLAY.md)
 
@@ -27,9 +27,11 @@ Use only fictional examples. Ask “I have a robotics pitch. Can you give me 45 
 
 The online entry can call OpenAI through the existing judges API. It sends the message, optional prior context, role and limited counts and times. A small set of navigation, confirmation, safety and Undo commands stays local. Charts use bounded view choices and get all their values from the planner. Unavailable services and local answers are labeled. Click the source line and the activity disclosure to check a response.
 
-The school week begins Monday, 28 December 2026 in Dubai. All people, assignments and events in this preview are sample data. A calendar edit needs an explicit approval and stays in this tab. Reload restores the week and the role’s own conversations when session storage is available. **Start over** clears the tab’s sample state. This preview does not connect to a real calendar, send mail or publish to Teams.
+The school week begins Monday, 28 December 2026 in Dubai. All people, assignments and events in this preview are sample data. A calendar edit needs an explicit approval and stays in this tab. Every direct demo link first shows the roster. Reloading, leaving the demo or choosing **Start over** discards sample changes, conversations and history. The app never reads old chats from session storage. This preview does not connect to a real calendar, send mail or publish to Teams.
 
 The guided tour runs with its own copy of the fictional week. It uses the scheduler, class totals and admin controls without making model calls. The optional voice guide uses a local English or Arabic voice when available. Dictation in hosted chat is a separate feature. It sends up to 20 seconds of audio for transcription only after confirmation. Cancel, leaving the page and automatic time limits do not submit a recording. A transcript remains an editable draft.
+
+For signed-in use, build with `node scripts/build-judges.mjs` and run `node scripts/preview-judges.mjs` with the separate planner service token in the process environment. See [account setup](../../supabase/functions/personal-planner/README.md). The design-only preview and offline file do not provide authentication.
 
 ## Verify
 
@@ -41,4 +43,4 @@ apps/web/node_modules/.bin/tsc --project design/personal-agent/tsconfig.json --n
 
 The checks use the actual scheduling engine and test doubles for the network. They cover role isolation, unsaved changes, repeated questions, stale charts, undo, split sessions, school invitations, time windows, safety, Arabic and offline network restrictions. A browser test against a real deployment is needed to check live AI access.
 
-`stage.mjs` prepares an allowlisted Vercel directory in the OS temporary folder. It contains the web previews, the existing judge handler and a route configuration. The script does not publish, change a domain or copy any credentials. The judges’ chat requests same-origin credentials so the protected staging site works with Vercel sign-in. The public app needs no account. The server forwards no browser credentials to the AI service.
+`stage.mjs` prepares an allowlisted Vercel directory in the OS temporary folder. It contains the web previews, the judge and personal account handlers and a route configuration. The script does not publish, change a domain or copy any credentials. The judges’ chat requests same-origin credentials so the protected staging site works with Vercel sign-in. The simulation and sample chat need no account. The server forwards no browser credentials to the AI service.

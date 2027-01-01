@@ -4,12 +4,10 @@ import { accept, reportOffer, undo } from '../../plan';
 import {
   emptyBook,
   saveRecord,
-  readTab,
-  keepTab,
+  newVisit,
   chartsFor,
   chatName,
   resume,
-  clearTab,
   repeatNumbers,
   type ConversationRecord,
 } from './book';
@@ -50,12 +48,11 @@ const seed = () => {
   };
   return { book, record, offer, w };
 };
-test('Chats remain scoped to one role, restore the right graph and clear with their own tab', () => {
+test('Chats stay with their role and charts during a single visit', () => {
   const { book, record } = seed();
   const s = tabStore();
   book.shelves.student = saveRecord(book.shelves.student, record);
-  assert.ok(keepTab(book, s));
-  const read = readTab(s);
+  const read = book;
   assert.equal(read.shelves.teacher.chats.length, 0);
   assert.equal(read.shelves.admin.chats.length, 0);
   const chats = read.shelves.student.chats;
@@ -65,8 +62,27 @@ test('Chats remain scoped to one role, restore the right graph and clear with th
   );
   assert.equal(chartsFor(chats)[0].chart.week, read.week);
   assert.equal(chartsFor(chats)[0].chart.spec.metric, 'free');
-  clearTab(s);
-  assert.equal(readTab(s).shelves.student.chats.length, 0);
+  assert.equal(s.peek(), '');
+});
+test('Reload and re-entry never restore earlier visitors or retain Sam’s changes', () => {
+  const s = tabStore();
+  s.setItem('murshid:clay:tab:v3', '{"question":"hi"}');
+  s.setItem('unrelated', 'keep');
+  const first = newVisit(s);
+  assert.equal(s.peek(), 'keep');
+  const { record, offer } = seed();
+  first.shelves.student = saveRecord(first.shelves.student, record);
+  first.week = accept(first.week, offer);
+  assert.notEqual(first.week.revision, 0);
+  assert.deepEqual(newVisit(s), emptyBook());
+  assert.deepEqual(
+    newVisit({
+      removeItem() {
+        throw Error('private tab');
+      },
+    }),
+    emptyBook(),
+  );
 });
 test('Editing another conversation never revives a superseded proposal or alters old chart data', () => {
   const { record, offer, w } = seed();
@@ -95,16 +111,6 @@ test('Empty chats, pending requests and blocked data are never written as fake h
   assert.equal(safe.chats[0].turns.length, 2);
   const again = saveRecord(safe, record);
   assert.equal(again.chats.length, 1);
-  assert.equal(
-    keepTab(book, {
-      removeItem() {},
-      setItem() {
-        throw Error('QuotaExceeded');
-      },
-    }),
-    false,
-  );
-  assert.equal(readTab({ getItem: () => '{' }).shelves.student.chats.length, 0);
 });
 
 test('Identical charts have distinct indices while unique titles stay clean', () => {

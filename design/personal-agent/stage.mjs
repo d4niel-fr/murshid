@@ -40,7 +40,7 @@ export async function stageJudges(out) {
     const html = bytes.toString();
     assert.doesNotMatch(
       html,
-      /sk-proj-|sb_secret_|MURSHID_JUDGES_TOKEN|SUPABASE_SERVICE_ROLE_KEY|\/Users\/|file:\/\/|data-local-typography|\.supabase\.co|\/type\/melange/,
+      /sk-proj-|sb_secret_|MURSHID_(?:JUDGES|PLANNER)_TOKEN|SUPABASE_SERVICE_ROLE_KEY|\/Users\/|file:\/\/|data-local-typography|\.supabase\.co|\/type\/melange/,
     );
     if (dest !== 'layout.html') {
       const js = html.match(/<script>([\s\S]+?)<\/script>/)?.[1];
@@ -52,6 +52,7 @@ export async function stageJudges(out) {
     await put(dest, bytes);
   }
   await put('api/judge.js', await readFile(resolve(root, 'scripts/judges/judge.mjs')));
+  await put('api/account.js', await readFile(resolve(root, 'scripts/judges/account.mjs')));
   await put('robots.txt', 'User-agent: *\nDisallow: /\n');
   await put('package.json', JSON.stringify({ private: true, type: 'module' }));
   await put(
@@ -61,16 +62,32 @@ export async function stageJudges(out) {
         framework: null,
         headers: [
           { source: '/(.*)', headers: headers(base) },
-          // Only the interactive judges document can request a microphone. Other
-          // pages (including offline, motion and the component studio) stay locked.
-          ...['/', '/index.html', '/judges', '/tour'].map((source) => ({
-            source,
-            headers: headers({ 'Permissions-Policy': 'camera=(), microphone=(self), geolocation=()' }),
-          })),
+          // These paths all serve the same interactive document. This policy follows
+          // client-side navigation from login to the planner. The microphone is
+          // requested only from a user gesture in the chat composer.
+          ...['/', '/index.html', '/judges', '/tour', '/demo', '/app', '/login', '/signup'].map(
+            (source) => ({
+              source,
+              headers: headers({ 'Permissions-Policy': 'camera=(), microphone=(self), geolocation=()' }),
+            }),
+          ),
         ],
-        rewrites: ['offline', 'motion', 'studio', 'layout', 'judges', 'tour'].map((name) => ({
+        rewrites: [
+          'offline',
+          'motion',
+          'studio',
+          'layout',
+          'judges',
+          'tour',
+          'demo',
+          'login',
+          'signup',
+          'app',
+        ].map((name) => ({
           source: '/' + name,
-          destination: name === 'judges' || name === 'tour' ? '/index.html' : '/' + name + '.html',
+          destination: ['judges', 'tour', 'demo', 'login', 'signup', 'app'].includes(name)
+            ? '/index.html'
+            : '/' + name + '.html',
         })),
       },
       null,

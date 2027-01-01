@@ -23,7 +23,7 @@ export function Tour(props: WelcomeProps & { exit: () => void; resume: boolean }
   const { l, ar, light, variant, chat, exit, resume } = props;
   const [step, jump] = useState(0);
   const [share, include] = useState(false);
-  const [playing, play] = useState(false);
+  const [playing, play] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [voice, narrate] = useState(false);
   const [speech, setSpeech] = useState<ReadingState>('idle');
   const heading = useRef<HTMLHeadingElement>(null);
@@ -40,7 +40,8 @@ export function Tour(props: WelcomeProps & { exit: () => void; resume: boolean }
   }
   function restart() {
     include(false);
-    seek(0);
+    jump(0);
+    play(true);
   }
   useEffect(() => {
     if (!voice) {
@@ -94,7 +95,7 @@ export function Tour(props: WelcomeProps & { exit: () => void; resume: boolean }
   const narration = l('Voice guide', 'الإرشاد الصوتي');
   return (
     <main className="clay-app murshid-tour" data-theme={light ? 'light' : 'dark'} dir={ar ? 'rtl' : 'ltr'}>
-      <WelcomeBar {...props} touring />
+      <WelcomeBar {...props} login={undefined} touring />
       <div className="tour-frame">
         <div className="tour-rail">
           <button className="tour-plain" onClick={exit}>
@@ -206,10 +207,15 @@ export function Tour(props: WelcomeProps & { exit: () => void; resume: boolean }
           </div>
         </div>
         <footer className="tour-foot">
-          {l(
-            'Guided example · Your chat and calendar stay as you left them.',
-            'مثال تدريبي · تبقى محادثتك ومواعيدك كما هي.',
-          )}
+          {resume
+            ? l(
+                'Guided example · Your chat and calendar stay as you left them.',
+                'مثال تدريبي · تبقى محادثتك ومواعيدك كما هي.',
+              )
+            : l(
+                'Simulation · Try it yourself to start a fresh conversation.',
+                'محاكاة · اختر «جرّبه بنفسك» لبدء محادثة جديدة.',
+              )}
         </footer>
       </div>
     </main>

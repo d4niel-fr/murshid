@@ -1,11 +1,8 @@
 import { HistoryPanel } from './clay/history/HistoryPanel';
 import { Starters, Welcome } from './clay/history/Opening';
 import {
-  clearTab,
-  keepTab,
-  readTab,
+  newVisit,
   saveRecord,
-  emptyBook,
   freshId,
   resume,
   type Book,
@@ -15,7 +12,9 @@ import { createRoot } from 'react-dom/client';
 import { Activity, useRef, useEffect, useLayoutEffect, useState, useMemo } from 'react';
 import { Landing } from './clay/welcome/Landing';
 import { Tour } from './clay/welcome/Tour';
-import { readRoute, screenUrl, type Screen } from './clay/welcome/routes';
+import { Brief as DemoBrief } from './clay/welcome/Brief';
+import { Account } from './clay/account/Account';
+import { readRoute, screenUrl, startingScreen, isAccount, type Screen } from './clay/welcome/routes';
 import './clay/foundation.css';
 import './style.css';
 import { teacher, student, now, dayLabel, propose, editedWeek, type Week } from '@/components/judges/week';
@@ -125,7 +124,9 @@ const library: LibraryPage[] = [
 const staff: StaffPage[] = ['classes', 'teacher', 'access', 'support'];
 type Page = PersonalPage | LibraryPage | StaffPage | 'insights' | 'chat';
 function isPage(p: Place): p is Page {
-  return p === 'chat' || p === 'insights' || [...personal, ...library, ...staff].includes(p as PersonalPage);
+  return (
+    p === 'chat' || p === 'insights' || [...personal, ...library, ...staff].includes(p as PersonalPage)
+  );
 }
 function reviewUrl(path: string) {
   return location.protocol === 'file:'
@@ -258,7 +259,6 @@ function Conversation({
     if (pending) return;
     book.week = w;
     book.shelves[role] = shelf;
-    keepTab(book);
   }, [book, shelf, w, role, pending]);
   useEffect(() => {
     const m = matchMedia('(min-width:1000px)');
@@ -553,7 +553,9 @@ function Conversation({
                     'Tuesday is set. You’ll finish at ' +
                       time(end.end) +
                       ', before Wednesday’s 9 am deadline.',
-                    'تم الحفظ ليوم الثلاثاء. تنتهي الساعة ' + time(end.end, true) + ' قبل التسليم الأربعاء.',
+                    'تم الحفظ ليوم الثلاثاء. تنتهي الساعة ' +
+                      time(end.end, true) +
+                      ' قبل التسليم الأربعاء.',
                   )
                 : l(
                     'Done, Sam. Your first session starts at ' +
@@ -569,7 +571,10 @@ function Conversation({
                   )
               : g.removed
                 ? l('I removed it from your sample calendar.', 'حذفت الموعد من التقويم التجريبي.')
-                : l('All set. You can see the changes in My week.', 'تم الحفظ. ستجد التغييرات في «أسبوعي».');
+                : l(
+                    'All set. You can see the changes in My week.',
+                    'تم الحفظ. ستجد التغييرات في «أسبوعي».',
+                  );
     append({
       invite: offer.invite,
       question: offer.invite
@@ -738,7 +743,10 @@ function Conversation({
           minutes: duration,
           fits: data.fits[target],
           withheld: data.unknown,
-          ...(data.first > target && { alternativeDay: data.first, alternativeFits: data.fits[data.first] }),
+          ...(data.first > target && {
+            alternativeDay: data.first,
+            alternativeFits: data.fits[data.first],
+          }),
         }
       : {};
     const hello =
@@ -797,7 +805,9 @@ function Conversation({
     if (!hello) await paint();
     if (!active()) return;
     const view =
-      learner && !local?.edit ? visualRequest(checked, last.visual?.spec, last.visual?.calendar) : undefined;
+      learner && !local?.edit
+        ? visualRequest(checked, last.visual?.spec, last.visual?.calendar)
+        : undefined;
     if (view) {
       finish(waiting('chart', steps));
       const selected = await selectView(w, checked, ar, view, c.signal, hostedAI);
@@ -955,6 +965,22 @@ function Conversation({
                 if (r !== role) select(r);
               }}
             />
+            <Row
+              icon={ArrowUpRight}
+              title={l('Leave demo', 'مغادرة التجربة')}
+              hint={l(
+                'Clear this practice week and return to the home page.',
+                'امسح الأسبوع التجريبي وارجع إلى الصفحة الرئيسية.',
+              )}
+              action={
+                pending
+                  ? undefined
+                  : () => {
+                      dismiss();
+                      home();
+                    }
+              }
+            />
             <p className="sheet-sub">{l('Headphones', 'السماعات')}</p>
             <div className="choose-face">
               {(['peach', 'lime'] as const).map((v) => (
@@ -1087,8 +1113,8 @@ function Conversation({
               icon={ArrowUpRight}
               title={l('Murshid home', 'الصفحة الرئيسية لمرشد')}
               hint={l(
-                'How it works, roles and common questions.',
-                'كيف يعمل مرشد والأدوار والأسئلة الشائعة.',
+                'Leave the demo and clear this practice week.',
+                'غادر التجربة وامسح الأسبوع التدريبي.',
               )}
               action={
                 pending
@@ -1149,12 +1175,12 @@ function Conversation({
               hint={
                 hostedAI
                   ? l(
-                      'The demo starts on 28 Dec. Chat sends your message, relevant prior wording and limited schedule facts to OpenAI. Tap the mic to dictate. Only the checkmark sends audio for transcription. Review the text before sending it to chat. No school accounts are connected. Chat history, charts and calendar changes stay in this tab until you close it or choose Start over.',
-                      'تبدأ التجربة في 28 ديسمبر. اضغط على الميكروفون للإملاء ثم علامة الصح لإرسال الصوت إلى OpenAI وتحويله إلى نص. راجع النص قبل إرساله. يُرسَل نص المحادثة ومعلومات محدودة إلى OpenAI. الحسابات تجريبية، وتظل المحادثات والتعديلات في علامة التبويب هذه حتى إغلاقها أو إعادة البدء.',
+                      'The demo starts on 28 Dec. Chat sends your message, relevant prior wording and limited schedule facts to OpenAI. Tap the mic to dictate. Only the checkmark sends audio for transcription. Review the text before sending it to chat. No school accounts are connected. Reloading, leaving the demo or choosing Start over clears chats, charts and sample changes.',
+                      'تبدأ التجربة في 28 ديسمبر. اضغط على الميكروفون للإملاء ثم علامة الصح لإرسال الصوت إلى OpenAI وتحويله إلى نص. راجع النص قبل إرساله. يُرسَل نص المحادثة ومعلومات محدودة إلى OpenAI. الحسابات تجريبية، وتُمسح المحادثات والتعديلات عند تحديث الصفحة أو مغادرة التجربة أو إعادة البدء.',
                     )
                   : l(
-                      'The offline planner understands a smaller set of requests. Messages stay in this tab until you close it or choose Start over.',
-                      'المخطط المحلي يفهم مجموعة محدودة من الطلبات. تبقى الرسائل على جهازك.',
+                      'The offline planner understands a smaller set of requests. Reloading, leaving the demo or choosing Start over clears messages.',
+                      'المخطط المحلي يفهم مجموعة محدودة من الطلبات. تُمسح الرسائل عند تحديث الصفحة أو مغادرة التجربة أو إعادة البدء.',
                     )
               }
             />
@@ -1533,7 +1559,12 @@ function Conversation({
               openDay={openCalendar}
               collapse={() => tellDay(false)}
               expand={(day) =>
-                expand({ week: w, offer: plan, spec: { kind: 'week', metric: 'free', day }, origin: 'local' })
+                expand({
+                  week: w,
+                  offer: plan,
+                  spec: { kind: 'week', metric: 'free', day },
+                  origin: 'local',
+                })
               }
             />
           )}
@@ -1581,13 +1612,14 @@ function Conversation({
 function App() {
   const params = new URLSearchParams(location.search);
   const initial = readRoute(new URL(location.href));
-  const [screen, setScreen] = useState<Screen>(initial.screen);
+  const online = hostedAI && location.protocol !== 'file:';
+  const introduced = useRef(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [screen, setScreen] = useState<Screen>(() => startingScreen(initial.screen, false, online));
   const [visit, setVisit] = useState(0);
-  const [hasChat, setHasChat] = useState(initial.screen === 'chat');
-  const [returnTo, setReturnTo] = useState<'home' | 'chat'>(() =>
-    history.state?.from === 'chat' ? 'chat' : 'home',
-  );
-  const [book, updateBook] = useState(() => readTab());
+  const [hasChat, setHasChat] = useState(false);
+  const [returnTo, setReturnTo] = useState<'brief' | 'chat'>('brief');
+  const [book, updateBook] = useState(() => newVisit());
   const [w, write] = useState(book.week);
   const [session, reset] = useState(0);
   const [trial, setTrial] = useState<Assignment>();
@@ -1600,29 +1632,58 @@ function App() {
     document.documentElement.lang = ar ? 'ar' : 'en';
     document.documentElement.dir = ar ? 'rtl' : 'ltr';
   }, [ar]);
+  function clearSample() {
+    clearLibrary();
+    setTrial(undefined);
+    const clean = newVisit();
+    updateBook(clean);
+    write(clean.week);
+    reset((n) => n + 1);
+  }
+  function leaveSample() {
+    introduced.current = false;
+    setHasChat(false);
+    clearSample();
+    setReturnTo('brief');
+  }
   useEffect(() => {
     function restore() {
       const route = readRoute(new URL(location.href));
-      if (route.screen === 'chat') {
-        setHasChat(true);
-        if (location.protocol !== 'file:') select(route.role);
-      }
-      setReturnTo(history.state?.from === 'chat' ? 'chat' : 'home');
-      if (route.screen !== 'chat') setVisit((n) => n + 1);
-      setScreen(route.screen);
+      const next = startingScreen(
+        history.state?.introduction ? 'brief' : route.screen,
+        introduced.current,
+        online,
+      );
+      if (next === 'home' || next === 'brief' || isAccount(next)) leaveSample();
+      if (next === 'chat') setHasChat(true);
+      if (location.protocol !== 'file:') select(route.role);
+      setTrial(undefined);
+      setReturnTo(introduced.current && history.state?.from === 'chat' ? 'chat' : 'brief');
+      if (next !== 'chat') setVisit((n) => n + 1);
+      setScreen(next);
     }
+    // A browser can revive an entire document, including React state, from its back/forward cache.
+    function resumeDocument(e: PageTransitionEvent) {
+      if (e.persisted) location.reload();
+    }
+    window.addEventListener('pageshow', resumeDocument);
     window.addEventListener('popstate', restore);
-    return () => window.removeEventListener('popstate', restore);
-  }, []);
+    return () => {
+      window.removeEventListener('popstate', restore);
+      window.removeEventListener('pageshow', resumeDocument);
+    };
+  }, [online]);
   useLayoutEffect(() => {
-    document.title =
-      l('Murshid', 'مرشد') +
-      ' · ' +
-      (screen === 'home'
-        ? l('AI study planner', 'مخطط الدراسة الذكي')
-        : screen === 'tour'
-          ? l('Guided tour', 'جولة إرشادية')
-          : l('After school', 'بعد المدرسة'));
+    const title = {
+      home: l('AI study planner', 'مخطط الدراسة الذكي'),
+      brief: l('Meet Sam’s class', 'تعرّف إلى صف سام'),
+      tour: l('Guided simulation', 'المحاكاة الإرشادية'),
+      chat: l('After school', 'بعد المدرسة'),
+      login: l('Log in', 'تسجيل الدخول'),
+      signup: l('Create account', 'إنشاء حساب'),
+      account: l('My planner', 'مخططي'),
+    };
+    document.title = l('Murshid', 'مرشد') + ' · ' + title[screen];
   }, [screen, ar]);
   useLayoutEffect(() => {
     if (location.protocol === 'file:') return;
@@ -1640,18 +1701,23 @@ function App() {
     }
     if (url.href !== location.href) history.replaceState(history.state, '', url);
   }, [screen, role, ar, light, variant]);
-  function navigate(next: Screen, seat = role) {
-    if (next === 'chat') {
-      setHasChat(true);
-      if (role !== seat) {
-        select(seat);
-        setTrial(undefined);
-      }
+  function navigate(next: Screen, seat = role, replace = false) {
+    if (next === 'home' || isAccount(next) || next === 'brief') leaveSample();
+    if (next === 'chat' || next === 'tour') introduced.current = true;
+    if (next === 'chat') setHasChat(true);
+    if (role !== seat) {
+      select(seat);
+      setTrial(undefined);
     }
-    const from = screen === 'chat' ? 'chat' : 'home';
+    const from = screen === 'chat' ? 'chat' : 'brief';
     if (next === 'tour') setReturnTo(from);
     const href = screenUrl(new URL(location.href), next, { ar, light, variant }, seat);
-    if (next !== screen || location.hash) history.pushState({ from }, '', href);
+    // If /judges opened cold, going back from chat should restore the
+    // introduction, not another identical chat at the same address.
+    if (screen === 'brief' && !replace) history.replaceState({ introduction: true }, '', location.href);
+    if (replace) history.replaceState({ from }, '', href);
+    else if (next !== screen || location.hash || location.pathname + location.search !== href)
+      history.pushState({ from }, '', href);
     if (next !== 'chat') setVisit((n) => n + 1);
     setScreen(next);
     window.scrollTo(0, 0);
@@ -1663,15 +1729,33 @@ function App() {
     l,
     lang: () => lang(!ar),
     toggle: () => setLight(!light),
-    home: () => navigate('home'),
+    home: () => navigate('home', 'student'),
     chat: (seat?: Role) => navigate('chat', seat),
     tour: () => navigate('tour'),
+    signedIn,
+    login: online ? () => navigate(signedIn ? 'account' : 'login', 'student') : undefined,
+    signup: online ? () => navigate('signup', 'student') : undefined,
   };
   return (
     <>
-      {screen === 'home' && <Landing {...welcome} />}
+      {screen === 'home' && (
+        <Landing
+          {...welcome}
+          tour={() => navigate('brief', 'student')}
+          chat={(seat = 'student') => navigate('brief', seat)}
+        />
+      )}
+      {screen === 'brief' && <DemoBrief {...welcome} seat={role} />}
       {screen === 'tour' && (
         <Tour {...welcome} resume={returnTo === 'chat'} exit={() => navigate(returnTo)} />
+      )}
+      {online && isAccount(screen) && (
+        <Account
+          {...welcome}
+          membership={setSignedIn}
+          page={screen}
+          go={(next, replace) => navigate(next, 'student', replace)}
+        />
       )}
       {hasChat && (
         <Activity mode={screen === 'chat' ? 'visible' : 'hidden'}>
@@ -1697,15 +1781,9 @@ function App() {
             toggle={() => setLight(!light)}
             lang={() => lang(!ar)}
             reset={() => {
-              clearLibrary();
-              setTrial(undefined);
-              clearTab();
-              const clean = emptyBook();
-              updateBook(clean);
-              write(clean.week);
+              clearSample();
               if (location.hash === '#insights' && location.protocol !== 'file:')
                 window.history.replaceState(null, '', location.pathname + location.search);
-              reset((n) => n + 1);
               select('student');
             }}
           />

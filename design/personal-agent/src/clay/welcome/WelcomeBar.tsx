@@ -12,6 +12,9 @@ export type WelcomeProps = {
   lang: () => void;
   home: () => void;
   chat: (role?: Role) => void;
+  login?: () => void;
+  signedIn?: boolean;
+  signup?: () => void;
 };
 
 export function WelcomeBar({
@@ -23,11 +26,18 @@ export function WelcomeBar({
   home,
   chat,
   touring = false,
-}: WelcomeProps & { touring?: boolean }) {
+  compact = false,
+  login,
+  signedIn = false,
+}: WelcomeProps & { touring?: boolean; compact?: boolean }) {
   const theme = light ? l('Dark mode', 'الوضع الداكن') : l('Light mode', 'الوضع الفاتح');
   return (
     <header className="welcome-bar">
-      <button className="welcome-name" onClick={home} aria-label={l('Murshid home', 'الصفحة الرئيسية لمرشد')}>
+      <button
+        className="welcome-name"
+        onClick={home}
+        aria-label={l('Murshid home', 'الصفحة الرئيسية لمرشد')}
+      >
         <ClayIcon name="chat" size={39} />
         {l('Murshid', 'مرشد')}
       </button>
@@ -45,10 +55,16 @@ export function WelcomeBar({
         <button className="welcome-mode" title={theme} aria-label={theme} onClick={toggle}>
           {light ? <Moon size={21} /> : <Sun size={21} />}
         </button>
-        <button className="welcome-open" onClick={() => chat()}>
-          {l('Open Murshid', 'افتح مرشد')}{' '}
-          <ArrowRight size={17} className="next" tone={light ? 'ivory' : 'graphite'} />
-        </button>
+        {!compact && (
+          <button className="welcome-open" onClick={login ?? (() => chat())}>
+            {login
+              ? signedIn
+                ? l('My planner', 'مخططي')
+                : l('Log in', 'تسجيل الدخول')
+              : l('Try it yourself', 'جرّبه بنفسك')}{' '}
+            <ArrowRight size={17} className="next" tone={light ? 'ivory' : 'graphite'} />
+          </button>
+        )}
       </div>
     </header>
   );

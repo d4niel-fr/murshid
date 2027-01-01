@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readRoute, screenUrl } from './routes';
+import { readRoute, screenUrl, startingScreen } from './routes';
 import { tourEstimates, tourPlan } from './sample';
 import { captions } from './captions';
 import { openWeek, student } from '@/components/judges/week';
@@ -12,7 +12,13 @@ test('Judges root, old tour link, app and role deep links open the right view', 
   for (const path of ['/', '/?lang=ar', '/?theme=dark&headphones=lime', '/#school', '/offline']) {
     assert.equal(readRoute(new URL(path, entry)).screen, 'home');
   }
-  for (const path of ['/tour', '/?guide=1', '/judges?guide=1', '/offline?guide=1', '/?guide=1&role=admin']) {
+  for (const path of [
+    '/tour',
+    '/?guide=1',
+    '/judges?guide=1',
+    '/offline?guide=1',
+    '/?guide=1&role=admin',
+  ]) {
     assert.equal(readRoute(new URL(path, entry)).screen, 'tour');
   }
   for (const path of ['/judges', '/judges/', '/?role=student', '/#insights', '/offline?chat=1']) {
@@ -36,6 +42,29 @@ test('Only known preferences cross between home, tour and chat. File copies stay
     const target = new URL(screenUrl(file, screen, light, 'student'), file);
     assert.equal(readRoute(target).screen, screen);
     assert.equal(target.protocol, 'file:');
+  }
+});
+test('A class introduction precedes every first visit, even through old deep links', () => {
+  for (const path of [
+    '/demo',
+    '/judges',
+    '/?guide=1',
+    '/tour',
+    '/?role=admin',
+    '/judges?role=teacher',
+    '/offline?brief=1',
+    '/#insights',
+  ]) {
+    const route = readRoute(new URL(path, entry));
+    assert.equal(startingScreen(route.screen, false, true), 'brief');
+    assert.equal(startingScreen(route.screen, true, true), route.screen);
+  }
+  for (const mode of ['login', 'signup', 'account'] as const) {
+    const dest = screenUrl(new URL('/judges?role=admin&next=secret', entry), mode, light, 'admin');
+    assert.equal(dest, mode === 'account' ? '/app' : '/' + mode);
+    assert.deepEqual(readRoute(new URL(dest + '?role=admin', entry)), { screen: mode, role: 'student' });
+    assert.equal(startingScreen(mode, false, false), 'home');
+    assert.equal(screenUrl(new URL('/offline', entry), mode, light, 'admin'), '#home');
   }
 });
 test('The tour exercises the planner, fits dinner and saves only in its own practice week', () => {

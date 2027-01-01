@@ -24,6 +24,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Verify the standalone judges build and account boundary
+        run: |
+          apps/web/node_modules/.bin/tsc -p design/personal-agent/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
+          node --test supabase/functions/{manager-ai,judges-ai,personal-planner}/handler.test.mjs
+          node scripts/build-judges.mjs
+          node design/personal-agent/verify.mjs
       - run: pnpm build
       # same paths as on Vercel: the website at /, the portal at /admin and the API at /api (proxied by next.config)
       - name: Start the API, the website and the portal
