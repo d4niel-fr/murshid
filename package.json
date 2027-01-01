@@ -1,7 +1,7 @@
 {
   "name": "murshid",
   "private": true,
-  "packageManager": "pnpm@12.9.1",
+  "packageManager": "pnpm@12.10.0",
   "scripts": {
     "dev": "pnpm --parallel --filter @murshid/api --filter web --filter admin dev",
     "test": "pnpm -r test",

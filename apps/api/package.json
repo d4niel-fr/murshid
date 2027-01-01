@@ -13,13 +13,13 @@
     "prewarm": "tsx scripts/prewarm.ts"
   },
   "dependencies": {
-    "@hono/node-server": "^1.19.19",
+    "@hono/node-server": "^2.1.3",
     "@murshid/agent-gateway": "workspace:*",
     "@murshid/core": "workspace:*",
     "@murshid/documents": "workspace:*",
     "@murshid/study": "workspace:*",
     "@murshid/survey": "workspace:*",
-    "hono": "^4.13.23",
+    "hono": "^4.13.26",
     "web-push": "3.6.7",
     "zod": "^4.6.7"
   },
