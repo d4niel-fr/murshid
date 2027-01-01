@@ -1,0 +1,108 @@
+.clay-intro-activity {
+  display: grid;
+  gap: 4px;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  font-family: var(--font, inherit);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--copy, var(--ink));
+}
+
+.clay-intro-activity__row {
+  display: grid;
+  grid-template-columns: 29px minmax(0, 1fr) 23px;
+  gap: 9px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.clay-intro-activity__mark {
+  display: grid;
+  place-items: center;
+  inline-size: 23px;
+  block-size: 23px;
+  border-radius: 50%;
+  background: var(--teal-soft, var(--letter));
+}
+
+.clay-intro-activity__mark > * {
+  grid-area: 1 / 1;
+}
+.clay-intro-activity__mark .clay-dots {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clay-intro-activity__row {
+    --enter: 0ms;
+    --tick: calc(var(--enter) + 425ms);
+    animation: clay-intro-row 300ms var(--ease) var(--enter) backwards;
+  }
+
+  .clay-intro-activity__row + .clay-intro-activity__row {
+    --enter: 420ms;
+  }
+
+  .clay-intro-activity__row > .clay-icon {
+    transform-origin: center 84%;
+    animation: clay-intro-object 470ms var(--ease) var(--enter) backwards;
+  }
+
+  .clay-intro-activity__mark {
+    animation: clay-intro-finish 260ms var(--ease) var(--tick) backwards;
+  }
+
+  .clay-intro-activity__mark .clay-dots {
+    display: inline-grid;
+    animation: clay-intro-read 120ms ease calc(var(--tick) - 110ms) forwards;
+  }
+
+  .clay-intro-activity__mark > .clay-glyph {
+    animation: clay-intro-tick 330ms var(--ease) var(--tick) backwards;
+  }
+}
+
+@keyframes clay-intro-row {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@keyframes clay-intro-object {
+  0% {
+    transform: rotate(-9deg) scale(0.82);
+  }
+  55% {
+    transform: rotate(3deg) scale(1.055);
+  }
+}
+
+@keyframes clay-intro-read {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes clay-intro-finish {
+  from {
+    background: var(--peach-soft, var(--reply));
+  }
+  60% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes clay-intro-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-18deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.12) rotate(3deg);
+  }
+}

@@ -1,0 +1,364 @@
+.clay-button,
+.clay-switch {
+  appearance: none;
+  display: inline-flex;
+  align-items: stretch;
+  justify-content: center;
+  box-sizing: border-box;
+  vertical-align: middle;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink, #282526);
+  font-family: var(--font, inherit);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.clay-button:focus-visible,
+.clay-switch:focus-visible {
+  outline: 2px solid var(--ring, #a2451c);
+  outline-offset: 3px;
+}
+
+.clay-button:disabled,
+.clay-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.82;
+  filter: saturate(0.28);
+}
+
+.clay-button {
+  --button-grain: url('../../../../../apps/web/public/classroom/grain.png');
+  --button-size: 44px;
+  --button-pad: 16px;
+  --button-clay: var(--peach, #f7ab72);
+  --button-rim: #ab542b77;
+  --button-edge: #bd6d40;
+  --button-glint: #fff2cdcf;
+  --button-shade: #bc572651;
+  --button-shadow: #83340f38;
+  --button-raise: 2px;
+  --button-drop: 0 4px 6px -2px var(--button-shadow), 0 7px 14px -7px var(--button-shadow);
+  min-block-size: var(--button-size);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  border-radius: 15px;
+  color: #2d1f19;
+  font-size: 14.5px;
+  font-weight: 670;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.clay-button[data-compact] {
+  --button-size: 36px;
+  --button-pad: 13px;
+  border-radius: 12px;
+  font-size: 13.5px;
+}
+
+.clay-button.clay-icon-button {
+  --button-pad: 0;
+  inline-size: var(--button-size);
+  flex: none;
+}
+
+.clay-button[data-tone='secondary'] {
+  --button-clay: var(--panel, #fffefa);
+  --button-rim: #836a562b;
+  --button-edge: #d6ccc2;
+  --button-glint: white;
+  --button-shade: #a7846426;
+  --button-shadow: #4c35161c;
+  --button-raise: 1px;
+  color: var(--ink, #282526);
+}
+
+[data-theme='dark'] .clay-button[data-tone='secondary'],
+.clay-button[data-tone='ink'] {
+  --button-clay: #343133;
+  --button-rim: #170e0c6b;
+  --button-edge: #221e1e;
+  --button-glint: #fff2dc47;
+  --button-shade: #11080569;
+  --button-shadow: #0d08054a;
+  color: #fffbf6;
+}
+
+[data-theme='dark'] .clay-button[data-tone='secondary'] {
+  --button-clay: var(--panel, #29282a);
+  --button-glint: #fff2dc33;
+}
+
+.clay-button[data-tone='danger'] {
+  --button-clay: #f9cdc3;
+  --button-rim: #91322555;
+  --button-edge: #c58176;
+  --button-glint: #fff2e1e0;
+  --button-shade: #bc422536;
+  --button-shadow: #88301f24;
+  color: #6b1d18;
+}
+
+.clay-button[data-tone='quiet'] {
+  --button-clay: transparent;
+  --button-rim: transparent;
+  --button-edge: transparent;
+  --button-glint: transparent;
+  --button-shade: transparent;
+  --button-shadow: transparent;
+  color: var(--ink, #282526);
+}
+
+.clay-button__face {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 1;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  padding: 3px var(--button-pad) 4px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--button-clay);
+  box-shadow:
+    0 0 0 1px var(--button-rim),
+    0 var(--button-raise) 0 var(--button-edge),
+    var(--button-drop);
+  transition:
+    transform 240ms cubic-bezier(0.17, 0.88, 0.38, 1.32),
+    box-shadow 180ms ease-out,
+    background-color 140ms ease-out;
+}
+
+.clay-button__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The animated grains sit between the base stipple and the bevel, beneath the lettering. */
+.clay-button__face::before,
+.clay-button__face::after,
+.clay-button__light {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+}
+
+.clay-button__face::before {
+  z-index: -2;
+  background-image: var(--button-grain);
+  opacity: 0.038;
+}
+
+.clay-button[data-tone='primary'] .clay-button__face::before {
+  mix-blend-mode: overlay;
+  opacity: 0.125;
+}
+
+.clay-button[data-tone='quiet'] .clay-button__face::before {
+  display: none;
+}
+
+.clay-button__face::after {
+  box-shadow:
+    inset 0 1.5px 1px var(--button-glint),
+    inset 0 4px 6px -3px var(--button-glint),
+    inset 0 -3px 6px -1px var(--button-shade);
+}
+
+.clay-button__light {
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 230ms ease-out;
+}
+
+.clay-button__light::before {
+  content: '';
+  position: absolute;
+  width: 176px;
+  height: 122px;
+  left: var(--clay-light-x, 50%);
+  top: var(--clay-light-y, 50%);
+  margin: -61px 0 0 -88px;
+  background: #ffd989 var(--button-grain);
+  background-blend-mode: soft-light;
+  mask-image: radial-gradient(closest-side, #000e, #000b 28%, transparent);
+  transition:
+    left 100ms ease-out,
+    top 100ms ease-out;
+}
+
+.clay-button:enabled:is(:focus-visible, :active, [data-key-press]) .clay-button__light {
+  opacity: 1;
+  transition-duration: 90ms;
+}
+
+.clay-button:focus-visible .clay-button__light {
+  --clay-light-x: 50%;
+  --clay-light-y: 50%;
+}
+
+@media (hover: hover) {
+  .clay-button:enabled:hover {
+    --button-drop: 0 5px 7px -2px var(--button-shadow), 0 11px 18px -8px var(--button-shadow);
+  }
+
+  .clay-button:enabled:hover .clay-button__face {
+    transform: translateY(-1px);
+  }
+
+  .clay-button:enabled:hover .clay-button__light {
+    --clay-light-x: inherit;
+    --clay-light-y: inherit;
+    opacity: 1;
+    transition-duration: 110ms;
+  }
+
+  .clay-button[data-tone='quiet']:enabled:hover {
+    --button-clay: var(--soft);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clay-button:enabled:focus-visible .clay-button__light::before {
+    animation: clay-button-grain 1.6s steps(16) forwards;
+  }
+
+  @media (hover: hover) {
+    .clay-button:enabled:hover .clay-button__light::before {
+      animation: clay-button-grain 1.6s steps(16) infinite alternate;
+    }
+  }
+}
+
+@keyframes clay-button-grain {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 12px -8px;
+  }
+}
+
+.clay-button:enabled:is(:active, [data-key-press]) .clay-button__face {
+  transform: translateY(var(--button-raise)) scale(0.988, 0.965);
+  box-shadow:
+    0 0 0 1px var(--button-rim),
+    0 0 0 var(--button-edge),
+    0 1px 2px var(--button-shadow),
+    0 1px 4px var(--button-shadow);
+  transition-duration: 65ms;
+}
+
+.clay-button:enabled:is(:active, [data-key-press]) .clay-button__face::after {
+  box-shadow:
+    inset 0 2px 5px var(--button-shade),
+    inset 0 -1px 2px var(--button-glint);
+}
+
+.clay-button[data-tone='quiet']:enabled:is(:active, :focus-visible) {
+  --button-clay: var(--soft);
+}
+
+/* The thumb travels toward inline-end when on, including in Arabic. */
+.clay-switch {
+  flex: none;
+  inline-size: 46px;
+  block-size: 44px;
+  border-radius: 16px;
+  align-items: center;
+}
+
+.clay-switch__track {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 27px;
+  padding: 3px;
+  border-radius: 18px;
+  background: #837e79;
+  box-shadow:
+    inset 0 2px 4px #32150563,
+    0 1px 1px #fff6;
+  transition: background-color 180ms;
+}
+
+.clay-switch__track::before {
+  content: '';
+  position: relative;
+  inset-inline-start: 0;
+  inline-size: 21px;
+  block-size: 21px;
+  border-radius: 50%;
+  background: #fffcf6;
+  box-shadow:
+    inset 0 -2px 3px #79523a52,
+    0 2px 3px #39211055;
+  transition:
+    inset-inline-start 220ms cubic-bezier(0.2, 0.9, 0.3, 1.12),
+    transform 120ms;
+}
+
+.clay-switch[aria-checked='true'] .clay-switch__track {
+  background: var(--peach, #f7ab72);
+}
+
+.clay-switch[aria-checked='true'] .clay-switch__track::before {
+  inset-inline-start: 19px;
+  background: #392923;
+  box-shadow:
+    inset 0 2px 3px #fff4,
+    0 2px 3px #39211055;
+}
+
+.clay-switch:enabled:active .clay-switch__track::before {
+  transform: scale(1.08, 0.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clay-button .clay-button__face,
+  .clay-button .clay-button__light,
+  .clay-button .clay-button__light::before,
+  .clay-switch .clay-switch__track,
+  .clay-switch .clay-switch__track::before {
+    transition: none;
+    transform: none !important;
+  }
+
+  .clay-button .clay-button__light::before {
+    left: 50%;
+    top: 50%;
+  }
+}
+
+@media (forced-colors: active) {
+  .clay-button__face,
+  .clay-switch__track,
+  .clay-switch__track::before {
+    outline: 1px solid ButtonText;
+  }
+
+  .clay-switch[aria-checked='true'] .clay-switch__track {
+    background: Highlight;
+  }
+
+  .clay-button__face::before,
+  .clay-button__light {
+    display: none;
+  }
+}

@@ -1,88 +1,94 @@
+import { HistoryPanel } from './clay/history/HistoryPanel';
+import { Starters, Welcome } from './clay/history/Opening';
+import {
+  clearTab,
+  keepTab,
+  readTab,
+  saveRecord,
+  emptyBook,
+  freshId,
+  resume,
+  type Book,
+  type ConversationRecord,
+} from './clay/history/book';
 import { createRoot } from 'react-dom/client';
-import {
-  useRef,
-  useEffect,
-  useLayoutEffect,
-  useState,
-  useMemo,
-  type FormEvent,
-  type ReactNode,
-  type CSSProperties,
-} from 'react';
-import {
-  ArrowUp,
-  CalendarDays,
-  Check,
-  ChevronDown,
-  BookOpen,
-  CircleHelp,
-  Clock3,
-  Copy,
-  FileText,
-  LockKeyhole,
-  MessageCircle,
-  PenLine,
-  Plus,
-  RotateCcw,
-  Settings2,
-  ShieldCheck,
-  Users,
-  Mail,
-} from 'lucide-react';
-import {
-  openWeek,
-  teacher,
-  student,
-  commitSample,
-  dayLabel,
-  propose,
-  brief,
-  now,
-  editedWeek,
-  update,
-  type Week,
-} from '@/components/judges/week';
-import { askJudge, hostedAI, type Advice } from '@/components/judges/cloud';
+import { useRef, useEffect, useLayoutEffect, useState, useMemo } from 'react';
+import './clay/foundation.css';
+import './style.css';
+import { teacher, student, now, dayLabel, propose, editedWeek, type Week } from '@/components/judges/week';
+import { askPreview } from './clay/request';
+import { hostedAI, type Advice } from '@/components/judges/cloud';
 import { teacherCommand, dayOverview } from '@/components/agent/decisions';
 import { studentSafety } from '@/lib/student-safety';
 import {
   dates,
   time,
-  formatDay,
-  schedule,
+  when,
   reportOffer,
   accept,
   undo,
   savedReport,
   clubOffer,
-  hasDeadline,
   practiceOffer,
-  type Assignment,
-  titleFor,
   studentQuery,
   resolveReply,
   awaiting,
-  when,
+  type Assignment,
   type Offer,
 } from './plan';
-import { Murshid, Receipt, Activity, IntroActivity, type Localise, type Role, type Mood } from './Presence';
-import { Invitation, DateMark } from './Invitation';
-import { Sheet, Settings, Evidence, Details, WeekSheet, Access, Row, Adjust, type Panel } from './Sheets';
-import './style.css';
-
-type Turn = {
-  question?: string;
-  messages: string[];
-  advice?: Advice;
-  pending?: boolean;
-  steps?: string[];
-  active?: boolean;
-  invite?: boolean;
-  blocked?: boolean;
-  rejected?: boolean;
-  stopped?: boolean;
-};
+import type { Localise, Role } from './Presence';
+import { Invitation } from './Invitation';
+import { Sheet, Settings, Evidence, Details, Row, Adjust } from './Sheets';
+import { selectView, visualRequest, plannerLanguage } from './clay/visual-request';
+import { calendarAnswer } from './clay/overview/minutes';
+import { Analysis } from './clay/overview';
+import { insightAnswer } from './clay/insights';
+import { intro, workload, type Turn, type Chart } from './clay/ConversationModel';
+import { MobileMenu, Header, Find, ChartShortcut } from './clay/Frame';
+import { DayMargin } from './clay/DayMargin';
+import { Response } from './clay/Response';
+import { Sidebar } from './clay/navigation';
+import { Composer } from './clay/composer';
+import { ClayButton } from './clay/controls';
+import { ClayIcon } from './clay/icons';
+import {
+  ArrowUpRight,
+  CalendarDays,
+  ChartColumn,
+  CircleHelp,
+  Clock3,
+  FileText,
+  Mail,
+  MessageCircle,
+  PenLine,
+  ShieldCheck,
+  Undo2,
+  Users,
+  X,
+} from './clay/glyphs';
+import { placeLabel, type Place, type View, type SidebarProps } from './clay/places';
+import type { StaffPage, PersonalPage, LibraryPage } from './clay/ports';
+import { Mascot, type MascotMood, type MascotVariant } from './clay/Mascot';
+import { Library, clearLibrary } from './clay/library';
+import { Personal } from './clay/personal';
+import { Staff, Brief } from './clay/staff';
+const emptyTurn: Turn = { messages: [] };
+// Yield one paint when a step starts so the live status is available to
+// assistive technology. No artificial thinking delay or simulated tool calls.
+const paint = () =>
+  new Promise<void>((done) => {
+    if (document.hidden) {
+      done();
+      return;
+    }
+    const timer = window.setTimeout(done, 80);
+    requestAnimationFrame(() => {
+      clearTimeout(timer);
+      done();
+    });
+  });
 type Session = {
+  book: Book;
   ar: boolean;
   l: Localise;
   role: Role;
@@ -93,230 +99,209 @@ type Session = {
   lang: () => void;
   select: (next: Role, assignment?: Assignment) => void;
   trial?: Assignment;
+  variant: MascotVariant;
+  choose: (v: MascotVariant) => void;
   reset: () => void;
 };
-
-function workload(w: Week, minutes: number, day: number, ar: boolean, l: Localise) {
-  const grade = teacher(w, minutes);
-  const total = grade.total - grade.unknown;
-  const fits = grade.fits[day];
-  const best = grade.fits.findIndex((count, n) => n > day && count === total && count > fits);
-  const due = dayLabel(dates[day], ar);
-  const studentsShort = total - fits;
-  const messages =
-    fits === total
-      ? [
-          l(
-            due + ' works for all ' + total + ' students who shared. Ready to review the assignment?',
-            'يناسب يوم ' + due + ' جميع الطلاب المشاركين وعددهم ' + total + '. هل نراجع الواجب؟',
-          ),
-        ]
-      : [
-          l(
-            'Ms Ali, ' +
-              studentsShort +
-              (studentsShort === 1 ? ' student would' : ' students would') +
-              ' run out of time for ' +
-              due +
-              '’s practice problems.',
-            'أستاذة علي، لن يتمكن ' + studentsShort + ' من الطلاب من إنهاء المسائل بحلول ' + due + '.',
-          ),
-        ];
-  if (best > day)
-    messages.push(
-      l(
-        dayLabel(dates[best], false) + ' gives all ' + total + ' who shared their workload enough time.',
-        'تحديد ' + dayLabel(dates[best], true) + ' يتيح الوقت لجميع الطلاب المشاركين وعددهم ' + total + '.',
-      ),
-    );
-  else if (fits < total)
-    messages.push(
-      l('A shorter assignment could help. Try another duration.', 'قد يساعد تقصير الواجب. جرّبي مدة مختلفة.'),
-    );
-  return { grade, best, messages };
+const personal: PersonalPage[] = ['today', 'week', 'assignments', 'sharing', 'routine', 'connectors'];
+const library: LibraryPage[] = [
+  'create',
+  'files',
+  'school',
+  'team',
+  'college',
+  'opportunities',
+  'cv',
+  'week-file',
+];
+const staff: StaffPage[] = ['classes', 'teacher', 'access', 'support'];
+type Page = PersonalPage | LibraryPage | StaffPage | 'insights' | 'chat';
+function isPage(p: Place): p is Page {
+  return p === 'chat' || p === 'insights' || [...personal, ...library, ...staff].includes(p as PersonalPage);
 }
-function intro(w: Week, role: Role, l: Localise, ar: boolean, offer?: Offer, trial?: Assignment): Turn {
-  if (role === 'admin')
-    return {
-      messages: [
-        l(
-          'Ms Khan, you can decide which school sources each student can use.',
-          'أستاذة خان، يمكنك تحديد مصادر المدرسة المتاحة لكل طالب.',
-        ),
-        l(
-          'Their messages and personal events stay private. Which student would you like to check?',
-          'تبقى الرسائل والمواعيد الشخصية خاصة. أي طالب تودين مراجعته؟',
-        ),
-      ],
-    };
-  if (role === 'teacher') return { messages: workload(w, 120, 1, ar, l).messages };
-  if (trial && student(w).access.teams) {
-    const due = dayLabel(dates[trial.day], ar);
-    const changed = offer?.changes.some((g) => g.task === 'lab');
-    return {
-      active: !!offer,
-      messages: [
-        l(
-          'Sam, here’s a draft from Ms Ali. The practice problems would take ' +
-            trial.minutes +
-            ' minutes and be due ' +
-            due +
-            '.',
-          'سام، هذه مسودة من الأستاذة علي. تستغرق المسائل ' + trial.minutes + ' دقيقة وتسليمها ' + due + '.',
-        ),
-        student(w).jobs.some((j) => j.title === 'Practice problems')
-          ? l('That assignment is already on your calendar.', 'هذا الواجب موجود في تقويمك بالفعل.')
-          : !offer
-            ? l(
-                'I couldn’t fit that draft into your current week. Your calendar is unchanged.',
-                'لم أتمكن من إضافة المسودة إلى أسبوعك. لم يتغيّر تقويمك.',
-              )
-            : awaiting(w)
-              ? l(
-                  'That leaves enough time for the lab report, too. It’s still waiting for your approval.',
-                  'يبقى وقت كافٍ للتقرير أيضًا. لا يزال بانتظار موافقتك.',
-                )
-              : changed
-                ? l(
-                    'I’d need to move your lab report, too. Check the new times before you decide.',
-                    'سأحتاج إلى تغيير موعد التقرير أيضًا. راجع الأوقات المقترحة قبل الموافقة.',
-                  )
-                : l(
-                    'I can fit that around your physics report. Want to add these sessions?',
-                    'يمكنني إضافة هذه الجلسات دون تغيير التقرير. هل أضيفها؟',
-                  ),
-      ],
-    };
-  }
-  if (offer) {
-    const end = offer.changes.at(-1)!;
-    const tonight = end.date === now.day;
-    const isClear =
-      !schedule(w).some((g) => g.date === dates[1]) &&
-      !student(w).journal.holds.some((h) => h.date === dates[1]);
-    return {
-      active: true,
-      messages: [
-        l(
-          'Hey Sam, your physics lab report just came in. It’s due Wednesday at 9 am.',
-          'مرحبًا سام، وصل تقرير مختبر الفيزياء. موعد التسليم الأربعاء الساعة 9 صباحًا.',
-        ),
-        tonight && isClear
-          ? l(
-              'I can fit it in tonight, after family time. That keeps tomorrow evening free.',
-              'يمكنك إنهاؤه الليلة بعد وقت العائلة، وتبقى أمسية الغد لك.',
-            )
-          : l(
-              'I found room before the deadline. Would this work?',
-              'وجدت وقتًا قبل موعد التسليم. هل يناسبك؟',
-            ),
-      ],
-    };
-  }
-  const plan = editedWeek(w),
-    first = plan.blocks[0];
-  if (plan.shortfalls.length)
-    return {
-      messages: [
-        l(
-          'Some work no longer fits before the deadline. Let’s review your week.',
-          'لم يعد الوقت كافيًا قبل موعد التسليم. لنراجع أسبوعك.',
-        ),
-      ],
-    };
-  if (awaiting(w))
-    return {
-      messages: [
-        l(
-          'The physics report needs more time than you have free. Try a shorter estimate or adjust your calendar.',
-          'لا يوجد وقت كافٍ لتقرير الفيزياء. جرّب تغيير المدة أو تعديل التقويم.',
-        ),
-      ],
-    };
-  if (first)
-    return {
-      messages: [
-        l(
-          'Sam, your next session is ' + first.task.title + '.',
-          'سام، جلستك القادمة هي ' + titleFor(first.task.title, true) + '.',
-        ),
-        l(
-          'It starts at ' +
-            time(first.at) +
-            ' ' +
-            when(first.date, false, first.at).toLowerCase() +
-            '. Tell me if your plans have changed.',
-          'تبدأ ' +
-            when(first.date, true, first.at) +
-            ' الساعة ' +
-            time(first.at, true) +
-            '. أخبرني إذا تغيرت خططك.',
-        ),
-      ],
-    };
-  return {
-    messages: [
-      student(w).access.teams
-        ? l(
-            'Your study time is open. What would you like to make time for?',
-            'لديك وقت متاح للدراسة. ماذا تريد أن تنجز؟',
-          )
-        : l(
-            'Teams is off for this student. I can still make room for personal tasks.',
-            'تيمز غير متاح لهذا الطالب. يمكنني تنظيم مهامك الشخصية.',
-          ),
-    ],
-  };
+function reviewUrl(path: string) {
+  return location.protocol === 'file:'
+    ? ({ '/motion': './Murshid motion.html', '/studio': './Murshid studio.html' }[path] ??
+        './References.html')
+    : path;
 }
-function DrawerButton({ role, ar, onClick }: { role: Role; ar: boolean; onClick: () => void }) {
-  return (
-    <button
-      className="profile"
-      aria-label={ar ? 'الملف الشخصي واللغة' : 'Profile, role and language'}
-      title={ar ? 'الإعدادات' : 'Switch role or appearance'}
-      onClick={onClick}
-    >
-      {role === 'student' ? 'S' : role === 'teacher' ? 'A' : 'K'}
-    </button>
-  );
-}
-function Conversation({ ar, l, role, light, w, write, toggle, lang, select, trial, reset }: Session) {
+function Conversation({
+  book,
+  ar,
+  l,
+  role,
+  light,
+  w,
+  write,
+  toggle,
+  lang,
+  select,
+  trial,
+  reset,
+  variant,
+  choose,
+}: Session) {
   const learner = role === 'student',
     faculty = role === 'teacher';
   const locale = { ar, l };
-  const [stack, setStack] = useState<Panel[]>([]);
+  const [stack, setStack] = useState<View[]>([]);
   const sheet = stack.at(-1);
-  const open = (panel: Panel) => setStack((list) => (list.at(-1) === panel ? list : [...list, panel]));
-  const back = () => setStack((list) => list.slice(0, -1));
+  const [page, go] = useState<Page>(() => (learner && location.hash === '#insights' ? 'insights' : 'chat'));
+  const [expanded, inspect] = useState<Chart>();
+  const [drawer, menu] = useState(false);
+  const [compact, collapse] = useState(true);
+  const [showDay, tellDay] = useState(false);
+  const [speaking, animate] = useState(false);
+  const [notice, notify] = useState('');
+  const [fromChat, remember] = useState<Page>('chat');
+  const pageBody = useRef<HTMLDivElement>(null);
+  function open(place: Place) {
+    menu(false);
+    if (place === 'profile') place = 'settings';
+    if (place === 'browse') place = 'search';
+    if (place === 'new') return switchChat();
+    if (place === 'history') return showHistory();
+    if (isPage(place)) {
+      if (learner && staff.includes(place as StaffPage)) return;
+      if (!learner && place !== 'chat' && !staff.includes(place as StaffPage)) return;
+      if ((role === 'teacher' && place === 'access') || (role === 'admin' && place === 'teacher')) return;
+      if (place === 'insights') {
+        inspect(undefined);
+        replot((n) => n + 1);
+      }
+      setStack([]);
+      go(place);
+      remember(page);
+      return;
+    }
+    const panel = place;
+    setStack((list) => (list.at(-1) === panel ? list : [...list, panel]));
+  }
+  const back = () => setStack((x) => x.slice(0, -1));
+  const dismiss = () => setStack([]);
+  const close = () => {
+    menu(false);
+    dismiss();
+    go('chat');
+  };
+  function expand(chart: Chart) {
+    remember(page);
+    replot((n) => n + 1);
+    inspect(chart);
+    go('insights');
+    dismiss();
+  }
   const [date, pick] = useState(now.day);
-  const [estimate, setEstimate] = useState(90);
+  const [restorePoint] = useState(() =>
+    trial
+      ? undefined
+      : resume(
+          book.shelves[role].chats.find((c) => c.id === book.shelves[role].selected),
+          w,
+        ),
+  );
+  const [libraryIndex, reindex] = useState(() => book.shelves[role]);
+  const [chatId, nameChat] = useState(() => restorePoint?.id ?? freshId());
+  const [estimate, setEstimate] = useState(restorePoint?.estimate ?? 90);
+  const [saved, setSaved] = useState(restorePoint?.saved ?? false);
   const [offer, showOffer] = useState<Offer | undefined>(() =>
-    learner ? (trial ? practiceOffer(w, trial) : reportOffer(w)) : undefined,
+    trial && learner ? practiceOffer(w, trial) : restorePoint?.offer,
   );
-  const [saved, setSaved] = useState(false);
-  const [turns, log] = useState<Turn[]>(() => [intro(w, role, l, ar, offer, trial)]);
-  const originalLanguage = useRef(ar);
-  useEffect(() => {
-    if (ar === originalLanguage.current) return;
-    originalLanguage.current = ar;
-    // Keep free-form messages in their original language, along with the
-    // proposal and calendar. Only the scripted opening needs translation.
-    if (turns.length === 1 && !turns[0].question && !turns[0].blocked && !turns[0].pending)
-      log([intro(w, role, l, ar, offer, trial)]);
-  }, [ar]);
+  const [turns, log] = useState<Turn[]>(
+    () => restorePoint?.turns ?? (trial ? [intro(w, role, l, ar, offer, trial)] : []),
+  );
   const [input, type] = useState('');
-  const [arrival, arrive] = useState(
-    Boolean(offer) && !matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
   const [smile, celebrate] = useState(false);
-  const [day, setDay] = useState(1);
-  const [work, setWork] = useState(120);
-  const [copied, markCopied] = useState(false);
+  const [day, setDay] = useState(restorePoint?.day ?? 1);
+  const [work, setWork] = useState(restorePoint?.work ?? 120);
+  const [shelfVisible, toggleShelf] = useState(true);
+  const [mobileHistory, modalShelf] = useState(false);
+  const [fitsPanel, allowPanel] = useState(() => matchMedia('(min-width:1000px)').matches);
+  const [graphKey, replot] = useState(0);
+  const start = turns.length === 0;
+  const last: Turn = turns.at(-1) ?? emptyTurn;
+  const pending = !!last.pending;
+  const shelf = useMemo(
+    () =>
+      saveRecord(libraryIndex, {
+        id: chatId,
+        revision: w.revision,
+        turns,
+        day,
+        work,
+        offer,
+        saved,
+        estimate,
+      }),
+    [libraryIndex, chatId, turns, day, work, offer, saved, estimate, w.revision],
+  );
+  const showPanel = shelfVisible && fitsPanel && (page === 'chat' || page === 'insights');
+  useLayoutEffect(() => {
+    if (pending) return;
+    book.week = w;
+    book.shelves[role] = shelf;
+    keepTab(book);
+  }, [book, shelf, w, role, pending]);
+  useEffect(() => {
+    const m = matchMedia('(min-width:1000px)');
+    const resize = () => {
+      allowPanel(m.matches);
+      if (m.matches) modalShelf(false);
+    };
+    m.addEventListener('change', resize);
+    return () => m.removeEventListener('change', resize);
+  }, []);
+  function switchChat(record?: ConversationRecord, collection = shelf) {
+    if (control.current) return;
+    if (!record?.id && start && collection === shelf) {
+      type('');
+      modalShelf(false);
+      focus();
+      return;
+    }
+    const row = resume(record, w);
+    reindex(collection);
+    nameChat(row?.id ?? freshId());
+    log(row?.turns ?? []);
+    setEstimate(row?.estimate ?? 90);
+    showOffer(row?.offer);
+    setSaved(!!row?.saved);
+    if (!row) tellDay(false);
+    setDay(row?.day ?? 1);
+    setWork(row?.work ?? 120);
+    pick(now.day);
+    type('');
+    modalShelf(false);
+    celebrate(false);
+    close();
+    inspect(undefined);
+    if (!row) requestAnimationFrame(() => edit.current?.focus({ preventScroll: true }));
+    else if (record?.revision !== w.revision && record?.offer)
+      notify(
+        l('Your week changed. I’ve cleared the older suggestion.', 'تغيّر أسبوعك. حذفت الاقتراح السابق.'),
+      );
+  }
+  function removeThread(r: ConversationRecord) {
+    if (control.current) return;
+    const next = { ...shelf, chats: shelf.chats.filter((x) => x.id !== r.id) };
+    if (r.id === chatId) switchChat(undefined, next);
+    else reindex(next);
+    if (expanded && r.turns.some((t) => t.visual === expanded)) {
+      inspect(undefined);
+      replot((n) => n + 1);
+    }
+  }
+  function showHistory() {
+    if (!fitsPanel) modalShelf(true);
+    else {
+      if (window.innerWidth < 1320) tellDay(false);
+      collapse(true);
+      toggleShelf(true);
+    }
+  }
   const control = useRef<AbortController | null>(null);
   const edit = useRef<HTMLTextAreaElement>(null);
   const history = useRef<HTMLDivElement>(null);
-  const last = turns.at(-1)!;
-  const pending = Boolean(last.pending);
   const s = learner ? student(w) : null;
   const teams = !!s?.access.teams;
   const present = learner && awaiting(w);
@@ -325,19 +310,23 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
     [w, learner, offer, saved],
   );
   const canInvite = !!preparedInvite && !pending && !last.blocked;
-  const check = faculty ? workload(w, work, day, ar, l) : undefined;
-  const grade = check?.grade;
-  const best = check?.best ?? -1;
-  const mood: Mood = pending
-    ? 'thinking'
-    : arrival
+  const mood: MascotMood = pending
+    ? last.stage === 'calendar'
       ? 'reading'
-      : smile
-        ? 'happy'
-        : input
-          ? 'listening'
-          : 'idle';
-  const close = () => setStack([]);
+      : last.stage === 'validate'
+        ? 'checking'
+        : last.stage === 'compose'
+          ? 'speaking'
+          : 'thinking'
+    : smile
+      ? 'saved'
+      : input
+        ? 'reading'
+        : speaking
+          ? 'speaking'
+          : last.rejected || last.blocked
+            ? 'question'
+            : 'idle';
   const focus = (fill?: string) => {
     if (fill !== undefined) type(fill);
     close();
@@ -354,8 +343,7 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
     open('week');
   };
   const append = (turn: Turn) => {
-    arrive(false);
-    log((lines) => [...lines.slice(-15), turn]);
+    log((lines) => [...lines.slice(-79), turn]);
   };
   const finish = (turn: Turn) => log((lines) => [...lines.slice(0, -1), turn]);
   const hide = () => {
@@ -367,35 +355,82 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
     setSaved(false);
   };
   useEffect(() => () => control.current?.abort(), []);
-  useEffect(() => {
-    if (!arrival) return;
-    const timeout = setTimeout(() => arrive(false), 1020);
-    return () => clearTimeout(timeout);
-  }, [arrival]);
+
   useEffect(() => {
     if (!smile) return;
     const timeout = setTimeout(() => celebrate(false), 1550);
     return () => clearTimeout(timeout);
   }, [smile]);
+
+  useEffect(() => {
+    if (start || pending || smile || last.stopped || last.blocked) return;
+    animate(true);
+    const timer = setTimeout(
+      () => animate(false),
+      Math.max(1300, Math.min(4400, last.messages.join('').length * 21)),
+    );
+    return () => {
+      clearTimeout(timer);
+      animate(false);
+    };
+  }, [last, pending, start, smile]);
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => notify(''), 3600);
+    return () => clearTimeout(t);
+  }, [notice]);
   useLayoutEffect(() => {
     const el = history.current;
-    if (!el) return;
-    if (turns.length === 1 && !pending) {
+    if (!el || page !== 'chat') return;
+    if (start) {
       el.scrollTop = 0;
       return;
     }
-    // Keep the current decision visible. Older messages stay in this thread.
-    el.scrollTop = el.scrollHeight;
-  }, [turns, offer, saved]);
+    const answer = el.querySelector<HTMLElement>('[data-last-turn=true]');
+    if (!answer) return;
+    const top = answer.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 20;
+    const plot = answer.querySelector('.kiln-graph,figure');
+    const showLabels = plot
+      ? plot.getBoundingClientRect().top -
+        el.getBoundingClientRect().top +
+        el.scrollTop +
+        Math.min(plot.getBoundingClientRect().height, el.clientHeight * 0.73) -
+        el.clientHeight +
+        22
+      : 0;
+    el.scrollTop = Math.max(0, Math.min(Math.max(top, showLabels), el.scrollHeight - el.clientHeight));
+  }, [turns, offer, saved, chatId]);
   useLayoutEffect(() => {
-    const field = edit.current;
-    if (!field) return;
-    field.style.height = 'auto';
-    field.style.height = Math.min(field.scrollHeight, 126) + 'px';
-  }, [input]);
+    if (page === 'chat') return;
+    pageBody.current?.scrollTo(0, 0);
+    pageBody.current?.focus({ preventScroll: true });
+  }, [page, expanded]);
+  useEffect(() => {
+    if (page !== 'insights' && location.hash === '#insights' && location.protocol !== 'file:') {
+      window.history.replaceState(null, '', location.pathname + location.search);
+    }
+  }, [page]);
+  function locate(n: number) {
+    close();
+    requestAnimationFrame(() => {
+      const el = history.current?.querySelector<HTMLElement>('[data-turn="' + n + '"]');
+      el?.scrollIntoView({ block: 'start' });
+      el?.focus({ preventScroll: true });
+    });
+  }
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
-      if (sheet) return;
+      if (sheet || drawer || mobileHistory) return;
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
+        e.preventDefault();
+        switchChat();
+        return;
+      }
+      if (e.key === 'Escape' && page !== 'chat' && !e.defaultPrevented) {
+        e.preventDefault();
+        close();
+        return;
+      }
       if (e.key === 'Escape' && control.current) {
         e.preventDefault();
         stop();
@@ -419,10 +454,11 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
       messages: [l('Stopped. Your calendar hasn’t changed.', 'تم الإيقاف. لم يتغير تقويمك.')],
       stopped: true,
     });
-    focus(last.question);
+    focus(input || last.question);
   }
   function changeBrief(nextDay: number, nextWork: number) {
     if (pending) return;
+    if (page === 'chat') close();
     setDay(nextDay);
     setWork(nextWork);
     const q =
@@ -430,10 +466,6 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
         ? l('Try ' + dayLabel(dates[nextDay], false), 'جرّب ' + dayLabel(dates[nextDay], true))
         : l('Try ' + nextWork + ' minutes.', 'جرّب ' + nextWork + ' دقيقة.');
     append({ question: q, messages: workload(w, nextWork, nextDay, ar, l).messages });
-  }
-  function showBrief() {
-    markCopied(false);
-    open('teacher');
   }
   function sampleInvite() {
     const next = preparedInvite;
@@ -627,11 +659,11 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
     if (!q || q.length > 260 || control.current) return;
     type('');
     close();
-    arrive(false);
-    const safety = studentSafety(q, ar);
+    const checked = plannerLanguage(q);
+    const safety = studentSafety(checked, ar);
     if (safety) {
       hide();
-      log([{ messages: [safety.text], blocked: true }]);
+      append({ messages: [safety.text], blocked: true });
       return;
     }
     if (
@@ -657,14 +689,14 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
     if (learner && /^(?:open |show )?(?:my |the )?(?:week|calendar|أسبوعي|التقويم)[.!? ]*$/i.test(q))
       return openCalendar();
     if (/^(?:help|guide|مساعدة|دليل)[.!? ]*$/i.test(q)) return open('guide');
-    const local = learner ? propose(w, q, ar) : undefined;
+    const local = learner ? propose(w, checked, ar) : undefined;
     if (local?.safety || local?.intent === 'integrity') {
       hide();
-      log([{ messages: [local.text], blocked: true }]);
+      append({ messages: [local.text], blocked: true });
       return;
     }
     const prior =
-      last.advice?.source === 'model' && !last.active && !last.blocked && !last.rejected
+      last.advice?.source === 'model' && !last.active && !last.blocked && !last.rejected && !last.visual
         ? last.question
         : undefined;
     const cmd = faculty ? teacherCommand(q, now.day) : undefined;
@@ -689,53 +721,170 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
           ...(data.first > target && { alternativeDay: data.first, alternativeFits: data.fits[data.first] }),
         }
       : {};
-    const steps = learner
-      ? [
-          ...(present && offer?.physicsOnly
-            ? [
-                l(
-                  'Found the ' + estimate + ' min lab report',
-                  'وجدت تقرير المختبر لمدة ' + estimate + ' دقيقة',
-                ),
-              ]
-            : []),
-          l('Checked your study hours', 'راجعت ساعات الدراسة'),
-        ]
-      : faculty
-        ? [l('Checked shared availability in 10B', 'راجعت الأوقات التي شاركها الصف 10B')]
-        : [l('Checked the school role', 'تحققت من الصلاحيات')];
+    const hello =
+      /^(?:(?:hi|hey|hello|good (?:morning|evening|afternoon))(?: there| murshid)?|مرحبا|أهلا|السلام عليكم|هلا)[!.؟ ]*$/i.test(
+        q,
+      );
+    const focusReport =
+      learner &&
+      present &&
+      !offer &&
+      (q === planQuestion ||
+        /\b(?:lab report|physics|can we start after|can we start at)\b|تقرير الفيزياء|تقرير المختبر/.test(
+          q.toLowerCase(),
+        ))
+        ? reportOffer(w, estimate)
+        : undefined;
+    const currentPlan = offer ?? focusReport;
+    const steps = hello
+      ? []
+      : learner
+        ? [
+            ...(present && currentPlan?.physicsOnly
+              ? [
+                  l(
+                    'Found the ' + estimate + ' min lab report',
+                    'وجدت تقرير المختبر لمدة ' + estimate + ' دقيقة',
+                  ),
+                ]
+              : []),
+            l('Checked your study hours', 'راجعت ساعات الدراسة'),
+          ]
+        : faculty
+          ? [l('Checked shared availability in 10B', 'راجعت الأوقات التي شاركها الصف 10B')]
+          : [l('Checked the school role', 'تحققت من الصلاحيات')];
     const c = new AbortController();
     control.current = c;
-    append({ question: q, messages: [], pending: true, steps });
+    const started = performance.now();
+    const waiting = (stage: Turn['stage'], items: string[]) => ({
+      question: q,
+      messages: [],
+      pending: true,
+      steps: items,
+      stage,
+    });
+    append(waiting(hello ? 'model' : 'calendar', []));
+    const active = () => !c.signal.aborted && control.current === c;
+    const conclude = (turn: Turn, extra: string[] = []) => {
+      if (!active()) return;
+      control.current = null;
+      finish({
+        ...turn,
+        steps: [...steps, ...extra],
+        elapsed: Math.max(0, Math.round((performance.now() - started) / 1000)),
+      });
+    };
+    if (!hello) await paint();
+    if (!active()) return;
+    const view =
+      learner && !local?.edit ? visualRequest(checked, last.visual?.spec, last.visual?.calendar) : undefined;
+    if (view) {
+      finish(waiting('chart', steps));
+      const selected = await selectView(w, checked, ar, view, c.signal, hostedAI);
+      if (c.signal.aborted || control.current !== c) return;
+      if (!selected.spec || selected.selectedBy === 'blocked') {
+        control.current = null;
+        hide();
+        finish({
+          messages: [
+            selected.advice?.text || l('Try asking about your own schedule.', 'جرّب السؤال عن جدولك.'),
+          ],
+          blocked: true,
+        });
+        return;
+      }
+      const chart: Chart = {
+        calendar: selected.calendar,
+        spec: selected.spec,
+        week: w,
+        offer: saved ? undefined : offer,
+        origin: selected.selectedBy,
+      };
+      const operation =
+        selected.selectedBy === 'model'
+          ? l('AI chose the chart', 'اختار الذكاء الاصطناعي الرسم')
+          : l('Selected a local chart', 'اخترت رسمًا محليًا');
+      finish(waiting('draw', [...steps, operation]));
+      await paint();
+      if (!active()) return;
+      const message = chart.calendar
+        ? calendarAnswer(w, ar, chart.spec.day)
+        : insightAnswer(w, chart.spec, ar, chart.offer);
+      conclude({ question: q, advice: selected.advice, visual: chart, messages: [message] }, [
+        operation,
+        l('Calculated the totals from your calendar', 'حسبت المجموع من تقويمك'),
+      ]);
+      return;
+    }
+    finish(waiting('model', steps));
     const response: Advice = hostedAI
-      ? await askJudge(
-          learner ? studentQuery(w, q, ar, offer, prior) : { role, message: q, ar, facts },
+      ? await askPreview(
+          learner
+            ? studentQuery(w, q, ar, currentPlan, focusReport ? undefined : prior)
+            : { role, message: q, ar, facts },
           c.signal,
         )
       : { source: 'offline', text: '' };
     if (c.signal.aborted || control.current !== c) return;
-    control.current = null;
     if (response.source === 'safety') {
+      control.current = null;
       hide();
-      log([{ messages: [response.text], blocked: true }]);
+      finish({ messages: [response.text], blocked: true });
       return;
     }
+    const action = !!response.proposal || !!local?.edit;
+    const got = response.source === 'model' ? [l('Received the model’s reply', 'وصل رد النموذج')] : [];
+    finish(waiting(action ? 'validate' : 'compose', [...steps, ...got]));
+    await paint();
+    if (!active()) return;
     if (learner && local) {
-      const result = resolveReply(w, response, local, q, ar, estimate, offer);
+      const reply = resolveReply(w, response, local, q, ar, estimate, currentPlan);
+      // The explicit report shortcut refers to the imported assignment, even
+      // when the provider returns just a sentence or is offline.
+      const suggested =
+        q === planQuestion && present && !reply.blocked ? reportOffer(w, 90, 0, 1080) : undefined;
+      const result = suggested
+        ? {
+            ...reply,
+            rejected: false,
+            offer: suggested,
+            answer: l(
+              'That fits before Wednesday’s deadline. How do these three sessions look?',
+              'هذا مناسب قبل موعد التسليم الأربعاء. ما رأيك في هذه الجلسات الثلاث؟',
+            ),
+          }
+        : reply;
+      if (result.offer?.physicsOnly && present) {
+        const planned = result.offer.changes.flatMap((g) => g.slots).reduce((n, b) => n + b.end - b.at, 0);
+        if (planned > 0) setEstimate(planned);
+      }
       if (result.offer) show(result.offer);
       else if (result.rejected || result.blocked || saved) hide();
       const answer =
-        response.source !== 'model' && s && !result.offer && !result.rejected
-          ? dayOverview(s, q, ar, present ? estimate : undefined) || result.answer
-          : result.answer;
-      finish({
-        question: q,
-        messages: [answer],
-        advice: hostedAI ? response : undefined,
-        active: !!result.offer,
-        rejected: result.rejected,
-        blocked: result.blocked,
-      });
+        hello && response.source !== 'model'
+          ? l(
+              'Hi, Sam. Want to look at your week or make time for something?',
+              'أهلاً يا سام. هل نراجع أسبوعك أم نخصص وقتًا لشيء جديد؟',
+            )
+          : response.source !== 'model' && s && !result.offer && !result.rejected
+            ? dayOverview(s, q, ar, present ? estimate : undefined) || result.answer
+            : result.answer;
+      conclude(
+        {
+          question: q,
+          messages: [answer],
+          advice: hostedAI ? response : undefined,
+          active: !!result.offer,
+          rejected: result.rejected,
+          blocked: result.blocked,
+        },
+        [
+          ...got,
+          ...(result.offer
+            ? [l('Checked the new times against your schedule', 'تحققت من توافق الأوقات مع جدولك')]
+            : []),
+        ],
+      );
     } else {
       if (data) {
         setDay(target);
@@ -750,100 +899,65 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
             'Open Manage connectors to review this sample school.',
             'افتح إدارة المصادر لمراجعة المدرسة التجريبية.',
           );
-      finish({ question: q, messages: [response.text || fallback], advice: hostedAI ? response : undefined });
+      conclude(
+        { question: q, messages: [response.text || fallback], advice: hostedAI ? response : undefined },
+        got,
+      );
     }
   }
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!pending) void send(input);
-  }
-  const draftBrief = grade ? brief(grade, day, ar) : '';
-  const weekLabel = l('My week', 'أسبوعي');
-  const roleTitle = learner ? weekLabel : faculty ? l('10B Physics', 'فيزياء 10B') : l('Classes', 'الصفوف');
-  function menu() {
-    return (
-      <>
-        <Row
-          icon={MessageCircle}
-          title={l('After school', 'بعد المدرسة')}
-          hint={l('Return to the conversation', 'العودة للمحادثة')}
-          action={() => focus()}
-        />
-        {learner && (
-          <>
-            <Row icon={CalendarDays} title={weekLabel} action={() => openCalendar()} />
-            <Row
-              icon={FileText}
-              title={l('Schoolwork', 'الواجبات')}
-              hint={l('Assignments and deadlines', 'الواجبات ومواعيد التسليم')}
-              action={() => open('assignments')}
-            />
-            <Row icon={LockKeyhole} title={l('Sharing', 'المشاركة')} action={() => open('sharing')} />
-          </>
-        )}
-        {!learner && (
-          <Row icon={Users} title={l('Review classes', 'مراجعة الصفوف')} action={() => open('classes')} />
-        )}
-        {role === 'admin' && (
-          <Row
-            icon={ShieldCheck}
-            title={l('Manage connectors', 'إدارة المصادر')}
-            action={() => open('access')}
-          />
-        )}
-        <Row
-          icon={Settings2}
-          title={l('Profile, role and language', 'الحساب والدور واللغة')}
-          hint={l('Student, teacher or admin', 'طالب، معلم أو مشرف')}
-          action={() => open('settings')}
-        />
-        <Row icon={CircleHelp} title={l('How to try Murshid', 'تجربة مرشد')} action={() => open('guide')} />
-        <Row icon={RotateCcw} title={l('Start over', 'إعادة البدء')} action={() => open('reset')} />
-      </>
-    );
-  }
-  const printDay = (n: number) => dayLabel(dates[n], ar);
-  const headings: Record<Panel, string> = {
-    browse: l('Murshid', 'مرشد'),
-    week: dayLabel(date, ar) + ', ' + formatDay(date, ar),
-    sources: l('What I checked', 'ما راجعته'),
-    tools: l('Add to the conversation', 'أضف إلى المحادثة'),
-    details: l(saved ? 'Saved times' : 'Review the plan', saved ? 'المواعيد المحفوظة' : 'مراجعة الخطة'),
-    settings: l('Your profile', 'حسابك'),
-    guide: l('Try Murshid', 'جرّب مرشد'),
-    reset: l('Start over?', 'إعادة البدء؟'),
-    access: l('Manage connectors', 'إدارة المصادر'),
-    classes: l('Classes', 'الصفوف'),
-    teacher: l('Draft for Teams', 'مسودة تيمز'),
-    sharing: l('Sharing', 'المشاركة'),
-    estimate: l('Physics lab report', 'تقرير مختبر الفيزياء'),
-    assignments: l('Schoolwork', 'الواجبات'),
+
+  const weekLabel = placeLabel('week', ar);
+  const openChartQuestion = l(
+    'Which evenings have the most free time this week? Show me a chart.',
+    'اعرض لي رسمًا بيانيًا لوقت الفراغ هذا الأسبوع.',
+  );
+  const showFree = () => {
+    if (!pending) void send(openChartQuestion);
   };
-  function contents(k: Panel): ReactNode {
+  function contents(k: View) {
     switch (k) {
-      case 'browse':
-        return menu();
-      case 'sources':
-        return <Evidence {...locale} role={role} offer={offer} w={w} />;
+      case 'search':
+        return <Find {...locale} role={role} go={open} turns={turns} locate={locate} />;
       case 'settings':
         return (
-          <Settings
-            {...locale}
-            role={role}
-            light={light}
-            lang={() => {
-              close();
-              lang();
-            }}
-            toggle={toggle}
-            select={(r) => {
-              close();
-              select(r);
-            }}
-          />
+          <>
+            <Settings
+              {...locale}
+              role={role}
+              light={light}
+              lang={() => {
+                lang();
+                dismiss();
+              }}
+              toggle={toggle}
+              select={(r) => {
+                dismiss();
+                if (r !== role) select(r);
+              }}
+            />
+            <p className="sheet-sub">{l('Headphones', 'السماعات')}</p>
+            <div className="choose-face">
+              {(['peach', 'lime'] as const).map((v) => (
+                <button key={v} aria-pressed={v === variant} onClick={() => choose(v)}>
+                  <Mascot size={57} mood={v === variant ? 'idle' : 'resting'} variant={v} />
+                  {v === 'peach' ? l('Apricot', 'مشمشي') : l('Lime', 'ليموني')}
+                </button>
+              ))}
+            </div>
+            <div className="specimen-links">
+              <a href={reviewUrl('/studio')} target="_blank" rel="noreferrer">
+                {l('Component studio', 'معرض المكونات')}
+                <ArrowUpRight size={16} />
+              </a>
+              <a href={reviewUrl('/motion')} target="_blank" rel="noreferrer">
+                {l('Motion study', 'معاينة الحركة')}
+                <ArrowUpRight size={16} />
+              </a>
+            </div>
+          </>
         );
-      case 'week':
-        return <WeekSheet {...locale} day={date} setDay={pick} w={w} write={() => focus()} />;
+      case 'sources':
+        return <Evidence {...locale} role={role} offer={offer} w={w} />;
       case 'details':
         return (
           offer && (
@@ -852,7 +966,7 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
               offer={offer}
               apply={saved || pending ? undefined : save}
               change={present && offer.physicsOnly && !pending ? () => open('estimate') : undefined}
-              cancel={discard}
+              cancel={saved || pending ? undefined : discard}
             />
           )
         );
@@ -882,6 +996,11 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
                   title={l('Keep time free', 'حجز وقت')}
                   hint={l('Tell me the day, start and end.', 'أخبرني باليوم ووقت البدء والانتهاء.')}
                   action={() => focus(l('Keep time free for ', 'احجز وقتًا لـ'))}
+                />
+                <Row
+                  icon={ChartColumn}
+                  title={l('Chart my free time', 'اعرض وقت فراغي')}
+                  action={() => focus(openChartQuestion)}
                 />
                 {canInvite && (
                   <Row
@@ -921,149 +1040,17 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
             />
           </>
         );
-      case 'assignments':
-        return (
-          <>
-            {present && (
-              <Row
-                icon={FileText}
-                title={l('Physics lab report', 'تقرير مختبر الفيزياء')}
-                hint={l(
-                  'Due Wednesday at 9 am · Not scheduled yet',
-                  'التسليم الأربعاء الساعة 9 صباحًا · لم يُجدول بعد',
-                )}
-                action={() => open('estimate')}
-              />
-            )}
-            {s?.jobs.map((j) => (
-              <Row
-                key={j.id}
-                icon={FileText}
-                title={titleFor(j.title, ar)}
-                hint={
-                  !hasDeadline(w, j.id) ? (
-                    l('Personal · ' + j.minutes + ' min', 'شخصي · ' + j.minutes + ' دقيقة')
-                  ) : (
-                    <>
-                      {l('Due ', 'التسليم ')}
-                      {dayLabel(j.due, ar)} · <bdi dir="ltr">{time(j.by, ar)}</bdi>
-                    </>
-                  )
-                }
-                action={() => openCalendar(schedule(w).find((b) => b.task.id === j.id)?.date || j.due)}
-              />
-            ))}
-            {!present && !s?.jobs.length && <p>{l('No open assignments.', 'لا توجد واجبات مفتوحة.')}</p>}
-            <Row
-              icon={PenLine}
-              title={l('New personal task', 'مهمة شخصية جديدة')}
-              action={() => focus(l('Add time for ', 'خصص وقتًا لـ'))}
-            />
-          </>
-        );
-      case 'sharing':
-        return (
-          <>
-            <Row
-              icon={ShieldCheck}
-              title={l('Your calendar is private', 'تقويمك خاص')}
-              hint={l(
-                'You can share whether an assignment fits before a deadline. Your teacher won’t see event names, your messages or your study hours.',
-                'شارك إمكانية إنجاز واجب قبل موعده دون كشف مواعيدك أو رسائلك أو ساعات دراستك.',
-              )}
-            />
-            <button
-              disabled={pending}
-              className="switch"
-              role="switch"
-              aria-checked={s?.journal.prefs.share}
-              onClick={() => {
-                const next = update(w, 'share', !s?.journal.prefs.share);
-                write(next);
-                if (offer && !saved) {
-                  const revised = update(offer.draft.week, 'share', !s?.journal.prefs.share);
-                  showOffer({ ...offer, draft: { ...offer.draft, week: revised, basedOn: next.revision } });
-                }
-              }}
-            >
-              {l('Share workload estimate', 'مشاركة تقدير الوقت')}
-              <span aria-hidden />
-            </button>
-          </>
-        );
-      case 'teacher':
-        return (
-          <>
-            <p>
-              {l(
-                'This is a draft for a sample class. You decide what to post in Teams.',
-                'هذه مسودة لصف تجريبي. اختر ما تنشره في تيمز.',
-              )}
-            </p>
-            <pre>{draftBrief}</pre>
-            <button
-              className="primary full-action"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(draftBrief);
-                  markCopied(true);
-                } catch {
-                  markCopied(false);
-                }
-              }}
-            >
-              {copied ? <Check size={17} /> : <Copy size={17} />}
-              {copied ? l('Copied', 'نُسخت') : l('Copy brief', 'نسخ الموجز')}
-            </button>
-            <Row
-              icon={BookOpen}
-              title={l('Switch to Sam’s view', 'عرض الطالب سام')}
-              hint={l(
-                'Try the draft as a student. Sam chooses whether to add it.',
-                'جرّب المسودة كطالب. يختار سام ما إذا كان يريد إضافتها.',
-              )}
-              action={() => select('student', { minutes: work, day })}
-            />
-          </>
-        );
-      case 'classes':
-        return (
-          <>
-            {w.campus.courses.map((c) => (
-              <Row
-                icon={Users}
-                key={c.id}
-                title={c.name}
-                hint={
-                  (w.campus.teachers.find((x) => x.id === c.teacher)?.name || '') +
-                  ' · ' +
-                  c.members.length +
-                  l(' students', ' طلاب')
-                }
-              />
-            ))}
-          </>
-        );
-      case 'access':
-        return (
-          <Access
-            {...locale}
-            w={w}
-            change={(id, key, before) => {
-              const next = commitSample(w, 'admin', {
-                kind: 'connector',
-                student: id,
-                connector: key,
-                before,
-                enabled: !before,
-              });
-              if (next) write(next);
-            }}
-          />
-        );
       case 'guide':
         return (
           <>
+            {learner && (
+              <Row
+                icon={ChartColumn}
+                title={l('Ask for a chart', 'اطلب رسمًا بيانيًا')}
+                hint={openChartQuestion}
+                action={() => focus(openChartQuestion)}
+              />
+            )}
             <Row
               icon={MessageCircle}
               title={l('Reply in your own words', 'اكتب بطريقتك')}
@@ -1106,15 +1093,21 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
               hint={
                 hostedAI
                   ? l(
-                      'The demo starts on 28 Dec. Chat sends your message, relevant prior wording and limited schedule facts to OpenAI. No school accounts are connected. Changes stay in this tab.',
-                      'تبدأ التجربة في 28 ديسمبر. يُرسَل نص المحادثة ومعلومات محدودة إلى OpenAI. الحسابات تجريبية والتعديلات في هذه الصفحة فقط.',
+                      'The demo starts on 28 Dec. Chat sends your message, relevant prior wording and limited schedule facts to OpenAI. No school accounts are connected. Chat history, charts and calendar changes stay in this tab until you close it or choose Start over.',
+                      'تبدأ التجربة في 28 ديسمبر. يُرسَل نص المحادثة ومعلومات محدودة إلى OpenAI. الحسابات تجريبية، وتظل المحادثات والتعديلات في علامة التبويب هذه حتى إغلاقها أو إعادة البدء.',
                     )
                   : l(
-                      'The offline planner understands a smaller set of requests. No messages leave your device.',
+                      'The offline planner understands a smaller set of requests. Messages stay in this tab until you close it or choose Start over.',
                       'المخطط المحلي يفهم مجموعة محدودة من الطلبات. تبقى الرسائل على جهازك.',
                     )
               }
             />
+            <div className="specimen-links">
+              <a href={reviewUrl('/studio')} target="_blank" rel="noreferrer">
+                {l('Explore the components', 'استكشف المكونات')}
+                <ArrowUpRight size={16} />
+              </a>
+            </div>
           </>
         );
       case 'reset':
@@ -1122,334 +1115,403 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
           <>
             <p>
               {l(
-                'Clear this tab’s sample messages and calendar edits and return to Monday afternoon?',
-                'هل تريد محو تعديلات هذه التجربة والعودة إلى ظهر الإثنين؟',
+                'Clear the messages and calendar changes in this tab and return to Monday afternoon?',
+                'هل تريد محو المحادثة وتعديلات التقويم والعودة إلى ظهر يوم الإثنين؟',
               )}
             </p>
-            <div className="actions">
-              <button className="primary" onClick={reset}>
+            <div className="sheet-actions">
+              <ClayButton tone="danger" onClick={reset}>
                 {l('Start over', 'إعادة البدء')}
-              </button>
-              <button onClick={close}>{l('Cancel', 'إلغاء')}</button>
+              </ClayButton>
+              <ClayButton tone="secondary" onClick={dismiss}>
+                {l('Cancel', 'إلغاء')}
+              </ClayButton>
             </div>
           </>
         );
     }
   }
-  return (
-    <div className="after" data-light={light} lang={ar ? 'ar' : 'en'} dir={ar ? 'rtl' : 'ltr'}>
-      <header className="bar">
-        <div className="bar-side">
-          <button
-            className="menu-button"
-            onClick={() => open('browse')}
-            aria-label={l('Menu', 'القائمة')}
-            aria-keyshortcuts="Meta+K Control+K"
-          >
-            <svg viewBox="0 0 24 24" width="20" height="20">
-              <path
-                d="M3 7.5h18M3 15.5h12"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeWidth="1.9"
-              />
-            </svg>
-          </button>
-        </div>
-        <button className="identity" onClick={() => open('guide')} aria-label={l('About Murshid', 'عن مرشد')}>
-          <Murshid mood={mood} length={input.length} />
-          <span className="wordmark">{l('Murshid', 'مرشد')}</span>
-        </button>
-        <div className="bar-side end">
-          <button
-            className="week-button"
-            aria-label={roleTitle}
-            onClick={() =>
-              learner ? openCalendar(saved ? offer?.primary.date : undefined) : open('classes')
-            }
-          >
-            {learner ? <CalendarDays size={20} /> : <Users size={20} />}
-            <span>{roleTitle}</span>
-          </button>
-          <DrawerButton role={role} ar={ar} onClick={() => open('settings')} />
-        </div>
-      </header>
-      <main
-        ref={history}
-        onScroll={(e) => {
-          e.currentTarget.classList.toggle('scrolled', e.currentTarget.scrollTop > 4);
+  function onProposal(next: Offer, description: string) {
+    if (control.current) return;
+    close();
+    show(next);
+    append({ active: true, messages: [description] });
+  }
+  function updateWeek(next: Week, message?: string) {
+    if (control.current || next === w) return;
+    write(next);
+    notify(message || l('Updated your sample week.', 'حُدِّث أسبوعك التجريبي.'));
+    if (learner) {
+      const nextPlan = awaiting(next) ? reportOffer(next, estimate) : savedReport(next);
+      setSaved(!awaiting(next) && !!nextPlan);
+      showOffer(nextPlan);
+      append({
+        messages: [message || l('I’ve checked your week again.', 'راجعت أسبوعك من جديد.')],
+        active: !!nextPlan,
+      });
+    }
+  }
+  const plan = learner && !saved && !last.blocked ? offer : undefined;
+  const routes = {
+    ...locale,
+    week: w,
+    navigate: open,
+    focus,
+    openDay: openCalendar,
+    offer: plan,
+    pending,
+    onProposal,
+  };
+  const staffProps = {
+    ...locale,
+    week: w,
+    pending,
+    minutes: work,
+    day,
+    onChange: changeBrief,
+    navigate: open,
+  };
+  const side: SidebarProps = {
+    ar,
+    role,
+    active: page,
+    compact,
+    onCompact: () => {
+      if (compact && showPanel) toggleShelf(false);
+      collapse(!compact);
+    },
+    navigate: open,
+    openCount: learner ? editedWeek(w).open.length + Number(present) : 0,
+  };
+  function pageContent(p: Page) {
+    if (p === 'chat') return null;
+    if (p === 'insights' && learner)
+      return (
+        <Analysis
+          {...locale}
+          week={w}
+          offer={plan}
+          openDay={openCalendar}
+          ask={() => focus()}
+          review={() => open('details')}
+          chart={expanded}
+          onLatest={() => inspect(undefined)}
+        />
+      );
+    if (learner && personal.includes(p as PersonalPage))
+      return (
+        <Personal
+          {...routes}
+          page={p as PersonalPage}
+          day={date}
+          pick={pick}
+          write={updateWeek}
+          onUndo={restore}
+        />
+      );
+    if (learner && library.includes(p as LibraryPage))
+      return <Library {...routes} page={p as LibraryPage} canInvite={canInvite} onInvite={sampleInvite} />;
+    if (!learner && staff.includes(p as StaffPage))
+      return (
+        <Staff
+          {...staffProps}
+          page={p as StaffPage}
+          write={updateWeek}
+          role={role}
+          onPreview={(assignment) => select('student', assignment)}
+        />
+      );
+    return null;
+  }
+
+  const chat = page === 'chat';
+  const returnToChat = () => {
+    if ((page === 'cv' || page === 'week-file') && (fromChat === 'create' || fromChat === 'files'))
+      open(fromChat);
+    else close();
+  };
+  const full = learner && chat && showDay;
+  const fresh = start;
+  const turnControls = !start && !pending && !last.blocked;
+  const planQuestion = l(
+    'Can you plan 90 minutes for my physics lab report tonight, starting at 6 pm?',
+    'هل يمكنك جدولة تقرير الفيزياء لمدة 90 دقيقة الليلة بدءًا من السادسة مساءً؟',
+  );
+  const startReport = () => {
+    modalShelf(false);
+    if (plan?.physicsOnly) {
+      open('details');
+      return;
+    }
+    void send(planQuestion);
+  };
+  function list(modal = false) {
+    return (
+      <HistoryPanel
+        {...locale}
+        busy={pending}
+        student={learner}
+        chats={shelf.chats}
+        activeId={chat ? chatId : undefined}
+        expanded={page === 'insights' ? expanded : undefined}
+        modal={modal}
+        onClose={() => (modal ? modalShelf(false) : toggleShelf(false))}
+        onChat={(r) => switchChat(r)}
+        onDelete={removeThread}
+        onNew={() => switchChat()}
+        onChart={(c) => {
+          modalShelf(false);
+          if (c) expand(c);
+          else open('insights');
         }}
-        aria-label={l('Conversation', 'المحادثة')}
-        tabIndex={-1}
-      >
-        <div className="thread">
-          <div
-            className={arrival ? 'stream initial' : 'stream'}
-            role="log"
-            aria-live="polite"
-            aria-relevant="additions text"
-          >
-            <div className="timestamp">{l('Today, 3:00 pm', 'اليوم، 3:00 م')}</div>
-            {turns.map((turn, j) => {
-              const recent = j === turns.length - 1;
-              return (
-                <div key={j} className={'turn' + (recent ? ' latest' : '')}>
-                  {turn.invite && !turn.question && (
-                    <div className="timestamp">{l('Today, 3:05 pm', 'اليوم، 3:05 م')}</div>
-                  )}
-                  {turn.question && (
-                    <div className="bubble student" dir="auto">
-                      {turn.question}
-                    </div>
-                  )}
-                  {arrival && !j ? (
-                    <IntroActivity l={l} teams={teams} draft={!!trial} />
-                  ) : (
-                    !turn.blocked &&
-                    !turn.stopped &&
-                    (recent || !j) &&
-                    (turn.invite ? (
-                      <div className="receipt">
-                        <button className="source" onClick={() => open(recent && saved ? 'week' : 'sources')}>
-                          <Mail size={17} />
-                          {recent && saved
-                            ? l('Checked your calendar', 'راجعت تقويمك')
-                            : l('New invite · School calendar', 'دعوة جديدة · التقويم المدرسي')}
-                          <span aria-hidden>›</span>
-                        </button>
+        onTask={startReport}
+        hasTask={present}
+        onBrowse={() => {
+          modalShelf(false);
+          open('guide');
+        }}
+      />
+    );
+  }
+  function status(t: Turn) {
+    switch (t.stage) {
+      case 'calendar':
+        return l('Checking your calendar…', 'أراجع تقويمك…');
+      case 'draw':
+        return l('Building your chart…', 'أعدّ الرسم…');
+      case 'chart':
+        return l('Choosing a chart…', 'أختار الرسم المناسب…');
+      case 'validate':
+        return l('Checking the proposed times…', 'أتحقق من الأوقات المقترحة…');
+      case 'compose':
+        return l('Preparing your reply…', 'أجهّز الردّ…');
+      default:
+        return hostedAI ? l('Thinking…', 'أفكّر…') : l('Planning on this device…', 'أرتّبها على جهازك…');
+    }
+  }
+
+  return (
+    <div
+      className="clay-app workspace"
+      dir={ar ? 'rtl' : 'ltr'}
+      data-theme={light ? 'light' : 'dark'}
+      data-compact={compact}
+      data-shelf={showPanel}
+      data-lens={full}
+      data-light={light}
+    >
+      <div className="side-area">
+        <Sidebar {...side} />
+      </div>
+      {showPanel && <div className="history-area">{list()}</div>}
+      <div className="work-area">
+        <Header
+          {...locale}
+          mood={mood}
+          variant={variant}
+          busy={pending}
+          online={hostedAI}
+          fresh={fresh}
+          shelf={showPanel}
+          active={page}
+          role={role}
+          light={light}
+          menu={() => menu(true)}
+          open={open}
+          back={returnToChat}
+          lang={lang}
+          toggle={toggle}
+          showDay={showDay}
+          toggleDay={() => {
+            if (!showDay && showPanel && window.innerWidth < 1320) toggleShelf(false);
+            tellDay(!showDay);
+          }}
+        />
+        <div className="day-work" hidden={!chat}>
+          <main className="thread-area" data-new={fresh} aria-label={l('Conversation', 'المحادثة')}>
+            <div className="reading" hidden={fresh} tabIndex={-1} ref={history}>
+              <div className="thread-measure" data-start={fresh}>
+                <div role="log" aria-live="polite" aria-relevant="additions text" className="messages">
+                  {turns.map((t, i) => {
+                    const recent = i === turns.length - 1;
+                    return (
+                      <div key={chatId + 'answer' + i} data-turn={i} data-last-turn={recent} tabIndex={-1}>
+                        <Response
+                          {...locale}
+                          turn={t}
+                          standalone={false}
+                          activityLabel={status(t)}
+                          first={!i}
+                          recent={recent}
+                          arrival={false}
+                          draft={!!trial}
+                          teams={teams}
+                          role={role}
+                          mood={mood}
+                          variant={variant}
+                          onRetry={() => t.question && void send(t.question)}
+                          open={() => open('sources')}
+                          stop={stop}
+                          reply={() => focus()}
+                          expand={expand}
+                        />
                       </div>
-                    ) : (
-                      <Receipt
+                    );
+                  })}
+                </div>
+                {turnControls && (
+                  <div className="decision" key={turns.length + (saved ? 'saved' : 'pending')}>
+                    {learner && offer && last.active && (
+                      <Invitation
                         {...locale}
-                        role={role}
-                        teams={teams}
-                        advice={turn.advice}
-                        onOpen={() => open('sources')}
-                        retry={turn.question ? () => void send(turn.question!) : undefined}
+                        offer={offer}
+                        saved={saved}
+                        onMore={() => open('details')}
+                        onSave={save}
+                        onOther={present ? flip : undefined}
+                        onEdit={present && offer.physicsOnly && !saved ? () => open('estimate') : undefined}
+                        onUndo={restore}
+                        showUndo={!!w.undo.length}
+                        onCancel={discard}
                       />
-                    ))
-                  )}
-                  {turn.pending ? (
-                    <Activity steps={turn.steps || []} label={l('Murshid is thinking…', 'مرشد يفكّر…')} />
-                  ) : (
-                    turn.messages.map((m, i) => (
-                      <div
-                        className={'bubble agent' + (turn.blocked ? ' caution' : '')}
-                        key={i}
-                        dir="auto"
-                        style={{ '--i': i } as CSSProperties}
-                      >
-                        {m}
-                      </div>
-                    ))
-                  )}
-                </div>
-              );
-            })}
-            {!pending && offer && !last.blocked && last.active && (
-              <Invitation
-                key={turns.length + '-' + offer.primary.date + '-' + offer.primary.start + '-' + saved}
-                {...locale}
-                offer={offer}
-                saved={saved}
-                onMore={() => open('details')}
-                onSave={save}
-                onOther={present ? flip : undefined}
-                onUndo={restore}
-                showUndo={!!w.undo.length}
-                onCancel={discard}
-              />
-            )}
-            {!pending && learner && offer && !last.blocked && !last.active && (
-              <div className="actions secondary">
-                <button onClick={() => open('details')}>
-                  {saved
-                    ? l('Review saved times', 'راجع الأوقات المحفوظة')
-                    : l('Review earlier suggestion', 'مراجعة الاقتراح السابق')}
-                </button>
-                {saved && !!w.undo.length && <button onClick={restore}>{l('Undo', 'تراجع')}</button>}
-              </div>
-            )}
-            {present && saved && offer?.practice && (
-              <button className="try-invite" onClick={() => open('estimate')}>
-                <FileText size={16} />
-                {l('Plan the report', 'تخطيط التقرير')}
-              </button>
-            )}
-            {canInvite && (
-              <button className="try-invite" onClick={sampleInvite}>
-                <Mail size={16} />
-                {l('Try a sample calendar invite', 'جرّب دعوة تقويم')}
-              </button>
-            )}
-            {!pending && learner && !offer && !last.blocked && (
-              <div className="actions secondary">
-                {present ? (
-                  <button onClick={() => open('estimate')}>{l('Choose a time', 'اختيار الموعد')}</button>
-                ) : (
-                  <button onClick={() => openCalendar(schedule(w)[0]?.date)}>
-                    {l('View my week', 'عرض أسبوعي')}
-                  </button>
-                )}
-                {!!w.undo.length && <button onClick={restore}>{l('Undo', 'تراجع')}</button>}
-              </div>
-            )}
-            {!pending && !last.blocked && grade && (
-              <section className="invitation class-invite">
-                <div className="time-summary">
-                  <DateMark day={dates[day]} ar={ar} />
-                  <div className="time-content">
-                    <strong>{l('Practice problems', 'مسائل تدريبية')}</strong>
-                    <span>
-                      {l('10B Physics · ', 'فيزياء 10B · ')}
-                      <label className="inline-select">
-                        {l(work + ' min', work + ' دقيقة')}
-                        <ChevronDown size={13} />
-                        <select
-                          aria-label={l('Workload', 'مدة العمل')}
-                          value={work}
-                          onChange={(e) => changeBrief(day, +e.target.value)}
-                        >
-                          {[30, 60, 90, 120, 150, 180].map((n) => (
-                            <option key={n} value={n}>
-                              {l(n + ' min', n + ' دقيقة')}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </span>
-                  </div>
-                </div>
-                <div className="due-check">
-                  <label className="inline-select">
-                    {l('Due ', 'التسليم ')}
-                    {printDay(day)}
-                    <ChevronDown size={14} />
-                    <select
-                      aria-label={l('Due by', 'التسليم')}
-                      value={day}
-                      onChange={(e) => changeBrief(+e.target.value, work)}
-                    >
-                      {dates.map((d, n) => (
-                        <option key={d} value={n}>
-                          {printDay(n)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <span data-ok={grade.fits[day] === grade.total - grade.unknown} aria-live="polite">
-                    {l(
-                      grade.fits[day] + ' of ' + (grade.total - grade.unknown) + ' have time',
-                      grade.fits[day] + ' من ' + (grade.total - grade.unknown) + ' لديهم وقت كافٍ',
                     )}
-                  </span>
-                </div>
-                <small className="protected">
-                  <ShieldCheck size={16} />
-                  {l(
-                    grade.unknown + ' students kept their availability private.',
-                    grade.unknown + ' أبقوا أوقاتهم خاصة.',
-                  )}
-                </small>
-                <div className="actions">
-                  {best > day ? (
-                    <>
-                      <button className="primary" onClick={() => changeBrief(best, work)}>
-                        {l('Try ', 'جرّب ')}
-                        {printDay(best)}
-                      </button>
-                      <button onClick={showBrief}>{l('Draft for Teams', 'مسودة تيمز')}</button>
-                    </>
-                  ) : (
-                    <>
-                      <button className="primary" onClick={showBrief}>
-                        {l('Draft for Teams', 'مسودة تيمز')}
-                      </button>
-                      {day !== 1 && (
-                        <button onClick={() => changeBrief(1, work)}>
-                          {l('Try Tuesday', 'جرّب الثلاثاء')}
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
-              </section>
-            )}
-            {!pending && !last.blocked && role === 'admin' && (
-              <div className="actions secondary">
-                <button className="primary" onClick={() => open('access')}>
-                  {l('Manage connectors', 'إدارة المصادر')}
-                </button>
-                <button onClick={() => open('classes')}>{l('Review classes', 'مراجعة الصفوف')}</button>
+                    {learner && (
+                      <div className="next-actions">
+                        {offer && !last.active && (
+                          <ClayButton
+                            compact
+                            tone="secondary"
+                            onClick={() => open('details')}
+                            icon={<FileText size={17} />}
+                          >
+                            {saved
+                              ? l('Review saved times', 'عرض الأوقات المحفوظة')
+                              : l('Review earlier suggestion', 'راجع الاقتراح السابق')}
+                          </ClayButton>
+                        )}
+                        {present && (!offer || (saved && offer.practice)) && (
+                          <ClayButton compact onClick={() => open('estimate')}>
+                            {l('Plan the report', 'جدولة التقرير')}
+                          </ClayButton>
+                        )}
+                        {!present && !offer && (
+                          <ClayButton compact tone="secondary" onClick={() => openCalendar()}>
+                            {weekLabel}
+                          </ClayButton>
+                        )}
+                        {!last.active && !!w.undo.length && (
+                          <ClayButton tone="quiet" compact onClick={restore} icon={<Undo2 size={17} />}>
+                            {l('Undo', 'تراجع')}
+                          </ClayButton>
+                        )}
+                        {canInvite && (
+                          <ClayButton
+                            tone="secondary"
+                            compact
+                            onClick={sampleInvite}
+                            icon={<ClayIcon name="mail" size={23} />}
+                          >
+                            {l('Try a sample calendar invite', 'جرّب دعوة تقويم')}
+                          </ClayButton>
+                        )}
+                        {!last.visual && !last.stopped && <ChartShortcut {...locale} action={showFree} />}
+                      </div>
+                    )}
+                    {faculty && <Brief {...staffProps} />}
+                    {role === 'admin' && (
+                      <div className="admin-choice">
+                        <ClayButton
+                          icon={<ClayIcon name="connectors" size={25} />}
+                          onClick={() => open('access')}
+                        >
+                          {placeLabel('access', ar)}
+                        </ClayButton>
+                        <ClayButton tone="secondary" onClick={() => open('classes')}>
+                          {l('Review classes', 'مراجعة الصفوف')}
+                        </ClayButton>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        </div>
-      </main>
-      <footer className="dock">
-        <form onSubmit={submit} className="composer">
-          <button
-            type="button"
-            className="tool"
-            onClick={() => open('tools')}
-            disabled={pending}
-            aria-label={l('Add or explore', 'إضافة أو استكشاف')}
-          >
-            <Plus size={22} />
-          </button>
-          <textarea
-            ref={edit}
-            dir="auto"
-            aria-label={l('Message Murshid', 'راسل مرشد')}
-            placeholder={pending ? l('Checking…', 'أراجع…') : l('Message Murshid…', 'راسل مرشد…')}
-            maxLength={260}
-            rows={1}
-            value={input}
-            onChange={(e) => type(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                if (!pending) void send(input);
+            </div>
+            <div className="message-dock">
+              {fresh && <Welcome {...locale} variant={variant} mood={mood} role={role} />}
+              <Composer
+                {...locale}
+                role={role}
+                value={input}
+                onChange={type}
+                inputRef={edit}
+                onSend={(q) => void send(q)}
+                onStop={stop}
+                pending={pending}
+                onTools={() => open('tools')}
+                online={hostedAI}
+                read={[last.heading, ...last.messages].filter(Boolean).join(' ')}
+                onGuide={() => open('guide')}
+              />
+              {fresh && (
+                <Starters
+                  {...locale}
+                  role={role}
+                  free={showFree}
+                  hasJobs={!!s?.jobs?.length}
+                  report={present}
+                  planning={startReport}
+                  send={(q) => void send(q)}
+                  open={open}
+                />
+              )}
+            </div>
+          </main>
+          {full && (
+            <DayMargin
+              {...locale}
+              week={w}
+              offer={plan}
+              review={() => open('details')}
+              openDay={openCalendar}
+              collapse={() => tellDay(false)}
+              expand={(day) =>
+                expand({ week: w, offer: plan, spec: { kind: 'week', metric: 'free', day }, origin: 'local' })
               }
-            }}
-          />
-          {pending ? (
-            <button key="stop" type="button" onClick={stop} className="send" aria-label={l('Stop', 'إيقاف')}>
-              <span className="stop" />
-            </button>
-          ) : (
-            <button
-              key="go"
-              type={input.trim() ? 'submit' : 'button'}
-              className="send"
-              aria-label={input.trim() ? l('Send', 'إرسال') : l('Start a message', 'كتابة رسالة')}
-              onClick={(e) => {
-                if (!input.trim()) {
-                  e.preventDefault();
-                  focus();
-                }
-              }}
-            >
-              <ArrowUp size={22} strokeWidth={2.3} />
-            </button>
+            />
           )}
-        </form>
-        <button className="privacy-note" onClick={() => open('guide')}>
-          {input.length > 225
-            ? l(260 - input.length + ' characters left', 260 - input.length + ' حرف متبقٍ')
-            : hostedAI
-              ? l('Sample week · Use fictional details with AI', 'أسبوع تجريبي · استخدم بيانات افتراضية فقط')
-              : l('Sample week · Offline planner', 'أسبوع تجريبي · التخطيط محلي')}
-        </button>
-      </footer>
+        </div>
+        {!chat && (
+          <main className="page-body" ref={pageBody} tabIndex={-1} aria-label={placeLabel(page, ar)}>
+            <div className="page-content" key={page + graphKey} data-page={page}>
+              {pageContent(page)}
+            </div>
+          </main>
+        )}
+        {notice && (
+          <div className="notice" role="status">
+            {notice}
+            <button onClick={() => notify('')} aria-label={l('Dismiss', 'إخفاء')}>
+              <X size={16} />
+            </button>
+          </div>
+        )}
+      </div>
+      {mobileHistory && (
+        <Sheet
+          className="history-sheet"
+          title={placeLabel('history', ar)}
+          ar={ar}
+          close={() => modalShelf(false)}
+        >
+          {list(true)}
+        </Sheet>
+      )}
+      {drawer && <MobileMenu {...side} onClose={() => menu(false)} />}
       {sheet && (
         <Sheet
-          key={sheet}
-          title={headings[sheet]}
-          close={close}
-          back={stack.length > 1 ? back : undefined}
           ar={ar}
+          title={placeLabel(sheet, ar)}
+          close={dismiss}
+          back={stack.length > 1 ? back : undefined}
         >
           {contents(sheet)}
         </Sheet>
@@ -1459,13 +1521,15 @@ function Conversation({ ar, l, role, light, w, write, toggle, lang, select, tria
 }
 function App() {
   const params = new URLSearchParams(location.search);
-  const [w, write] = useState(openWeek);
+  const [book, updateBook] = useState(() => readTab());
+  const [w, write] = useState(book.week);
   const [session, reset] = useState(0);
   const [trial, setTrial] = useState<Assignment>();
   const [ar, lang] = useState(params.get('lang') === 'ar');
   const [role, select] = useState<Role>(
     params.get('role') === 'teacher' ? 'teacher' : params.get('role') === 'admin' ? 'admin' : 'student',
   );
+  const [variant, choose] = useState<MascotVariant>(params.get('headphones') === 'lime' ? 'lime' : 'peach');
   const [light, setLight] = useState(params.get('theme') !== 'dark');
   const l: Localise = (en, arabic) => (ar ? arabic : en);
   useLayoutEffect(() => {
@@ -1475,10 +1539,13 @@ function App() {
   return (
     <Conversation
       key={role + '-' + session}
+      book={book}
       ar={ar}
       l={l}
       w={w}
       write={write}
+      variant={variant}
+      choose={choose}
       trial={trial}
       select={(next, assignment) => {
         setTrial(assignment);
@@ -1489,8 +1556,14 @@ function App() {
       toggle={() => setLight(!light)}
       lang={() => lang(!ar)}
       reset={() => {
+        clearLibrary();
         setTrial(undefined);
-        write(openWeek());
+        clearTab();
+        const clean = emptyBook();
+        updateBook(clean);
+        write(clean.week);
+        if (location.hash === '#insights' && location.protocol !== 'file:')
+          window.history.replaceState(null, '', location.pathname + location.search);
         reset((n) => n + 1);
         select('student');
       }}

@@ -1,0 +1,489 @@
+/* The card measures its own available width in the conversation, the studio and the replay. */
+.invitation.proposal {
+  --slip: #fffcf6;
+  --sheet: #f5efe7;
+  --sheet-edge: #dcd1c4;
+  --slip-line: #e8dfd3;
+  --slip-glint: #fff;
+  --slip-shade: #a4784121;
+  --slip-grain: 0.045;
+  --study: #e0d8f5;
+  --study-edge: #bcaddc;
+  --study-text: #41335f;
+  --honey: #f7dea8;
+  --honey-edge: #cfab68;
+  --clay-glint: #ffffffbd;
+  --clay-shade: #47295424;
+  --lift: 0 3px 5px -2px #59301924, 0 11px 21px -12px #69391121;
+  container: proposal / inline-size;
+  position: relative;
+  isolation: isolate;
+  inline-size: 100%;
+  padding-block-end: 8px;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+[data-theme='dark'] .proposal {
+  --slip: #2c292c;
+  --sheet: #322f31;
+  --sheet-edge: #191719;
+  --slip-line: #464144;
+  --slip-glint: #ffffff10;
+  --slip-shade: #120e112e;
+  --slip-grain: 0.032;
+  --study: #53476c;
+  --study-edge: #32283e;
+  --study-text: #f7f1ff;
+  --honey: #765535;
+  --honey-edge: #453225;
+  --clay-glint: #fff4f039;
+  --clay-shade: #130a1863;
+  --lift: 0 3px 5px -2px #06030466, 0 11px 21px -12px #07030673;
+}
+
+/* Two close-set edges let a little of the paper underneath catch the light. */
+.proposal::before,
+.proposal::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset-inline: 22px;
+  inset-block-end: 0;
+  block-size: 42px;
+  background: var(--sheet);
+  border: 1px solid var(--sheet-edge);
+  border-radius: 0 0 22px 22px;
+  box-shadow:
+    inset 0 -1px var(--slip-glint),
+    var(--lift);
+}
+.proposal::after {
+  inset-inline: 10px;
+  inset-block-end: 4px;
+  box-shadow:
+    inset 0 -1px var(--slip-glint),
+    0 2px 3px var(--slip-shade);
+}
+
+.proposal-slip {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(12px, 2.5cqi, 18px);
+  padding: clamp(14px, 3cqi, 20px) clamp(14px, 3.6cqi, 26px) clamp(16px, 3.2cqi, 23px);
+  border: 1px solid var(--slip-line);
+  border-radius: clamp(20px, 4.4cqi, 28px);
+  background: linear-gradient(160deg, var(--panel), var(--slip) 72%);
+  box-shadow:
+    inset 0 2px 2px var(--slip-glint),
+    inset 0 -2px 4px var(--slip-shade),
+    0 1px 1px var(--sheet-edge),
+    var(--lift);
+}
+.proposal-slip::before,
+.proposal-block::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--grain);
+  background-size: 150px;
+  opacity: var(--slip-grain);
+}
+.proposal-heading,
+.proposal-summary,
+.proposal-schedule,
+.proposal-confirmed,
+.proposal-confirmed > span,
+.proposal-key,
+.proposal-key > div,
+.proposal-key button,
+.proposal-all,
+.proposal-dense {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.proposal-heading {
+  justify-content: space-between;
+}
+.proposal-summary {
+  flex: 1;
+  min-inline-size: 0;
+  gap: clamp(10px, 2cqi, 16px);
+  border-radius: 14px;
+  text-align: start;
+}
+.proposal-summary > .clay-icon {
+  inline-size: clamp(43px, 12cqi, 64px);
+  block-size: auto;
+  filter: drop-shadow(0 3px 2px #361f241b);
+}
+.proposal-description {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.proposal-description strong {
+  font-size: clamp(17px, 3.55cqi, 23px);
+  line-height: 1.22;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+[dir='rtl'] .proposal-description strong {
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+.proposal-schedule {
+  flex-wrap: wrap;
+  gap: 1px 14px;
+  color: var(--quiet);
+  font-size: clamp(13px, 2.75cqi, 15.5px);
+  line-height: 1.42;
+}
+.proposal-schedule bdi {
+  font-weight: 500;
+  color: var(--copy);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.proposal-description small {
+  font-size: 13px;
+  color: var(--quiet);
+}
+.proposal-summary .next {
+  opacity: 0.72;
+}
+.proposal .proposal-edit {
+  flex: none;
+}
+
+/* Widths follow elapsed minutes. Preserve a finger-sized target for the short breaks. */
+.proposal-strip {
+  display: grid;
+  gap: 7px;
+}
+.proposal-blocks,
+.proposal-band {
+  display: flex;
+  gap: clamp(4px, 1cqi, 7px);
+}
+.proposal [data-kind='study'] {
+  --material: var(--study);
+  --edge: var(--study-edge);
+}
+.proposal [data-kind='break'] {
+  --material: var(--honey);
+  --edge: var(--honey-edge);
+}
+.proposal-block,
+.proposal-band > span,
+.proposal-key span::before {
+  background: var(--material);
+  box-shadow:
+    inset 0 1.5px 1px var(--clay-glint),
+    inset 0 -3px 5px -1px var(--clay-shade),
+    0 1.5px 0 var(--edge),
+    0 3px 4px -2px var(--clay-shade);
+}
+.proposal-block {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 0;
+  min-inline-size: min(22%, 102px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 2px;
+  min-block-size: clamp(52px, 10cqi, 63px);
+  padding: 6px 0;
+  border: 1px solid var(--clay-shade);
+  border-radius: clamp(11px, 2.6cqi, 16px);
+  color: var(--study-text);
+  transition:
+    transform 0.18s var(--ease),
+    filter 0.18s ease;
+}
+.proposal-block::before {
+  opacity: 0.078;
+  background-size: 112px;
+}
+.proposal-block strong {
+  font-size: clamp(12px, 2.7cqi, 16px);
+  line-height: 1.32;
+  font-weight: 600;
+}
+.proposal-block bdi {
+  font-size: clamp(12px, 2.55cqi, 14px);
+  line-height: 1.34;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.proposal-block[data-kind='break'] {
+  min-inline-size: clamp(24px, 5.5cqi, 36px);
+  border-radius: clamp(9px, 2cqi, 13px);
+}
+.proposal-block[data-kind='break'] svg {
+  opacity: 0.76;
+}
+.proposal-key,
+.proposal-confirmed {
+  justify-content: space-between;
+  gap: 8px;
+}
+.proposal-key {
+  min-block-size: 32px;
+  font-size: clamp(12px, 2.45cqi, 14px);
+  color: var(--quiet);
+}
+.proposal-key > div {
+  flex-wrap: wrap;
+  gap: 2px clamp(9px, 2.6cqi, 18px);
+}
+.proposal-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.proposal-key span::before {
+  content: '';
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 4px;
+  border: 1px solid var(--clay-shade);
+}
+.proposal-key button,
+.proposal-all {
+  gap: 3px;
+  min-block-size: 32px;
+  color: var(--copy);
+  font-weight: 500;
+  flex: none;
+}
+.proposal-key button {
+  padding-inline-start: 6px;
+}
+.proposal-key .next,
+.proposal-all .next {
+  opacity: 0.8;
+}
+.proposal-band {
+  gap: 3px;
+}
+.proposal-band > span {
+  flex-basis: 0;
+  block-size: 9px;
+  min-inline-size: 3px;
+  border-radius: 5px;
+}
+.proposal-dense {
+  font-size: 14px;
+  font-weight: 500;
+  min-block-size: 36px;
+}
+.proposal-dense .proposal-band {
+  flex: 1;
+}
+.proposal-dense .proposal-band > span {
+  block-size: 25px;
+  border-radius: 8px;
+}
+
+.proposal-days,
+.proposal-other {
+  display: grid;
+  gap: 12px;
+}
+.proposal-days button {
+  display: grid;
+  gap: 7px;
+  min-block-size: 42px;
+}
+.proposal-days .proposal-schedule {
+  justify-content: space-between;
+  color: var(--copy);
+}
+.proposal-other {
+  border-block-start: 1px solid var(--slip-line);
+  padding-block-start: 13px;
+}
+.proposal-summary[data-compact='true'] > .clay-icon {
+  inline-size: clamp(36px, 9cqi, 47px);
+}
+.proposal-summary[data-compact='true'] strong {
+  font-size: 17px;
+}
+.proposal-summary .proposal-band {
+  margin-block-start: 3px;
+}
+.proposal-all {
+  font-size: 14px;
+  justify-self: start;
+}
+
+.proposal-actions {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 12px;
+}
+.proposal-actions .clay-button {
+  --button-size: 46px;
+  font-size: 15.5px;
+}
+.proposal-confirmed {
+  color: var(--teal);
+  font-size: 15px;
+  font-weight: 550;
+  min-block-size: 46px;
+  border-block-start: 1px solid var(--slip-line);
+  padding-block-start: 10px;
+}
+.proposal-confirmed > span {
+  gap: 7px;
+}
+.proposal-confirmed .clay-button {
+  flex: none;
+}
+.proposal-date {
+  display: inline-grid;
+  border-radius: 12px;
+  text-align: center;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--shadow);
+  background: var(--panel);
+  flex: none;
+  min-inline-size: 48px;
+}
+.proposal-date > span {
+  padding: 2px 6px;
+  background: #a34f31;
+  color: white;
+  font-size: 11px;
+}
+.proposal-date > strong {
+  font-size: 22px;
+}
+
+@media (hover: hover) {
+  .proposal-summary:hover strong,
+  .proposal-key button:hover,
+  .proposal-all:hover,
+  .proposal-days button:hover .proposal-schedule {
+    color: var(--peach-ink);
+  }
+  .proposal-block:hover {
+    transform: translateY(-2px);
+    filter: saturate(1.15);
+  }
+}
+.proposal .proposal-block:active {
+  transform: translateY(1px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .proposal[data-saved='true'] .proposal-slip {
+    animation: proposal-settle 0.4s var(--ease);
+  }
+  .proposal-confirmed > span {
+    animation: clay-in 0.3s var(--ease);
+  }
+}
+@keyframes proposal-settle {
+  0% {
+    transform: translateY(-4px);
+  }
+  60% {
+    transform: translateY(1px);
+  }
+}
+
+@container proposal (max-width: 460px) {
+  .proposal-actions {
+    gap: 9px;
+  }
+  .proposal-actions .clay-button {
+    --button-pad: 9px;
+    --button-size: 44px;
+    font-size: 14px;
+  }
+  .proposal-edit.clay-button {
+    --button-pad: 10px;
+  }
+  .proposal-schedule {
+    column-gap: 8px;
+  }
+  .proposal-blocks {
+    gap: 4px;
+  }
+  .proposal-end {
+    display: none;
+  }
+}
+@container proposal (max-width: 379px) {
+  .proposal-edit.clay-button {
+    --button-pad: 0;
+    inline-size: 36px;
+  }
+  .proposal-edit-label {
+    display: none;
+  }
+  .proposal-key > div {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .proposal-key {
+    min-block-size: 38px;
+  }
+  .proposal-actions .clay-button {
+    --button-pad: 5px;
+    font-size: 13.5px;
+  }
+  .proposal-actions .clay-button__face {
+    gap: 4px;
+  }
+  .proposal-confirmed {
+    font-size: 13.5px;
+  }
+}
+@container proposal (max-width: 309px) {
+  .proposal-actions {
+    grid-template-columns: 1fr;
+  }
+  .proposal-actions .clay-button {
+    font-size: 14px;
+  }
+  .proposal-heading {
+    gap: 5px;
+  }
+  .proposal-confirmed .clay-button {
+    --button-pad: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proposal .proposal-block {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .proposal-slip,
+  .proposal-block,
+  .proposal-band > span {
+    border: 1px solid CanvasText;
+  }
+  .proposal-key span::before,
+  .proposal::before,
+  .proposal::after {
+    display: none;
+  }
+}

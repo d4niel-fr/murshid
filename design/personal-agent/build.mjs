@@ -16,14 +16,16 @@ const encode = async (file) => (await readFile(resolve(assets, file))).toString(
 const text = (file) => readFile(file, 'utf8');
 const licenses = (
   await Promise.all([
-    ...['dm-sans', 'ibm-plex-sans-arabic'].map((name) => text(resolve(assets, name + '-license.txt'))),
-    ...['react', 'react-dom', 'lucide-react'].map((name) =>
-      text(resolve(web, 'node_modules', name, 'LICENSE')),
+    ...['dm-sans', 'ibm-plex-sans-arabic', 'newsreader'].map((name) =>
+      text(resolve(assets, name + '-license.txt')),
     ),
+    ...['react', 'react-dom', 'fflate'].map((name) => text(resolve(web, 'node_modules', name, 'LICENSE'))),
   ])
 ).join('\n\n');
 await mkdir(out, { recursive: true });
+const favicon = (await readFile(resolve(project, 'src/clay/icons/chat.webp'))).toString('base64');
 const fonts = [
+  ['Newsreader', 'newsreader-latin-wght-normal.woff2', '200 800'],
   ['DM Sans', 'dm-sans-latin-wght-normal.woff2', '100 1000'],
   ['IBM Plex Sans Arabic', 'ibm-plex-sans-arabic-arabic-400-normal.woff2', '400'],
   ['IBM Plex Sans Arabic', 'ibm-plex-sans-arabic-arabic-600-normal.woff2', '500 800'],
@@ -51,18 +53,24 @@ const base = {
   platform: 'browser',
   outfile: resolve(out, 'conversation.js'),
   nodePaths: [resolve(web, 'node_modules')],
-  alias: { '@murshid/core': resolve(root, 'packages/core/src') },
+  loader: { '.png': 'dataurl', '.webp': 'dataurl', '.svg': 'dataurl' },
+  alias: {
+    'lucide-react': resolve(project, 'src/clay/glyphs/index.tsx'),
+    '@murshid/core': resolve(root, 'packages/core/src'),
+  },
   tsconfig: resolve(web, 'tsconfig.json'),
   target: ['safari16', 'chrome108'],
   jsx: 'automatic',
   charset: 'utf8',
   legalComments: 'eof',
 };
-for (const filename of ['index.html', 'Murshid offline.html', 'Murshid motion.html']) {
+for (const filename of ['index.html', 'Murshid offline.html', 'Murshid motion.html', 'Murshid studio.html']) {
+  const studio = filename === 'Murshid studio.html';
   const online = filename === 'index.html',
     motion = filename === 'Murshid motion.html';
   const result = await build({
     ...base,
+    ...(studio && { entryPoints: ['src/Studio.tsx'] }),
     ...(motion && { entryPoints: ['src/Motion.tsx'] }),
     define: {
       'process.env.NODE_ENV': '"production"',
@@ -73,16 +81,8 @@ for (const filename of ['index.html', 'Murshid offline.html', 'Murshid motion.ht
   const code = result.outputFiles
     .find((x) => x.path.endsWith('.js'))
     .text.replaceAll('</script', '<\\/script');
-  let css = fontCss + result.outputFiles.find((x) => x.path.endsWith('.css')).text;
-  if (motion) {
-    // The review's phone follows its own width and height. The surrounding
-    // playback controls still respond to the size of the browser.
-    const boundary = css.indexOf('body:has(.replay)');
-    if (boundary < 0) throw Error('Could not find the motion study styles');
-    css =
-      css.slice(0, boundary).replace(/@media\s*\(max-(width|height):/g, '@container handset (max-$1:') +
-      css.slice(boundary);
-  }
+  const css = fontCss + result.outputFiles.find((x) => x.path.endsWith('.css')).text;
+
   if (/(?:sb_secret_|sk-proj-|eyJhbGciOi|SUPABASE_SERVICE_ROLE_KEY|MURSHID_AI_CODE|\/Users\/)/.test(code))
     throw Error('Private value in a preview file');
   const sha = createHash('sha256').update(code).digest('base64');
@@ -96,8 +96,10 @@ for (const filename of ['index.html', 'Murshid offline.html', 'Murshid motion.ht
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta http-equiv="Content-Security-Policy" content="' +
     policy +
     '"><title>Murshid · ' +
-    (motion ? 'Motion study' : 'After school') +
-    '</title><link rel="icon" href="data:,"><style>' +
+    (studio ? 'Clay studio' : motion ? 'Motion study' : 'After school') +
+    '</title><link rel="icon" href="data:image/webp;base64,' +
+    favicon +
+    '"><style>' +
     css +
     '</style></head><body><div id="root"></div><script>' +
     code +
@@ -106,10 +108,27 @@ for (const filename of ['index.html', 'Murshid offline.html', 'Murshid motion.ht
     '\n-->';
   await writeFile(resolve(out, filename), doc);
   console.log(
-    (online ? 'Interactive' : motion ? 'Motion' : 'Offline') +
+    (online ? 'Interactive' : studio ? 'Studio' : motion ? 'Motion' : 'Offline') +
       ' preview built, ' +
       Math.round(Buffer.byteLength(doc) / 1024) +
       ' KB',
   );
 }
 await writeFile(resolve(out, 'References.html'), await text(resolve(project, 'References.html')));
+
+for (const name of ['COMPONENTS.html', 'LAYOUT.html']) {
+  const html = await text(resolve(project, 'study', name));
+  const content = html
+    .replaceAll('../References.html', './References.html')
+    .replace(
+      '../../../apps/web/public/classroom/dm-sans-latin-wght-normal.woff2',
+      'data:font/woff2;base64,' + (await encode('dm-sans-latin-wght-normal.woff2')),
+    );
+  await writeFile(
+    resolve(out, name),
+    content +
+      (name === 'COMPONENTS.html'
+        ? '\n<!--\n' + (await text(resolve(assets, 'dm-sans-license.txt'))).replaceAll('--', '- -') + '\n-->'
+        : ''),
+  );
+}

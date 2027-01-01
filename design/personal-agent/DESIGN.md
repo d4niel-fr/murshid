@@ -1,45 +1,40 @@
-# Murshid, after school
+# Murshid · Conversation review
 
-A student opens Murshid at 3 pm. Something changed in their school day while they were in class. In one breath they should know what arrived, when they could finish, and what time remains theirs.
+[Start with New chat](https://app.subframe.com/c7f345a80763/canvas/2c46d1d6-1541-4347-b0cd-e92dbd98710c/edit?componentId=432811cc-49a5-4a6b-845d-81387ca2a063) · [Click through the Subframe prototype](https://app.subframe.com/c7f345a80763/design/432811cc-49a5-4a6b-845d-81387ca2a063/preview) · [Try the live model](https://murshid-judges-jkkmtdsj1-vardankapur72-5409s-projects.vercel.app/?theme=dark&headphones=lime)
 
-## One decision
+## Six editable scenes
 
-Begin in a private conversation. Murshid has read a sample Physics assignment and checked the student's week. Put the answer before the details. Let the student check the original, change the estimate, accept the proposed time or tell Murshid what changed. If they say they have plans tonight, show the revised times in place before writing anything.
+| Scene | What to review |
+| --- | --- |
+| [New chat](https://app.subframe.com/c7f345a80763/canvas/2c46d1d6-1541-4347-b0cd-e92dbd98710c/edit?componentId=432811cc-49a5-4a6b-845d-81387ca2a063) | One question, the centered composer and three ways to get started. |
+| [Checking the week](https://app.subframe.com/c7f345a80763/canvas/2c46d1d6-1541-4347-b0cd-e92dbd98710c/edit?componentId=06a47a63-5cfa-4f2c-a79c-605c19f29541) | The mascot stays in the header while the checks update. Select the activity to advance. |
+| [Review the plan](https://app.subframe.com/c7f345a80763/canvas/2c46d1d6-1541-4347-b0cd-e92dbd98710c/edit?componentId=a432a296-cd3d-406a-8bc8-1511a5a7cf94) | One proposal shows the start time, work and breaks. Select the proposal to see the saved state. |
+| [Saved and undo](https://app.subframe.com/c7f345a80763/canvas/2c46d1d6-1541-4347-b0cd-e92dbd98710c/edit?componentId=37be633c-3679-423a-a83f-88d8e2ed6be6) | One approval changes the sample week. Select Undo to revisit the proposal. |
+| [Free time in chat](https://app.subframe.com/c7f345a80763/canvas/2c46d1d6-1541-4347-b0cd-e92dbd98710c/edit?componentId=dde4fa74-aa4e-4b0a-b488-67e461da74d4) | A short answer explains the chart’s value. Each day has three hours open before changes. |
+| [Your week](https://app.subframe.com/c7f345a80763/canvas/2c46d1d6-1541-4347-b0cd-e92dbd98710c/edit?componentId=16e5fb2f-e53e-4cec-b28c-72a1b78cff70) | Compare the same week with the proposed lab report. The 25-hour overview includes the new focus blocks and breaks. |
 
-## Boundaries
+The Subframe frames show example states. The browser app responds to new questions, checks the schedule and recalculates the charts. [The design brief](CLAY.md) explains the interaction rules.
 
-- A proposed plan stays separate from the saved calendar. State the effect of accepting and offer Undo.
-- Keep deadlines, existing commitments, the student's preferred hours and breaks visible when they matter. If time runs out, say so and ask a useful question.
-- Expose the actual sources and checks on demand. Label sample data and real model requests clearly. Never imply a school account is connected.
-- Teachers see workload and dates. Private events and task names stay in the student view. Publishing and submission belong to Teams.
-- Everything essential works on a phone, with a keyboard, in Arabic and with reduced motion.
+## Implementation map
 
-## Design review
+| Source | Responsibility |
+| --- | --- |
+| [App.tsx](src/App.tsx) and [plan.ts](src/plan.ts) | Conversation, approvals, current calendar and validation of proposed changes. |
+| [Chat history](src/clay/history) and [navigation](src/clay/navigation) | A compact rail, a second shelf, tab-scoped history, mobile drawer and access to each school role. |
+| [Mascot](src/clay/Mascot.tsx) and [rendering source](art/mascot) | The original two Blender rigs, eight expressions, still frames and motion at 24 fps. |
+| [Miniatures](src/clay/icons), [glyphs](src/clay/glyphs) and [controls](src/clay/controls) | Original classroom models and small controls with their own material, focus and press states. |
+| [Composer](src/clay/composer) and [activity](src/clay/activity) | Editable prompt, source notices, stop, elapsed time and expandable completed checks. |
+| [Visual requests](src/clay/visual-request.ts), [insights](src/clay/insights) and [week overview](src/clay/overview) | Model view selection, saved and proposed totals, chart interaction and typed answers. |
+| [Personal](src/clay/personal), [library](src/clay/library) and [staff](src/clay/staff) | Student tools, local documents, workload comparisons and school access. |
+| [Studio](src/Studio.tsx) and [motion](src/Motion.tsx) | Seven component studies and three narrated-by-caption sample stories. |
 
-Remove the navigation wall, welcome banner, progress dashboard and decorative scenery. Give the agent a recognizable, quiet presence. The first thing a student reads should still make sense spoken aloud. A single sentence should change the proposed plan.
+## Review questions
 
-## Walk through the design
+1. Does selecting New chat leave the scheduled work intact? The report should remain unsaved until Sam approves it.
+2. Can a student say only “Move that to Friday” and see the original activity revised? Confirm there is one change and one Undo.
+3. Does the source line distinguish a model result from an offline answer? A disconnected browser must not claim to have called the model.
+4. Can an old chart be reopened without changing the week? Refresh the chart and compare it with the restored schedule.
+5. On a phone, can Sam reach history, stop, details and approval with the menu closed? Change language and check the time ranges.
+6. Switch to the teacher and administrator. The teacher should see aggregate capacity. The administrator can manage fictional access. Neither should see the student’s private chats.
 
-Start with [A note after school](https://app.subframe.com/c7f345a80763/canvas/1f3e06e9-e187-4e1a-a75e-6ca2ea9888d3/edit?componentId=f0350332-ad21-4993-aa03-6028285c2add) or [Sam on mobile](https://app.subframe.com/c7f345a80763/canvas/1f3e06e9-e187-4e1a-a75e-6ca2ea9888d3/edit?componentId=ed0e86ab-5470-4dfb-b791-c76b9a462c60). The Subframe preview follows scripted branches. The local browser prototype accepts new requests. Its school and calendar are fictional.
-
-- Read the two messages aloud. The student should be able to name what changed, the deadline and the time they get back. Tap the source line to see what was checked.
-- Try tomorrow and compare the date stamp. Nothing belongs to the week until Sam approves.
-- Tap the composer in Subframe. Sam mentions pottery, then Send shows the checking state. Tap the status line to advance to the 7 pm plan. In the browser, the status follows the actual request.
-- Accept the original Monday plan and try a sample calendar invite. The teal interval is robotics club. The three warm intervals are physics. Updating the week preserves both breaks and Undo restores the original plan.
-- From the profile, switch to Ms Ali. Use the class’s shared availability to move the deadline to Thursday. Review the Teams draft without posting. Ms Khan manages access by sample student.
-
-## Form and motion
-
-Use DM Sans for English and IBM Plex Sans Arabic for Arabic. The thread has a 660 px reading width on desktop. Messages and the invitation share a 480 px maximum width. Bring the invitation to the full available width on a phone. Keep the composer anchored and reachable when the keyboard opens.
-
-Leave the headphone character in one place. Its eyes follow the message, turn into three moving dots while a response is pending and smile briefly after approval. Move the focus blocks into place in sequence. Let a student stop a pending reply, restore the draft and retry when ready. Reduced motion skips the arrival sequence and keeps the same information available.
-
-## Reference decisions
-
-- [Claude Duet](https://claude.com/product/claude-duet) opens with an update worth reading. In Murshid the assignment starts the conversation.
-- [Muse](https://ai.meta.com/muse/productivity/) keeps the decision close to the action. The invitation is the smallest complete description of a proposed change.
-- [Dots](https://chatgpt.com/features/dots/) shows how a conversation can hold an object. Tap a session to inspect the exact minutes.
-- [Town](https://www.town.com/) helped calibrate how much personality one small character can carry.
-- [Anti AI Slop](https://github.com/muris11/anti-ai-slop/blob/main/skills/antislop-ui/SKILL.md), [Impeccable](https://github.com/pbakaus/impeccable/blob/main/.agents/skills/impeccable/SKILL.md), [Taste Skill](https://github.com/Leonxlnx/taste-skill/blob/main/skills/taste-skill/SKILL.md) and [Anthropic’s frontend design skill](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) informed the review of hierarchy, keyboard access, readable contrast and motion.
-
-All product imagery stays in the separate visual study. The working interface is rendered from code.
+See the [research notes](study/RESEARCH.md), [component boundaries](src/clay/contract.md) and [run instructions](README.md).

@@ -1,0 +1,858 @@
+/* Folded paper, a ruled note and the same objects as the navigation drawer. */
+.clay-library {
+  --lib-gap: clamp(20px, 4cqi, 38px);
+  --lib-leaf: clamp(18px, 4.2cqi, 38px);
+  --lib-bevel: #fff9;
+  --lib-note: #f8eccc;
+  --lib-rule: #aa7d3c26;
+  --lib-tape: #ebc69db3;
+  container: library / inline-size;
+  width: 100%;
+  max-inline-size: 850px;
+  margin-inline: auto;
+  padding-block: 4px 30px;
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+[data-theme='dark'] .clay-library {
+  --lib-note: #3e3427;
+  --lib-bevel: #ffdfc117;
+  --lib-rule: #ecbe7a27;
+  --lib-tape: #b99267aa;
+}
+.clay-library :is(h1, h2) {
+  font: 440 clamp(25px, 4.1cqi, 34px) / 1.12 var(--display);
+  text-wrap: balance;
+}
+.clay-library h1 {
+  font-size: clamp(31px, 5.6cqi, 48px);
+  letter-spacing: -0.035em;
+}
+.clay-library[lang='ar'] :is(h1, h2) {
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.38;
+  font-size: clamp(23px, 3.6cqi, 29px);
+}
+.clay-library[lang='ar'] h1 {
+  font-size: clamp(27px, 4.6cqi, 38px);
+}
+.clay-library small {
+  font-size: 13.5px;
+  color: var(--quiet);
+  line-height: 1.45;
+  display: block;
+}
+.clay-library :is(button, label, p, span, a) {
+  min-inline-size: 0;
+}
+.lib-intro {
+  display: flex;
+  gap: clamp(12px, 2.3cqi, 22px);
+  align-items: center;
+  margin-block-end: var(--lib-gap);
+}
+.lib-intro .clay-icon {
+  width: clamp(56px, 10cqi, 86px);
+  height: auto;
+  filter: drop-shadow(0 5px 4px #42160812);
+}
+.lib-intro p {
+  color: var(--quiet);
+  margin-block-start: 7px;
+  font-size: clamp(15px, 2.2cqi, 17px);
+  max-inline-size: 60ch;
+  text-wrap: pretty;
+}
+.lib-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.18fr);
+  gap: var(--lib-gap);
+  align-items: center;
+}
+.lib-layout:is(.lib-school, .lib-form) {
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
+  align-items: start;
+}
+.lib-layout.lib-form {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.86fr);
+}
+.lib-actions,
+.lib-line,
+.lib-toggles,
+.lib-filter,
+.lib-choices,
+.lib-file,
+.lib-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lib-actions,
+.lib-filter,
+.lib-choices {
+  flex-wrap: wrap;
+}
+.lib-actions small {
+  flex: 1 1 180px;
+  min-inline-size: 0;
+}
+.lib-line {
+  gap: 8px;
+}
+.lib-toggles,
+.lib-filter {
+  justify-content: space-between;
+  margin-block-end: 18px;
+}
+.lib-end,
+.lib-privacy,
+.lib-caption {
+  margin-block-start: 22px;
+}
+.lib-caption,
+.lib-privacy,
+.lib-message,
+.lib-editor-foot p,
+.lib-file .lib-actions {
+  font-size: 14px;
+  color: var(--quiet);
+}
+.lib-message {
+  margin-block: 16px;
+}
+.lib-privacy {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+}
+.lib-privacy svg {
+  margin-block-start: 2px;
+  opacity: 0.78;
+}
+.clay-library [role='alert'] {
+  color: var(--peach-ink);
+  font-size: 14px;
+}
+
+/* The top sheet sits on two slightly offset leaves. */
+.lib-feature,
+.lib-sheet,
+.lib-empty {
+  position: relative;
+  padding: var(--lib-leaf);
+  background: var(--panel);
+  box-shadow:
+    inset 0 1px var(--lib-bevel),
+    var(--shadow),
+    0 4px 0 -1px var(--paper),
+    0 4px 0 var(--line);
+  border-radius: 9px 17px 14px 10px;
+  border: 1px solid var(--line);
+}
+.lib-feature,
+.lib-note,
+.lib-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.lib-feature {
+  gap: 12px;
+  background: linear-gradient(152deg, var(--peach-soft), var(--panel));
+  border-color: color-mix(in srgb, var(--peach) 36%, var(--line));
+  box-shadow:
+    var(--shadow),
+    0 4px 0 -1px var(--panel),
+    0 4px 0 var(--line),
+    0 8px 0 -2px var(--soft),
+    0 8px 0 -1px var(--line);
+}
+.lib-feature .clay-icon {
+  align-self: flex-start;
+  transform: rotate(-7deg);
+}
+.lib-feature p,
+.lib-empty p {
+  color: var(--copy);
+  font-size: 15px;
+  max-inline-size: 40ch;
+  text-wrap: pretty;
+}
+.lib-feature .clay-button,
+.lib-empty .clay-button {
+  margin-block-start: 6px;
+}
+.lib-empty {
+  align-items: center;
+  text-align: center;
+  padding-block: clamp(28px, 7cqi, 64px);
+}
+.lib-note {
+  padding: clamp(18px, 3cqi, 28px);
+  background-color: var(--lib-note);
+  background-image: repeating-linear-gradient(transparent 0 27px, var(--lib-rule) 27px 28px);
+  background-position-y: 9px;
+  transform: rotate(1.3deg);
+  box-shadow:
+    var(--float),
+    inset 0 1px var(--lib-bevel);
+  border-radius: 3px 4px 14px 3px;
+  margin: 10px 6px;
+  position: relative;
+}
+.lib-note::before {
+  content: '';
+  inline-size: 34%;
+  block-size: 23px;
+  position: absolute;
+  inset-block-start: -11px;
+  inset-inline-start: 33%;
+  transform: rotate(-5deg);
+  background: var(--lib-tape);
+  box-shadow: inset 0 0 0 1px #a5682121;
+}
+.lib-note h2 {
+  font-size: clamp(24px, 3.3cqi, 27px);
+}
+.lib-note p {
+  font-size: 15px;
+  line-height: 1.58;
+}
+.lib-note .lib-privacy {
+  font-size: 13px;
+  margin-block-start: 3px;
+  color: var(--copy);
+}
+
+.lib-row,
+.lib-class,
+.lib-event,
+.lib-course {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2.1cqi, 18px);
+  width: 100%;
+  padding: 16px 6px;
+  border-radius: 10px;
+  transition: background 0.17s var(--ease);
+}
+.lib-row > span,
+.lib-event > span:nth-child(2),
+.lib-class > span {
+  flex: 1;
+}
+.clay-library :is(.lib-row, .lib-event, .lib-course, .lib-class) strong {
+  display: block;
+  font-size: 17px;
+  line-height: 1.33;
+}
+.lib-row small,
+.lib-event small,
+.lib-course small {
+  margin-block-start: 3px;
+  color: var(--copy);
+  font-size: 14px;
+}
+.lib-row .next,
+.lib-class .next {
+  opacity: 0.72;
+}
+.lib-list > * + *,
+.lib-class,
+.lib-course,
+.lib-events > section + section {
+  position: relative;
+}
+.lib-list > * + *::before,
+.lib-class::before,
+.lib-course::before,
+.lib-events > section + section::before {
+  content: '';
+  height: 1px;
+  background: var(--line);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 6px;
+}
+.lib-class {
+  padding-block: 14px;
+  gap: 10px;
+  font-size: 14px;
+}
+.lib-class bdi,
+.lib-slot bdi {
+  font-variant-numeric: tabular-nums;
+  color: var(--copy);
+}
+.lib-class strong {
+  font-size: 15px;
+}
+.lib-school > section:not(.lib-sheet) h2 {
+  font-size: 25px;
+  margin-block: 4px 15px;
+}
+.lib-file {
+  justify-content: space-between;
+}
+.lib-file .lib-actions {
+  flex: 1 0 auto;
+  max-inline-size: 100%;
+}
+.lib-file .lib-row {
+  flex: 1 1 220px;
+}
+.lib-order {
+  padding-inline-start: 1.5em;
+  margin-block: 10px 22px;
+}
+.lib-order li {
+  padding: 7px;
+}
+.lib-order li::marker {
+  color: var(--iris);
+  font-variant-numeric: tabular-nums;
+}
+.lib-report {
+  margin-block-start: 20px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  flex-direction: column;
+}
+.lib-report > label {
+  margin-block-start: 12px;
+  align-self: stretch;
+}
+.lib-fit {
+  color: var(--teal);
+  font-size: 14px;
+  margin-block-end: 8px;
+}
+.lib-report h2 + p,
+.lib-sheet > h2 + p {
+  font-size: 15px;
+  color: var(--copy);
+  margin-block-start: 6px;
+}
+.lib-sheet label + h2 {
+  margin-block-start: 20px;
+}
+
+.lib-fields {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+.lib-history {
+  white-space: pre-line;
+  color: var(--teal);
+}
+.clay-library label:not(.lib-check) {
+  display: grid;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 570;
+  width: 100%;
+}
+.clay-library :where(input:not([type='checkbox']), textarea, select) {
+  display: block;
+  font: 420 16px/1.45 var(--font);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 11px 13px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  max-inline-size: 100%;
+  box-shadow: inset 0 2px 3px #39200f05;
+}
+.clay-library :where(input, textarea)::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+.clay-library select {
+  cursor: pointer;
+  font-size: 15px;
+  padding-inline-end: 14px;
+}
+.clay-library textarea {
+  resize: vertical;
+  min-height: 5em;
+}
+.clay-library :is(input, textarea, select):focus-visible {
+  outline-offset: 1px;
+}
+.lib-check {
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  padding-block: 6px;
+}
+.lib-check input {
+  width: 19px;
+  height: 19px;
+  margin: 1px 0 0;
+  flex: none;
+  cursor: pointer;
+  accent-color: var(--teal);
+}
+
+/* University checklist and events index */
+.lib-filter select {
+  width: auto;
+  min-height: 40px;
+  padding-block: 6px;
+  border-radius: 11px;
+}
+.lib-choices {
+  gap: 5px;
+}
+.lib-choices button,
+.lib-link,
+.lib-source {
+  padding: 8px 11px;
+  font-weight: 550;
+  font-size: 14px;
+  min-height: 40px;
+  border-radius: 12px;
+  color: var(--copy);
+  transition: background 0.17s;
+}
+.lib-choices button {
+  background: var(--soft);
+}
+.lib-choices [aria-pressed='true'] {
+  color: var(--peach-ink);
+  background: var(--peach-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--peach-ink) 21%, transparent);
+}
+.lib-link,
+.lib-source {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-decoration: none;
+  color: var(--teal);
+}
+.lib-source {
+  flex: none;
+  min-width: 40px;
+}
+.lib-courses {
+  padding-block: 14px 22px;
+}
+.lib-courses .lib-toggles {
+  margin-block-end: 4px;
+  flex-wrap: wrap;
+}
+.lib-course {
+  padding: 0;
+  gap: 5px;
+}
+.lib-course .lib-check {
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  padding-block: 14px;
+}
+.lib-course small {
+  font-size: 14px;
+}
+.lib-courses .lib-actions {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 18px;
+  gap: 15px;
+}
+.lib-events {
+  margin-block-start: 22px;
+  --lib-index: clamp(34px, 7cqi, 65px);
+  --lib-pad: clamp(10px, 2.5cqi, 22px);
+}
+.lib-events > section {
+  border: 1px solid transparent;
+}
+.lib-events > section[data-active='true'] {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+.lib-events > section[data-active='true']::before,
+.lib-events > section[data-active='true'] + section::before {
+  display: none;
+}
+.lib-event {
+  padding: 20px var(--lib-pad);
+  gap: 0;
+}
+.lib-event > svg {
+  margin-inline-start: 14px;
+  transition: transform 0.25s var(--ease);
+}
+.lib-event[aria-expanded='true'] > svg {
+  transform: rotate(-180deg);
+}
+.lib-event .lib-number {
+  font: 430 clamp(21px, 4.2cqi, 34px) / 1 var(--display);
+  color: var(--quiet);
+  flex: 0 0 var(--lib-index);
+}
+.lib-event[aria-expanded='true'] .lib-number {
+  color: var(--peach-ink);
+}
+.lib-event em {
+  color: var(--teal);
+  font-size: 14px;
+  font-style: normal;
+}
+.lib-more {
+  padding: 0 var(--lib-pad) 20px;
+  padding-inline-start: calc(var(--lib-index) + var(--lib-pad));
+  animation: clay-in 0.22s var(--ease);
+}
+.lib-more p {
+  max-inline-size: 56ch;
+  margin-block-end: 14px;
+  color: var(--copy);
+  text-wrap: pretty;
+}
+
+/* Editable copy in the foreground. The title and actions stay within reach. */
+.lib-dialog {
+  padding: 0;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  width: min(720px, 96vw);
+  max-inline-size: 96vw;
+  max-height: 95dvh;
+  box-shadow: var(--float);
+  margin: auto;
+  overscroll-behavior: contain;
+  container: editor / inline-size;
+}
+.lib-dialog[open] {
+  animation: clay-in 0.2s var(--ease);
+}
+.lib-dialog-inner {
+  display: flex;
+  flex-direction: column;
+  max-block-size: 93dvh;
+}
+.lib-toolbar,
+.lib-editor-foot {
+  padding: 13px 20px;
+  flex: none;
+}
+.lib-toolbar strong {
+  flex: 1;
+}
+.lib-editor-foot {
+  border-block-start: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  padding-block-end: 18px;
+}
+.lib-editor-foot .lib-check {
+  padding-block: 0;
+}
+.lib-editor-scroll {
+  border-block-start: 1px solid var(--line);
+  background: var(--soft);
+  padding: 20px;
+  overflow: auto;
+  scroll-padding: 16px;
+  overscroll-behavior: contain;
+}
+.lib-sheet > section {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 18px;
+  margin-block-start: 18px;
+}
+.lib-sheet > section h3 {
+  color: var(--teal);
+  font-size: 17px;
+  margin-block-end: 7px;
+}
+.lib-sheet > section p {
+  font-size: 16px;
+  white-space: pre-wrap;
+  line-height: 1.65;
+  color: var(--copy);
+}
+.lib-slot {
+  padding-block: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 26px;
+  border-block-end: 1px dotted var(--line);
+}
+.lib-slot bdi {
+  color: var(--peach-ink);
+  font-weight: 560;
+}
+.lib-slot:last-child {
+  border: 0;
+}
+.lib-edit :is(input, textarea) {
+  background: var(--paper);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+.lib-edit > input:first-child {
+  font: 480 clamp(22px, 4.4cqi, 30px) / 1.32 var(--display);
+  margin-block-end: 8px;
+}
+.lib-edit .lib-line input {
+  font-weight: 570;
+  color: var(--teal);
+  flex: 1;
+}
+.lib-edit textarea {
+  margin-block-start: 7px;
+}
+.lib-edit > .clay-button {
+  margin-block-start: 18px;
+}
+
+@media (hover: hover) {
+  .clay-library :is(.lib-row, .lib-class, .lib-event[aria-expanded='false'], .lib-link, .lib-source):hover {
+    background: var(--soft);
+  }
+  .lib-choices button[aria-pressed='false']:hover {
+    background: var(--line);
+  }
+  .lib-course label:hover strong {
+    color: var(--teal);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lib-intro > .clay-icon {
+    animation: lib-arrive 0.53s var(--ease) both;
+    transform-origin: 55% 85%;
+  }
+  .lib-note {
+    animation: lib-place 0.55s 0.06s var(--ease) both;
+  }
+}
+@keyframes lib-arrive {
+  from {
+    opacity: 0.35;
+    transform: translateY(-5px) rotate(-9deg);
+  }
+  68% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes lib-place {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) rotate(4deg);
+  }
+}
+@container library (max-width: 635px) {
+  .lib-layout,
+  .lib-layout:is(.lib-school, .lib-form) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .lib-feature {
+    padding-inline-end: 92px;
+  }
+  .lib-feature .clay-icon {
+    position: absolute;
+    inset-inline-end: 12px;
+    inset-block-start: 16px;
+    width: 72px;
+    height: auto;
+  }
+  .lib-file {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .lib-file .lib-actions {
+    flex: 1 0 100%;
+    margin-block-end: 14px;
+  }
+  .lib-row {
+    padding-inline: 2px;
+  }
+  .lib-note {
+    margin-inline: 6px;
+    transform: rotate(0.7deg);
+  }
+  .lib-choices button {
+    padding-inline: 9px;
+  }
+  .lib-courses .lib-check {
+    gap: 10px;
+  }
+  .lib-more {
+    padding-inline-start: var(--lib-pad);
+  }
+}
+@container library (max-width: 395px) {
+  .lib-intro {
+    align-items: flex-start;
+    position: relative;
+    display: block;
+  }
+  .lib-intro h1 {
+    min-block-size: 51px;
+    display: flex;
+    align-items: center;
+    padding-inline-end: 60px;
+    text-wrap: pretty;
+  }
+  .lib-intro .clay-icon {
+    position: absolute;
+    inset-inline-end: 0;
+    width: 49px;
+  }
+  .lib-intro p {
+    margin-block-start: 10px;
+  }
+  .lib-feature {
+    padding-inline-end: var(--lib-leaf);
+  }
+  .lib-feature .clay-icon {
+    width: 54px;
+    inset-block-start: 7px;
+  }
+  .lib-feature h2 {
+    padding-inline-end: 57px;
+    min-block-size: 35px;
+  }
+  .lib-row .clay-icon {
+    width: 37px;
+    height: auto;
+  }
+  .lib-row small,
+  .lib-event small,
+  .lib-course small {
+    font-size: 13px;
+  }
+  .lib-class {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .lib-class .next {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .lib-class bdi {
+    justify-self: start;
+  }
+  .lib-course .lib-source {
+    padding-inline: 5px;
+    min-width: 34px;
+  }
+  .lib-toggles > strong {
+    font-size: 14px;
+  }
+  .lib-link {
+    font-size: 13px;
+    padding-inline: 5px;
+  }
+  .lib-event {
+    align-items: flex-start;
+  }
+  .lib-event > svg {
+    margin-block-start: 3px;
+    margin-inline-start: 6px;
+  }
+  .lib-editor-foot .lib-actions {
+    gap: 9px;
+  }
+  .lib-end .clay-button {
+    flex-grow: 1;
+  }
+}
+@container editor (max-width: 480px) {
+  .lib-toolbar,
+  .lib-editor-foot {
+    padding: 10px;
+    gap: 6px;
+  }
+  .lib-editor-foot p,
+  .lib-editor-foot .lib-check {
+    font-size: 13px;
+  }
+  .lib-toolbar .clay-button[data-compact],
+  .lib-editor-foot .clay-button[data-compact] {
+    --button-pad: 9px;
+    font-size: 13px;
+  }
+  .lib-toolbar .clay-icon-button[data-compact] {
+    --button-pad: 0;
+  }
+  .lib-editor-scroll {
+    padding: 10px 8px 15px;
+  }
+  .lib-editor-scroll .lib-sheet {
+    padding: 13px 10px;
+  }
+  .lib-editor-foot .lib-actions {
+    gap: 10px;
+    margin-block-end: 4px;
+  }
+}
+@media (max-height: 500px) {
+  .lib-dialog-inner {
+    max-block-size: none;
+  }
+  .lib-editor-scroll {
+    overflow: visible;
+  }
+}
+@media (forced-colors: active) {
+  .lib-choices button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}
+
+.lib-print {
+  display: none;
+}
+@media print {
+  html:has(body > .lib-print),
+  body:has(> .lib-print) {
+    overflow: visible !important;
+    height: auto !important;
+    background: white !important;
+  }
+  body:has(> .lib-print) > :not(.lib-print),
+  body:has(> .lib-print) dialog::backdrop {
+    display: none !important;
+  }
+  body > .lib-print {
+    display: block;
+    font: 12pt/1.65 var(--font);
+    color: #222;
+    overflow-wrap: anywhere;
+  }
+  .lib-print h1 {
+    font: 500 28pt/1.3 var(--display);
+    break-after: avoid;
+  }
+  .lib-print h2 {
+    margin-block: 1.25em 0.3em;
+    border-top: 1px solid #999;
+    padding-block-start: 0.6em;
+    font-size: 15pt;
+    break-after: avoid;
+  }
+  .lib-print p {
+    white-space: pre-wrap;
+    orphans: 2;
+    widows: 2;
+  }
+}

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Murshid · Monday and the robotics invitation</title>
+  <style>
+    @font-face {
+      font-family: 'DM Sans';
+      src: url('../../../apps/web/public/classroom/dm-sans-latin-wght-normal.woff2') format('woff2');
+      font-weight: 100 1000;
+      font-display: swap;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: auto;
+      max-width: 1024px;
+      padding: 36px clamp(18px,4.8vw,54px) 60px;
+      background: #f9f9f6;
+      color: #242321;
+      font: 16px/1.5 'DM Sans', system-ui, sans-serif;
+    }
+    nav, .labels, .axis { display: flex; justify-content: space-between; gap: 8px; }
+    nav { font-size: 14px; flex-wrap: wrap; }
+    a { color: inherit; text-underline-offset: 4px; }
+    a:focus-visible { outline: 3px solid #8c4229; outline-offset: 4px; }
+    h1,h2 { text-wrap: balance; letter-spacing: -.04em; line-height: 1.05; font-weight: 560; }
+    h1 { font-size: clamp(36px,5.3vw,58px); margin: 48px 0 14px; }
+    h2 { font-size: clamp(26px,3.5vw,34px); margin: 0 0 22px; }
+    p { max-width: 63ch; margin: 0; }
+    header p { font-size: clamp(17px,2.25vw,21px); }
+    section, footer { border-top: 1px solid #d9d7cf; margin-top: 46px; padding-top: 26px; }
+    .schedule { margin: 36px 0 24px; font-variant-numeric: tabular-nums; }
+    .labels { align-items: baseline; flex-wrap: wrap; margin: 20px 0 8px; }
+    .labels span, .axis, footer, figcaption { color: #56544d; }
+    .axis { position: relative; font-size: 14px; margin-top: 9px; }
+    .axis span:nth-child(2) { position: absolute; left: 42.857%; transform: translateX(-50%); }
+    .rail {
+      background: #ebeae5;
+      display: grid;
+      grid-template-columns: repeat(42, minmax(0,1fr));
+      height: 36px;
+      border-radius: 6px;
+    }
+    .rail i {
+      grid-column: var(--at) / span 6;
+      border-radius: 6px;
+      background: #f3a579;
+      box-shadow: inset 0 1px 1px #fff9, inset 0 -2px 2px #74301930;
+    }
+    .rail b {
+      grid-column: 1 / span 18;
+      text-align: center;
+      font-size: 14px;
+      line-height: 36px;
+      background: #23665f;
+      color: white;
+      border-radius: 6px;
+    }
+    .schedule figcaption { margin-top: 15px; }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 28px; }
+    figure { margin: 0; }
+    .preview { display: block; aspect-ratio: 1.72; overflow: hidden; margin-bottom: 12px; background: #fff; }
+    .preview img { width: 100%; height: 100%; object-fit: cover; transform: scale(var(--zoom)); }
+    .pair a { display: block; font-weight: 620; }
+    .pair a span { font-weight: 420; }
+    figcaption { font-size: 15px; margin-top: 7px; max-width: 68ch; }
+    footer { font-size: 14px; }
+    @media(max-width: 660px) {
+      .pair { grid-template-columns: 1fr; }
+      .labels { display: block; font-size: 15px; }
+      .labels span { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Study">
+      <span>Murshid · Component study</span>
+      <a href="../References.html">Duet and Muse gallery</a>
+    </nav>
+    <header>
+      <h1>Can I still go to robotics?</h1>
+      <p>Yes. If you go to the club from 5:30 to 7 pm, you could start physics at 7 and finish by 8:40. The report is still due Wednesday at 9 am.</p>
+    </header>
+    <figure class="schedule">
+      <div class="labels"><strong>Saved Monday</strong><span>Physics from 6 to 7:40 pm</span></div>
+      <div class="rail" aria-hidden="true">
+        <i style="--at:7"></i><i style="--at:14"></i><i style="--at:21"></i>
+      </div>
+      <div class="labels"><strong>Proposed Monday</strong><span>Robotics from 5:30 to 7 pm, then physics until 8:40 pm</span></div>
+      <div class="rail" aria-hidden="true">
+        <b>Robotics</b><i style="--at:19"></i><i style="--at:26"></i><i style="--at:33"></i>
+      </div>
+      <div class="axis" aria-hidden="true"><span>5:30 pm</span><span>7 pm</span><span>9 pm</span></div>
+      <figcaption>Sam’s fictional Monday after accepting the first plan. Each peach block is 30 minutes of physics. The two gaps are five-minute breaks. Both rows use the same clock.</figcaption>
+    </figure>
+    <section>
+      <h2>What should feel tactile?</h2>
+      <div class="pair">
+        <figure>
+          <a href="https://21st.dev/@bidyut10/components/three-d-button">
+            <span class="preview">
+              <img loading="lazy" src="https://cdn.21st.dev/user_registry_bidyut10_1790790084027/three-d-button/default/preview.1790890017314.webp"
+                alt="A dark action and two light alternatives with shallow lower edges." style="--zoom:1.8">
+            </span>
+            Tactile 3D Button <span>by bidyut10</span>
+          </a>
+          <figcaption>The primary action looks pressable even at rest. Drop the edge a pixel on press and keep its label still.</figcaption>
+        </figure>
+        <figure>
+          <a href="https://21st.dev/@paper-design/components/grain-gradient">
+            <span class="preview">
+              <img loading="lazy" src="https://cdn.21st.dev/paper-design/grain-gradient/default/preview.1784835882133-4d47d651-09d8-4c21-9ce7-06b4a564def0.webp"
+                alt="A yellow band crosses magenta, violet and charcoal fields of coarse noise." style="--zoom:1">
+            </span>
+            Grain Gradient <span>by Paper Shaders</span>
+          </a>
+          <figcaption>Look at grain where the light changes. On a small control, use a finer stationary texture and let the peach headphones carry the color.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section>
+      <h2>How does Sam interrupt a request?</h2>
+      <div class="pair">
+        <figure>
+          <a href="https://21st.dev/@aadixc0de/components/composer-mobile">
+            <span class="preview">
+              <img loading="lazy" src="https://cdn.21st.dev/user_3LlhXiSsBVSfcYPAE8bBARKA2mf/composer-mobile/default/preview.1794932751243.webp"
+                alt="The plus and send controls sit immediately above the phone keyboard." style="--zoom:1.28">
+            </span>
+            Composer Mobile <span>by Aadi</span>
+          </a>
+          <figcaption>Keep a multiline correction visible above the keyboard. Stop takes the place of Send until the response arrives.</figcaption>
+        </figure>
+        <figure>
+          <a href="https://21st.dev/@wensity/components/sidebar">
+            <span class="preview">
+              <img loading="lazy" src="https://cdn.21st.dev/wensity/sidebar/default/preview.1790303578745-d63aca4c-6635-4c7d-b8e4-4fa0a2538765.jpg"
+                alt="The current row has a filled background. The account occupies a separate footer." style="--zoom:1">
+            </span>
+            Sidebar <span>by Wensity Labs</span>
+          </a>
+          <figcaption>Keep the selected conversation easy to recover. Opening My week and returning should preserve an unfinished sentence.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section>
+      <h2>What did Murshid check?</h2>
+      <div class="pair">
+        <figure>
+          <a href="https://21st.dev/@starc007/components/agent-activity">
+            <span class="preview">
+              <img loading="lazy" src="https://cdn.21st.dev/starc007/agent-activity/default/preview.1790063812973-6253e0e8-fb55-4566-b8bb-9db64165aacd.png"
+                alt="Three checked lines precede a fourth active line marked with a dot." style="--zoom:1.1">
+            </span>
+            Agent Activity <span>by Saurabh</span>
+          </a>
+          <figcaption>Use this compact rhythm while work runs. Only an actual completed check earns a tick.</figcaption>
+        </figure>
+        <figure>
+          <a href="https://21st.dev/@victor-teles/components/thinking">
+            <span class="preview">
+              <img loading="lazy" src="https://cdn.21st.dev/victor-teles/thinking/default/preview.1792285744108-c1f675b8-e6f4-4aaf-8e4e-95ed119064ee.png"
+                alt="A status disclosure opens into a vertical sequence of completed operations." style="--zoom:1.6">
+            </span>
+            Thinking <span>by Victor</span>
+          </a>
+          <figcaption>Afterward, collapse into one sentence. Let Sam verify the deadline, the two breaks and the calendar conflict.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section>
+      <h2>Which comparison helps?</h2>
+      <div class="pair">
+        <figure>
+          <a href="https://21st.dev/@kevingirelli/components/bar-chart">
+            <span class="preview">
+              <img loading="lazy" src="https://cdn.21st.dev/user_registry_kevingirelli_1790903224160/bar-chart/default/preview.1791206093736.webp"
+                alt="A selected weekday stands out among neutral columns, with a value beside it." style="--zoom:1.12">
+            </span>
+            Bar Chart <span>by kevingirelli</span>
+          </a>
+          <figcaption>Use one series to answer which day has the most study. Tapping or focusing a day reveals its exact sessions.</figcaption>
+        </figure>
+        <figure>
+          <a href="https://21st.dev/@my/components/chart-bar">
+            <span class="preview">
+              <img loading="lazy" src="https://cdn.21st.dev/my/chart-bar/default/preview.1795705590532-6824c8c7-27c1-48b2-93d9-a2a20f0b6310.png"
+                alt="Each month has adjacent bars for two categories using the same vertical scale." style="--zoom:1.18">
+            </span>
+            Bar Chart <span>by Mark Yo</span>
+          </a>
+          <figcaption>Use pairs only when the daily totals change. A shift within Monday keeps the total at 90 minutes, so the time strips above tell the story better.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <footer>These eight reference images load from 21st.dev. Each opens its creator’s published component. The Monday comparison uses the local school invitation example.</footer>
+  </main>
+</body>
+</html>

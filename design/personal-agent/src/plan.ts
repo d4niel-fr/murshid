@@ -354,6 +354,28 @@ export function modelDraft(
 ) {
   if (!raw || typeof raw !== 'object') return;
   const item = raw as Record<string, unknown>;
+  // Asking to plan the assigned report can arrive as a new task. Keep the
+  // Teams identity, due date and undoImport action for that one known job.
+  if (
+    item.kind === 'task' &&
+    typeof item.title === 'string' &&
+    /^(?:(?:my |the )?physics(?: lab)? report|lab report|تقرير (?:مختبر )?الفيزياء)$/i.test(
+      item.title.trim(),
+    ) &&
+    (awaiting(saved) || student(saved).jobs.some((job) => job.id === 'lab')) &&
+    !/\b(?:new|another|second|additional|extra|separate)\b|اخر|جديد|آخر|إضافي/i.test(message)
+  ) {
+    if (
+      typeof item.minutes !== 'number' ||
+      !Number.isInteger(item.minutes) ||
+      item.minutes < 5 ||
+      item.minutes > 600
+    )
+      return;
+    // An explicit day later than the submission cannot silently extend it.
+    const duration = awaiting(saved) ? item.minutes : minutes;
+    return interpret(saved, { ...item, kind: 'shift', title: 'Physics lab report' }, ar, duration);
+  }
   const pending = active?.draft.basedOn === saved.revision && !active.physicsOnly && active.primary.task;
   const focused = active?.primary;
   // A follow-up such as “move it to Saturday” may repeat the whole

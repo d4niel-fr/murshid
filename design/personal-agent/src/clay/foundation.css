@@ -1,0 +1,218 @@
+/* Hand-sized objects, type and light shared by the app, replay and specimen book. */
+:root {
+  --font: 'KMR Melange Grotesk', 'DM Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --display: 'Quadrant Notepad', 'Newsreader', 'IBM Plex Sans Arabic', Georgia, serif;
+  font-family: var(--font);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+form,
+pre,
+figure {
+  margin: 0;
+}
+body {
+  overscroll-behavior: none;
+  background: #faf8f4;
+}
+body:has(.clay-app[data-theme='dark']) {
+  background: #1a191a;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  touch-action: manipulation;
+}
+button,
+a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: start;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+button svg {
+  display: block;
+  flex: none;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--ring, #a2451c);
+  outline-offset: 3px;
+}
+:where([hidden]) {
+  display: none !important;
+}
+::selection {
+  background: #ffd1ac;
+  color: #302019;
+}
+.clay-app {
+  --paper: #faf8f4;
+  --panel: #fffefa;
+  --soft: #f1eee8;
+  --ink: #282526;
+  --quiet: #716a64;
+  --line: #e6e0d8;
+  --peach: #f7ab72;
+  --peach-soft: #ffead8;
+  --peach-ink: #8c411e;
+  --teal: #276957;
+  --teal-soft: #e1f1eb;
+  --ring: #a2451c;
+  --lavender: #e8e3f6;
+  --iris: #625488;
+  --copy: #464044;
+  --keytext: #fffefa;
+  --sand: #efeae1;
+  --shadow: 0 1px 2px #39200f09, 0 5px 16px #39200f08;
+  --float: 0 1px 2px #3c24160b, 0 4px 8px #58392108, 0 13px 35px -8px #56361617;
+  --grain: url('../../../../apps/web/public/classroom/grain.png');
+  --ease: cubic-bezier(0.22, 0.78, 0.18, 1);
+  --faint: var(--line);
+  --key: var(--ink);
+  --link: var(--peach-ink);
+  --letter: var(--soft);
+  --focus: var(--peach);
+  --saved: var(--teal);
+  --reply: var(--peach-soft);
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 16px/1.46 var(--font);
+  letter-spacing: -0.012em;
+  accent-color: var(--peach-ink);
+}
+.clay-app[data-theme='dark'] {
+  --paper: #1a191a;
+  --panel: #29282a;
+  --soft: #323033;
+  --ink: #faf5ef;
+  --quiet: #beb8b3;
+  --line: #3e3b3c;
+  --peach-soft: #503729;
+  --peach-ink: #ffc397;
+  --teal: #8bdbc3;
+  --teal-soft: #213c35;
+  --ring: #fcc497;
+  --lavender: #383445;
+  --iris: #cbb8fa;
+  --copy: #e3dcd8;
+  --keytext: #252223;
+  --sand: #2c2828;
+  --shadow: 0 1px 2px #0806092e, 0 8px 20px #09070715;
+  --float: 0 1px 2px #08060930, 0 5px 12px #0907071a, 0 13px 30px -12px #0907075a;
+  color-scheme: dark;
+}
+.clay-app[dir='rtl'] {
+  --font: 'IBM Plex Sans Arabic', 'KMR Melange Grotesk', 'DM Sans', sans-serif;
+  --display: 'IBM Plex Sans Arabic', 'Quadrant Notepad', 'Newsreader', serif;
+  letter-spacing: normal;
+}
+[dir='rtl'] .next {
+  transform: scaleX(-1);
+}
+.clay-app [dir='auto'] {
+  unicode-bidi: plaintext;
+}
+.clay-app :where(a, button, input, select, textarea) {
+  border-radius: 8px;
+}
+.clay-app :where(input, select, textarea) {
+  min-width: 0;
+}
+.clay-app :where(h1, h2, h3) {
+  font-weight: 550;
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+}
+[dir='rtl'] :where(h1, h2, h3) {
+  letter-spacing: 0;
+}
+.clay-app :where(main, aside, article, section, header, footer, div) {
+  min-inline-size: 0;
+}
+.clay-app :where(b, strong) {
+  font-weight: 600;
+}
+.clay-app :where(dialog) {
+  color: var(--ink);
+  background: var(--panel);
+}
+.clay-app :where(dialog)::backdrop {
+  background: #1e161338;
+  backdrop-filter: blur(4px);
+}
+[data-theme='dark'] :where(dialog)::backdrop {
+  background: #08070987;
+}
+.clay-app :where(*):not(input, textarea) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--quiet) 36%, transparent) transparent;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@keyframes clay-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes clay-draw {
+  from {
+    transform: scaleX(0.1);
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  button {
+    border: 1px solid ButtonText;
+  }
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

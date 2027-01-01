@@ -1,0 +1,30 @@
+.clay-icon {
+  display: inline-block;
+  flex: none;
+  object-fit: contain;
+  vertical-align: middle;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a) > .clay-icon {
+    transform-origin: 50% 85%;
+    transition: transform 180ms cubic-bezier(0.2, 0.78, 0.25, 1);
+  }
+
+  :where(button, a):focus-visible > .clay-icon {
+    transform: translateY(-1px) rotate(-4deg);
+  }
+
+  @media (hover: hover) {
+    :where(button:enabled, a):hover > .clay-icon {
+      transform: translateY(-1px) rotate(-4deg);
+    }
+  }
+
+  :where(button:enabled, a):active > .clay-icon {
+    transform: scale(0.95);
+    transition-duration: 80ms;
+  }
+}

@@ -1,0 +1,39 @@
+.clay-glyph {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.clay-glyph > image {
+  transform: translateY(var(--clay-glyph-shift, 0px));
+}
+
+:where([data-theme='dark'], .clay-button[data-tone='ink']) {
+  --clay-glyph-shift: -24px;
+}
+
+:where([data-theme='light'], .clay-button[data-tone='primary'], .clay-button[data-tone='danger']) {
+  --clay-glyph-shift: 0px;
+}
+
+[data-glyph-tone='graphite'] {
+  --clay-glyph-shift: 0px;
+}
+
+[data-glyph-tone='ivory'] {
+  --clay-glyph-shift: -24px;
+}
+
+/* The motion study still has its own light switch and inverted action colors. */
+:where(
+  .after[data-light='false'],
+  .replay .transport .play,
+  .after[data-light='true'] :is(.send, .actions .primary, .full-action.primary)
+) {
+  --clay-glyph-shift: -24px;
+}
+
+:where(.after[data-light='false'] :is(.send, .actions .primary, .full-action.primary)) {
+  --clay-glyph-shift: 0px;
+}

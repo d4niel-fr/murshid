@@ -1,13 +1,20 @@
 // Loopback only. Re-use the judges API, with no credentials or browser metadata.
 import { createServer } from 'node:http';
+import { localFaces, localTypography } from './local-fonts.mjs';
 import { readFile } from 'node:fs/promises';
 
 const origin = 'https://murshid-judges.vercel.app';
-const port = Number(process.env.PORT || 4380);
+const port = Number(process.env.PORT || 4388);
 const host = '127.0.0.1:' + port;
+const typography = await localFaces();
 const files = new Map([
   ['/', 'index.html'],
   ['/references', 'References.html'],
+  ['/References.html', 'References.html'],
+  ['/studio', 'Murshid studio.html'],
+  ['/layout', 'LAYOUT.html'],
+  ['/study', 'COMPONENTS.html'],
+  ['/study/COMPONENTS.html', 'COMPONENTS.html'],
   ['/offline', 'Murshid offline.html'],
   ['/motion', 'Murshid motion.html'],
 ]);
@@ -24,6 +31,18 @@ createServer(async (req, res) => {
   res.setHeader('Referrer-Policy', 'no-referrer');
   try {
     const path = new URL(req.url, 'http://' + host).pathname;
+    if (typography.has(path) && (req.method === 'GET' || req.method === 'HEAD')) {
+      if (req.headers['sec-fetch-site'] && !['none', 'same-origin'].includes(req.headers['sec-fetch-site']))
+        return fail(403);
+      const data = typography.get(path);
+      res.writeHead(200, {
+        'Content-Type': 'font/woff2',
+        'Content-Length': data.length,
+        'Cross-Origin-Resource-Policy': 'same-origin',
+      });
+      res.end(req.method === 'GET' ? data : undefined);
+      return;
+    }
     if (path === '/api/judge') {
       if (
         req.method !== 'POST' ||
@@ -53,8 +72,17 @@ createServer(async (req, res) => {
     }
     if (!files.has(path) || !['GET', 'HEAD'].includes(req.method)) return fail(404);
     const body = await readFile(new URL(files.get(path), root));
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': body.length });
-    res.end(req.method === 'HEAD' ? undefined : body);
+    const page =
+      typography.size !== 5
+        ? body
+        : Buffer.from(
+            body
+              .toString()
+              .replace('font-src data:;', "font-src 'self' data:;")
+              .replace('</head>', '<style data-local-typography>' + localTypography + '</style></head>'),
+          );
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': page.length });
+    res.end(req.method === 'HEAD' ? undefined : page);
   } catch {
     if (!res.headersSent) fail(503);
     else res.end();

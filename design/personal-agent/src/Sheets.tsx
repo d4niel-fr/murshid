@@ -13,18 +13,16 @@ import {
   X,
   Moon,
   Sun,
-  PenLine,
+  ChevronDown,
   BookOpen,
-  type LucideIcon,
-} from 'lucide-react';
-import { accessFor, clock, connectorIds, minute, type SchoolConnector } from '@murshid/core/compass';
-import { now, student, adminView, dayLabel, type Week } from '@/components/judges/week';
+  type ClayGlyph,
+} from './clay/glyphs';
+import { clock, minute } from '@murshid/core/compass';
+import { now, student, dayLabel, type Week } from '@/components/judges/week';
 import {
   dates,
-  calendarDay,
   formatDay,
   reportOffer,
-  hasDeadline,
   upcoming,
   range,
   time,
@@ -32,6 +30,8 @@ import {
   type Offer,
   type EventRun,
 } from './plan';
+import { ClayButton } from './clay/controls';
+import './clay/sheets.css';
 import type { Localise, Role } from './Presence';
 
 type Locale = { ar: boolean; l: Localise };
@@ -52,12 +52,14 @@ export type Panel =
   | 'assignments';
 export function Sheet({
   title,
+  className,
   close,
   back,
   children,
   ar,
 }: {
   title: string;
+  className?: string;
   close: () => void;
   back?: () => void;
   children: ReactNode;
@@ -73,7 +75,7 @@ export function Sheet({
   return (
     <dialog
       ref={box}
-      className="sheet"
+      className={className ? 'sheet ' + className : 'sheet'}
       aria-labelledby={id}
       onCancel={(e) => {
         e.preventDefault();
@@ -107,7 +109,7 @@ export function Row({
   action,
   end,
 }: {
-  icon: LucideIcon;
+  icon: ClayGlyph;
   title: string;
   hint?: ReactNode;
   action?: () => void;
@@ -124,95 +126,11 @@ export function Row({
     </>
   );
   return action ? (
-    <button className="row" onClick={action}>
+    <button className="sheet-row" onClick={action}>
       {content}
     </button>
   ) : (
-    <div className="row">{content}</div>
-  );
-}
-export function WeekSheet({
-  ar,
-  l,
-  w,
-  day,
-  setDay,
-  write,
-}: Locale & { w: Week; day: string; setDay: (day: string) => void; write: () => void }) {
-  const [full, showAll] = useState(false);
-  const rows = upcoming(w, day, full);
-  const jobs = student(w).jobs.filter((j) => j.due === day && hasDeadline(w, j.id));
-  return (
-    <>
-      <div className="dates" role="group" aria-label={l('Choose a day', 'اختر اليوم')}>
-        {dates.map((d) => (
-          <button
-            key={d}
-            onClick={() => setDay(d)}
-            aria-pressed={d === day}
-            aria-label={dayLabel(d, ar) + ' ' + calendarDay(d)}
-          >
-            <span>{dayLabel(d, ar).slice(ar ? 2 : 0, ar ? 3 : 1)}</span>
-            <b>{calendarDay(d)}</b>
-          </button>
-        ))}
-      </div>
-      <div className="sheet-sub">
-        <span>
-          {day === now.day && !full ? l('After school', 'بعد المدرسة') : formatDay(day, ar)} ·{' '}
-          {l('Dubai time', 'توقيت دبي')}
-        </span>
-        {day === now.day && (
-          <button onClick={() => showAll(!full)}>
-            {full ? l('After school', 'بعد المدرسة') : l('Full day', 'اليوم كاملًا')}
-          </button>
-        )}
-      </div>
-      <div key={day} className="day-page">
-        {rows.map((g, n) => (
-          <Row
-            key={n}
-            icon={g.slots.length ? CalendarDays : Clock3}
-            title={titleFor(g.title, ar)}
-            hint={
-              <>
-                <bdi dir="ltr">{range(g.start, g.end, ar)}</bdi>
-                {g.slots.length > 1 && ' · ' + l(g.slots.length + ' sessions', g.slots.length + ' جلسات')}
-              </>
-            }
-          />
-        ))}
-        {!rows.some((g) => g.slots.length) && (
-          <Row
-            icon={CalendarDays}
-            title={l('No study sessions saved', 'لا توجد جلسات دراسة محفوظة')}
-            hint={l('Only approved plans appear here.', 'تظهر هنا الخطط المعتمدة فقط.')}
-          />
-        )}
-        {jobs.map((j) => (
-          <Row
-            key={j.id}
-            icon={FileText}
-            title={titleFor(j.title, ar)}
-            hint={
-              <>
-                {l('Due at ', 'موعد التسليم ')}
-                <bdi dir="ltr">{time(j.by, ar)}</bdi>
-              </>
-            }
-          />
-        ))}
-        <Row
-          icon={ShieldCheck}
-          title={l('Private to you', 'خاص بك')}
-          hint={l('Your school can’t see your personal events.', 'لا يمكن للمدرسة رؤية مواعيدك الخاصة.')}
-        />
-      </div>
-      <button className="full-action" onClick={write}>
-        <PenLine size={16} />
-        {l('Change my plan', 'تعديل الخطة')}
-      </button>
-    </>
+    <div className="sheet-row">{content}</div>
   );
 }
 export function Evidence({ ar, l, w, role, offer }: Locale & { role: Role; w: Week; offer?: Offer }) {
@@ -408,11 +326,11 @@ export function Details({
         <Row icon={Clock3} title={l('Choose a time or duration', 'تغيير الموعد أو المدة')} action={change} />
       )}
       {apply && (
-        <div className="actions">
-          <button className="primary" onClick={apply}>
-            {l('Apply plan', 'طبّق الخطة')}
-          </button>
-          <button onClick={cancel}>{l('Cancel plan', 'إلغاء الخطة')}</button>
+        <div className="sheet-actions">
+          <ClayButton onClick={apply}>{l('Apply plan', 'طبّق الخطة')}</ClayButton>
+          <ClayButton tone="secondary" onClick={cancel}>
+            {l('Cancel plan', 'إلغاء الخطة')}
+          </ClayButton>
         </div>
       )}
     </>
@@ -440,24 +358,33 @@ export function Adjust({
     >
       <label>
         {l('Study day', 'يوم الدراسة')}
-        <select value={day} onChange={(e) => setDay(+e.target.value)}>
-          <option value={0}>{l('Tonight', 'الليلة')}</option>
-          <option value={1}>{l('Tomorrow', 'غدًا')}</option>
-        </select>
+        <span className="pick-one">
+          <select value={day} onChange={(e) => setDay(+e.target.value)}>
+            <option value={0}>{l('Tonight', 'الليلة')}</option>
+            <option value={1}>{l('Tomorrow', 'غدًا')}</option>
+          </select>
+          <ChevronDown size={18} />
+        </span>
       </label>
       <label>
         {l('Start time in Dubai', 'وقت البدء بتوقيت دبي')}
-        <input type="time" required value={start} step="60" onChange={(e) => set(e.target.value)} />
+        <span className="pick-one clock-field">
+          <input type="time" required value={start} step="60" onChange={(e) => set(e.target.value)} />
+          <Clock3 size={20} />
+        </span>
       </label>
       <label>
         {l('Total study time', 'إجمالي وقت الدراسة')}
-        <select value={value} onChange={(e) => estimate(+e.target.value)}>
-          {[30, 60, 90, 120, 150].map((n) => (
-            <option key={n} value={n}>
-              {l(n + ' minutes', n + ' دقيقة')}
-            </option>
-          ))}
-        </select>
+        <span className="pick-one">
+          <select value={value} onChange={(e) => estimate(+e.target.value)}>
+            {[30, 60, 90, 120, 150].map((n) => (
+              <option key={n} value={n}>
+                {l(n + ' minutes', n + ' دقيقة')}
+              </option>
+            ))}
+          </select>
+          <ChevronDown size={18} />
+        </span>
       </label>
       <p aria-live="polite">
         {option
@@ -467,57 +394,10 @@ export function Adjust({
               'الوقت غير كافٍ. جرّب البدء من السادسة مساءً أو قلّل مدة العمل.',
             )}
       </p>
-      <button className="primary full-action" type="submit" disabled={!option}>
+      <ClayButton type="submit" disabled={!option}>
         {l('Preview change', 'معاينة التعديل')}
-      </button>
+      </ClayButton>
     </form>
-  );
-}
-export function Access({
-  l,
-  w,
-  change,
-}: Locale & { w: Week; change: (id: string, key: SchoolConnector, value: boolean) => void }) {
-  const v = adminView(w);
-  const [id, pick] = useState('s0');
-  if (v.role !== 'admin') return null;
-  const grants = accessFor(w.campus, id);
-  const labels = {
-    teams: 'Microsoft Teams',
-    email: l('School email', 'البريد المدرسي'),
-    calendar: l('School calendar', 'التقويم المدرسي'),
-  };
-  return (
-    <div className="fields">
-      <label>
-        {l('Student', 'الطالب')}
-        <select value={id} onChange={(e) => pick(e.target.value)}>
-          {v.students.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p>
-        {l(
-          'These switches only affect the selected sample student.',
-          'تؤثّر هذه الإعدادات على الطالب التجريبي المختار فقط.',
-        )}
-      </p>
-      {connectorIds.map((c) => (
-        <button
-          key={c}
-          role="switch"
-          aria-checked={grants[c]}
-          className="switch"
-          onClick={() => change(id, c, grants[c])}
-        >
-          {labels[c]}
-          <span aria-hidden="true" />
-        </button>
-      ))}
-    </div>
   );
 }
 export function Settings({
@@ -542,7 +422,7 @@ export function Settings({
           key={r}
           icon={[BookOpen, Users, ShieldCheck][n]}
           title={[l('Student', 'الطالب'), l('Teacher', 'المعلم'), l('Admin', 'المشرف')][n]}
-          hint={['Sam', 'Ms Ali', 'Ms Khan'][n]}
+          hint={[l('Sam', 'سام'), l('Ms Ali', 'الأستاذة علي'), l('Ms Khan', 'الأستاذة خان')][n]}
           action={() => select(r)}
           end={r === role ? <Check size={18} /> : undefined}
         />

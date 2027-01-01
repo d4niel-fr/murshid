@@ -47,13 +47,17 @@ export type Advice = {
   proposal?: unknown;
 };
 
-export async function askJudge(query: Query, signal: AbortSignal): Promise<Advice> {
+export async function askJudge(
+  query: Query,
+  signal: AbortSignal,
+  credentials: 'omit' | 'same-origin' = 'omit',
+): Promise<Advice> {
   const blocked = studentSafety(query.message, query.ar);
   if (blocked) return { source: 'safety', text: blocked.text };
   try {
     const response = await fetch('/api/judge', {
       method: 'POST',
-      credentials: 'omit',
+      credentials,
       redirect: 'error',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },

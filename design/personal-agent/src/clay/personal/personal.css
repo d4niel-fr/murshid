@@ -1,0 +1,749 @@
+.clay-personal {
+  container: personal / inline-size;
+  --p-rule: 1px solid var(--line);
+  --p-overline: color-mix(in srgb, var(--quiet) 78%, var(--ink));
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.clay-personal :where(small) {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--p-overline);
+}
+.clay-personal :where(h1, h2) {
+  font: 480 clamp(25px, 3.2cqi, 32px) / 1.15 var(--display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.clay-personal :where(h3) {
+  font-size: 18px;
+}
+.clay-personal :where(button) > span {
+  min-width: 0;
+}
+.clay-personal :where(button) :where(b, small) {
+  display: block;
+}
+.clay-personal :where(button) small {
+  margin-top: 3px;
+}
+.clay-personal :where(button:disabled:not(.clay-button, .clay-switch)) {
+  cursor: default;
+}
+.clay-personal :where(.personal-actions, .personal-section) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.personal-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block: 6px clamp(25px, 4cqi, 42px);
+}
+.personal-heading > div:first-of-type {
+  flex: 1 1 235px;
+}
+.personal-heading > .clay-icon {
+  margin-inline-start: -6px;
+}
+.personal-heading h1 {
+  font: 480 clamp(35px, 5.4cqi, 54px) / 1.06 var(--display);
+  letter-spacing: -0.035em;
+}
+.personal-heading p {
+  margin-top: 7px;
+  color: var(--quiet);
+  font-size: clamp(14px, 1.65cqi, 16px);
+}
+.personal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(274px, 33%);
+  align-items: start;
+  gap: clamp(34px, 5.5cqi, 66px);
+}
+.personal-layout > aside {
+  display: grid;
+  gap: 23px;
+}
+.personal-layout > aside > .clay-button {
+  justify-self: start;
+}
+.personal-section {
+  justify-content: space-between;
+  border-bottom: var(--p-rule);
+  padding-bottom: 14px;
+  row-gap: 5px;
+}
+.personal-section h2 span {
+  color: var(--quiet);
+}
+.personal-section:not(:first-child) {
+  margin-top: 34px;
+}
+.personal-link,
+.personal-routine,
+.personal-toggle,
+.personal-source,
+.personal-task {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 14px;
+  padding: 18px 0;
+  border-radius: 0;
+  border-bottom: var(--p-rule);
+  line-height: 1.4;
+}
+.personal-link {
+  padding: 12px 0;
+  gap: 10px;
+  font-size: 15px;
+}
+.personal-link:last-child {
+  border-bottom: none;
+}
+:is(.personal-link, .personal-routine, .personal-toggle, .personal-source) > :is(span, div) {
+  flex: 1;
+}
+.personal-study-note,
+.personal-paper {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: clamp(19px, 2.7cqi, 28px);
+  border-radius: 22px;
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+.personal-study-note p,
+.personal-paper p {
+  color: var(--copy);
+  font-size: 15px;
+}
+.personal-study-note h2 {
+  font-size: 26px;
+}
+.personal-study-note small {
+  color: inherit;
+}
+.personal-paper {
+  position: relative;
+  isolation: isolate;
+  background: var(--peach-soft);
+  color: var(--ink);
+  border-radius: 10px 21px 18px 14px;
+  box-shadow:
+    var(--shadow),
+    inset 0 0 0 1px color-mix(in srgb, var(--peach-ink) 9%, transparent);
+  gap: 5px;
+}
+.personal-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--grain);
+  opacity: 0.054;
+  pointer-events: none;
+}
+.personal-paper-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  color: var(--peach-ink);
+  font-size: 14px;
+  font-weight: 600;
+  margin-block: -12px 3px;
+}
+.personal-paper-top .clay-icon {
+  margin-inline-end: -9px;
+}
+.personal-paper h2 {
+  font-size: clamp(26px, 3cqi, 32px);
+}
+.personal-paper .personal-actions {
+  margin-top: 12px;
+}
+.personal-proposal-times {
+  margin-top: 12px;
+  padding-top: 13px;
+  width: 100%;
+  border-top: 1px dashed color-mix(in srgb, var(--peach-ink) 25%, transparent);
+}
+.personal-proposal-times small {
+  display: block;
+  color: var(--peach-ink);
+  margin-top: 3px;
+}
+.personal-times {
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+}
+.personal-times strong {
+  display: block;
+}
+.personal-empty {
+  font-size: 16px;
+  color: var(--quiet);
+  padding: 24px 0;
+  max-width: 40ch;
+}
+.personal-file {
+  display: grid;
+  gap: 9px;
+  justify-items: start;
+}
+.personal-file small + .personal-link {
+  border-top: var(--p-rule);
+  margin-top: 7px;
+}
+.personal-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(3px, 1cqi, 10px);
+  margin-bottom: clamp(24px, 4.4cqi, 42px);
+}
+.personal-days button {
+  text-align: center;
+  border-radius: 17px;
+  padding: 11px 0 16px;
+  background: var(--panel);
+  color: var(--p-overline);
+  box-shadow:
+    var(--shadow),
+    inset 0 0 0 1px var(--line);
+  transition:
+    background 0.18s var(--ease),
+    transform 0.18s var(--ease);
+}
+.personal-days button span {
+  display: block;
+  font-size: 14px;
+}
+.personal-days button span + span {
+  display: none;
+}
+.personal-days button b {
+  margin-top: 3px;
+  font: 550 24px/1.25 var(--font);
+  color: var(--ink);
+  position: relative;
+}
+.personal-days [data-study]::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  background: var(--teal);
+  border-radius: 50%;
+}
+.personal-days button[aria-current='date']:not([aria-pressed='true']) {
+  color: var(--peach-ink);
+  box-shadow: inset 0 0 0 1.5px var(--peach);
+}
+.personal-days button[aria-pressed='true'] {
+  background: var(--peach);
+  color: #3e2518;
+  box-shadow:
+    var(--shadow),
+    inset 0 1.5px 2px #fff5cfb5,
+    inset 0 -3px 4px #91441e33,
+    0 1px 0 #a0562b;
+}
+.personal-days button[aria-pressed='true'] b {
+  color: inherit;
+}
+.personal-days button[aria-pressed='true'] b::after {
+  background: currentColor;
+}
+.personal-agenda {
+  --time-column: clamp(85px, 10cqi, 108px);
+}
+.personal-agenda .personal-section {
+  margin-bottom: 10px;
+}
+.personal-earlier,
+.personal-now {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--p-overline);
+  font-size: 14px;
+  min-height: 42px;
+}
+.personal-now {
+  color: var(--peach-ink);
+  margin-block: 5px;
+  font-weight: 570;
+}
+.personal-now::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--peach);
+  margin-inline-start: 8px;
+}
+.personal-event {
+  margin-block: 11px;
+  --event: var(--soft);
+}
+.personal-event[data-kind='class'] {
+  --event: var(--lavender);
+}
+.personal-event[data-kind='personal'] {
+  --event: var(--peach-soft);
+}
+.personal-event[data-kind='study'] {
+  --event: var(--teal-soft);
+}
+.personal-event[data-past] {
+  --event: color-mix(in srgb, var(--soft), var(--paper) 36%);
+  color: var(--copy);
+}
+.personal-event > button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: var(--time-column) minmax(0, 1fr);
+  align-items: center;
+  border-radius: 15px;
+}
+.personal-clock {
+  justify-self: start;
+  display: grid;
+  gap: 2px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.personal-clock small {
+  margin: 0;
+}
+.personal-event-face {
+  background: var(--event);
+  padding: 16px 18px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 82px;
+  transition: box-shadow 0.18s var(--ease);
+}
+.personal-event-face > span {
+  min-width: 0;
+  flex: 1;
+}
+.personal-event-face b,
+.personal-source b,
+.personal-routine b {
+  font-size: 17px;
+}
+.personal-event-face small {
+  color: var(--copy);
+}
+.personal-event[data-kind='class'] .personal-event-face small {
+  color: var(--iris);
+}
+.personal-event[data-kind='study'] .personal-event-face small {
+  color: var(--teal);
+}
+.personal-details {
+  margin-inline-start: var(--time-column);
+  padding: 17px 10px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  font-size: 14px;
+  color: var(--copy);
+  animation: clay-in 0.2s var(--ease);
+}
+.personal-details small {
+  display: block;
+  margin-bottom: 8px;
+}
+.personal-agenda > .personal-actions {
+  margin: 18px -5px 0;
+}
+.personal-task {
+  align-items: flex-start;
+  padding-block: 24px;
+}
+.personal-task > div {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.personal-task h3 {
+  font-size: 21px;
+}
+.personal-run {
+  font-size: 15px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 42px;
+  color: var(--teal);
+}
+.personal-run + .clay-button {
+  margin-top: 4px;
+}
+.personal-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--teal);
+}
+.personal-toggle {
+  padding-block: 22px;
+  gap: 24px;
+}
+.personal-toggle p {
+  font-size: 15px;
+  margin-top: 5px;
+  color: var(--p-overline);
+  max-width: 50ch;
+}
+.personal-routine > bdi {
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--copy);
+}
+.personal-source strong {
+  color: var(--teal);
+  font-size: 14px;
+}
+.personal-source:disabled strong {
+  color: var(--quiet);
+}
+.personal-source + .clay-button {
+  margin-top: 22px;
+}
+.personal-dialog {
+  margin: auto;
+  padding: clamp(18px, 4vw, 30px);
+  width: min(488px, calc(100vw - 26px));
+  max-width: none;
+  max-height: calc(100dvh - 38px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--p-rule);
+  border-radius: 24px;
+  box-shadow: var(--float);
+}
+.personal-dialog[open] {
+  animation: clay-in 0.22s var(--ease);
+}
+.personal-dialog .personal-section {
+  flex-wrap: nowrap;
+}
+.personal-dialog h2 {
+  font-size: 27px;
+}
+.personal-dialog form {
+  display: grid;
+  gap: 16px;
+  padding-top: 18px;
+}
+.personal-dialog :is(p, label, legend, .personal-impact) {
+  font-size: 14px;
+  color: var(--copy);
+}
+.personal-dialog label {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  font-weight: 550;
+}
+.personal-dialog :is(input, select) {
+  font-size: 16px;
+  width: 100%;
+  padding: 9px 11px;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--p-rule);
+  min-height: 45px;
+  border-radius: 12px;
+  font-weight: 400;
+  box-sizing: border-box;
+}
+.personal-time-input {
+  position: relative;
+  min-width: 0;
+}
+.personal-time-input > svg {
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.personal-dialog input[type='time'] {
+  padding-right: 32px;
+}
+.personal-dialog input[type='time']::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 4px;
+  top: 5px;
+  width: 27px;
+  height: 30px;
+  cursor: pointer;
+  opacity: 0;
+}
+.personal-dialog input[type='number'] {
+  appearance: textfield;
+}
+.personal-dialog input[type='number']::-webkit-inner-spin-button {
+  appearance: none;
+}
+.personal-select {
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+.personal-select select {
+  appearance: none;
+  padding-inline-end: 38px;
+  cursor: pointer;
+}
+.personal-select svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  inset-inline-end: 12px;
+  pointer-events: none;
+}
+.personal-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.personal-dialog fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: none;
+}
+.personal-dialog legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.personal-repeat {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+  gap: 5px;
+}
+.personal-repeat button {
+  font-size: 14px;
+  min-height: 42px;
+  text-align: center;
+  background: var(--soft);
+  color: var(--p-overline);
+}
+.personal-repeat button[aria-pressed='true'] {
+  background: var(--teal-soft);
+  color: var(--teal);
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
+.personal-dialog .personal-actions {
+  margin-top: 6px;
+}
+.personal-dialog [role='alert'],
+.personal-alert {
+  color: var(--peach-ink);
+}
+.personal-impact {
+  display: grid;
+  gap: 5px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--teal-soft);
+}
+.personal-impact > b {
+  color: var(--teal);
+}
+.personal-impact > div + b {
+  margin-top: 8px;
+}
+[dir='rtl'] .clay-personal :is(h1, h2, h3) {
+  letter-spacing: normal;
+  line-height: 1.35;
+}
+[dir='rtl'] .personal-clock {
+  text-align: right;
+}
+[dir='rtl'] .personal-repeat {
+  grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
+}
+@media (hover: hover) {
+  .clay-personal
+    :is(.personal-link, .personal-routine, .personal-earlier, .personal-run, .personal-source):enabled:hover {
+    color: var(--peach-ink);
+  }
+  .personal-days button:hover {
+    transform: translateY(-2px);
+  }
+  .personal-event button:hover .personal-event-face {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--quiet) 30%, transparent);
+  }
+}
+@container personal (max-width:735px) {
+  .personal-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .personal-layout > aside {
+    gap: 16px;
+  }
+  .personal-heading .clay-icon {
+    width: 65px;
+    height: 65px;
+  }
+  .personal-heading {
+    margin-top: 0;
+    gap: 13px;
+  }
+  .personal-event-face {
+    min-height: 74px;
+  }
+  .personal-days button {
+    border-radius: 13px;
+  }
+  .personal-days button span {
+    font-size: 13px;
+  }
+}
+@container personal (max-width:550px) {
+  .personal-heading .clay-icon {
+    width: 55px;
+    height: 55px;
+  }
+  .personal-heading > div:first-of-type {
+    flex-basis: 180px;
+  }
+  .personal-heading h1 {
+    font-size: 31px;
+  }
+  .personal-heading p {
+    margin-top: 4px;
+  }
+  .personal-heading {
+    margin-bottom: 22px;
+  }
+  .personal-heading .personal-actions {
+    flex-basis: 100%;
+  }
+  .personal-heading .clay-button {
+    --button-size: 39px;
+  }
+  .personal-days button span:first-child {
+    display: none;
+  }
+  .personal-days button span + span {
+    display: block;
+  }
+  .personal-days button b {
+    font-size: 19px;
+  }
+  .personal-days button {
+    padding: 8px 0 14px;
+  }
+  .personal-event-face {
+    gap: 6px;
+    padding: 12px;
+  }
+  .personal-event-face b,
+  .personal-source b,
+  .personal-routine b {
+    font-size: 16px;
+  }
+  .personal-event-face small {
+    font-size: 13px;
+  }
+  .personal-event-face > svg:not(:last-child) {
+    display: none;
+  }
+  .personal-agenda {
+    --time-column: 75px;
+  }
+  .personal-clock {
+    font-size: 14px;
+  }
+  .personal-details {
+    padding-inline: 0;
+  }
+  .personal-routine,
+  .personal-source,
+  .personal-task,
+  .personal-toggle {
+    gap: 10px;
+  }
+  .personal-routine > bdi {
+    font-size: 13.5px;
+  }
+  .personal-source .clay-icon,
+  .personal-task .clay-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .personal-source {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    row-gap: 0;
+  }
+  .personal-source > span {
+    grid-area: 1/2/3/3;
+  }
+  .personal-source > strong {
+    grid-area: 2/3;
+  }
+  .personal-source > svg {
+    justify-self: center;
+  }
+  .personal-source .clay-icon {
+    grid-row: 1/3;
+  }
+}
+@container personal (max-width:345px) {
+  .personal-heading h1 {
+    font-size: 28px;
+  }
+  .personal-days button {
+    border-radius: 10px;
+  }
+  .personal-agenda {
+    --time-column: 70px;
+  }
+  .personal-event-face {
+    padding: 11px;
+  }
+  .personal-clock,
+  .personal-clock small {
+    font-size: 13px;
+  }
+  .personal-routine {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+  }
+  .personal-routine > svg {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .personal-routine > bdi {
+    justify-self: start;
+  }
+}
+@media (max-width: 380px) {
+  .personal-pair {
+    grid-template-columns: 1fr;
+  }
+}

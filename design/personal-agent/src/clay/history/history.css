@@ -1,0 +1,267 @@
+.thread-list {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--paper) 64%, var(--panel));
+  border-inline-end: 1px solid var(--line);
+  font-size: 14px;
+  min-height: 0;
+  --edge-list: 14px;
+}
+[dir='rtl'] .thread-list {
+  font-size: 15px;
+}
+.list-banner,
+.list-compose,
+.list-lookup,
+.list-footer,
+.history-scroll section,
+.history-open,
+.history-item,
+.list-chart,
+.list-week,
+.list-task button,
+.list-delete div,
+.list-delete button {
+  display: flex;
+  align-items: center;
+}
+.list-banner {
+  padding: 10px var(--edge-list) 7px;
+  padding-inline-start: calc(var(--edge-list) + 6px);
+  gap: 3px;
+  min-height: 65px;
+}
+.list-banner span {
+  font: 400 26px/1 var(--display);
+  letter-spacing: -0.045em;
+  margin-inline-end: auto;
+}
+.list-banner button,
+.list-lookup button,
+.list-trash {
+  width: 30px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  opacity: 0.8;
+  flex: none;
+}
+.list-banner button:hover,
+.list-lookup button:hover,
+.list-trash:hover {
+  background: var(--soft);
+  opacity: 1;
+}
+.list-compose {
+  padding: 5px var(--edge-list) 2px;
+}
+.list-compose .clay-button {
+  width: 100%;
+}
+.list-compose .clay-button .clay-button__face {
+  width: 100%;
+  justify-content: flex-start;
+  font-weight: 500;
+  padding-inline: 13px;
+  min-height: 40px;
+  font-size: 15px;
+  gap: 10px;
+}
+.list-lookup {
+  background: var(--panel);
+  border-radius: 10px;
+  margin: 10px var(--edge-list) 0;
+  border: 1px solid var(--line);
+  padding-inline: 10px 3px;
+}
+.list-lookup:focus-within {
+  border-color: var(--peach-ink);
+}
+.list-lookup input {
+  flex: 1;
+  outline: none;
+  border: 0;
+  background: none;
+  padding: 8px 0;
+}
+.history-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--edge-list) 16px;
+  flex: 1 1 auto;
+}
+.history-scroll section {
+  margin-block-start: 24px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+.history-scroll h2 {
+  font: 500 13px/1.4 var(--font);
+  letter-spacing: 0;
+  margin: 0 9px 4px;
+  color: var(--quiet);
+}
+.history-scroll p {
+  font-size: 13px;
+  margin: 1px 9px 3px;
+  color: var(--quiet);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.history-item,
+.list-chart,
+.list-week,
+.list-task button {
+  width: 100%;
+  border-radius: 11px;
+  transition: background 0.17s;
+}
+.history-item:hover,
+.history-item:focus-within,
+.list-chart:hover,
+.list-week:hover,
+.list-footer:hover,
+.list-delete button:hover,
+.list-task button:hover {
+  background-color: var(--soft);
+}
+.history-item[data-on='true'],
+.list-chart[aria-current] {
+  background: var(--peach-soft);
+}
+.history-open {
+  padding: 10px;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  font-size: 14px;
+}
+.history-open svg,
+.list-chart > svg {
+  opacity: 0.76;
+  flex: none;
+}
+.history-open span,
+.list-chart small,
+.list-chart b {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.list-trash {
+  width: 28px;
+  margin-inline-end: 4px;
+}
+@media (hover: hover) {
+  .history-item:not(:hover, :focus-within) .list-trash {
+    width: 0;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.list-task button,
+.list-chart,
+.list-week {
+  padding: 8px 9px;
+  gap: 9px;
+  min-height: 40px;
+  min-width: 0;
+}
+.list-week .clay-icon {
+  margin-inline-start: -3px;
+}
+.list-task button {
+  gap: 8px;
+  padding-inline: 5px;
+}
+.list-task button span,
+.list-chart > span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.list-chart b,
+.list-task button span {
+  font-weight: 450;
+}
+.list-chart small,
+.list-task button small {
+  font-size: 12.5px;
+  color: var(--quiet);
+  font-weight: 400;
+}
+.list-delete {
+  padding: 10px;
+  background: var(--soft);
+  font-size: 13px;
+  border-radius: 12px;
+}
+.list-delete div {
+  gap: 8px;
+  margin-top: 4px;
+}
+.list-delete button {
+  font-size: 13px;
+  font-weight: 500;
+  gap: 4px;
+  padding: 5px 7px;
+  min-height: 32px;
+}
+.list-delete button:first-child {
+  color: var(--peach-ink);
+  background: var(--peach-soft);
+}
+.list-footer {
+  margin: 9px var(--edge-list) 14px;
+  padding: 9px;
+  gap: 8px;
+  color: var(--copy);
+  font-size: 13.5px;
+}
+.sheet.history-sheet[open] > article {
+  height: min(78dvh, 720px);
+  padding: 0;
+  overflow: hidden;
+}
+.history-sheet .thread-list {
+  border: 0;
+}
+.history-sheet .thread-list .history-scroll {
+  min-height: 0;
+}
+.sheet.history-sheet .sheet-title {
+  display: none;
+}
+[dir='rtl'] .list-banner span {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.sheet.history-sheet .thread-list {
+  padding-block-end: env(safe-area-inset-bottom);
+}
+.history-open .repeat-index,
+.list-chart .repeat-index {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  font-size: 11px;
+  padding: 0 4px;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--quiet) 10%, transparent);
+  color: var(--copy);
+}
+.list-chart > span {
+  flex: 1;
+}
+.list-lookup input {
+  min-width: 0;
+}

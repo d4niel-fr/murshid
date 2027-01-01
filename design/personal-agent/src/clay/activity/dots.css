@@ -1,0 +1,51 @@
+.clay-dots {
+  display: inline-grid;
+  flex: none;
+  vertical-align: middle;
+}
+
+.clay-dots > svg {
+  grid-area: 1 / 1;
+}
+
+.clay-dots > svg:first-child {
+  clip-path: inset(0 66.67% 0 0);
+}
+.clay-dots > svg:nth-child(2) {
+  clip-path: inset(0 33.33%);
+}
+.clay-dots > svg:last-child {
+  clip-path: inset(0 0 0 66.67%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clay-dots > svg {
+    animation: clay-dot-lift 1.2s ease-in-out infinite;
+  }
+
+  .clay-dots > svg:nth-child(2) {
+    animation-delay: 115ms;
+  }
+  .clay-dots > svg:last-child {
+    animation-delay: 230ms;
+  }
+  [dir='rtl'] .clay-dots > svg:first-child {
+    animation-delay: 230ms;
+  }
+  [dir='rtl'] .clay-dots > svg:last-child {
+    animation-delay: 0ms;
+  }
+}
+
+@keyframes clay-dot-lift {
+  0%,
+  48%,
+  100% {
+    opacity: 0.65;
+    transform: none;
+  }
+  24% {
+    opacity: 1;
+    transform: translateY(-2.5px);
+  }
+}

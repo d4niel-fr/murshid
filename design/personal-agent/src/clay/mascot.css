@@ -1,0 +1,40 @@
+.clay-mascot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+  vertical-align: middle;
+  line-height: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.clay-mascot > canvas,
+.clay-mascot > img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  max-height: none;
+}
+
+.clay-mascot > canvas {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+.clay-mascot > img {
+  width: 400%;
+  height: 200%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clay-mascot > canvas[data-live] {
+    visibility: visible;
+  }
+
+  .clay-mascot > canvas[data-live] + img {
+    visibility: hidden;
+  }
+}

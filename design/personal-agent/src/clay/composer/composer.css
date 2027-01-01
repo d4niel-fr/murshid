@@ -1,0 +1,215 @@
+.clay-composer {
+  --compose-lip: #dcd2c6;
+  --compose-edge: #e2d9ce;
+  --compose-inset: #75492d10;
+  --compose-glint: #fff;
+  --compose-ambient: #64361417;
+  --compose-press: #653b2112;
+  container: clay-compose / inline-size;
+  inline-size: 100%;
+  max-inline-size: 748px;
+  min-inline-size: 0;
+  margin-inline: auto;
+  font: 400 16px/1.5 var(--font);
+  color: var(--ink);
+}
+
+[data-theme='dark'] .clay-composer {
+  --compose-lip: #494448;
+  --compose-edge: #131113;
+  --compose-inset: #09070b47;
+  --compose-glint: #ffffff16;
+  --compose-ambient: #0905084f;
+  --compose-press: #08060b42;
+}
+
+.clay-composer__shell {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 9px;
+  border: 1px solid var(--compose-lip);
+  border-radius: 32px;
+  background: var(--panel);
+  box-shadow:
+    inset 0 2px 1px var(--compose-glint),
+    inset 0 -4px 7px -3px var(--compose-inset),
+    0 2px 0 -1px var(--compose-edge),
+    0 3px 4px -2px var(--compose-press),
+    0 10px 26px -9px var(--compose-ambient);
+  transition:
+    border-color 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+
+.clay-composer__shell::before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: var(--grain);
+  opacity: 0.023;
+}
+
+.clay-composer__shell:focus-within {
+  border-color: var(--ring);
+  border-color: color-mix(in srgb, var(--ring) 63%, var(--compose-lip));
+  box-shadow:
+    inset 0 2px 1px var(--compose-glint),
+    inset 0 -4px 7px -3px var(--compose-inset),
+    0 0 0 3px color-mix(in srgb, var(--peach) 18%, transparent),
+    0 4px 5px -2px var(--compose-press),
+    0 12px 32px -9px var(--compose-ambient);
+}
+
+.clay-composer__field {
+  position: relative;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.clay-composer__field textarea,
+.clay-composer__measure {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  border: 0;
+  margin: 0;
+  padding: 10px 0;
+  font: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-align: start;
+}
+
+.clay-composer__measure {
+  visibility: hidden;
+  overflow: hidden;
+  min-block-size: 44px;
+  max-block-size: clamp(68px, 22dvh, 164px);
+}
+
+.clay-composer__field textarea {
+  position: absolute;
+  inset: 0;
+  block-size: 100%;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--peach-ink);
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.clay-composer__field textarea::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.clay-composer__shell .clay-icon-button {
+  border-radius: 50%;
+}
+
+.clay-composer__tools .clay-button__face {
+  margin: 3px;
+}
+
+.clay-composer__action .clay-glyph {
+  animation: clay-composer-seat 210ms var(--ease);
+}
+
+.clay-composer__action:disabled {
+  opacity: 0.55;
+}
+
+.clay-composer__notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 12px;
+  padding-block-start: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--quiet);
+}
+
+.clay-composer__guide {
+  padding-block: 5px;
+  text-align: center;
+  text-wrap: balance;
+  transition: color 140ms;
+}
+
+.clay-composer__status {
+  color: var(--peach-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.clay-composer__status:empty {
+  position: absolute;
+}
+
+.clay-composer__guide:is(:focus-visible, :active) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .clay-composer__shell:hover:not(:focus-within) {
+    border-color: color-mix(in srgb, var(--quiet) 28%, var(--compose-lip));
+  }
+
+  .clay-composer__guide:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@container clay-compose (max-width: 420px) {
+  .clay-composer__shell {
+    padding: 6px;
+    gap: 7px;
+    border-radius: 29px;
+  }
+
+  .clay-composer__notes {
+    padding-block-start: 5px;
+    column-gap: 8px;
+    font-size: 12px;
+  }
+}
+
+@keyframes clay-composer-seat {
+  from {
+    opacity: 0.3;
+    transform: scale(0.8) translateY(2px);
+  }
+}
+
+@media (forced-colors: none) {
+  .clay-composer__field textarea:focus-visible {
+    outline: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clay-composer__shell,
+  .clay-composer__guide {
+    transition: none;
+  }
+
+  .clay-composer__action .clay-glyph {
+    animation: none;
+  }
+}

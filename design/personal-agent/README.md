@@ -1,31 +1,35 @@
-# Murshid after school
+# Murshid · Clay studio
 
-A design preview on the local branch `codex/murshid-personal-agent`. The deployed judges build and the championship entry are separate. This branch adds a standalone React entry and reuses the existing Murshid planner, role projections, student safety checks and judges chat client.
+This is the standalone chat preview on `codex/murshid-clay-studio`. The [submitted app](https://murshid-judges.vercel.app/) remains separate.
 
-## Try it
+[Open the protected test deployment](https://murshid-judges-jkkmtdsj1-vardankapur72-5409s-projects.vercel.app/?theme=dark&headphones=lime) · [Edit the Subframe canvas](https://app.subframe.com/c7f345a80763/canvas/2c46d1d6-1541-4347-b0cd-e92dbd98710c/edit?componentId=432811cc-49a5-4a6b-845d-81387ca2a063) · [Review the layout and behavior](DESIGN.md) · [See the design brief](CLAY.md)
 
-Use Node 22 or later and the workspace's installed dependencies. Run these commands from the repository root.
+## Run the conversation
+
+Use the repository’s installed dependencies with Node.js 22 or later. From the repository root, run
 
 ```sh
 node design/personal-agent/build.mjs
 node design/personal-agent/preview.mjs
 ```
 
-- [Try the prototype](http://127.0.0.1:4380/). Open the source row, try tomorrow or type a free-form request. The profile button switches roles, language and appearance. The plus button opens planning tools. Use the menu to start over.
-- [Watch both stories](http://127.0.0.1:4380/motion). This scripted motion study renders the actual components and planner locally. No model calls are made. Space pauses or resumes, and the arrow keys step through scenes.
-- [Try Arabic](http://127.0.0.1:4380/?lang=ar), [dark mode](http://127.0.0.1:4380/?theme=dark), [teacher](http://127.0.0.1:4380/?role=teacher) or [admin](http://127.0.0.1:4380/?role=admin).
-- [View the reference study](http://127.0.0.1:4380/references). The 22 images are linked to their publishers and require internet access.
-- [Edit the Subframe design](https://app.subframe.com/c7f345a80763/canvas/1f3e06e9-e187-4e1a-a75e-6ca2ea9888d3/edit?componentId=f0350332-ad21-4993-aa03-6028285c2add) or [click through its scripted prototype](https://app.subframe.com/c7f345a80763/design/f0350332-ad21-4993-aa03-6028285c2add/preview).
+- [Open the dark chat with lime headphones](http://127.0.0.1:4388/?theme=dark&headphones=lime) or [start in daylight](http://127.0.0.1:4388/). Choose the role in the header. Use the clock on compact screens to browse previous chats and charts.
+- [Try Arabic](http://127.0.0.1:4388/?lang=ar), [the teacher](http://127.0.0.1:4388/?role=teacher), [the administrator](http://127.0.0.1:4388/?role=admin) or [weekly analytics](http://127.0.0.1:4388/#insights).
+- [Inspect the seven sets of components](http://127.0.0.1:4388/studio) and [play the three offline stories](http://127.0.0.1:4388/motion?theme=dark&headphones=lime). Space pauses playback. Left and right move by scene.
+- [Run without the model](http://127.0.0.1:4388/offline). The offline, motion and studio HTML files in `dist/personal-agent` also work directly from disk. Keep those files together.
+- [Review the product images](http://127.0.0.1:4388/references), [component references](http://127.0.0.1:4388/study) and [layout comparisons](http://127.0.0.1:4388/layout). These separate research boards load images from their publishers.
 
-The server binds to 127.0.0.1 only. To use a different port, set `PORT` before starting it. The offline HTML files in `dist/personal-agent` work directly from disk. Keep the motion and offline pages together so the link between them works.
+The preview listens only on 127.0.0.1. Set `PORT` to choose another port. The local preview can use installed KMR Melange Grotesk and Quadrant Notepad faces. The hosted and standalone documents use DM Sans, Newsreader and IBM Plex Sans Arabic. They include their license notices.
 
-## What is live
+## Test with your own words
 
-Only a person sending a message in the online prototype can initiate a model call. Navigation, approvals, Undo, the opening assignment, the school invite and exact edits run locally. Chat passes the current message, an optional previous request or the fictional report context, and limited schedule facts to the existing judges API. That endpoint can call OpenAI. Use fictional details only. If the service is unavailable, a visible notice identifies the more limited local planner.
+Use only fictional examples. Ask “I have a robotics pitch. Can you give me 45 minutes to rehearse on Thursday at 6:15 pm?” Follow with “Actually, could we move that to Friday at 7:10 pm instead?” Review both blocks before applying the plan. Ask which evenings are free, undo the change, and reopen the earlier chart. **Use latest week** should update it to the restored week.
 
-Schedules use the fictional week beginning Monday, 28 December 2026 in Dubai. No school account, email or external calendar is connected. An accepted change lives in memory until the tab is reloaded. Switching roles starts a separate conversation with the same sample week. Teacher messages use aggregate workload information. The teacher can prepare a brief and the student decides whether a sample assignment belongs in their week.
+The online entry can call OpenAI through the existing judges API. It sends the message, optional prior context, role and limited counts and times. A small set of navigation, confirmation, safety and Undo commands stays local. Charts use bounded view choices and get all their values from the planner. Unavailable services and local answers are labeled. Click the source line and the activity disclosure to check a response.
 
-## Verification
+The school week begins Monday, 28 December 2026 in Dubai. All people, assignments and events in this preview are sample data. A calendar edit needs an explicit approval and stays in this tab. Reload restores the week and the role’s own conversations when session storage is available. **Start over** clears the tab’s sample state. This preview does not connect to a real calendar, send mail or publish to Teams.
+
+## Verify
 
 ```sh
 node design/personal-agent/build.mjs
@@ -33,4 +37,6 @@ node design/personal-agent/verify.mjs
 apps/web/node_modules/.bin/tsc --project design/personal-agent/tsconfig.json --noUnusedLocals --noUnusedParameters
 ```
 
-The checks cover scheduling, unsaved state, undo, role access, context boundaries, split sessions, sample invitation conflicts, real deadlines, new activities without a deadline, existing model contracts, RTL labels and offline file restrictions. They use the planner without calling a model.
+The checks use the actual scheduling engine and test doubles for the network. They cover role isolation, unsaved changes, repeated questions, stale charts, undo, split sessions, school invitations, time windows, safety, Arabic and offline network restrictions. A browser test against a real deployment is needed to check live AI access.
+
+`stage.mjs` prepares an allowlisted Vercel directory in the OS temporary folder. It contains the web previews, the existing judge handler and a route configuration. The script does not publish, change a domain or copy any credentials. The shared client keeps omitted credentials by default. Only this preview requests same-origin credentials to satisfy Vercel’s deployment protection.

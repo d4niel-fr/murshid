@@ -436,3 +436,28 @@ test('Calendar labels work across the year boundary and for Arabic readers', () 
   assert.equal(time(1080, true), '6:00 م');
   assert.equal(time(540, true), '9:00 ص');
 });
+
+test('Planning the existing lab report cannot insert a second personal assignment', () => {
+  const w = openWeek();
+  const command = { ...shift, kind: 'task', minutes: 90, start: '18:00' };
+  const draft = modelDraft(
+    w,
+    command,
+    false,
+    90,
+    reportOffer(w),
+    'Plan my physics lab report for 90 minutes tonight.',
+  );
+  const offer = toOffer(w, draft)!;
+  assert.equal(offer.physicsOnly, true);
+  assert.equal(offer.primary.task, 'lab');
+  assert.equal(offer.primary.due, dates[2]);
+  const saved = accept(w, offer);
+  assert.equal(student(saved).journal.personal.length, 0);
+  assert.equal(student(saved).jobs.filter((j) => j.id === 'lab').length, 1);
+  assert.ok(awaiting(undo(saved)));
+  assert.equal(modelDraft(w, { ...command, day: 4 }, false, 90), undefined);
+  assert.equal(modelDraft(w, { ...command, minutes: -5 }, false, 90), undefined);
+  const other = modelDraft(w, command, false, 90, undefined, 'Plan a separate lab report tonight.');
+  assert.equal(toOffer(w, other)?.physicsOnly, false);
+});
