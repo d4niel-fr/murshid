@@ -1,3 +1,4 @@
+import { Activity } from '../judges/AgentActivity';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, FilePenLine, LockKeyhole, RefreshCw } from 'lucide-react';
 import { plusDay, type ClassResult, type CheckReply, type Staff } from '@murshid/core/compass';
@@ -251,6 +252,7 @@ export function ClassThread({
   return (
     <div className="ms-class">
       <div className="ms-conversation">
+        {sample && <img className="mj-art" src={sample.asset?.('dates')} width="112" height="112" alt="" />}
         <p>
           <b>{current.name}</b> · {roster.length} {l('students', 'طلاب')}
         </p>
@@ -367,7 +369,21 @@ export function ClassThread({
           )}
           {advice && understood && (
             <div aria-live="polite">
-              <small className="ma-ai-source">{adviceLabel(advice, ar)}</small>
+              {advice === 'pending' ? (
+                <Activity
+                  ar={ar}
+                  l={l}
+                  headline={l('Murshid', 'مرشد')}
+                  live={l('Reviewing class capacity', 'أراجع سعة الصف')}
+                  advice={advice}
+                  steps={[
+                    l('Compared ' + last.total + ' calendars', 'قارنت التقويمات'),
+                    l('Prepared anonymous counts', 'أعددت الأعداد المجهولة'),
+                  ]}
+                />
+              ) : (
+                <small className="ma-ai-source">{adviceLabel(advice, ar)}</small>
+              )}
               {advice !== 'pending' && advice.text && <p dir="auto">{advice.text}</p>}
             </div>
           )}

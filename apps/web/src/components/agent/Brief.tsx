@@ -1,5 +1,16 @@
-import { ArrowRight, Check, ChevronDown, Clock3, LockKeyhole, Undo2 } from 'lucide-react';
-import { clock, plusDay, type Staff, type Student } from '@murshid/core/compass';
+import { Activity } from '../judges/AgentActivity';
+import type { Mood } from './Companion';
+import {
+  CalendarDays,
+  FlaskConical,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Clock3,
+  LockKeyhole,
+  Undo2,
+} from 'lucide-react';
+import { allHolds, occurs, clock, plusDay, type Staff, type Student } from '@murshid/core/compass';
 import {
   addReport,
   brief,
@@ -10,11 +21,12 @@ import {
   update,
   type Week,
 } from '../judges/week';
-import { dateLabel, suggestion, upcomingToday } from './decisions';
+import { dateLabel, suggestion } from './decisions';
 import { type AgentFile } from './documents';
 import type { Localise } from './Studio';
 
 export type Sample = {
+  asset?: (name: string) => string;
   week: Week;
   save: (w: Week) => void;
   go: (
@@ -89,12 +101,14 @@ export function StudentBrief({
   minutes,
   set,
   onPlan,
+  mood,
   go,
 }: {
   v: Student;
   minutes: number;
   set: (n: number) => void;
   onPlan: () => void;
+  mood?: Mood;
   ask: (text: string) => void;
   onShare: () => void;
   onEvents: () => void;
@@ -110,7 +124,7 @@ export function StudentBrief({
   const all = plan.blocks.reduce((sum, b) => sum + b.end - b.at, 0);
   const current = sample?.week;
   const risk = plan.conflicts[0];
-  const upcoming = upcomingToday(v)[0];
+
   const trace = (
     <Trace
       label={l('Checked your week', 'راجعت أسبوعك')}
@@ -205,67 +219,55 @@ export function StudentBrief({
   if (incoming)
     return (
       <>
-        {upcoming && (
-          <div className="ms-conversation">
-            <p>
-              <button className="ms-inline" onClick={() => go('calendar')}>
-                {upcoming.label}
-              </button>
-              {l(' is on your calendar from ', ' في تقويمك من ')}
-              <bdi dir="ltr">{clock(upcoming.start)}</bdi>
-              {l(' to ', ' إلى ')}
-              <bdi dir="ltr">{clock(upcoming.end)}</bdi>
-              {l('. I’ll plan around it.', '. سأراعيه في خطتك.')}
-            </p>
-          </div>
-        )}
-        <div className="ms-conversation">
-          <p>
-            {l('Sam, a new assignment just came in from ', 'سام، وصلتك مهمة جديدة من ')}
-            <b>{l('10B · Physics', 'الصف 10B · الفيزياء')}</b>.
-          </p>
-          <p>
-            <b>{l('Physics lab report', 'تقرير مختبر الفيزياء')}</b>
-            {l(' is due Wednesday at ', ' موعده الأربعاء الساعة ')}
-            <bdi dir="ltr">9:00 am</bdi>.
-          </p>
-          <button className="ms-source" onClick={() => go('sources')}>
-            <Clock3 size={13} />
-            {l('Teams assignment · Sample class', 'تكليف تيمز · صف تجريبي')}
-            <ArrowRight size={13} />
-          </button>
-        </div>
-        <div className="ms-conversation">
-          <p>
-            {risk
-              ? l(
-                  'That would put a deadline at risk. Try a different estimate or review your study hours.',
-                  'قد يؤثر هذا في موعد التسليم. راجع المدة أو ساعات الدراسة.',
-                )
-              : first?.date === v.now.day
-                ? l('I found time tonight. ', 'وجدت وقتًا الليلة. ')
-                : l(
-                    'The first opening is ' +
-                      (first ? dateLabel(first.date, false) : 'later this week') +
-                      '. ',
-                    'أول وقت متاح ' + (first ? dateLabel(first.date, true) : 'لاحقًا') + '. ',
-                  )}
-            {!risk &&
-              (sessions.length === 1 ? (
-                l('It fits in one session.', 'تكفي جلسة واحدة.')
+        <Activity
+          mood={mood}
+          ar={ar}
+          l={l}
+          headline={l('I found a new assignment in 10B Physics.', 'وجدت تكليفًا جديدًا في صف الفيزياء.')}
+          summary={[
+            l('Teams notice', 'تكليف تيمز'),
+            l('Calendar checked', 'مراجعة التقويم'),
+            l(sessions.length + ' sessions found', sessions.length + ' جلسات'),
+          ]}
+          steps={[
+            l('Read the sample Teams notice', 'قرأت تكليف تيمز التجريبي'),
+            l(
+              'Checked ' +
+                allHolds(v.journal).filter((h) => occurs(h, v.now.day)).length +
+                ' commitments today',
+              'راجعت مواعيد اليوم',
+            ),
+            l(
+              'Found ' + sessions.length + ' study sessions before Wednesday',
+              'وجدت ' + sessions.length + ' جلسات قبل الأربعاء',
+            ),
+          ]}
+        />
+        <section className="mj-report">
+          <div className="mj-report-head">
+            <span>
+              {sample.asset ? (
+                <img alt="" src={sample.asset('scope')} width="67" height="67" />
               ) : (
-                <>
-                  {l('I’d split it into ', 'أقترح تقسيمه إلى ')}
-                  <b>
-                    {sessions.length} {l('sessions', 'جلسات')}
-                  </b>
-                  {l(' with five-minute breaks.', ' مع استراحة خمس دقائق.')}
-                </>
-              ))}
-          </p>
-          <Blocks key={minutes + '-' + first?.at} plan={{ ...plan, blocks: sessions }} l={l} />
-          <div className="ms-settings-line">
-            {l('Allow ', 'خصّص ')}
+                <FlaskConical size={26} />
+              )}
+            </span>
+            <div>
+              <h3>{l('Physics lab report', 'تقرير مختبر الفيزياء')}</h3>
+              <div className="mj-source">
+                <span>
+                  <CalendarDays size={14} />
+                  {l('Due Wednesday at 9 am', 'التسليم الأربعاء ٩ صباحًا')}
+                </span>
+                <button onClick={() => go('sources')}>
+                  {l('Teams assignment', 'تكليف تيمز')}
+                  <ArrowRight size={13} />
+                </button>
+              </div>
+            </div>
+          </div>
+          <label className="mj-estimate">
+            {l('Total focus time', 'وقت التركيز')}
             <select
               aria-label={l('Estimated work', 'الوقت المتوقع')}
               value={minutes}
@@ -278,20 +280,66 @@ export function StudentBrief({
                 </option>
               ))}
             </select>
-            {l(' for the report.', ' للتقرير.')}
-          </div>
+          </label>
+          {risk ? (
+            <p role="alert">
+              {l(
+                'That estimate puts a deadline at risk. Try a shorter session or review your study hours.',
+                'هذه المدة تعرّض الموعد للخطر. راجع ساعات الدراسة.',
+              )}
+            </p>
+          ) : (
+            <>
+              <p>
+                {l('Proposed focus sessions', 'جلسات التركيز المقترحة')}
+                {sessions.length > 1 && <small>{l('5 min breaks', 'استراحات ٥ دقائق')}</small>}
+              </p>
+              <ol className="mj-slots">
+                {sessions.map((b, i) => (
+                  <li key={i + '-' + b.at + '-' + b.date} style={{ animationDelay: i * 65 + 'ms' }}>
+                    <div>
+                      <Clock3 size={13} />
+                      {b.date === v.now.day ? l('Today', 'اليوم') : dateLabel(b.date, ar)} · {b.end - b.at}{' '}
+                      {l('min', 'د')}
+                    </div>
+                    <bdi dir="ltr">
+                      {clock(b.at)} – {clock(b.end)}
+                    </bdi>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
           <div className="ms-links">
-            <button className="ms-action" onClick={onPlan}>
+            <button className="ms-action" onClick={onPlan} disabled={!!risk}>
               {l('Plan my report', 'خطّط لتقريري')}
-              <ArrowRight size={16} />
+              <ArrowRight size={17} />
             </button>
             {trace}
+            {!!sample.week.undo.length && (
+              <button className="ma-link" onClick={() => sample.save(update(sample.week, 'undo'))}>
+                <Undo2 size={15} />
+                {l('Undo', 'تراجع')}
+              </button>
+            )}
           </div>
-        </div>
+        </section>
       </>
     );
   return (
     <>
+      {sample && (
+        <Activity
+          ar={ar}
+          l={l}
+          mood={mood}
+          headline={l('Here’s what’s on your plan.', 'إليك خطتك.')}
+          steps={[
+            l('Checked your saved calendar', 'راجعت تقويمك'),
+            l('Calculated ' + plan.blocks.length + ' study blocks', 'حسبت فترات الدراسة'),
+          ]}
+        />
+      )}
       <div className="ms-conversation" key={first?.at + '-' + plan.open.length}>
         <p>
           <b>{risk?.task.title ?? first?.task.title ?? info.title}</b>

@@ -13,6 +13,8 @@ import {
   ChevronsUpDown,
   ChevronUp,
   Layers,
+  Sunrise,
+  Sparkles,
   PanelsTopLeft,
   Clock3,
   AudioLines,
@@ -42,7 +44,7 @@ import {
 } from 'lucide-react';
 import { clock, rankListings, type Match, type View } from '@murshid/core/compass';
 import { addReport, editedWeek, propose, update, type Reply } from '../judges/week';
-import { adviceLabel, askJudge, hostedAI, studentFacts, type Advice } from '../judges/cloud';
+import { askJudge, hostedAI, studentFacts, type Advice } from '../judges/cloud';
 import { checkEdit, interpret, type Draft } from '../judges/interpret';
 import { planImpact } from '../manager/proposals';
 import { reviewed } from '../manager/organizers';
@@ -61,14 +63,17 @@ import {
 import { weekFile, schoolList, handover, type AgentFile } from './documents';
 import { Studio, CvBuilder, Panel, type Localise } from './Studio';
 import { Calendar, Colleges, Creations, FileList, Opportunities, Team } from './Tools';
-import { Blocks, staffDocument, StudentBrief, Checkins, type Inspect, type Sample } from './Brief';
+import { staffDocument, StudentBrief, Checkins, type Inspect, type Sample } from './Brief';
 import { Companion } from './Companion';
 import { ClassThread, type TeacherAsk } from './ClassThread';
 import type { AskClass } from './class-check';
 import { Sharing, StudentSources, Connectors, RoutineEditor, type WriteAction } from './Personal';
 import { MessageActions, ReadAloud } from './MessageActions';
 import MurshidGuide from '../guide/MurshidGuide';
+import { Activity, Banner, Followups } from '../judges/AgentActivity';
+import { Agenda } from '../judges/Agenda';
 import './agent.css';
+import '../judges/planner.css';
 
 type Page =
   | 'class'
@@ -87,7 +92,13 @@ type Page =
   | 'support'
   | 'management';
 type Item = [Page, LucideIcon, string, string];
-type Line = { question?: string; answer: string; blocked?: boolean; advice?: Advice | 'pending' };
+type Line = {
+  steps?: string[];
+  question?: string;
+  answer: string;
+  blocked?: boolean;
+  advice?: Advice | 'pending';
+};
 
 export type Bridge = {
   compose: (submit: (s: string) => void) => ReactNode;
@@ -353,7 +364,18 @@ export default function AgentHome({
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
-    const turn: Line = { question: message, answer: fallback, advice: 'pending' };
+    const facts = isStudent ? studentFacts(week, false) : undefined;
+    const steps = facts
+      ? [
+          ...(facts.pendingReport
+            ? [l('Found the sample Teams assignment', 'وجدت تكليف تيمز التجريبي')]
+            : []),
+          facts.tasks
+            ? l('Read ' + facts.slots.length + ' saved study blocks', 'راجعت فترات الدراسة المحفوظة')
+            : l('Checked the calendar for saved study blocks', 'راجعت فترات الدراسة المحفوظة'),
+        ]
+      : [l('Checked the current role', 'تحققت من الدور الحالي')];
+    const turn: Line = { question: message, answer: fallback, advice: 'pending', steps };
     const previous = lines.at(-1);
     add((old) => [...old.slice(-11).filter((item) => item.advice !== 'pending'), turn]);
     go('agent');
@@ -362,7 +384,7 @@ export default function AgentHome({
         role: v.role,
         message,
         ar,
-        facts: isStudent ? studentFacts(week, false) : {},
+        facts: facts ?? {},
         ...(local && isStudent && { schedule: true }),
         previous:
           previous?.advice !== 'pending' && previous?.advice?.source === 'model'
@@ -374,6 +396,9 @@ export default function AgentHome({
       if (controller.signal.aborted) return;
       pending.current = null;
       let answer = advice.text || fallback;
+      const completed = [...steps];
+      if (advice.source === 'model')
+        completed.push(l('Received a reply from GPT-6 Luna', 'تلقيت ردًا من GPT-6 Luna'));
       if (local && isStudent && advice.source !== 'safety') {
         let next: Draft | undefined;
         if (latestWeek.current !== week) {
@@ -390,11 +415,17 @@ export default function AgentHome({
           next = checkEdit(week, local.edit, local.text);
           if (!next) answer = conflictMessage;
         }
+        if (next)
+          completed.push(
+            l('Checked for overlaps and missed deadlines', 'تحققت من التعارضات والمواعيد النهائية'),
+          );
         preview(next);
       }
       add((old) =>
         old.map((item) =>
-          item === turn ? { ...turn, advice, answer, blocked: advice.source === 'safety' } : item,
+          item === turn
+            ? { ...turn, steps: completed, advice, answer, blocked: advice.source === 'safety' }
+            : item,
         ),
       );
     });
@@ -522,7 +553,8 @@ export default function AgentHome({
       return go('create');
     if (v.role === 'student') {
       const overview = dayOverview(v, q, ar, incoming ? minutes : undefined);
-      if (!cloud && overview && intent.kind === 'planner') return reply(overview, q);
+      if (overview && intent.kind === 'planner' && (!cloud || /^what.?s next today[?]?$/i.test(q)))
+        return reply(overview, q);
       if (
         incoming &&
         /^(?:(?:yes|ok|sure|please)[, ]*)?(?:plan it|add it|schedule (?:it|that)|put it on my calendar|set it up|plan the assignment|خطط له|أضفه)[.?!؟ ]*$/i.test(
@@ -706,7 +738,12 @@ export default function AgentHome({
     }
   }
   const menu: Item[] = [
-    ['agent', Layers, l('Murshid', 'مرشد'), 'copper'],
+    [
+      'agent',
+      sample ? MessageCircle : Layers,
+      sample ? l('Ask Murshid', 'اسأل مرشد') : l('Murshid', 'مرشد'),
+      'copper',
+    ],
     ...(isStudent
       ? ([
           ['today', ListChecks, l('Today', 'اليوم'), 'copper'],
@@ -773,14 +810,9 @@ export default function AgentHome({
     go('agent');
   };
 
-  const proposedPlan = draft && sample?.week.revision === draft.basedOn ? editedWeek(draft.week) : null;
-  const impact = proposedPlan && info ? planImpact(info.plan.blocks, proposedPlan.blocks) : undefined;
+  const promised = draft && sample?.week.revision === draft.basedOn ? editedWeek(draft.week) : null;
+  const impact = promised && info ? planImpact(info.plan.blocks, promised.blocks) : undefined;
   const after = impact?.added[0] ?? impact?.moved[0]?.after[0];
-  const before = impact?.moved.find((group) => group.id === after?.task.id)?.before[0];
-  const promised = proposedPlan && {
-    ...proposedPlan,
-    blocks: proposedPlan.blocks.filter((b) => b.task.id === after?.task.id && b.date === after?.date),
-  };
   const active = page === 'agent' || page === 'school' || page === 'class';
   const closed = search.trim().toLowerCase();
   const dashboard = () => {
@@ -799,6 +831,14 @@ export default function AgentHome({
             : 'idle';
   const drawer = (
     <>
+      {sample && (
+        <div className="mj-brand">
+          <i>
+            <Sunrise size={24} />
+          </i>
+          <span>{l('Murshid', 'مرشد')}</span>
+        </div>
+      )}
       <div className="ma-rail-head">
         <button
           aria-label={l('Toggle sidebar', 'تبديل الشريط الجانبي')}
@@ -911,7 +951,12 @@ export default function AgentHome({
   const baseGuide = sample ? 'walkthrough' : isStudent ? 'agent' : v.role;
   return (
     <div
-      className="murshid-agent"
+      className={sample ? 'murshid-agent mj' : 'murshid-agent'}
+      data-agenda={!!sample && page === 'agent' && isStudent}
+      data-home={!!sample && page === 'agent'}
+      data-page={page}
+      data-thread={lines.length > 0}
+      data-busy={faceState === 'checking'}
       ref={root}
       dir={ar ? 'rtl' : 'ltr'}
       lang={ar ? 'ar' : 'en'}
@@ -954,7 +999,16 @@ export default function AgentHome({
               aria-expanded={channelList}
               onClick={() => listChannels(!channelList)}
             >
-              <Companion size={29} mood={faceState} />
+              {sample ? (
+                <>
+                  <Sparkles size={17} />
+                  <span className="mj-compact-title">
+                    {page === 'agent' ? l('Murshid', 'مرشد') : currentName}
+                  </span>
+                </>
+              ) : (
+                <Companion size={29} mood={faceState} />
+              )}
               <b>{currentName}</b>
               <ChevronDown size={14} />
             </button>
@@ -1020,7 +1074,8 @@ export default function AgentHome({
               }
               onClick={dashboard}
             >
-              {isStudent ? <ListChecks size={21} /> : <LayoutDashboard size={18} />}
+              {isStudent ? <ListChecks size={18} /> : <LayoutDashboard size={18} />}
+              {sample && <span>{isStudent ? l('Planner', 'المخطط') : l('Dashboard', 'لوحة التحكم')}</span>}
             </button>
           </div>
         </div>
@@ -1029,10 +1084,57 @@ export default function AgentHome({
             <div className="ma-contents" key={page + query}>
               <h1 className="ms-sr">{currentName}</h1>
               <div className="ma-response" data-role={v.role}>
-                {active && (
+                {sample && (active || page === 'today' || page === 'calendar') ? (
+                  <Banner
+                    asset={sample.asset}
+                    title={
+                      page === 'today'
+                        ? l('Today’s agenda', 'برنامج اليوم')
+                        : page === 'calendar'
+                          ? l('Your week', 'أسبوعك')
+                          : admin
+                            ? l('School access', 'صلاحيات المدرسة')
+                            : isStudent
+                              ? l('Good afternoon, Sam.', 'مساء الخير، سام.')
+                              : l('Class workload', 'عبء الصف')
+                    }
+                    subtitle={l('Monday, 28 Dec · 3:00 pm', 'الاثنين ٢٨ ديسمبر · ٣ مساءً')}
+                  />
+                ) : sample ? (
+                  <div className="mj-intro">
+                    <h2>
+                      <span>{currentName}</span>
+                    </h2>
+                  </div>
+                ) : null}
+                {sample && !isStudent && active && (
+                  <Activity
+                    ar={ar}
+                    l={l}
+                    mood={faceState}
+                    steps={[
+                      l('Loaded the fictional class roster', 'تم تحميل قائمة الصف التجريبي'),
+                      l('Checked access for this role', 'راجعت صلاحيات هذا الدور'),
+                    ]}
+                    headline={
+                      admin
+                        ? l('Manage access for your school.', 'أدر صلاحيات مدرستك.')
+                        : l('Let’s find a deadline that works for your class.', 'لنجد موعدًا يناسب صفك.')
+                    }
+                  />
+                )}
+                {active && !sample && (
                   <div className="ms-time">
                     {sample ? l('Monday, 3:00 pm', 'الإثنين ٣ مساءً') : dateLabel(v.now.day, ar)}
                   </div>
+                )}
+                {sample && page === 'create' && (
+                  <p>
+                    {l(
+                      'Choose what you’d like to create. I’ll help you prepare an editable draft.',
+                      'اختر ما تريد إنشاءه وسأساعدك في إعداد مسودة قابلة للتعديل.',
+                    )}
+                  </p>
                 )}
                 {page === 'college' && (
                   <p>
@@ -1067,6 +1169,7 @@ export default function AgentHome({
                       react(true);
                       signal((x) => x + 1);
                     }}
+                    mood={lines.length ? 'idle' : faceState}
                     onPlan={() => planReport()}
                     v={v}
                     {...common}
@@ -1105,8 +1208,11 @@ export default function AgentHome({
                 )}
                 {v.role === 'admin' && page === 'agent' && (
                   <div className="ms-conversation">
+                    {sample && (
+                      <img className="mj-art" src={sample.asset?.('study')} width="112" height="112" alt="" />
+                    )}
                     <p>
-                      <b>{l('School access', 'صلاحيات المدرسة')}</b>
+                      <b>{l(sample ? 'Sample school' : 'School access', 'صلاحيات المدرسة')}</b>
                     </p>
                     <p>
                       {v.students.length} {l('students across ', 'طلاب في ')}
@@ -1212,6 +1318,9 @@ export default function AgentHome({
                       <Calendar
                         plan={info.plan}
                         v={v}
+                        demo={
+                          sample ? { incoming: !!incoming, plan: () => go('agent'), ask, minutes } : undefined
+                        }
                         today={page === 'today'}
                         ar={ar}
                         l={l}
@@ -1247,6 +1356,16 @@ export default function AgentHome({
                 )}
               </div>
             </div>
+            {sample && isStudent && page === 'agent' && (
+              <Agenda
+                week={sample.week}
+                draft={promised ? draft : undefined}
+                minutes={minutes}
+                openCalendar={() => go('calendar')}
+                ar={ar}
+                l={l}
+              />
+            )}
             {page === 'agent' && (
               <div className="ma-transcript" aria-live="polite">
                 {lines.map((line, i) => (
@@ -1259,9 +1378,32 @@ export default function AgentHome({
                     <div className="ma-agent-line ms-conversation">
                       <div>
                         {line.advice && (
-                          <small className="ma-ai-source" role="status">
-                            {adviceLabel(line.advice, ar)}
-                          </small>
+                          <Activity
+                            ar={ar}
+                            l={l}
+                            steps={line.steps ?? []}
+                            advice={line.advice}
+                            live={
+                              line.advice === 'pending'
+                                ? isStudent
+                                  ? l('Thinking through your week', 'أراجع أسبوعك')
+                                  : l('Preparing a reply', 'أحضّر الرد')
+                                : undefined
+                            }
+                            headline={
+                              line.advice === 'pending'
+                                ? l('Thinking', 'أفكر')
+                                : line.advice.source === 'model'
+                                  ? l('Murshid', 'مرشد')
+                                  : l('Local guidance', 'إرشاد محلي')
+                            }
+                            stop={() => {
+                              pending.current?.abort();
+                              pending.current = null;
+                              add((old) => old.filter((item) => item !== line));
+                              type(line.question ?? '');
+                            }}
+                          />
                         )}
                         {line.advice !== 'pending' && <p dir="auto">{line.answer}</p>}
                       </div>
@@ -1279,22 +1421,44 @@ export default function AgentHome({
                   <div className="ms-conversation ma-preview">
                     <div className="ma-label">{l('Proposed change', 'التغيير المقترح')}</div>
                     <p dir="auto">{draft.label}</p>
-                    {after && (
-                      <h3>
-                        {after.task.title} ·{' '}
+                    {impact?.moved.map((group) => (
+                      <div className="mj-change" key={group.id}>
+                        <b>{group.title}</b>
+                        {group.before.map((slot, i) => {
+                          const replacement = group.after[i];
+                          return (
+                            <div key={i} dir="ltr">
+                              <s>
+                                {!replacement || slot.date !== replacement.date
+                                  ? dateLabel(slot.date, ar) + ' '
+                                  : ''}
+                                {clock(slot.at)}
+                              </s>
+                              {replacement && (
+                                <>
+                                  {' '}
+                                  → {dateLabel(replacement.date, ar)} {clock(replacement.at)}–
+                                  {clock(replacement.end)}
+                                </>
+                              )}
+                            </div>
+                          );
+                        })}
+                        {group.after.slice(group.before.length).map((slot, i) => (
+                          <div key={i} dir="ltr">
+                            {dateLabel(slot.date, ar)} {clock(slot.at)}–{clock(slot.end)}
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                    {impact?.added.map((slot, i) => (
+                      <div className="mj-change" key={i}>
+                        <b>{slot.task.title}</b>{' '}
                         <bdi dir="ltr">
-                          {before &&
-                          after.task.id === before.task.id &&
-                          (before.date !== after.date || before.at !== after.at)
-                            ? (before.date !== after.date ? dateLabel(before.date, ar) + ' ' : '') +
-                              clock(before.at) +
-                              ' → '
-                            : ''}
-                          {dateLabel(after.date, ar)} {clock(after.at)}
+                          {dateLabel(slot.date, ar)} {clock(slot.at)}–{clock(slot.end)}
                         </bdi>
-                      </h3>
-                    )}
-                    <Blocks plan={promised} l={l} />
+                      </div>
+                    ))}
                     <div className="ma-row">
                       <button
                         className="ma-primary"
@@ -1304,7 +1468,7 @@ export default function AgentHome({
                           reply(
                             l('Saved to Calendar. ', 'حُفظ في التقويم. ') +
                               draft.label +
-                              (after
+                              (after && !draft.label.includes(after.task.title)
                                 ? ' · ' +
                                   after.task.title +
                                   ' · ' +
@@ -1332,6 +1496,34 @@ export default function AgentHome({
                     </div>
                   </div>
                 )}
+                {sample &&
+                  isStudent &&
+                  !draft &&
+                  lines.length > 0 &&
+                  !!sample.week.undo.length &&
+                  lines.at(-1)?.advice !== 'pending' &&
+                  !lines.at(-1)?.blocked && (
+                    <div className="mj-receipt">
+                      <button onClick={() => go('calendar')}>
+                        <CalendarDays size={15} />
+                        {l('View calendar', 'عرض التقويم')}
+                      </button>
+                      <button
+                        onClick={() => {
+                          const restored = update(sample.week, 'undo');
+                          sample.save(restored);
+                          reply(
+                            restored === sample.week
+                              ? l('That edit can no longer be undone.', 'تعذّر التراجع عن التعديل.')
+                              : l('I restored the previous plan.', 'استعدت الخطة السابقة.'),
+                          );
+                        }}
+                      >
+                        <RotateCcw size={14} />
+                        {l('Undo last change', 'تراجع عن آخر تغيير')}
+                      </button>
+                    </div>
+                  )}
                 {bridge?.transcript}
               </div>
             )}
@@ -1355,6 +1547,28 @@ export default function AgentHome({
         )}
         <div className="ma-dock">
           <div className="ma-width">
+            {sample && page === 'agent' && !lines.length && !checking && !request && !context && (
+              <Followups
+                ask={(q) => {
+                  if (q === l('What’s next?', 'ماذا لدي اليوم؟')) go('today');
+                  else if (admin && q === l('Review classes', 'الصفوف')) go('management');
+                  else ask(q);
+                }}
+                items={
+                  isStudent
+                    ? [
+                        l('What’s next?', 'ماذا لدي اليوم؟'),
+                        l('Move my report to Tuesday', 'انقل تقريري إلى الثلاثاء'),
+                      ]
+                    : admin
+                      ? [l('How do I turn on Teams?', 'كيف أفعّل تيمز؟'), l('Review classes', 'الصفوف')]
+                      : [
+                          l('Check Thursday for 90 minutes', 'افحص الخميس لمدة ٩٠ دقيقة'),
+                          l('Draft a Teams brief', 'جهز مسودة تيمز'),
+                        ]
+                }
+              />
+            )}
             {context && (
               <div className="ms-pop ms-context">
                 {isStudent ? (
@@ -1450,6 +1664,18 @@ export default function AgentHome({
               >
                 <Plus size={21} />
               </button>
+              {sample && (
+                <span className="mj-context">
+                  <span />{' '}
+                  {cloud &&
+                  (lines.at(-1)?.advice === 'pending' ||
+                    !['offline', 'limit'].includes(
+                      (lines.at(-1)?.advice as Advice | undefined)?.source ?? '',
+                    ))
+                    ? 'GPT-6 Luna'
+                    : l('On device', 'محلي')}
+                </span>
+              )}
               {bridge ? (
                 bridge.compose(ask)
               ) : (
@@ -1465,7 +1691,11 @@ export default function AgentHome({
                       maxLength={260}
                       aria-label={l('Message Murshid', 'رسالة إلى مرشد')}
                       dir="auto"
-                      placeholder={l('Message Murshid…', 'راسل مرشد…')}
+                      placeholder={
+                        sample && isStudent
+                          ? l('Ask me to plan, move or protect time…', 'أخبرني بالتغيير أو اطلب تخطيط مهمة…')
+                          : l('Message Murshid…', 'راسل مرشد…')
+                      }
                       value={text}
                       onChange={(e) => type(e.target.value)}
                       onKeyDown={(e) => {
@@ -1475,8 +1705,11 @@ export default function AgentHome({
                         }
                       }}
                     />
-                    {text.trim() ? (
-                      <button aria-label={l('Send', 'إرسال')}>
+                    {sample && !text.trim() && (
+                      <ReadAloud ar={ar} content={() => main.current?.innerText ?? ''} error={setFeedback} />
+                    )}
+                    {sample || text.trim() ? (
+                      <button disabled={!text.trim()} aria-label={l('Send', 'إرسال')}>
                         <ArrowUp size={18} />
                       </button>
                     ) : (

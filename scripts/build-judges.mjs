@@ -18,7 +18,7 @@ const fonts = [
   'ibm-plex-sans-arabic-arabic-400-normal.woff2',
   'ibm-plex-sans-arabic-arabic-600-normal.woff2',
 ];
-const pics = ['bot', 'desk', 'study', 'dates', 'scope'];
+const pics = ['bot', 'desk', 'study', 'dates', 'scope', 'creek'];
 const get = (f) => readFileSync(f, 'utf8');
 const hash = (b) => createHash('sha256').update(b).digest('hex').slice(0, 12);
 const assets = Object.fromEntries(

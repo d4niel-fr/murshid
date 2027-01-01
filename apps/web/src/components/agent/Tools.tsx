@@ -1,3 +1,4 @@
+import { Activity } from '../judges/AgentActivity';
 import { useState } from 'react';
 import {
   ArrowRight,
@@ -129,6 +130,7 @@ export function Calendar({
   plan,
   v,
   today,
+  demo,
   ar,
   l,
   open,
@@ -136,6 +138,7 @@ export function Calendar({
   plan: ReturnType<typeof import('./decisions').suggestion>['plan'];
   v: Student;
   today: boolean;
+  demo?: { incoming: boolean; minutes: number; plan: () => void; ask: (q: string) => void };
   ar: boolean;
   l: Localise;
   open: () => void;
@@ -144,6 +147,7 @@ export function Calendar({
   const day = plusDay(v.now.day, today ? 0 : index);
   const blocks = plan.blocks.filter((b) => b.date === day);
   const holds = allHolds(v.journal).filter((b) => occurs(b, day));
+  if (demo) return <DayPlan key={day} {...{ v, plan, today, ar, l, open, demo, day, index, pick }} />;
   return (
     <>
       {!today && (
@@ -474,6 +478,190 @@ export function Opportunities({
           'تحقق من المواعيد والشروط مع المنظّم. لن أقدّم نيابة عنك.',
         )}
       </p>
+    </>
+  );
+}
+
+function DayPlan({
+  v,
+  plan,
+  today,
+  ar,
+  l,
+  open,
+  demo,
+  day,
+  index,
+  pick,
+}: Omit<Parameters<typeof Calendar>[0], 'demo'> & {
+  demo: NonNullable<Parameters<typeof Calendar>[0]['demo']>;
+  day: string;
+  index: number;
+  pick: (i: number) => void;
+}) {
+  const [showPast, expand] = useState(false);
+  const [selected, select] = useState<number>();
+  const blocks = plan.blocks.filter((b) => b.date === day);
+  const holds = allHolds(v.journal).filter((h) => occurs(h, day));
+  const slots = [
+    ...holds.map((h) => ({
+      title: h.label,
+      start: h.start,
+      end: h.end,
+      source: h.lesson
+        ? l('School calendar', 'التقويم المدرسي')
+        : v.journal.holds.some((e) => e.id === h.id)
+          ? l('Personal event', 'موعد شخصي')
+          : l('Daily routine', 'روتينك اليومي'),
+      fixed: true,
+    })),
+    ...blocks.map((b) => ({
+      title: b.task.title,
+      start: b.at,
+      end: b.end,
+      source: l('Study session', 'جلسة دراسة'),
+      fixed: false,
+    })),
+  ].sort((a, b) => a.start - b.start);
+  const past = day === v.now.day ? slots.filter((b) => b.end <= v.now.minute).length : 0;
+  const upcoming = slots.slice(past);
+  const focus = blocks.reduce((a, b) => a + b.end - b.at, 0);
+  const labels: Record<string, string> = {
+    'Family time': 'وقت العائلة',
+    'School bus': 'حافلة المدرسة',
+    '10B · Physics': 'الفيزياء 10B',
+    Breakfast: 'الفطور',
+    Dinner: 'العشاء',
+    Lunch: 'الغداء',
+    'Physics lab report': 'تقرير الفيزياء',
+  };
+  const name = (title: string) => (ar ? (labels[title] ?? title) : title);
+  return (
+    <>
+      {!today && (
+        <div className="mj-week">
+          {Array.from({ length: 7 }, (_, i) => {
+            const d = plusDay(v.now.day, i);
+            return (
+              <button
+                key={i}
+                aria-label={dateLabel(d, ar)}
+                aria-pressed={index === i}
+                onClick={() => pick(i)}
+              >
+                {new Date(d).toLocaleDateString(ar ? 'ar' : 'en-GB', { weekday: 'short', timeZone: 'UTC' })}
+                <span>{Number(d.slice(-2))}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <Activity
+        ar={ar}
+        l={l}
+        summary={[
+          l(holds.length + ' calendar events', holds.length + ' مواعيد'),
+          l(focus + ' min of study', focus + ' دقيقة دراسة'),
+        ]}
+        headline={
+          upcoming.length
+            ? l(
+                'Up next, ' + upcoming[0].title + ' at ' + clock(upcoming[0].start) + '.',
+                'التالي ' + name(upcoming[0].title) + ' الساعة ' + clock(upcoming[0].start),
+              )
+            : l('Your day is clear.', 'يومك متاح.')
+        }
+        steps={[
+          l('Found ' + holds.length + ' calendar commitments', 'راجعت مواعيدك'),
+          l('Counted ' + focus + ' minutes of focus time', 'وقت التركيز ' + focus + ' دقيقة'),
+        ]}
+      />
+      {demo.incoming && today && (
+        <div className="mj-reminder">
+          <FileText size={21} />
+          <div>
+            <b>{l('Physics lab report', 'تقرير مختبر الفيزياء')}</b>
+            <small>
+              {l(
+                'Due Wednesday · ' + demo.minutes + ' min to plan',
+                'التسليم الأربعاء · ' + demo.minutes + ' دقيقة للتخطيط',
+              )}
+            </small>
+          </div>
+          <button onClick={demo.plan}>
+            {l('Review plan', 'راجع الخطة')}
+            <ArrowRight size={14} />
+          </button>
+        </div>
+      )}
+      <section className="mj-day">
+        <div className="mj-day-title">
+          <b>{dateLabel(day, ar)}</b>
+          <small>{l('Dubai time', 'توقيت دبي')}</small>
+        </div>
+        {!!past && (
+          <button className="mj-earlier" aria-expanded={showPast} onClick={() => expand(!showPast)}>
+            <ChevronRight size={14} />
+            {showPast
+              ? l('Hide earlier events', 'إخفاء المواعيد السابقة')
+              : l('Earlier today', 'سابقًا اليوم') + ' · ' + past}
+          </button>
+        )}
+        {slots.map((item, i) =>
+          !showPast && i < past ? null : (
+            <div key={i} data-old={i < past}>
+              {i === past && day === v.now.day && (
+                <div className="mj-now">
+                  <span />
+                  {l('Now', 'الآن')} {clock(v.now.minute)}
+                </div>
+              )}
+              <button
+                className="mj-event"
+                data-fixed={item.fixed}
+                aria-expanded={selected === i}
+                onClick={() => select(selected === i ? undefined : i)}
+                style={{ animationDelay: Math.min(i, 8) * 55 + 'ms' }}
+              >
+                <time dir="ltr">
+                  {clock(item.start)} – {clock(item.end)}
+                </time>
+                <div>
+                  <b>{name(item.title)}</b>
+                  <small>{item.source}</small>
+                </div>
+                {item.fixed && <LockKeyhole size={14} />}
+                <ChevronRight size={16} />
+              </button>
+              {selected === i && (
+                <div className="mj-event-detail">
+                  <span>
+                    {item.end - item.start}
+                    {l(' minutes', ' دقيقة')} ·{' '}
+                    {item.fixed
+                      ? l('Protected from study sessions', 'وقت محفوظ')
+                      : l('Scheduled study', 'وقت الدراسة')}
+                  </span>
+                  {!item.fixed && i >= past && (
+                    <button
+                      onClick={() =>
+                        demo.ask(l('Move ' + item.title + ' to tomorrow', 'انقل ' + item.title + ' إلى الغد'))
+                      }
+                    >
+                      {l('Try tomorrow', 'جرّب الغد')}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          ),
+        )}
+        {!upcoming.length && <p>{l('No more events for this day.', 'لا مواعيد أخرى لهذا اليوم.')}</p>}
+      </section>
+      <button className="ma-quiet" onClick={open}>
+        {l('Open planner', 'افتح المخطط')}
+        <ArrowRight size={16} />
+      </button>
     </>
   );
 }

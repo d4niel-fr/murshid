@@ -129,7 +129,7 @@ function Entry({ l, ar, onPlan }: Lang & { onPlan: (minutes: number) => void }) 
             )}
           </p>
         </div>
-        <img className="jd-art" src={img('desk')} alt="" width="1160" height="464" />
+        <img className="jd-art" src={img('creek')} alt="" width="1160" height="390" />
       </div>
       <section className="jd-paper jd-notice">
         <div className="jd-assignmenthead">
@@ -920,7 +920,7 @@ export default function JudgeDesk() {
   const [start, landing] = useState<
     'agent' | 'sources' | 'routine' | 'privacy' | 'support' | 'create' | 'college' | 'opportunities'
   >('agent');
-  const [light, setLight] = useState(false);
+  const [light, setLight] = useState(true);
   const [docs, store] = useState<Record<Role, AgentFile[]>>({ student: [], teacher: [], admin: [] });
   const [modal, show] = useState<'guide' | 'prices' | 'reset'>();
   useEffect(() => {
@@ -992,6 +992,7 @@ export default function JudgeDesk() {
           }}
           askClass={sampleCheck(clearAssignment(w).campus, teacherView(w).actor, student(w).now)}
           sample={{
+            asset: img,
             week: w,
             save,
             go,

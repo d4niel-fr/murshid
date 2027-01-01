@@ -163,3 +163,11 @@ The scenarios are built around the Murshid app described above. All scenario dat
 ## Licence
 
 MIT, see [`LICENSE`](LICENSE). Documents in `itu-hackathon/knowledge-base/` belong to their publishers and keep their own terms.
+
+## Agent redesign preview
+
+This branch is for design review. The public judges URL is independent of this preview. Run `node scripts/build-judges.mjs` and then `node scripts/preview-judges.mjs`. Open [the preview](http://127.0.0.1:4373). The loopback server serves the build allowlist and forwards hosted chat requests to the existing judges endpoint. It needs no private keys. Use fictional details. Messages share the public demo’s usage limit. Open `dist/Murshid-offline.html` to try the local fallback without network access.
+
+The student view includes the week, a summary of local checks, a pending request indicator and an editable calendar preview. Open Today to see upcoming events or expand the elapsed portion of the day. The teacher checks availability and the admin can review the fictional connectors. The activity history displays completed checks and request states. It never shows private model reasoning.
+
+[Particle Agent](https://21st.dev/@movin/components/particle-agent) and [Process Stepper](https://21st.dev/@floodesign/components/process-stepper-line-art) informed the interaction design. The implementation uses Murshid’s SVG companion, CSS and a new illustrated Dubai backdrop. No component source was imported.

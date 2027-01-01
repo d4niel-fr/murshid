@@ -6,8 +6,8 @@
 }
 .judge-desk {
   --ink: #201d2a;
-  --purple: #5c40bc;
-  --lav: #e7e1ff;
+  --purple: #07594c;
+  --lav: #e3f4ea;
   --muted: #625f6d;
   --paper: #fff;
   --line: #e7e5e6;
@@ -88,7 +88,7 @@
   cursor: default;
 }
 .judge-desk :focus-visible {
-  outline: 3px solid #7e66ea;
+  outline: 3px solid #07594c;
   outline-offset: 3px;
 }
 .judge-desk svg {
@@ -98,8 +98,8 @@
 .judge-desk select {
   font-size: 15px;
   font-weight: 670;
-  background: #f5f4fa;
-  border: 1px solid #e5e2ef;
+  background: #f6f5ef;
+  border: 1px solid #dfdfd6;
   border-radius: 11px;
   padding: 10px 12px;
   cursor: pointer;
@@ -161,7 +161,7 @@
 .judge-desk nav {
   display: flex;
   align-items: center;
-  background: #f1f0f4;
+  background: #f6f5ef;
   padding: 4px;
   border-radius: 40px;
   gap: 2px;
@@ -205,7 +205,7 @@
 .judge-desk .jd-eyebrow i {
   height: 8px;
   width: 8px;
-  background: #8060e6;
+  background: #07594c;
   border-radius: 50%;
   box-shadow: 0 0 0 4px #7955d616;
   margin-inline: 3px 2px;
@@ -246,7 +246,7 @@
   padding-inline: clamp(26px, 3.45vw, 51px);
 }
 .judge-desk .jd-intro .jd-eyebrow {
-  color: #51389b;
+  color: #07594c;
 }
 .judge-desk .jd-intro h1 {
   font-size: clamp(38px, 4.3vw, 64px);
@@ -309,7 +309,7 @@
   width: 26px;
   border-radius: 8px;
   justify-content: center;
-  background: #eeeaff;
+  background: #e3f4ea;
 }
 .judge-desk .jd-assignmenthead .jd-meta {
   display: block;
@@ -369,14 +369,14 @@
   padding-top: 17px;
 }
 .judge-desk .jd-light {
-  background: #f2f1f5;
+  background: #f6f5ef;
   color: var(--ink);
 }
 .judge-desk .jd-smallbutton {
   font-size: 14px;
   background: #fff;
   color: var(--ink);
-  border: 1px solid #dedde4;
+  border: 1px solid #dfdfd6;
   min-height: 39px;
   white-space: nowrap;
   border-radius: 30px;
@@ -415,7 +415,7 @@
   object-fit: contain;
 }
 .judge-desk .jd-report .jd-eyebrow {
-  color: #5d419e;
+  color: #07594c;
   font-size: 11px;
 }
 .judge-desk .jd-report h2 {
@@ -475,7 +475,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #9678ed;
+  background: #07594c;
   position: relative;
 }
 .judge-desk .is-private .jd-row {
@@ -541,14 +541,14 @@
   align-items: center;
   margin: 14px 0 12px;
   padding: 5px 5px 5px 14px;
-  border: 1.5px solid #cbc6da;
+  border: 1.5px solid #dfdfd6;
   box-shadow: 0 1px 3px #2b126508;
   border-radius: 14px;
   background: #fff;
 }
 .judge-desk .jd-chat form:focus-within {
   border-color: var(--purple);
-  box-shadow: 0 0 0 3px #5c40bc11;
+  box-shadow: 0 0 0 3px #07594c11;
 }
 .judge-desk .jd-chat input {
   background: none;
@@ -577,8 +577,8 @@
   gap: 6px;
 }
 .judge-desk .jd-prompts button {
-  background: #f4f1ff;
-  color: #503a95;
+  background: #f6f5ef;
+  color: #07594c;
   border-radius: 9px;
   font-size: 13px;
   font-weight: 580;
@@ -591,7 +591,7 @@
 }
 .judge-desk .jd-chat .jd-said,
 .judge-desk .jd-chat .jd-answer {
-  background: #f5f2fe;
+  background: #f6f5ef;
   padding: 10px 13px;
   border-radius: 11px;
   color: var(--ink);
@@ -682,7 +682,7 @@
   transition: transform 0.2s;
 }
 .judge-desk .jd-toggle[aria-checked='true'] i {
-  background: #5b40be;
+  background: #07594c;
 }
 .judge-desk .jd-toggle[aria-checked='true'] i:after {
   transform: translateX(16px);
@@ -735,7 +735,7 @@
   display: flex;
   flex-direction: column;
   justify-content: end;
-  background: #f2f0f6;
+  background: #f6f5ef;
   border-radius: 7px;
   overflow: hidden;
   width: 58%;
@@ -744,19 +744,19 @@
 .judge-desk .jd-track span {
   display: block;
   width: 100%;
-  background: #b3a2ed;
+  background: #b9ddce;
   border-radius: 7px;
   transition: height 0.32s ease;
 }
 .judge-desk .jd-bars [aria-pressed='true'] {
-  background: #eae5ff;
-  color: #493392;
+  background: #e3f4ea;
+  color: #07594c;
 }
 .judge-desk .jd-bars [aria-pressed='true'] .jd-track {
-  background: #ddd4fc;
+  background: #b9ddce;
 }
 .judge-desk .jd-bars [aria-pressed='true'] .jd-track span {
-  background: #6849c7;
+  background: #07594c;
 }
 .judge-desk .jd-counts {
   display: grid;
@@ -830,7 +830,7 @@
   gap: 14px;
 }
 .judge-desk .jd-support svg {
-  color: #7158be;
+  color: #07594c;
 }
 .judge-desk .jd-support p {
   margin-top: 7px;
@@ -940,13 +940,13 @@
   .judge-desk :is(.jd-icon, .jd-language, .jd-smallbutton, .jd-light):hover,
   .judge-desk .jd-bars button[aria-pressed='false']:hover,
   .judge-desk nav button[aria-pressed='false']:hover {
-    background: #eae8f3;
+    background: #e3f4ea;
   }
   .judge-desk .jd-prompts button:hover {
-    background: #e6dffe;
+    background: #e3f4ea;
   }
   .judge-desk .jd-primary:hover {
-    background: #4c34ab;
+    background: #07594c;
   }
   .judge-desk .jd-teacherlink:hover,
   .judge-desk footer button:hover {
@@ -1362,13 +1362,13 @@
   min-height: 38px;
   padding: 0 13px;
   border-radius: 12px;
-  background: #eee9ff;
-  color: #4e38a5;
+  background: #e3f4ea;
+  color: #07594c;
   font-size: 14px;
   font-weight: 690;
 }
 .judge-desk .jd-guide-open:hover {
-  background: #e3dcff;
+  background: #b9ddce;
 }
 @media (max-width: 440px) {
   .judge-desk .jd-guide-open {
