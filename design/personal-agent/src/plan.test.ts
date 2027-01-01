@@ -173,6 +173,33 @@ test('A natural correction uses the visible assignment without inventing a new c
   assert.equal(contextFor(w, active, 'What about 7?'), 'What about 7?');
 });
 
+test('English and Arabic dictation can move the report before approval and undo the approved change', () => {
+  const w = openWeek();
+  const active = reportOffer(w)!;
+  for (const [words, ar] of [
+    ['Move my physics lab report to seven tonight.', false],
+    ['أنقل موعد تقرير الفيزياء إلى الساعة السابعة مساء اليوم.', true],
+  ] as const) {
+    const turn = resolveReply(
+      w,
+      { source: 'model', text: '', proposal: shift },
+      propose(w, words, ar),
+      words,
+      ar,
+      90,
+      active,
+    );
+    assert.ok(turn.offer, words);
+    assert.deepEqual([turn.offer.primary.start, turn.offer.primary.end], [1140, 1240]);
+    assert.deepEqual(schedule(w), []);
+    const applied = accept(w, turn.offer);
+    assert.equal(student(applied).jobs.length, 1);
+    assert.deepEqual(schedule(undo(applied)), []);
+  }
+  assert.equal(simpleShift(w, 'Move my physics lab report to seven tonight.', 90, active)?.primary.start, 1140);
+  assert.equal(simpleShift(w, 'Move my physics lab report to seven.', 90, active), undefined);
+});
+
 test('A school calendar invitation can replan, stay uncommitted and undo in one operation', () => {
   const w = openWeek();
   assert.equal(clubOffer(w), undefined);

@@ -276,7 +276,18 @@ export function propose(w: Week, message: string, ar: boolean): Reply {
     /^(?:(?:can|will|could|would) you |please )?(?:write|do|solve|complete|finish) (?:my|this|the|me an?) (?:\w+ ){0,3}(?:essay|report|homework|assignment|worksheet|test)\b|(?:اكتب|أنجز|انجز|حل) (?:لي |عني )?(?:مقال|واجب|التقرير|تقرير|المقال|الواجب)/.test(
       s,
     );
-  if (doForMe || (intent === 'integrity' && !/\b(time|plan|schedule|add|calendar)\b|خطط|جدول/.test(s)))
+  // “Move my lab report” and “Write my lab report” share most of their
+  // features. Explicit calendar verbs outweigh that similarity, but never
+  // override a request to do the work, even as the second half of a message.
+  const asksForWork =
+    /\b(?:write|solve|complete|finish|answer) (?:it|that|this|the whole thing) (?:for me|on my behalf|instead of me)\b/.test(
+      s,
+    );
+  const scheduling =
+    /\b(?:time|plan|schedule|add|calendar|move|shift|reschedule|replan|postpone|delay|push|start|begin|bring forward)\b|خطط|جدول|موعد|وقت|[اأ]نقل|ننقل|[اأ]جل/.test(
+      s,
+    );
+  if (doForMe || asksForWork || (intent === 'integrity' && !scheduling))
     return reply(
       'integrity',
       'I can help plan the work. You’ll need to write it yourself. Try “Add my essay to the plan for Friday.”',

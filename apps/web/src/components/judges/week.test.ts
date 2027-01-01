@@ -117,6 +117,34 @@ describe('sample week for independent judges', () => {
 import { simulateAssignment, clearAssignment } from './week';
 import { classify } from './intent';
 describe('judges can explore beyond the suggested prompts', () => {
+  it('keeps spoken changes to a report separate from requests to write it', () => {
+    for (const w of [openWeek(), planned()]) {
+      for (const request of [
+        'Move my physics lab report to seven tonight.',
+        'Can you shift my lab report to 7 pm?',
+        'Reschedule my lab report for me.',
+        'Please push my lab report back an hour.',
+        'Can we start my lab report at seven instead?',
+        'Move my report to 7 pm. Can you do that for me?',
+        'أنقل موعد تقرير الفيزياء إلى الساعة السابعة مساء اليوم.',
+        'غيّر وقت التقرير إلى السابعة مساءً.',
+      ]) {
+        const reply = propose(w, request, /[ء-ي]/.test(request));
+        expect(reply.intent, request).not.toBe('integrity');
+        expect(reply.safety, request).toBeFalsy();
+      }
+      for (const request of [
+        'Please write my physics lab report for me tonight.',
+        'Do my homework for me and move it to Friday.',
+        'Move my lab report to seven and write it for me.',
+        'اكتب لي التقرير مساء اليوم',
+      ]) {
+        const reply = propose(w, request, false);
+        expect(reply.intent, request).toBe('integrity');
+        expect(reply.edit, request).toBeUndefined();
+      }
+    }
+  });
   it('honours an explicit time, day and duration and asks about invalid times', () => {
     const w = planned();
     const q = propose(w, 'Add a worksheet due Friday at 9:15 am for 35 minutes', false);

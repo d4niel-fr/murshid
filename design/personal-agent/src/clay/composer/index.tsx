@@ -63,6 +63,9 @@ export function Composer({
 
   function send() {
     if (!canSend || composing.current) return;
+    // A local command may finish without ever entering the pending state.
+    remember(undefined);
+    setError(undefined);
     inputRef.current?.focus({ preventScroll: true });
     onSend(text);
   }

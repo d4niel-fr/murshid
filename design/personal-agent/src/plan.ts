@@ -322,11 +322,23 @@ export function studentQuery(w: Week, message: string, ar: boolean, offer?: Offe
   };
 }
 
+const spokenHours = 'one two three four five six seven eight nine ten eleven twelve'.split(' ');
+
 // An offline correction can reuse an explicit time only when the report is the active subject.
 export function simpleShift(saved: Week, query: string, minutes: number, active?: Offer) {
   if (active && !active.physicsOnly) return;
   if (!active && !student(saved).jobs.some((j) => j.id === 'lab')) return;
-  const s = query.trim().toLowerCase().replace(/[’]/g, "'");
+  // Speech recognition can spell out the hour. The same explicit day,
+  // AM/PM and study-window checks below still apply.
+  const s = query
+    .trim()
+    .toLowerCase()
+    .replace(/[’]/g, "'")
+    .replace(/\b([ap])\.m\./g, '$1m')
+    .replace(/\b[a-z]+(?= (?:tonight|today|tomorrow|pm|am)\b)/g, (word) => {
+      const hour = spokenHours.indexOf(word) + 1;
+      return hour ? String(hour) : word;
+    });
   if (
     /\b(don't|cannot|can't|not|never|instead of|no longer|cancel|remove|by|before|next week|due|earlier)\b/.test(
       s,
