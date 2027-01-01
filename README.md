@@ -4,18 +4,17 @@ Murshid is a bilingual student agent built in Dubai by Daniel Davidson and Varda
 
 ## Try the championship demo
 
-**[Open the live demo](https://murshid-judges.vercel.app/)** or [open it with the guide](https://murshid-judges.vercel.app/?guide=1). The school, the people and the Teams notice are fictional. Nothing needs a login. Use sample details only. Refresh to reset the week. Files that you download stay on your device.
+[Open the judges’ app](https://murshid-judges.vercel.app/) or [use the dark theme with lime headphones](https://murshid-judges.vercel.app/?theme=dark&headphones=lime). No login is required. The school, students, calendar and Teams notices are fictional. Use sample details only. When browser storage is available, a refresh keeps this tab’s week and conversations. **New chat** starts a conversation. **Start over** resets the sample.
 
-1. **Student.** Murshid has already spotted a lab report due on Wednesday at 9 am. Choose **Plan my report**, **Family dinner**, then **Apply plan**. Work moves from 6 pm to 7 pm. Inspect **Calendar** to see three half-hour sessions and two short breaks. The due date stays put.
-2. **Sharing.** Enable **Share workload estimate**. A broad reason and a check-in are separate choices. Turning sharing off clears permission to give a reason.
-3. **Teacher.** In 10B Physics, keep the proposed workload at 120 minutes and choose **Check Tuesday**. Five of eight have room. **See replies** gives a rounded estimate for each person who opted in. **Why not Alex?** gives a permitted category. **Check Thursday** finds seven with room. One estimate remains private. Without Sam's consent the counts are four and six, with two private.
-4. **Draft Teams brief** creates an editable file. Nothing is published. Try the other class or withdraw Sam's estimate and check again.
-5. **Admin.** In **Manage connectors**, choose a student and change access to Teams, school calendar or saved email notices. Return to Student to see the effect. School credentials remain with the administrator.
-6. **Create.** Try a college shortlist, competition checklist or a CV from the student's own experience. Verify dates and eligibility at the linked sources. A request to complete assessed work should return planning help instead.
+1. In **Student**, choose **Plan my lab report**. Try “I have dinner from 6 to 7 pm tonight. Can we move my lab report after dinner?” Check the proposed times before adding anything to the calendar. You can also ask for a new task in your own words.
+2. Choose **New chat** and **Chart my week**, then inspect the chart. The history panel keeps earlier conversations and charts. On narrow screens, open history with the clock.
+3. In **Sharing**, turn on **Share workload estimate**. Sharing a broad reason and requesting a check-in are separate choices.
+4. Switch to **Teacher**, choose **Check a deadline** and compare Tuesday and Thursday for 120 minutes of work. Open **Draft for Teams** to edit a draft. Nothing is posted.
+5. Switch to **Admin** and open **Manage connectors** to review a student’s access. Return to Student to see the result. Try **College**, **Opportunities** or **Create**.
 
 ## What runs where
 
-- In the hosted judges demo, **Plan my report**, **Family dinner**, class checks and open planning questions call GPT-6 Luna through `/api/judge`. Ask the admin how to enable Teams for a student. For free-form student messages the model can suggest a new task, a protected commitment, a new study time, or an edit to a personal event. The local scheduler checks the proposed change. Review the times and choose **Apply plan** to save it in this tab. The model name appears above a live answer. If the service is unavailable or the limit is reached, the app identifies the local fallback. Use fictional messages only. See [judges AI](supabase/functions/judges-ai/README.md) for data handling and setup.
+- The online chat calls GPT-6 Luna through `/api/judge` to interpret planning requests and follow-ups, answer questions or select a supported chart. The source line identifies model replies and local answers. The app calculates the chart values and validates proposed intervals against the sample week. Calendar changes need approval and can be undone. Navigation and some commands stay local. See [judges AI](supabase/functions/judges-ai/README.md) for the service configuration and data limits.
 - The bilingual classifier, scheduler and approval controls run in the tab. The scheduler checks existing work, study hours, breaks and commitments. Only the app's validated actions can change the sample. Class checks can reuse an unchanged result for up to 60 seconds. The downloadable HTML stays offline.
 - The signed-in workspace has separate student, teacher and administrator permissions. The API checks school and class membership before computing a response. Only the permitted estimate, optional broad reason and separate check-in status reach staff. The fit percentage describes the proposed task. It is rounded down to quarters and makes no prediction about effort or grades.
 - A separately protected development route supports optional cloud planning. Shared safety rules run before planning and screen model output. No model or filter is infallible. See [pilot requirements](docs/MURSHID.md#release-gates-before-a-school-pilot) before connecting a school.
@@ -27,6 +26,8 @@ After installing the workspace dependencies, run these commands from the reposit
 
 ```bash
 node scripts/build-judges.mjs
+node design/personal-agent/verify.mjs
+apps/web/node_modules/.bin/tsc --project design/personal-agent/tsconfig.json --noUnusedLocals --noUnusedParameters
 apps/api/node_modules/.bin/tsx scripts/measure-judges.mts
 pnpm typecheck
 pnpm test
@@ -34,7 +35,7 @@ node --test supabase/functions/{manager-ai,judges-ai}/handler.test.mjs
 pnpm build
 ```
 
-The first command writes a self-contained `dist/Murshid-offline.html` and a hosted build in `dist/judges`. Publish only the files listed in `dist/judges-assets.json`. The measurement script checks the results, warms up each action 30 times and measures 1,000 runs. On an Apple M4 with Node 26.9.0, median local compute times were 1.22 ms to replan and 1.05 ms to check eight sample students without a cache hit. These exclude network and rendering. They do not estimate performance in a live school.
+The first command writes a self-contained `dist/Murshid-offline.html` and a hosted build in `dist/judges`. Use `node design/personal-agent/stage.mjs` to prepare a fresh deployment directory. It contains only the files listed in `dist/judges-assets.json`. The judges’ Vercel project is separate from the full web application at the repository root. The measurement script checks the results, warms up each action 30 times and measures 1,000 runs. On an Apple M4 with Node 26.9.0, median local compute times were 1.22 ms to replan and 1.05 ms to check eight sample students without a cache hit. These exclude network and rendering. They do not estimate performance in a live school.
 
 ## What is in here
 
@@ -164,10 +165,8 @@ The scenarios are built around the Murshid app described above. All scenario dat
 
 MIT, see [`LICENSE`](LICENSE). Documents in `itu-hackathon/knowledge-base/` belong to their publishers and keep their own terms.
 
-## Agent redesign preview
+## Review the judges’ app locally
 
-This branch is for design review. The public judges URL is independent of this preview. Run `node scripts/build-judges.mjs` and then `node scripts/preview-judges.mjs`. Open [the preview](http://127.0.0.1:4373). The loopback server serves the build allowlist and forwards hosted chat requests to the existing judges endpoint. It needs no private keys. Use fictional details. Messages share the public demo’s usage limit. Open `dist/Murshid-offline.html` to try the local fallback without network access.
+Run `node scripts/build-judges.mjs` and `node scripts/preview-judges.mjs`. Open [the local app](http://127.0.0.1:4373). This server only listens on loopback and forwards online messages to the judges’ endpoint. Live requests use the shared demo allowance. Open `dist/Murshid-offline.html` for local planning without network access.
 
-The student view includes the week, a summary of local checks, a pending request indicator and an editable calendar preview. Open Today to see upcoming events or expand the elapsed portion of the day. The teacher checks availability and the admin can review the fictional connectors. The activity history displays completed checks and request states. It never shows private model reasoning.
-
-[Particle Agent](https://21st.dev/@movin/components/particle-agent) and [Process Stepper](https://21st.dev/@floodesign/components/process-stepper-line-art) informed the interaction design. The implementation uses Murshid’s SVG companion, CSS and a new illustrated Dubai backdrop. No component source was imported.
+See the [chat and component studio](design/personal-agent/README.md) for the artwork, charts, motion examples and test instructions. To review the previous classroom interface separately, run `node scripts/build-judges-classic.mjs` and open `dist/classic/Murshid-offline.html`. The classic build leaves the current release files untouched.

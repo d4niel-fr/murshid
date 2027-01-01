@@ -45,7 +45,9 @@ createServer(async (req, res) => {
       res.writeHead(response.status, { 'Content-Type': 'application/json' });
       return res.end(await response.text());
     }
-    const file = path === '/' ? 'index.html' : path.slice(1);
+    const { rewrites } = JSON.parse(await readFile(new URL('vercel.json', root), 'utf8'));
+    const target = rewrites.find(({ source }) => source === path)?.destination ?? path;
+    const file = target === '/' ? 'index.html' : target.slice(1);
     const type = mime[file.split('.').pop()];
     const approved = JSON.parse(await readFile(new URL('../judges-assets.json', root), 'utf8'));
     if (req.method !== 'GET' || !type || !approved.includes(file) || file.startsWith('api/'))

@@ -1,8 +1,8 @@
 # Murshid · Clay studio
 
-This is the standalone chat preview on `codex/murshid-clay-studio`. The [submitted app](https://murshid-judges.vercel.app/) remains separate.
+This directory builds the [live judges’ chat](https://murshid-judges.vercel.app/). The [repository release command](../../scripts/build-judges.mjs) and the independent staging command use the same source and publish list.
 
-[Open the protected test deployment](https://murshid-judges-jkkmtdsj1-vardankapur72-5409s-projects.vercel.app/?theme=dark&headphones=lime) · [Edit the Subframe canvas](https://app.subframe.com/c7f345a80763/canvas/2c46d1d6-1541-4347-b0cd-e92dbd98710c/edit?componentId=432811cc-49a5-4a6b-845d-81387ca2a063) · [Review the layout and behavior](DESIGN.md) · [See the design brief](CLAY.md)
+[Dark theme with lime headphones](https://murshid-judges.vercel.app/?theme=dark&headphones=lime) · [Review the layout and behavior](DESIGN.md) · [See the design brief](CLAY.md)
 
 ## Run the conversation
 
@@ -39,4 +39,4 @@ apps/web/node_modules/.bin/tsc --project design/personal-agent/tsconfig.json --n
 
 The checks use the actual scheduling engine and test doubles for the network. They cover role isolation, unsaved changes, repeated questions, stale charts, undo, split sessions, school invitations, time windows, safety, Arabic and offline network restrictions. A browser test against a real deployment is needed to check live AI access.
 
-`stage.mjs` prepares an allowlisted Vercel directory in the OS temporary folder. It contains the web previews, the existing judge handler and a route configuration. The script does not publish, change a domain or copy any credentials. The shared client keeps omitted credentials by default. Only this preview requests same-origin credentials to satisfy Vercel’s deployment protection.
+`stage.mjs` prepares an allowlisted Vercel directory in the OS temporary folder. It contains the web previews, the existing judge handler and a route configuration. The script does not publish, change a domain or copy any credentials. The judges’ chat requests same-origin credentials so the protected staging site works with Vercel sign-in. The public app needs no account. The server forwards no browser credentials to the AI service.
