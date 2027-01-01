@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta
+    name="referrer"
+    content="no-referrer"
+  />
+  <title>Murshid · Agent reference study</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      color: #282723;
+      background: #f9f9f7;
+      font: 16px/1.48 system-ui;
+    }
+    body {
+      max-width: 1260px;
+      margin: auto;
+      padding: 5vw 4vw 60px;
+    }
+    h1,
+    h2 {
+      font-family: Georgia, serif;
+      letter-spacing: -0.038em;
+      font-weight: 400;
+      line-height: 1.06;
+      text-wrap: balance;
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(36px, 5vw, 64px);
+    }
+    h2 {
+      font-size: clamp(28px, 3vw, 39px);
+    }
+    p {
+      max-width: 66ch;
+      margin: 0.65em 0;
+      color: #58554d;
+    }
+    a {
+      color: inherit;
+      text-underline-offset: 4px;
+    }
+    header p {
+      font-size: 18px;
+    }
+    section {
+      padding-top: 28px;
+      margin-top: 42px;
+      border-top: 1px solid #d4d3cb;
+    }
+    article {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    article a,
+    footer {
+      font-size: 14px;
+      color: #625e57;
+    }
+    .images {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+    .images a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      text-decoration: none;
+      max-width: 100%;
+      color: #5a5546;
+    }
+    .images img {
+      max-width: 100%;
+      height: auto;
+      max-height: 470px;
+      display: block;
+      object-fit: contain;
+    }
+    .screens {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      max-width: 920px;
+    }
+    .screens a {
+      align-self: stretch;
+      background: #fff;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    #meta .screens a:last-child {
+      grid-column: 1/-1;
+      background: transparent;
+    }
+    .hero a:first-child {
+      flex: 1 1 66%;
+    }
+    .hero a:nth-child(2) {
+      flex: 0 1 26%;
+    }
+    .screens img {
+      max-height: 350px;
+    }
+    .images a {
+      transition: box-shadow 0.2s;
+    }
+    .images a:hover,
+    .images a:focus-visible {
+      outline: 2px solid #844424;
+      outline-offset: 4px;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      margin: 18px 0;
+    }
+    li a {
+      font-weight: 600;
+    }
+    footer {
+      margin-top: 48px;
+    }
+    @media (max-width: 600px) {
+      .images a {
+        max-width: 100%;
+      }
+      .screens {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hero a:first-child,
+      .hero a:nth-child(2) {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+  <header>
+    <h1>Murshid / personal agents</h1>
+    <p>
+      What should a student see when school ends? Something changed, Murshid has a suggestion, and the next
+      decision belongs to them.
+    </p>
+  </header>
+  <section id="duet">
+    <article>
+      <h2>Claude Duet</h2>
+      <a href="https://claude.com/product/claude-duet" target="_blank" rel="noreferrer">View source ↗</a>
+    </article>
+    <p>
+      An update can open the conversation. A student can react to the proposal without first deciding what to
+      ask.
+    </p>
+    <div class="images hero">
+      <a href="https://claude.com/static/duet/r1a-hero-plate.png" target="_blank" rel="noreferrer"
+        ><img
+          src="https://claude.com/static/duet/r1a-hero-plate.png"
+          alt="Claude Duet · example 1"
+          referrerpolicy="no-referrer" /></a
+      ><a href="https://claude.com/static/duet/phone-0.png" target="_blank" rel="noreferrer"
+        ><img
+          src="https://claude.com/static/duet/phone-0.png"
+          alt="Claude Duet · example 2"
+          referrerpolicy="no-referrer"
+      /></a>
+    </div>
+  </section>
+  <section id="anthropic">
+    <article>
+      <h2>Duet on a phone</h2>
+      <a
+        href="https://play.google.com/store/apps/details?id=com.anthropic.aibo"
+        target="_blank"
+        rel="noreferrer"
+        >View source ↗</a
+      >
+    </article>
+    <p>Watch how much of the small screen is devoted to the message and its reply.</p>
+    <div class="images screens">
+      <a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphbflZuyrC5iyuBYNdpV_JPQr18xd4cVNkYsd2_VEACTFY09P2ppaGJzNhde0ZKdUAFmE30xnBle8pkseraolXB2MmmvM-I=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphbflZuyrC5iyuBYNdpV_JPQr18xd4cVNkYsd2_VEACTFY09P2ppaGJzNhde0ZKdUAFmE30xnBle8pkseraolXB2MmmvM-I=w526-h296"
+          alt="Duet on a phone · example 1"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecpha6vEDfGJZuqbiNp84JZKTPrbb5dcsG4hML-WfOTnaLh-jlguiJdh-KY4PIhzjdVzflKKO8UzzFbSNyoYgDMz-sDL2bvA=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecpha6vEDfGJZuqbiNp84JZKTPrbb5dcsG4hML-WfOTnaLh-jlguiJdh-KY4PIhzjdVzflKKO8UzzFbSNyoYgDMz-sDL2bvA=w526-h296"
+          alt="Duet on a phone · example 2"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphbXFxIw7Bd42_6Ct3Nw34Yj2kFWSz3LJyTfJNE_fgatDxSyScTocuKZDV0IYkAOdNCHemI3EvT9nUegiiyBYhJ6ZHFW8w=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphbXFxIw7Bd42_6Ct3Nw34Yj2kFWSz3LJyTfJNE_fgatDxSyScTocuKZDV0IYkAOdNCHemI3EvT9nUegiiyBYhJ6ZHFW8w=w526-h296"
+          alt="Duet on a phone · example 3"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphYsa-OdIr-YFTgGBWUuJ3mj7lyh4P5TlZri827-as_ZgzWbFsd8jzNy3vRWMwmPqfbOhyknIYfWd_nv9nqZkn4c4DwNtw=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphYsa-OdIr-YFTgGBWUuJ3mj7lyh4P5TlZri827-as_ZgzWbFsd8jzNy3vRWMwmPqfbOhyknIYfWd_nv9nqZkn4c4DwNtw=w526-h296"
+          alt="Duet on a phone · example 4"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphbiwW3Lg4UIbjH-Xxex7RVhk09PICVRL6YsXTL_3oni0oqdFGkRltwzJIv16Mvfbl7Yfdr0P1Q8MqV2heD9jvccZuL5Eg3G=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphbiwW3Lg4UIbjH-Xxex7RVhk09PICVRL6YsXTL_3oni0oqdFGkRltwzJIv16Mvfbl7Yfdr0P1Q8MqV2heD9jvccZuL5Eg3G=w526-h296"
+          alt="Duet on a phone · example 5"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphbHMIak0ZvE5Pj_IIoMP8TOKZJsn0pDlEBh3OtrPgUD9mOIo8hbYOUHa-HPVEn4wEhFsrrvzRJVAc7PYjaJ6XnU9vFJbRA=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphbHMIak0ZvE5Pj_IIoMP8TOKZJsn0pDlEBh3OtrPgUD9mOIo8hbYOUHa-HPVEn4wEhFsrrvzRJVAc7PYjaJ6XnU9vFJbRA=w526-h296"
+          alt="Duet on a phone · example 6"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphaSjCk3b8ouoXxQ5_lHRAabdIctMxfnHLJvuXN4tLe1M-ASEjBwBQ8oCsn4CQsTzFefv8xI-ExlUbE9AHw9p_yYTjBPubIM=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphaSjCk3b8ouoXxQ5_lHRAabdIctMxfnHLJvuXN4tLe1M-ASEjBwBQ8oCsn4CQsTzFefv8xI-ExlUbE9AHw9p_yYTjBPubIM=w526-h296"
+          alt="Duet on a phone · example 7"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphax7AQHFzxtAje3nf8grDF_Ma7XVAjVKHGB-hUGErA1lvJAl-bE5hORqyvZUOivJhYChW9uVCx39U3aecgIgZ3BDzDv8vY=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphax7AQHFzxtAje3nf8grDF_Ma7XVAjVKHGB-hUGErA1lvJAl-bE5hORqyvZUOivJhYChW9uVCx39U3aecgIgZ3BDzDv8vY=w526-h296"
+          alt="Duet on a phone · example 8"
+          referrerpolicy="no-referrer"
+      /></a>
+    </div>
+  </section>
+  <section id="meta">
+    <article>
+      <h2>Muse from Meta</h2>
+      <a href="https://ai.meta.com/muse/productivity/" target="_blank" rel="noreferrer">Product overview ↗</a
+      ><a
+        href="https://play.google.com/store/apps/details?id=com.facebook.aura"
+        target="_blank"
+        rel="noreferrer"
+        >View source ↗</a
+      >
+    </article>
+    <p>
+      A decision sits next to the thing it changes. Returning to the thread should feel like picking up where
+      you left off.
+    </p>
+    <div class="images screens">
+      <a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphbc2UM0i9b2feoqjWNC9ZdM5dPsgAoRX4RYIOTUhQLis0dqZ8WlsePFeHaksVXjZHwQ_B8jUQzNb0WBgs5bJWtHAHHisQ=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphbc2UM0i9b2feoqjWNC9ZdM5dPsgAoRX4RYIOTUhQLis0dqZ8WlsePFeHaksVXjZHwQ_B8jUQzNb0WBgs5bJWtHAHHisQ=w526-h296"
+          alt="Muse from Meta · example 1"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphbIrwwGJmBhffe2a0UE0vPC8vTDy-ptSLt3cBEVVgb9HY44V0CIHCxaJPxQmh18h_M6VsONOAmo8RSlXgINVWwYoMxKxA=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphbIrwwGJmBhffe2a0UE0vPC8vTDy-ptSLt3cBEVVgb9HY44V0CIHCxaJPxQmh18h_M6VsONOAmo8RSlXgINVWwYoMxKxA=w526-h296"
+          alt="Muse from Meta · example 2"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphbHxzN2CF87MGBtUTIpnoEe0M9Hx7KZpXTc-AP0lfYpcrnrhl6T4332ofCNogbf-utQ4KTejdvr9CyslJptQ7rqoNluoA=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphbHxzN2CF87MGBtUTIpnoEe0M9Hx7KZpXTc-AP0lfYpcrnrhl6T4332ofCNogbf-utQ4KTejdvr9CyslJptQ7rqoNluoA=w526-h296"
+          alt="Muse from Meta · example 3"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphZk_S4pJ1MvOXpPnGX6Zi8Q-Vx7qXczCDw8KBnaCosDT7-6w9ZCHriYbFSCJAEBuH5VZ2X8nmuwH6CFiIEnaX20U5AcszE=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphZk_S4pJ1MvOXpPnGX6Zi8Q-Vx7qXczCDw8KBnaCosDT7-6w9ZCHriYbFSCJAEBuH5VZ2X8nmuwH6CFiIEnaX20U5AcszE=w526-h296"
+          alt="Muse from Meta · example 4"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphblnb7LcSD5d1k0uNc-QA9Zc_wG6VjDcw_j8pF7TEwF7lwO7EFRU-IPtwSpMmQlSEdULaBUUmOt0i7i0nB0p5RiRkSoCM8=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphblnb7LcSD5d1k0uNc-QA9Zc_wG6VjDcw_j8pF7TEwF7lwO7EFRU-IPtwSpMmQlSEdULaBUUmOt0i7i0nB0p5RiRkSoCM8=w526-h296"
+          alt="Muse from Meta · example 5"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphYwv9EjU8tivfvWv3R4-lEwm-Q3OqwDwnq3l_MQOL-4mIS7PTXfDBgyrjevrW_DJK-fiNAa0bJv7tJIQJFdFTjE6Jf2VTc8=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphYwv9EjU8tivfvWv3R4-lEwm-Q3OqwDwnq3l_MQOL-4mIS7PTXfDBgyrjevrW_DJK-fiNAa0bJv7tJIQJFdFTjE6Jf2VTc8=w526-h296"
+          alt="Muse from Meta · example 6"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphaWXFeN5zJnH4_UbZvCBEAu6GK650HGo5N4rDCz-WkctoyZ6oHS6u9tzAl0-NTjp1IvoTnXSaGBG7SELTvXLU9mqJEEY88=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphaWXFeN5zJnH4_UbZvCBEAu6GK650HGo5N4rDCz-WkctoyZ6oHS6u9tzAl0-NTjp1IvoTnXSaGBG7SELTvXLU9mqJEEY88=w526-h296"
+          alt="Muse from Meta · example 7"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphagoksPST5ofs-m0wrBjHhJdEXhl6gZmhmIZstUeaQOGSMYH11BbSStP_aJrMTjS0KLGQ8sH8RlXRPdeaaizgWfcgxxvQ=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphagoksPST5ofs-m0wrBjHhJdEXhl6gZmhmIZstUeaQOGSMYH11BbSStP_aJrMTjS0KLGQ8sH8RlXRPdeaaizgWfcgxxvQ=w526-h296"
+          alt="Muse from Meta · example 8"
+          referrerpolicy="no-referrer" /></a
+      ><a
+        href="https://play-lh.googleusercontent.com/pcsb/AEecphaE3MwzGCuG4zzcFhFUiB14TyvC4hsKlRnYRolyCTdjiHIdpnHZ5i2uO2uMLRFuLCNS_GaT5O2UvhKq-IRrDUDEyD9HLQ=w526-h296"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://play-lh.googleusercontent.com/pcsb/AEecphaE3MwzGCuG4zzcFhFUiB14TyvC4hsKlRnYRolyCTdjiHIdpnHZ5i2uO2uMLRFuLCNS_GaT5O2UvhKq-IRrDUDEyD9HLQ=w526-h296"
+          alt="Muse from Meta · example 9"
+          referrerpolicy="no-referrer"
+      /></a>
+    </div>
+  </section>
+  <section id="mac">
+    <article>
+      <h2>Muse on Mac</h2>
+      <a
+        href="https://betanews.com/article/meta-launches-a-muse-app-for-macos/"
+        target="_blank"
+        rel="noreferrer"
+        >View source ↗</a
+      >
+    </article>
+    <p>Keep permission close to the action and let a student correct it in ordinary language.</p>
+    <div class="images">
+      <a
+        href="https://media.betanews.com/uploads/2026/09/Meta-Muse-for-Mac.jpg"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://media.betanews.com/uploads/2026/09/Meta-Muse-for-Mac.jpg"
+          alt="Muse on Mac · example 1"
+          referrerpolicy="no-referrer"
+      /></a>
+    </div>
+  </section>
+  <section id="dots">
+    <article>
+      <h2>ChatGPT Dots</h2>
+      <a href="https://chatgpt.com/features/dots/" target="_blank" rel="noreferrer">View source ↗</a>
+    </article>
+    <p>The object being discussed can live in the conversation.</p>
+    <div class="images">
+      <a
+        href="https://images.ctfassets.net/8su2tbn87fck/4TAsXhe1ixhz65QXIhrKH/fa63f1864044e825ffee5807ac836386/4079-17313.png?fm=webp&q=80&w=960"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://images.ctfassets.net/8su2tbn87fck/4TAsXhe1ixhz65QXIhrKH/fa63f1864044e825ffee5807ac836386/4079-17313.png?fm=webp&q=80&w=960"
+          alt="ChatGPT Dots · example 1"
+          referrerpolicy="no-referrer"
+      /></a>
+    </div>
+  </section>
+  <section id="town">
+    <article>
+      <h2>Town, via Subframe</h2>
+      <a href="https://www.town.com/" target="_blank" rel="noreferrer">View source ↗</a>
+    </article>
+    <p>A single recognizable character and confident type can carry the personality of a whole surface.</p>
+    <div class="images">
+      <a
+        href="https://cdn.subframe.com/inspiration/town-com/8b197daa-hero.jpg"
+        target="_blank"
+        rel="noreferrer"
+        ><img
+          src="https://cdn.subframe.com/inspiration/town-com/8b197daa-hero.jpg"
+          alt="Town, via Subframe · example 1"
+          referrerpolicy="no-referrer"
+      /></a>
+    </div>
+  </section>
+  <section>
+    <h2>Four GitHub design reviews</h2>
+    <ul>
+      <li>
+        <a href="https://github.com/muris11/anti-ai-slop/blob/main/skills/antislop-ui/SKILL.md"
+          >Anti AI Slop / UI</a
+        >
+        <p>
+          Remove repeated boxes, ornamental meters and unnecessary labels. Leave the student's actual decision
+          in view.
+        </p>
+      </li>
+      <li>
+        <a href="https://github.com/pbakaus/impeccable/blob/main/.agents/skills/impeccable/SKILL.md"
+          >Impeccable</a
+        >
+        <p>
+          Check the reading order, contrast and keyboard path with real content. Test the most awkward screen
+          width.
+        </p>
+      </li>
+      <li>
+        <a href="https://github.com/Leonxlnx/taste-skill/blob/main/skills/taste-skill/SKILL.md"
+          >Taste Skill</a
+        >
+        <p>
+          Start inside the task and place an edit next to its consequence. Inspect the result at real size.
+        </p>
+      </li>
+      <li>
+        <a href="https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md"
+          >Anthropic / Frontend Design</a
+        >
+        <p>
+          Show half an hour of practice as one warm block. Set the breaks between blocks so a student can
+          count the sessions at a glance.
+        </p>
+      </li>
+    </ul>
+  </section>
+  <footer>
+    Visual study for Murshid. Images load from their original hosts and belong to their respective publishers.
+    Open any image for a closer look. The working design uses original code.
+  </footer>
+</html>
