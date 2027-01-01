@@ -1,5 +1,4 @@
-// A self-contained judging build and offline fallback. Build from the same
-// entry point as Next. The only runtime inputs are the bundled fictional data.
+// The hosted demo talks only to its own API. The downloadable build stays offline.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -44,7 +43,11 @@ const settings = {
   minify: true,
   bundle: true,
   jsx: 'automatic',
-  define: { 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_SITE_URL': '""' },
+  define: {
+    'process.env.NODE_ENV': '"production"',
+    'process.env.NEXT_PUBLIC_SITE_URL': '""',
+    'process.env.NEXT_PUBLIC_JUDGES_AI': '"hosted"',
+  },
   platform: 'browser',
   target: ['safari16', 'chrome108'],
   outfile: out + '/murshid.js',
@@ -56,7 +59,7 @@ const settings = {
   charset: 'utf8',
 };
 const policy =
-  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
 const file = (n, s) => writeFileSync(out + '/' + n, s);
 const page = (icon, styles, script, csp) =>
   '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c0c0c"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="' +
@@ -91,6 +94,9 @@ file(
   ),
 );
 file('licenses.txt', licenses);
+mkdirSync(out + '/api', { recursive: true });
+copyFileSync(resolve(here, 'judges/judge.mjs'), out + '/api/judge.js');
+file('package.json', JSON.stringify({ private: true, type: 'module' }));
 for (const f of [...pics.map((n) => n + '.webp'), ...fonts])
   copyFileSync(publicDir + '/' + f, out + '/classroom/' + f);
 file('robots.txt', 'User-agent: *\nDisallow: /\n');
@@ -138,6 +144,8 @@ writeFileSync(
   JSON.stringify(
     [
       'index.html',
+      'api/judge.js',
+      'package.json',
       'vercel.json',
       'robots.txt',
       'licenses.txt',
@@ -152,6 +160,7 @@ writeFileSync(
 console.log(js, statSync(out + '/' + js).size, css, statSync(out + '/' + css).size);
 const offlineResult = await build({
   ...settings,
+  define: { ...settings.define, 'process.env.NEXT_PUBLIC_JUDGES_AI': '""' },
   plugins: [
     {
       name: 'local-assets',
@@ -185,7 +194,9 @@ const offlineHTML = page(
   assets.bot,
   '<style>' + localStyle + '</style>',
   '<script>' + offlineJS + '</script>',
-  policy.replace("script-src 'self'", "script-src 'unsafe-inline'"),
+  policy
+    .replace("script-src 'self'", "script-src 'unsafe-inline'")
+    .replace("connect-src 'self'", "connect-src 'none'"),
 ).replace(
   '</body>',
   '<template id="licenses">' +

@@ -28,7 +28,11 @@ export function dayLabel(date: string, ar: boolean) {
   const index = days.findIndex((_, i) => plusDay(now.day, i) === date);
   return (ar ? arabicDays : days)[index] ?? date;
 }
-export type Week = { campus: Campus; revision: number; undo: Undo[] };
+export type Week = {
+  campus: Campus;
+  revision: number;
+  undo: (Undo | { kind: 'undoImport'; recipients: string[] })[];
+};
 export function openWeek(): Week {
   const campus = blankCampus();
   // Fictional study-window preferences only. Counts and time slots are computed at runtime.
@@ -144,6 +148,14 @@ function apply(w: Week, command: Action) {
 export function update(w: Week, kind: 'share' | 'help' | 'undo', enabled = false): Week {
   if (kind === 'undo') {
     const action = w.undo.at(-1);
+    if (action?.kind === 'undoImport') {
+      const campus = structuredClone(w.campus);
+      campus.work[0].recipients = action.recipients;
+      const journal = campus.journals[person.id];
+      delete journal.timing?.lab;
+      delete journal.effort.lab;
+      return { ...w, campus, revision: w.revision + 1, undo: w.undo.slice(0, -1) };
+    }
     const restored = action && apply(w, action);
     return restored ? { ...restored, undo: w.undo.slice(0, -1) } : w;
   }
@@ -338,6 +350,28 @@ export function propose(w: Week, message: string, ar: boolean): Reply {
         '. تحقق من التفاصيل قبل الإضافة.',
       edit,
     );
+  }
+  // In "I have practice from 6 to 7. Can you move my report?" the
+  // range belongs to the commitment, not the requested study start.
+  const conflict = msg.match(
+    /^(.+?)[.,،!?؟;]\s*(?:(?:can|could|would) you |please )?(?:move|reschedule|shift|replan|انقل|أجل|غيّر)\s+([^.!?؟]+)[.!?؟]*$/i,
+  );
+  if (
+    conflict &&
+    !/\d|[٠-٩]|tomorrow|today|after|before|(?:mon|tues|wednes|thurs|fri|satur|sun)day|غدا|بعد|قبل/i.test(
+      conflict[2],
+    )
+  ) {
+    const event = readEvent(conflict[1], now);
+    if (
+      event?.exact &&
+      event.draft.date <= plusDay(now.day, 6) &&
+      /(?:\d|[٠-٩])\s*(?:am|pm|ص|م)?\s*(?:to|until|till|-|إلى|الى)\s*(?:\d|[٠-٩])/i.test(conflict[1])
+    )
+      return reply('protect', 'Review the time before applying.', 'راجع الوقت قبل التطبيق.', {
+        kind: 'hold',
+        value: event.draft,
+      });
   }
   const local = localRequest(v, msg, ar);
   if (local?.proposal && ['hold', 'revise', 'shift', 'extend', 'priority'].includes(local.proposal.kind)) {

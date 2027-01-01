@@ -48,6 +48,14 @@ describe('sample week for independent judges', () => {
     expect(times(result)).toEqual(times(w));
     expect(student(result).journal.prefs.share).toBe(true);
   });
+  it('protects dinner hours before interpreting a follow-up request to move the report', () => {
+    const w = planned();
+    const q = 'I have family dinner today from 6 to 7 pm. Can you move my lab report?';
+    const edit = propose(w, q, false).edit;
+    expect(edit).toMatchObject({ kind: 'hold', value: { start: 1080, end: 1140 } });
+    expect(times(tryChange(w, edit!)!)).toEqual(['19:00', '19:35', '20:10']);
+    expect(times(w)[0]).toBe('18:00');
+  });
   it('honours withheld estimates, independent check-ins and the teacher’s final decision', () => {
     const w = planned();
     const shifted = tryChange(w, propose(w, dinner, false).edit!)!;

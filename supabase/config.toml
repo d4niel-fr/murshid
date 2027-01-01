@@ -10,3 +10,7 @@ verify_jwt = true
 # beta credential for every operation, including access checks.
 [functions.manager-ai]
 verify_jwt = false
+
+# The no-login judges site uses a dedicated server-to-server bearer token.
+[functions.judges-ai]
+verify_jwt = false

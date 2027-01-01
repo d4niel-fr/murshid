@@ -15,7 +15,8 @@ Murshid is a bilingual student agent built in Dubai by Daniel Davidson and Varda
 
 ## What runs where
 
-- The public sample runs in one tab. A bilingual intent classifier and rules route requests. A constraint scheduler checks existing work, study hours, breaks and commitments. The student previews edits and can undo. The sample runs each planner locally. Its class check cache lasts up to 60 seconds for an unchanged sample and can be bypassed. No remote model credentials or school data ship with it.
+- In the hosted judges demo, **Plan my report**, **Family dinner**, class checks and open planning questions call GPT-6 Luna through `/api/judge`. Ask the admin how to enable Teams for a student. For free-form student messages the model can suggest a new task, a protected commitment, a new study time, or an edit to a personal event. The local scheduler checks the proposed change. Review the times and choose **Apply plan** to save it in this tab. The model name appears above a live answer. If the service is unavailable or the limit is reached, the app identifies the local fallback. Use fictional messages only. See [judges AI](supabase/functions/judges-ai/README.md) for data handling and setup.
+- The bilingual classifier, scheduler and approval controls run in the tab. The scheduler checks existing work, study hours, breaks and commitments. Only the app's validated actions can change the sample. Class checks can reuse an unchanged result for up to 60 seconds. The downloadable HTML stays offline.
 - The signed-in workspace has separate student, teacher and administrator permissions. The API checks school and class membership before computing a response. Only the permitted estimate, optional broad reason and separate check-in status reach staff. The fit percentage describes the proposed task. It is rounded down to quarters and makes no prediction about effort or grades.
 - A separately protected development route supports optional cloud planning. Shared safety rules run before planning and screen model output. No model or filter is infallible. See [pilot requirements](docs/MURSHID.md#release-gates-before-a-school-pilot) before connecting a school.
 - [The full web app](https://murshid-beta.vercel.app/) includes the agent, an on-demand planner and the earlier study and school tools. The earlier specialist evaluation in [EVIDENCE.md](docs/EVIDENCE.md) covers a separate workflow.
@@ -29,7 +30,7 @@ node scripts/build-judges.mjs
 apps/api/node_modules/.bin/tsx scripts/measure-judges.mts
 pnpm typecheck
 pnpm test
-node --test supabase/functions/manager-ai/handler.test.mjs
+node --test supabase/functions/{manager-ai,judges-ai}/handler.test.mjs
 pnpm build
 ```
 

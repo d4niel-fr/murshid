@@ -6,6 +6,7 @@ import { explainReply, type AskClass } from './class-check';
 import type { Localise } from './Studio';
 import type { AgentFile } from './documents';
 import { staffDocument, type Sample } from './Brief';
+import { adviceLabel, askJudge, classFacts, hostedAI, type Advice } from '../judges/cloud';
 
 export type TeacherAsk = { id: number; query: string };
 type Props = {
@@ -62,6 +63,7 @@ export function ClassThread({
   const [further, answer] = useState('');
   const [followUp, append] = useState('');
   const [pending, run] = useState(false);
+  const [advice, setAdvice] = useState<Advice | 'pending'>();
   const [failure, reject] = useState('');
   const [seen, receive] = useState<CheckReply[]>([]);
   const [expanded, expand] = useState(false);
@@ -132,6 +134,7 @@ export function ClassThread({
     pickDay(i);
     chooseTime(duration);
     run(true);
+    setAdvice(undefined);
     busy(true);
     reject('');
     receive([]);
@@ -159,6 +162,24 @@ export function ClassThread({
       );
       if (controller.signal.aborted) return;
       update((old) => [...old.slice(-2), { ...result, elapsed: Math.ceil(performance.now() - start) }]);
+      // Never forward the roster, individual replies, names or free-text reasons.
+      if (sample && hostedAI && !asksWhy(q)) {
+        setAdvice('pending');
+        void askJudge(
+          {
+            role: 'teacher',
+            ar,
+            facts: classFacts(result.result),
+            message: l(
+              'What should I consider before setting this deadline?',
+              'ما الذي ينبغي مراعاته قبل تحديد موعد التسليم؟',
+            ),
+          },
+          controller.signal,
+        ).then((value) => {
+          if (!controller.signal.aborted) setAdvice(value);
+        });
+      }
       if (asksWhy(q)) explain(result.result, q);
     } catch {
       if (!controller.signal.aborted)
@@ -343,6 +364,12 @@ export function ClassThread({
                 ' يصبح لدى ' + last.alternative.fits + ' طلاب وقت كافٍ.',
               )}
             </p>
+          )}
+          {advice && understood && (
+            <div aria-live="polite">
+              <small className="ma-ai-source">{adviceLabel(advice, ar)}</small>
+              {advice !== 'pending' && advice.text && <p dir="auto">{advice.text}</p>}
+            </div>
           )}
           {expanded && (
             <div className="ms-log">

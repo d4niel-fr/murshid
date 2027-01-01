@@ -120,10 +120,16 @@ export function guideSteps(role: GuideRole, ar: boolean): Step[] {
         tab: l('How it works', 'كيف يعمل'),
         target: 'sharing',
         title: l('What leaves a student’s calendar?', 'ماذا يغادر تقويم الطالب؟'),
-        body: l(
-          'A local language classifier recognises requests in English and Arabic. The scheduler computes free time. A class check returns a quarter-step estimate or “Private”. Repeated checks can reuse a result for a minute, until the sample changes. This fictional week stays in this tab.',
-          'يتعرّف مصنف محلي على الطلبات بالعربية والإنجليزية. يحسب المنظّم الوقت المتاح ويعيد تقديرًا لأقرب ربع أدنى أو «خاص». يمكن إعادة استخدام النتيجة لدقيقة ما لم تتغير بيانات العرض. يبقى الأسبوع التجريبي في هذه الصفحة.',
-        ),
+        body:
+          process.env.NEXT_PUBLIC_JUDGES_AI === 'hosted'
+            ? l(
+                'The planner checks time on this device. OpenAI can receive your message, the previous question and calculated study slots. Class checks send totals only. Teachers see shared estimates, never your calendar. Use fictional details.',
+                'يحسب المخطّط الوقت على هذا الجهاز. قد يتلقّى OpenAI رسالتك والسؤال السابق وأوقات الدراسة المحسوبة. فحص الصف يرسل الأعداد فقط. يرى المعلم التقديرات المشتركة دون التقويم. استخدم بيانات خيالية.',
+              )
+            : l(
+                'A local language classifier recognises requests in English and Arabic. The scheduler computes free time. A class check returns a quarter-step estimate or “Private”. Repeated checks can reuse a result for a minute, until the sample changes. This fictional week stays in this tab.',
+                'يتعرّف مصنف محلي على الطلبات بالعربية والإنجليزية. يحسب المنظّم الوقت المتاح ويعيد تقديرًا لأقرب ربع أدنى أو «خاص». يمكن إعادة استخدام النتيجة لدقيقة ما لم تتغير بيانات العرض. يبقى الأسبوع التجريبي في هذه الصفحة.',
+              ),
         action: l('Review sharing', 'راجع المشاركة'),
       },
     ];

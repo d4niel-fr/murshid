@@ -41,7 +41,10 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { clock, rankListings, type Match, type View } from '@murshid/core/compass';
-import { addReport, editedWeek, propose, tryChange, update, type Week } from '../judges/week';
+import { addReport, editedWeek, propose, update, type Reply } from '../judges/week';
+import { adviceLabel, askJudge, hostedAI, studentFacts, type Advice } from '../judges/cloud';
+import { checkEdit, interpret, type Draft } from '../judges/interpret';
+import { planImpact } from '../manager/proposals';
 import { reviewed } from '../manager/organizers';
 import {
   route,
@@ -84,8 +87,8 @@ type Page =
   | 'support'
   | 'management';
 type Item = [Page, LucideIcon, string, string];
-type Line = { question?: string; answer: string; blocked?: boolean };
-type Draft = { week: Week; basedOn: number; label: string };
+type Line = { question?: string; answer: string; blocked?: boolean; advice?: Advice | 'pending' };
+
 export type Bridge = {
   compose: (submit: (s: string) => void) => ReactNode;
   ask: (s: string) => void;
@@ -155,6 +158,9 @@ export default function AgentHome({
   const toggle = sample?.setLight ?? setLightMode;
   const [text, type] = useState('');
   const [lines, add] = useState<Line[]>([]);
+  const cloud = sample && hostedAI;
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
   const [draft, preview] = useState<Draft>();
   useEffect(() => {
     if (draft && sample?.week.revision !== draft.basedOn) preview(undefined);
@@ -328,9 +334,70 @@ export default function AgentHome({
     requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
   }
   function reply(answer: string, question?: string, blocked = false) {
+    if (blocked) pending.current?.abort();
     add((prev) => [...(blocked ? [] : prev.slice(-11)), { answer, question, blocked }]);
     if (blocked) bridge?.clear();
     go('agent');
+  }
+  const conflictMessage = l(
+    'I couldn’t fit that change into the current week. Check the day and time, or try a shorter session. Your saved calendar is unchanged.',
+    'لم أتمكن من إجراء التعديل. راجع اليوم والوقت أو جرّب جلسة أقصر. لم يتغير التقويم.',
+  );
+  const latestWeek = useRef(sample?.week);
+  useEffect(() => {
+    latestWeek.current = sample?.week;
+  }, [sample?.week]);
+  // Only free-form student requests can propose changes. The model never saves a week.
+  function advise(message: string, fallback: string, week = sample?.week, local?: Reply) {
+    if (!cloud || !week) return reply(fallback, message);
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
+    const turn: Line = { question: message, answer: fallback, advice: 'pending' };
+    const previous = lines.at(-1);
+    add((old) => [...old.slice(-11).filter((item) => item.advice !== 'pending'), turn]);
+    go('agent');
+    void askJudge(
+      {
+        role: v.role,
+        message,
+        ar,
+        facts: isStudent ? studentFacts(week, false) : {},
+        ...(local && isStudent && { schedule: true }),
+        previous:
+          previous?.advice !== 'pending' && previous?.advice?.source === 'model'
+            ? previous.question
+            : undefined,
+      },
+      controller.signal,
+    ).then((advice) => {
+      if (controller.signal.aborted) return;
+      pending.current = null;
+      let answer = advice.text || fallback;
+      if (local && isStudent && advice.source !== 'safety') {
+        let next: Draft | undefined;
+        if (latestWeek.current !== week) {
+          answer = l(
+            'The calendar changed while I was checking. Please ask again.',
+            'تغير التقويم أثناء التحقق. أعد الطلب.',
+          );
+        } else if (advice.source === 'model') {
+          if (advice.proposal) {
+            next = interpret(week, advice.proposal, ar, minutes);
+            if (!next) answer = conflictMessage;
+          }
+        } else if (local.edit) {
+          next = checkEdit(week, local.edit, local.text);
+          if (!next) answer = conflictMessage;
+        }
+        preview(next);
+      }
+      add((old) =>
+        old.map((item) =>
+          item === turn ? { ...turn, advice, answer, blocked: advice.source === 'safety' } : item,
+        ),
+      );
+    });
   }
   function newFile(file: AgentFile) {
     cv(false);
@@ -369,10 +436,20 @@ export default function AgentHome({
   }
   function planReport(duration = minutes) {
     if (!sample || !incoming) return;
-    sample.save(addReport(sample.week, duration));
+    const planned = addReport(sample.week, duration);
+    sample.save(planned);
     go('agent');
     preview(undefined);
     setFeedback(l('Physics added to Calendar.', 'أضفت الفيزياء إلى التقويم.'));
+    if (cloud)
+      advise(
+        l('Plan my report', 'خطّط لتقريري'),
+        l(
+          'I added the report to your calendar. Review the study blocks above.',
+          'أضفت التقرير إلى تقويمك. راجع فترات الدراسة أعلاه.',
+        ),
+        planned,
+      );
   }
   function make(type: DocKind) {
     if (type === 'brief') return makeBrief('');
@@ -397,10 +474,25 @@ export default function AgentHome({
   function ask(raw: string) {
     const q = raw.trim();
     if (!q || bridge?.busy) return;
+    if (pending.current) {
+      pending.current.abort();
+      pending.current = null;
+      add((old) => old.filter((item) => item.advice !== 'pending'));
+    }
     type('');
     read(false);
     options(false);
-    const intent = route(q, ar);
+    let intent = route(q, ar);
+    // A timed team meeting, contest or college visit is a calendar request.
+    if (
+      cloud &&
+      isStudent &&
+      ['team', 'competitions', 'college', 'cv', 'privacy'].includes(intent.kind) &&
+      /\b(?:tonight|today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|hours?|minutes?|reschedule)\b|\d\s*(?:am|pm)|اليوم|غد|ساعة|دقيقة/i.test(
+        q,
+      )
+    )
+      intent = { kind: 'planner' };
     if (intent.kind === 'safety') {
       preview(undefined);
       return reply(intent.text, undefined, true);
@@ -430,7 +522,7 @@ export default function AgentHome({
       return go('create');
     if (v.role === 'student') {
       const overview = dayOverview(v, q, ar, incoming ? minutes : undefined);
-      if (overview && intent.kind === 'planner') return reply(overview, q);
+      if (!cloud && overview && intent.kind === 'planner') return reply(overview, q);
       if (
         incoming &&
         /^(?:(?:yes|ok|sure|please)[, ]*)?(?:plan it|add it|schedule (?:it|that)|put it on my calendar|set it up|plan the assignment|خطط له|أضفه)[.?!؟ ]*$/i.test(
@@ -460,12 +552,12 @@ export default function AgentHome({
       isStudent &&
       /^(?:hi|hey|hello|hey murshid|hello murshid|hi murshid|مرحبا|أهلا|السلام عليكم)[.!؟?]*$/i.test(q)
     )
-      return reply(
+      return advise(
+        q,
         l(
           'Hi! I can plan your week, look for competitions, or help prepare your CV. Try “Find AI universities in Dubai”.',
           'أهلًا! أساعدك في تنظيم أسبوعك والعثور على مسابقات وإعداد سيرتك. جرّب «جامعات الذكاء الاصطناعي في دبي».',
         ),
-        q,
       );
     if (draft && sample && /^(?:cancel|discard|never mind|no thanks|تراجع|إلغاء|الغ)[.?!؟]?$/i.test(q)) {
       preview(undefined);
@@ -484,6 +576,11 @@ export default function AgentHome({
         q,
       );
     }
+    if (cloud && admin && /^(how|why|what|can|could|when|which|كيف|ما |هل|لماذا)|[?؟]/i.test(q))
+      return advise(
+        q,
+        l('Open Connectors to review access for each student.', 'افتح المصادر لمراجعة صلاحيات كل طالب.'),
+      );
     if (intent.kind === 'dashboard') return admin && sample ? go('management') : inspect('home');
     if (/connectors?|school (?:e-?mail|sources)|teams account|موصلات|البريد المدرسي|مصادر المدرسة/i.test(q))
       return go(v.role === 'teacher' ? 'management' : 'sources');
@@ -562,7 +659,8 @@ export default function AgentHome({
         return;
       }
       if (sample) {
-        return reply(
+        return advise(
+          q,
           admin
             ? l(
                 'Choose Connectors to manage a student’s school sources, or open Classes to see teacher assignments.',
@@ -572,7 +670,6 @@ export default function AgentHome({
                 'I can check class deadlines, see check-in requests or draft a Teams brief. Try “Check Tuesday for 120 minutes”.',
                 'أستطيع مقارنة المواعيد أو مراجعة طلبات المتابعة أو إعداد مسودة تيمز.',
               ),
-          q,
         );
       }
     }
@@ -591,61 +688,14 @@ export default function AgentHome({
           );
         return planReport(duration.minutes ?? minutes);
       }
-      if (
-        incoming &&
-        /\b(?:due|when|what.s next|next task|physics report|how long)\b|التسليم|الفيزياء|متى/.test(
-          q.toLowerCase(),
-        )
-      )
-        return reply(
-          l(
-            'The physics report is due Wednesday at 9 am. I can set aside ' +
-              minutes +
-              ' minutes with short breaks. Choose “Plan my report” to save it.',
-            'يُسلّم تقرير الفيزياء الأربعاء في التاسعة صباحًا. اختر «خطّط لتقريري» لحجز الوقت.',
-          ),
-          q,
-        );
       preview(undefined);
       const result = propose(sample.week, q, ar);
-      if (result.safety) return reply(result.text, undefined, true);
+      if (result.safety || result.intent === 'integrity') return reply(result.text, undefined, true);
+      if (cloud) return advise(q, result.text, sample.week, result);
       if (result.edit) {
-        const next = tryChange(sample.week, result.edit);
-        if (!next)
-          return reply(
-            l(
-              'That change clashes with an existing commitment or leaves too little time. Your plan is unchanged.',
-              'يتعارض هذا التعديل مع موعد آخر أو يترك وقتًا غير كافٍ. لم تتغير خطتك.',
-            ),
-            q,
-          );
-        const edit = result.edit;
-        const label =
-          edit.kind === 'hold'
-            ? edit.value.label +
-              ' · ' +
-              dateLabel(edit.value.date, ar) +
-              ' · ' +
-              clock(edit.value.start) +
-              '–' +
-              clock(edit.value.end)
-            : result.text;
-        const before = info?.plan.blocks[0],
-          after = editedWeek(next).blocks[0];
-        const moved =
-          before &&
-          after &&
-          before.task.id === after.task.id &&
-          (before.at !== after.at || before.date !== after.date);
-        preview({ week: next, basedOn: sample.week.revision, label });
-        if (moved)
-          return reply(
-            l(
-              'I can move your study time without changing the deadline. Here’s how the evening would look.',
-              'يمكنني نقل «' + after.task.title + '» مع إبقاء موعد التسليم. راجع الأوقات الجديدة قبل الحفظ.',
-            ),
-            q,
-          );
+        const next = checkEdit(sample.week, result.edit, result.text);
+        if (!next) return reply(conflictMessage, q);
+        preview(next);
       }
       return reply(result.text, q);
     }
@@ -715,15 +765,22 @@ export default function AgentHome({
       </button>
     ));
   const reset = () => {
+    pending.current?.abort();
     add([]);
     type('');
     preview(undefined);
     bridge?.clear();
     go('agent');
   };
-  const before = info?.plan.blocks[0];
-  const promised = draft && sample?.week.revision === draft.basedOn ? editedWeek(draft.week) : null;
-  const after = promised?.blocks[0];
+
+  const proposedPlan = draft && sample?.week.revision === draft.basedOn ? editedWeek(draft.week) : null;
+  const impact = proposedPlan && info ? planImpact(info.plan.blocks, proposedPlan.blocks) : undefined;
+  const after = impact?.added[0] ?? impact?.moved[0]?.after[0];
+  const before = impact?.moved.find((group) => group.id === after?.task.id)?.before[0];
+  const promised = proposedPlan && {
+    ...proposedPlan,
+    blocks: proposedPlan.blocks.filter((b) => b.task.id === after?.task.id && b.date === after?.date),
+  };
   const active = page === 'agent' || page === 'school' || page === 'class';
   const closed = search.trim().toLowerCase();
   const dashboard = () => {
@@ -731,7 +788,7 @@ export default function AgentHome({
     else inspect('home');
   };
   const faceState =
-    checking || bridge?.busy
+    checking || bridge?.busy || lines.at(-1)?.advice === 'pending'
       ? 'checking'
       : reading
         ? 'reading'
@@ -1200,8 +1257,15 @@ export default function AgentHome({
                       </p>
                     )}
                     <div className="ma-agent-line ms-conversation">
-                      <p dir="auto">{line.answer}</p>
-                      {!line.blocked && (
+                      <div>
+                        {line.advice && (
+                          <small className="ma-ai-source" role="status">
+                            {adviceLabel(line.advice, ar)}
+                          </small>
+                        )}
+                        {line.advice !== 'pending' && <p dir="auto">{line.answer}</p>}
+                      </div>
+                      {!line.blocked && line.advice !== 'pending' && (
                         <MessageActions
                           value={line.answer}
                           l={l}
@@ -1239,13 +1303,15 @@ export default function AgentHome({
                           preview(undefined);
                           reply(
                             l('Saved to Calendar. ', 'حُفظ في التقويم. ') +
+                              draft.label +
                               (after
-                                ? after.task.title +
+                                ? ' · ' +
+                                  after.task.title +
                                   ' · ' +
                                   dateLabel(after.date, ar) +
                                   ' · ' +
                                   clock(after.at)
-                                : draft.label),
+                                : ''),
                           );
                         }}
                       >
@@ -1423,7 +1489,12 @@ export default function AgentHome({
             <div className="ma-note">
               {samples ? (
                 <>
-                  {l('Sample class · Runs on this device', 'صف تجريبي · يعمل على هذا الجهاز')}
+                  {cloud
+                    ? l(
+                        'Chat uses OpenAI · Use sample data only',
+                        'الدردشة تستخدم OpenAI · بيانات تجريبية فقط',
+                      )
+                    : l('Sample class · Runs on this device', 'صف تجريبي · يعمل على هذا الجهاز')}
                   <button
                     title={l('Start over', 'ابدأ من جديد')}
                     aria-label={l('Start over', 'ابدأ من جديد')}

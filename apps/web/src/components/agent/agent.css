@@ -1019,6 +1019,13 @@ body:has(.murshid-agent[data-light='true']) .ma-modal {
 .ma-agent-line p {
   padding-top: 2px;
 }
+.murshid-agent .ma-ai-source {
+  display: block;
+  margin-block: 4px;
+  color: var(--ma-muted);
+  font-size: 12px;
+  font-weight: 550;
+}
 .ma-transcript .messages .theirs {
   padding-inline-start: 44px;
   position: relative;
