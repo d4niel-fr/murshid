@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>MurshidCue</string>
+	<key>CFBundleExecutable</key>
+	<string>MurshidCue</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.murshid.cue</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>MurshidCue</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>MurshidCue listens to the presenters so it can move to the next slide when they say the closing words of each slide.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>MurshidCue turns the presenters' speech into text to follow the pitch script. On Macs that support it, this happens on the device.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>MurshidCue tells Keynote or PowerPoint to show the next or previous slide during the slideshow.</string>
+</dict>
+</plist>
