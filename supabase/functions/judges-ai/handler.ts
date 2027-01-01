@@ -12,12 +12,71 @@ const instructions = [
 ].join(' ');
 const seatGuidance = {
   student:
-    'The sample physics report is due Wednesday at 09:00. Use the exact calculated slots if supplied. Suggest a practical way to use them. Do not override times or deadlines. Only preview=1 means a proposed change awaiting Apply plan. For preview=0 the supplied slots are already scheduled, never mention applying or approving them. If pendingReport=1, use Plan my report to schedule it. Answer the question or ask for one missing constraint. Planning a report is fine, writing it is not.',
+    'The sample physics report is due Wednesday at 09:00. Use the exact calculated slots if supplied. Suggest a practical way to use them. Do not override times or deadlines. Only preview=1 means a proposed change awaiting approval. For preview=0 the supplied slots are already scheduled, never mention applying or approving them. If pendingReport=1, use Plan my lab report to schedule it. Answer the question or ask for one missing constraint. Planning a report is fine, writing it is not.',
   teacher:
-    'This is a proposed class assignment. Total is the number of students. Fits is the number of students with room. Withheld counts students who did not share estimates. Never call students items, tasks or slots. Day is the proposed deadline: 0 Monday, 1 Tuesday, 2 Wednesday, 3 Thursday, 4 Friday, 5 Saturday, 6 Sunday. Do not reference the student demo. Base workload advice only on the aggregate counts provided. Suggest the more feasible deadline when known. Unknown is private, never an indication of ability or availability. Never guess an individual or private reason. Only a teacher can publish in Teams.',
+    'Base advice only on anonymous class totals. A private estimate tells you nothing about availability. Never guess an individual or private reason. Only the teacher can publish to Teams. If the class has no estimates, suggest opening Classes to review a deadline.',
   admin:
     'For connector access give the exact UI steps: open Manage connectors, pick a student from the Student dropdown, then turn the Microsoft Teams, School calendar or School email switch on or off. Each switch immediately updates only that selected fictional student. No real account is connected. Review classes handles teacher assignments separately. Never claim to know a student or their current access.',
 };
+
+// The teacher chart excludes private estimates from both sides of the ratio.
+// The model decides when to show it and suggests a next step. It does no arithmetic.
+const teacherFormat = {
+  type: 'json_schema',
+  name: 'teacher_advice',
+  strict: true,
+  schema: {
+    type: 'object',
+    properties: { deadline: { type: 'boolean' }, text: { type: 'string' } },
+    required: ['deadline', 'text'],
+    additionalProperties: false,
+  },
+};
+const teacherGuidance = [
+  'Set deadline=true for workload, counts, timing or feasibility questions. Otherwise set it to false.',
+  'total is class size, shared excludes withheld estimates, and fits counts only those who shared and have time.',
+  'The app displays the exact counts and dates. For a deadline, write one useful next step, such as comparing a later deadline or shortening the task. For a general question, answer it directly.',
+  'Do not include numbers, counts, percentages or named days in your text. Never invent a better day or make claims about nonparticipants.',
+].join(' ');
+const weekdays = [
+  ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+  ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'],
+];
+
+function teacherReply(f: Record<string, number>, ar: boolean, deadline: boolean, advice: string) {
+  const shared = f.total - f.withheld;
+  const days = ar ? weekdays[1] : weekdays[0];
+  // If the provider repeats a figure or names a day, only show the checked result.
+  const unverified =
+    /[\p{N}%٪]|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/iu.test(advice) ||
+    /\b(?:mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b/i.test(
+      advice,
+    ) ||
+    /ال[اإ]ثنين|الثلاثاء|ال[اأ]ربعاء|الخميس|الجمعة|السبت|ال[اأ]حد|اثنان|ثلاثة|أربعة|خمسة|ستة|سبعة|ثمانية|تسعة|عشرة/u.test(
+      advice,
+    );
+  if (!deadline && !unverified) return advice;
+  if (shared === 0)
+    return ar
+      ? 'لم يشارك أحد تقديرًا، لذلك لا يمكنني تقييم الموعد بعد.'
+      : 'No estimates were shared, so I can’t assess this deadline yet.';
+  const availability = (fits: number, day: number) =>
+    ar
+      ? 'لدى ' + fits + ' منهم وقت كافٍ بحلول ' + days[day] + '.'
+      : shared === 1
+        ? (fits === 1 ? 'That student has' : 'That student needs more') + ' time by ' + days[day] + '.'
+        : fits + ' of those ' + shared + (fits === 1 ? ' has' : ' have') + ' time by ' + days[day] + '.';
+  const participation = ar
+    ? 'شارك ' + shared + ' من أصل ' + f.total + ' تقديراتهم.'
+    : f.total === 1
+      ? 'The student shared an estimate.'
+      : shared + ' of ' + f.total + ' students shared estimates.';
+  const lines = [participation, availability(f.fits, f.day)];
+  if (f.alternativeDay !== undefined && f.alternativeFits > f.fits)
+    lines.push(availability(f.alternativeFits, f.alternativeDay));
+  else if (!unverified) lines.push(advice);
+  return lines.join(' ');
+}
 
 // This describes intent only. The browser resolves identifiers and calculates
 // actual sessions from the student's private week before it offers an edit.
@@ -77,6 +136,13 @@ function facts(role: string, data: unknown) {
         return;
     } else if (!Object.hasOwn(limits, k) || !Number.isInteger(v) || v < 0 || v > limits[k]) return;
   }
+  if (role === 'teacher' && Object.keys(data).length) {
+    const { total, withheld, fits, day, alternativeDay, alternativeFits } = data as Record<string, number>;
+    if ([total, withheld, fits, day].some((x) => x === undefined)) return;
+    const shared = total - withheld;
+    if (fits > shared || (alternativeDay === undefined) !== (alternativeFits === undefined)) return;
+    if (alternativeFits !== undefined && alternativeFits > shared) return;
+  }
   return data;
 }
 
@@ -114,6 +180,9 @@ export async function handle(req: Request, env: Env, send: typeof fetch = fetch)
     return fail(400, 'input');
   const schedule = q.schedule === true;
   if (schedule && (q.role !== 'student' || q.facts.preview !== 0)) return fail(400, 'input');
+  const teacher = q.role === 'teacher' && q.facts.total !== undefined;
+  const format = schedule ? scheduleFormat : teacher ? teacherFormat : undefined;
+  const context = teacher ? { ...q.facts, shared: q.facts.total - q.facts.withheld } : q.facts;
   const previous = q.previous;
   if (previous !== undefined && (typeof previous !== 'string' || previous.length > 260))
     return fail(400, 'input');
@@ -140,7 +209,7 @@ export async function handle(req: Request, env: Env, send: typeof fetch = fetch)
         model,
         store: false,
         max_output_tokens: schedule ? 450 : 220,
-        ...(schedule && { text: { format: scheduleFormat } }),
+        ...(format && { text: { format } }),
         reasoning: { effort: 'none' },
         instructions:
           instructions +
@@ -149,8 +218,9 @@ export async function handle(req: Request, env: Env, send: typeof fetch = fetch)
           '. Language: ' +
           (q.ar ? 'Arabic' : 'English') +
           '. All day indices start at Monday=0. Slots use day index and 24-hour clock. ' +
-          (schedule ? scheduleGuidance : seatGuidance[q.role as keyof typeof seatGuidance]),
-        input: JSON.stringify({ facts: q.facts, previousQuestion: previous, message: q.message }),
+          (schedule ? scheduleGuidance : seatGuidance[q.role as keyof typeof seatGuidance]) +
+          (teacher ? ' ' + teacherGuidance : ''),
+        input: JSON.stringify({ facts: context, previousQuestion: previous, message: q.message }),
       }),
     });
     if (!response.ok) {
@@ -163,6 +233,14 @@ export async function handle(req: Request, env: Env, send: typeof fetch = fetch)
       ?.content?.find((part: { type: string }) => part.type === 'output_text')?.text;
     if (result.status !== 'completed' || typeof value !== 'string' || !value.trim())
       return fail(502, 'empty');
+    if (teacher) {
+      const { deadline, text } = JSON.parse(value);
+      if (typeof deadline !== 'boolean' || typeof text !== 'string' || !text.trim())
+        return fail(502, 'invalid');
+      const unsafe = unsafeResponse(text, q.ar);
+      if (unsafe) return json({ source: 'safety', text: unsafe.text });
+      return json({ source: 'model', model, text: teacherReply(q.facts, q.ar, deadline, text.trim()) });
+    }
     if (schedule) {
       const parsed = JSON.parse(value);
       const { text, kind, title, day, start, end, minutes, onDay, exact } = parsed;

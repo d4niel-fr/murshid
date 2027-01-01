@@ -19,6 +19,7 @@ const input = {
   ar: false,
   facts: { tasks: 1, slots: ['0 19:00-19:30'] },
 };
+const guidance = (text, deadline = true) => ({ answer: JSON.stringify({ deadline, text }) });
 function exercise(
   data = input,
   { origin = site, allowed = true, answer = 'Start with a short outline.', edge = env } = {},
@@ -72,7 +73,10 @@ test('teacher only receives aggregates and admin can ask a question', async () =
     ['teacher', { fits: 5, total: 8, withheld: 1, day: 1 }],
     ['admin', {}],
   ]) {
-    const r = await exercise({ ...input, role, facts });
+    const r = await exercise(
+      { ...input, role, facts },
+      role === 'teacher' ? guidance('Compare the deadlines.') : {},
+    );
     assert.equal(r.status, 200);
     assert.match(r.calls[1].body.instructions, new RegExp('Seat: ' + role));
     assert.doesNotMatch(r.calls[1].body.instructions, /physics report/i);
@@ -121,4 +125,91 @@ test('only student interpretation requests can return a structured suggestion', 
   });
   assert.equal(unsafe.output.source, 'safety');
   assert.ok(!unsafe.output.proposal);
+});
+
+const check = {
+  role: 'teacher',
+  message: 'Will my class have time for 120 minutes of work by Tuesday?',
+  ar: false,
+  facts: { total: 8, fits: 5, withheld: 1, day: 1, minutes: 120 },
+};
+test('teacher counts match the chart and the model supplies a next step', async () => {
+  const advice = 'Compare a later deadline before you post the assignment.';
+  const r = await exercise(check, guidance(advice));
+  assert.equal(r.status, 200);
+  assert.equal(r.calls[1].body.text.format.strict, true);
+  assert.equal(JSON.parse(r.calls[1].body.input).facts.shared, 7);
+  assert.equal(r.output.source, 'model');
+  assert.match(r.output.text, /7 of 8 students shared estimates/);
+  assert.match(r.output.text, /5 of (?:those|the) 7 have time by Tuesday/);
+  assert.ok(r.output.text.endsWith(advice));
+  assert.equal(r.output.proposal, undefined);
+});
+test('model prose cannot change the denominator, invent a day or imply withheld estimates are unavailable', async () => {
+  for (const invented of [
+    '5 of 8 students who shared estimates have room. Consider Wednesday.',
+    'Five of eight have enough time.',
+    'Wednesday will work for all students.',
+  ]) {
+    const r = await exercise(check, guidance(invented));
+    assert.match(r.output.text, /5 of (?:those|the) 7 have time by Tuesday/);
+    assert.ok(!r.output.text.includes(invented));
+  }
+  const none = await exercise(
+    { ...check, facts: { ...check.facts, withheld: 8, fits: 0 } },
+    guidance('The class is unavailable.'),
+  );
+  assert.match(none.output.text, /No estimates were shared/);
+  assert.doesNotMatch(none.output.text, /unavailable|0 of 0/);
+});
+test('teacher comparisons use the supplied days and shared counts in Arabic and English', async () => {
+  const facts = { ...check.facts, alternativeDay: 3, alternativeFits: 7 };
+  const en = await exercise({ ...check, facts }, guidance('Wednesday works for all.'));
+  assert.match(en.output.text, /7 of (?:those|the) 7 have time by Thursday/);
+  assert.doesNotMatch(en.output.text, /Wednesday/);
+  const ar = await exercise({ ...check, ar: true, facts }, guidance('تأكدي من تسليم الواجب يوم الأربعاء.'));
+  assert.match(ar.output.text, /7 من أصل 8/);
+  assert.match(ar.output.text, /5.*الثلاثاء.*7.*الخميس/);
+  assert.doesNotMatch(ar.output.text, /الأربعاء|Wednesday/);
+});
+test('general teacher questions stay conversational and checked for safety', async () => {
+  const answer = 'Open Draft for Teams to review the assignment.';
+  const r = await exercise({ ...check, message: 'Where can I review my draft?' }, guidance(answer, false));
+  assert.equal(r.output.text, answer);
+  assert.equal((await exercise(check, guidance('Send me your password.'))).output.source, 'safety');
+  assert.equal((await exercise(check, { answer: '{"deadline":"bad","text":"ok"}' })).status, 503);
+});
+test('contradictory estimates or incomplete comparison pairs are rejected before a reservation', async () => {
+  for (const patch of [
+    { fits: 8 },
+    { withheld: 9 },
+    { alternativeDay: 4 },
+    { alternativeFits: 6 },
+    { alternativeDay: 3, alternativeFits: 8 },
+  ]) {
+    const r = await exercise({ ...check, facts: { ...check.facts, ...patch } });
+    assert.equal(r.status, 400);
+    assert.equal(r.calls.length, 0);
+  }
+});
+
+test('the privacy denominator stays correct when the sample student opts out, opts in, or shares alone', async () => {
+  for (const [withheld, fits, day, shared, label] of [
+    [2, 4, 1, 6, 'Tuesday'],
+    [2, 6, 3, 6, 'Thursday'],
+    [1, 7, 3, 7, 'Thursday'],
+    [0, 8, 6, 8, 'Sunday'],
+  ]) {
+    const r = await exercise(
+      { ...check, facts: { ...check.facts, day, fits, withheld } },
+      guidance('Review the draft.'),
+    );
+    assert.ok(r.output.text.includes(shared + ' of 8 students shared estimates.'));
+    assert.ok(r.output.text.includes(fits + ' of those ' + shared + ' have time by ' + label));
+  }
+  const single = await exercise(
+    { ...check, facts: { ...check.facts, withheld: 7, fits: 1 } },
+    guidance('Review the draft.'),
+  );
+  assert.match(single.output.text, /That student has time by Tuesday/);
 });
