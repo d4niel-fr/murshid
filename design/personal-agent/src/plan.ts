@@ -1,4 +1,4 @@
-import { allHolds, clock, occurs, plusDay, type Hold, type Slot } from '@murshid/core/compass';
+import { allHolds, clock, minute, occurs, plusDay, type Hold, type Slot } from '@murshid/core/compass';
 import {
   addReport,
   dayLabel,
@@ -273,10 +273,22 @@ export function accept(saved: Week, offer: Offer) {
 export const undo = (saved: Week) => update(saved, 'undo');
 
 export function contextFor(saved: Week, offer?: Offer, question?: string) {
-  // Only an earlier message the student already sent, or the fictional report.
   // Never read a private calendar label into a model prompt.
   if (question) return question.slice(0, 260);
-  if (offer && !offer.physicsOnly) return offer.previousRequest?.slice(0, 260);
+  if (offer && !offer.physicsOnly) {
+    const prior = offer.previousRequest?.slice(0, 260);
+    const current = offer.primary;
+    if (!prior || current.removed || offer.invite) return prior;
+    // A clarification can be only "until seven". Keep the kind and length
+    // of the item already discussed in chat, never its stored name or date.
+    const event = current.source === 'activity';
+    const duration = event ? current.end - current.start : current.slots[0]?.task.minutes;
+    if (!duration) return prior;
+    const subject = event ? 'calendar event' : 'study task';
+    const brief = `Current chat item: one ${subject}, ${duration} minutes.`;
+    const context = brief + ' Last message: ' + prior;
+    return context.length <= 260 ? context : prior;
+  }
   const awaitingApproval = offer?.draft.basedOn === saved.revision && offer.physicsOnly;
   const blocks = schedule(awaitingApproval ? offer.draft.week : saved).filter((s) => s.task.id === 'lab');
   if (!blocks.length) return;
@@ -378,6 +390,45 @@ export function modelDraft(
   }
   const pending = active?.draft.basedOn === saved.revision && !active.physicsOnly && active.primary.task;
   const focused = active?.primary;
+  const correction =
+    /\b(move|shift|reschedule|instead|actually|change|switch|make it|make that)\b|انقل|غيّر|بدل|تغيير|ننقل|مكان/i.test(
+      message,
+    );
+  // Moving a calendar block must not turn it into study sessions with
+  // breaks, even if the provider describes the activity as a new task.
+  // Rebuild pending additions from the saved week so Undo is still one step.
+  if (
+    active &&
+    focused?.source === 'activity' &&
+    !focused.removed &&
+    !active.invite &&
+    (correction || item.kind === 'move_event' || (item.kind === 'shift' && item.title === '')) &&
+    typeof item.title === 'string' &&
+    (!item.title || item.title.trim().toLowerCase() === focused.title.trim().toLowerCase()) &&
+    typeof item.start === 'string' &&
+    item.start &&
+    (item.kind === 'move_event' ||
+      item.kind === 'block' ||
+      (item.kind === 'shift' && item.end === '') ||
+      (item.kind === 'task' &&
+        item.onDay === true &&
+        item.end === '' &&
+        item.minutes === focused.end - focused.start))
+  ) {
+    const adding = active.draft.basedOn === saved.revision && !focused.previous;
+    if (!adding && active.draft.basedOn !== saved.revision && active.draft.week.revision !== saved.revision)
+      return;
+    return interpret(
+      saved,
+      {
+        ...item,
+        kind: adding ? 'block' : 'move_event',
+        title: focused.title,
+        end: item.end === '' ? clock(minute(item.start) + focused.end - focused.start) : item.end,
+      },
+      ar,
+    );
+  }
   // A follow-up such as “move it to Saturday” may repeat the whole
   // original task. Resolve it to a move only for an unambiguous live
   // subject. Never duplicate the work, extend a due date or change effort.
@@ -390,9 +441,7 @@ export function modelDraft(
     item.title.trim().toLowerCase() === focused.title.trim().toLowerCase() &&
     item.end === '' &&
     !student(saved).journal.holds.some((h) => h.label.toLowerCase() === focused.title.toLowerCase()) &&
-    /\b(move|shift|reschedule|instead|actually|change|switch)\b|انقل|غيّر|بدل|تغيير|ننقل|مكان/i.test(
-      message,
-    ) &&
+    correction &&
     (item.kind === 'move_event' ||
       (item.kind === 'task' && item.onDay === true && item.minutes === focused.slots[0]?.task.minutes))
   ) {

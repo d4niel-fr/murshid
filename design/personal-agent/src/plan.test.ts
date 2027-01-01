@@ -420,6 +420,91 @@ test('The same free-form correction works whether the model returns an activity 
   assert.equal(modelDraft(friday, another, false, 90, invite, 'Add another one'), undefined);
   assert.equal(modelDraft(friday, { ...another, minutes: 120 }, false, 90, invite, message), undefined);
 });
+test('A moved calendar block stays a single 45-minute event, before and after approval', () => {
+  const w = openWeek();
+  const block = { ...pottery, title: 'Robotics practice', day: 3, start: '18:15', end: '19:00' };
+  const original = toOffer(w, modelDraft(w, block, false, 90))!;
+  const applied = accept(w, original);
+  const correction = 'Actually, could we move that to Friday at 7:10 pm instead?';
+  const explained = { ...original, previousRequest: 'It should end at 7 pm.' };
+  const previous = studentQuery(w, correction, false, explained).previous!;
+  assert.match(previous, /calendar event, 45 minutes/);
+  assert.match(previous, /It should end at 7 pm/);
+  assert.doesNotMatch(previous, /Robotics|practice|Thursday|18:15/);
+  assert.equal(contextFor(w, original), undefined);
+  assert.ok(contextFor(applied, { ...explained, previousRequest: 'a'.repeat(260) })!.length <= 260);
+  const move = { ...shift, title: block.title, day: 4, start: '19:10' };
+  for (const moveRequest of [
+    { ...move, kind: 'task', minutes: 45 },
+    { ...move, kind: 'move_event' },
+    { ...move, title: '' },
+    { ...move, kind: 'block', end: '19:55' },
+  ]) {
+    for (const base of [w, applied]) {
+      const amended = toOffer(base, modelDraft(base, moveRequest, false, 90, original, correction))!;
+      assert.ok(amended, moveRequest.kind);
+      assert.equal(amended.primary.source, 'activity');
+      assert.equal(amended.primary.title, block.title);
+      assert.equal(amended.primary.date, dates[4]);
+      assert.equal(amended.primary.start, 1150);
+      assert.equal(amended.primary.end, 1195);
+      const after = accept(base, amended);
+      assert.equal(student(after).journal.holds.length, 1);
+      assert.equal(student(after).jobs.length, 0);
+      assert.deepEqual(student(undo(after)).journal.holds, student(base).journal.holds);
+    }
+  }
+  const later = modelDraft(
+    w,
+    { ...move, start: '23:30', kind: 'move_event' },
+    false,
+    90,
+    original,
+    correction,
+  );
+  assert.equal(later, undefined);
+  const arabic = toOffer(
+    w,
+    modelDraft(w, { ...move, title: '' }, true, 90, original, 'انقل الموعد إلى الجمعة الساعة ٧:١٠ مساءً'),
+  )!;
+  assert.equal(arabic.primary.end, 1195);
+  const short = modelDraft(
+    w,
+    { ...move, kind: 'move_event', title: '' },
+    false,
+    90,
+    original,
+    'Friday at 7:10 pm?',
+  );
+  assert.equal(toOffer(w, short)?.primary.end, 1195);
+  const revision = toOffer(
+    applied,
+    modelDraft(applied, { ...move, kind: 'move_event' }, false, 90, original, correction),
+  )!;
+  const last = toOffer(
+    applied,
+    modelDraft(
+      applied,
+      { ...move, start: '17:30', day: 5 },
+      false,
+      90,
+      revision,
+      'Move it to Saturday at 5:30 pm',
+    ),
+  )!;
+  assert.deepEqual(
+    student(last.draft.week).journal.holds.map((h) => [h.date, h.start, h.end]),
+    [[dates[5], 1050, 1095]],
+  );
+  assert.deepEqual(student(undo(accept(applied, last))).journal.holds, student(applied).journal.holds);
+  const other = { ...move, kind: 'task', title: 'Practice calculus', minutes: 45 };
+  const different = toOffer(
+    w,
+    modelDraft(w, other, false, 90, original, 'Actually, study calculus instead'),
+  )!;
+  assert.equal(different.primary.title, other.title);
+  assert.ok(different.primary.task);
+});
 test('Flexible work never relaxes an explicit Friday deadline', () => {
   const w = openWeek(),
     draft = modelDraft(w, privateTask, false, 90)!;
